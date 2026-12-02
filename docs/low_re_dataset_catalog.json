@@ -1,0 +1,91 @@
+{
+  "title": "3D CFD Cylinder Flow World Model - Low-Re Extracted Trajectories Catalog",
+  "schema_version": "2.0-Schema",
+  "certification_note": "Full 6ch 3D flow fields + true-U0 /aerodynamics groups populated; trajectories span 6.6-29.7 CTU (< 5 periodic cycles) and require time extension before Tier-1 steady-state certification.",
+  "last_updated": "2026-11-26T08:33:04.728144+00:00",
+  "total_cases": 4,
+  "total_steps": 4229,
+  "total_volume_gb": 77.277,
+  "cases": [
+    {
+      "h5_name": "re5k_wm_full_trajectory.h5",
+      "re": 5001.2617,
+      "u0": 0.01982,
+      "steps": 1001,
+      "file_size_gb": 18.345,
+      "cd_tail25_mean": 0.5967,
+      "cl_tail25_rms": 0.0606,
+      "tier1_status": "INSUFFICIENT_CYCLES",
+      "complete_cycles": 0,
+      "time_physical_range_s": [
+        0.0,
+        100.0
+      ],
+      "time_ctu_range": [
+        0.0,
+        6.61
+      ],
+      "aero_samples": 2089
+    },
+    {
+      "h5_name": "re15k_wm_full_trajectory.h5",
+      "re": 14998.7383,
+      "u0": 0.05944,
+      "steps": 1201,
+      "file_size_gb": 21.967,
+      "cd_tail25_mean": 0.7611,
+      "cl_tail25_rms": 0.1457,
+      "tier1_status": "INSUFFICIENT_CYCLES",
+      "complete_cycles": 1,
+      "time_physical_range_s": [
+        0.0,
+        120.0
+      ],
+      "time_ctu_range": [
+        0.0,
+        23.78
+      ],
+      "aero_samples": 2489
+    },
+    {
+      "h5_name": "re25k_wm_full_trajectory.h5",
+      "re": 24998.7383,
+      "u0": 0.09907,
+      "steps": 1126,
+      "file_size_gb": 20.543,
+      "cd_tail25_mean": 0.6694,
+      "cl_tail25_rms": 0.174,
+      "tier1_status": "INSUFFICIENT_CYCLES",
+      "complete_cycles": 4,
+      "time_physical_range_s": [
+        0.0,
+        90.0
+      ],
+      "time_ctu_range": [
+        0.0,
+        29.72
+      ],
+      "aero_samples": 1882
+    },
+    {
+      "h5_name": "re40k_wm_full_trajectory.h5",
+      "re": 40000.0,
+      "u0": 0.15852,
+      "steps": 901,
+      "file_size_gb": 16.422,
+      "cd_tail25_mean": 0.4826,
+      "cl_tail25_rms": 0.0649,
+      "tier1_status": "INSUFFICIENT_CYCLES",
+      "complete_cycles": 0,
+      "time_physical_range_s": [
+        0.0,
+        45.0
+      ],
+      "time_ctu_range": [
+        0.0,
+        23.78
+      ],
+      "aero_samples": 975
+    }
+  ]
+}

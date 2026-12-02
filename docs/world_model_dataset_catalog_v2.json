@@ -1,0 +1,296 @@
+{
+  "title": "3D CFD Cylinder Flow World Model Benchmark - Full Golden Trajectory Dataset (v2.0)",
+  "version": "2.0-SOTA",
+  "last_updated": "2026-11-25T01:24:52.060966+00:00",
+  "total_cases": 11,
+  "total_steps": 13552,
+  "total_volume_gb": 244.3933999221772,
+  "specifications": {
+    "tensor_shape": [
+      null,
+      6,
+      64,
+      96,
+      192
+    ],
+    "channels": [
+      "u_star",
+      "v_cross_star",
+      "w_span_star",
+      "p_star",
+      "sdf_star",
+      "solid_mask"
+    ],
+    "solver": "COMSOL Multiphysics 6.4 (BDF2, rtol=5e-4, dt_max=0.05s)",
+    "yplus_gate": "y+ <= 1.0 (No buffer layer distortion)",
+    "aerodynamics_group": "/aerodynamics [time_physical_s, time_nondim_ctu, cd, cl, drag_force_n, lift_force_n]",
+    "mesh_tetrahedral_elements": "~680,000 (Mesh1 Tetrahedral + Boundary Prism Layers per Re)",
+    "interpolation_kernel": "Cubic Spline on 3D Cartesian Tensor Grid"
+  },
+  "cases": [
+    {
+      "h5_name": "re80k_wm_full_trajectory.h5",
+      "re": 80000.0,
+      "u0": 0.31704,
+      "steps": 1001,
+      "file_size_gb": 18.086182344704866,
+      "strouhal_number": 0.13106454185185124,
+      "cd_mean": 0.17010145636816376,
+      "cl_rms": 0.011157719654758848,
+      "time_physical_range_s": [
+        0.0,
+        60.0
+      ],
+      "time_ctu_range": [
+        0.0,
+        63.40800094604492
+      ],
+      "stationary_ctu_range": [
+        25.36320037841797,
+        63.40800094604492
+      ],
+      "flow_regime": "Subcritical laminar boundary layer / turbulent wake",
+      "aero_samples": 1251
+    },
+    {
+      "h5_name": "re100k_wm_full_trajectory.h5",
+      "re": 100000.0,
+      "u0": 0.3963,
+      "steps": 1001,
+      "file_size_gb": 18.07395216729492,
+      "strouhal_number": 0.193143049009086,
+      "cd_mean": 0.24814551950687955,
+      "cl_rms": 0.016726705215501896,
+      "time_physical_range_s": [
+        0.0,
+        50.0
+      ],
+      "time_ctu_range": [
+        0.0,
+        66.05000305175781
+      ],
+      "stationary_ctu_range": [
+        26.420001220703128,
+        66.05000305175781
+      ],
+      "flow_regime": "Subcritical laminar boundary layer / turbulent wake",
+      "aero_samples": 1121
+    },
+    {
+      "h5_name": "c04_golden_wm_full_trajectory.h5",
+      "re": 126167.0,
+      "u0": 0.5,
+      "steps": 1001,
+      "file_size_gb": 18.04692711867392,
+      "strouhal_number": 0.24292805447614702,
+      "cd_mean": 0.38779243109381084,
+      "cl_rms": 0.023925877363953945,
+      "time_physical_range_s": [
+        0.0,
+        60.0
+      ],
+      "time_ctu_range": [
+        0.0,
+        100.0
+      ],
+      "stationary_ctu_range": [
+        35.0,
+        100.0
+      ],
+      "flow_regime": "Subcritical laminar boundary layer / turbulent wake (Benchmark Reference)",
+      "aero_samples": 1610
+    },
+    {
+      "h5_name": "re180k_true_wm_full_trajectory.h5",
+      "re": 180000.0,
+      "u0": 0.71334,
+      "steps": 1167,
+      "file_size_gb": 21.02408300153911,
+      "strouhal_number": 0.22615705227426924,
+      "cd_mean": 0.7404460010507011,
+      "cl_rms": 0.029892555937633885,
+      "time_physical_range_s": [
+        0.0,
+        34.97999954223633
+      ],
+      "time_ctu_range": [
+        0.0,
+        83.17544555664062
+      ],
+      "stationary_ctu_range": [
+        30.0,
+        83.17544555664062
+      ],
+      "flow_regime": "Subcritical to critical transition boundary",
+      "aero_samples": 1326
+    },
+    {
+      "h5_name": "re200k_wm_full_trajectory.h5",
+      "re": 200000.0,
+      "u0": 0.7926,
+      "steps": 676,
+      "file_size_gb": 12.176351911388338,
+      "strouhal_number": 0.37308818802642085,
+      "cd_mean": 0.9109250592259311,
+      "cl_rms": 0.037693101773355546,
+      "time_physical_range_s": [
+        0.0,
+        27.674999237060547
+      ],
+      "time_ctu_range": [
+        0.0,
+        73.11734771728516
+      ],
+      "stationary_ctu_range": [
+        25.0,
+        73.11734771728516
+      ],
+      "flow_regime": "Critical transition regime",
+      "aero_samples": 1294
+    },
+    {
+      "h5_name": "re300k_wm_full_trajectory.h5",
+      "re": 300000.0,
+      "u0": 1.1889,
+      "steps": 1251,
+      "file_size_gb": 22.530253588221967,
+      "strouhal_number": 0.5564548231625467,
+      "cd_mean": 2.102018358832891,
+      "cl_rms": 0.13800165689453653,
+      "time_physical_range_s": [
+        0.0,
+        25.0
+      ],
+      "time_ctu_range": [
+        0.0,
+        99.07499694824219
+      ],
+      "stationary_ctu_range": [
+        25.0,
+        99.07499694824219
+      ],
+      "flow_regime": "Supercritical transition regime",
+      "aero_samples": 1681
+    },
+    {
+      "h5_name": "re350k_wm_full_trajectory.h5",
+      "re": 350000.0,
+      "u0": 1.387,
+      "steps": 1251,
+      "file_size_gb": 22.544210620224476,
+      "strouhal_number": 0.5808303589818851,
+      "cd_mean": 3.0869460361428716,
+      "cl_rms": 0.11306008599954474,
+      "time_physical_range_s": [
+        0.0,
+        25.0
+      ],
+      "time_ctu_range": [
+        0.0,
+        115.58333587646484
+      ],
+      "stationary_ctu_range": [
+        25.0,
+        115.58333587646484
+      ],
+      "flow_regime": "Supercritical transition regime",
+      "aero_samples": 1897
+    },
+    {
+      "h5_name": "re500k_wm_full_trajectory.h5",
+      "re": 500000.0,
+      "u0": 1.9815,
+      "steps": 1201,
+      "file_size_gb": 21.639226735569537,
+      "strouhal_number": 0.7970989570854055,
+      "cd_mean": 6.096515800416548,
+      "cl_rms": 0.09853274068219517,
+      "time_physical_range_s": [
+        0.0,
+        18.0
+      ],
+      "time_ctu_range": [
+        0.0,
+        118.88999938964844
+      ],
+      "stationary_ctu_range": [
+        25.0,
+        118.88999938964844
+      ],
+      "flow_regime": "Supercritical transition regime",
+      "aero_samples": 1950
+    },
+    {
+      "h5_name": "re700k_wm_full_trajectory.h5",
+      "re": 700000.0,
+      "u0": 2.7741,
+      "steps": 1501,
+      "file_size_gb": 27.082836487330496,
+      "strouhal_number": 1.2120899321072265,
+      "cd_mean": 12.763576248143233,
+      "cl_rms": 1.1761794543639688,
+      "time_physical_range_s": [
+        0.0,
+        15.0
+      ],
+      "time_ctu_range": [
+        0.0,
+        138.7050018310547
+      ],
+      "stationary_ctu_range": [
+        25.0,
+        138.7050018310547
+      ],
+      "flow_regime": "Supercritical turbulent boundary layer regime",
+      "aero_samples": 2263
+    },
+    {
+      "h5_name": "re1m_wm_full_trajectory.h5",
+      "re": 1000000.0,
+      "u0": 3.963,
+      "steps": 1501,
+      "file_size_gb": 27.071640289388597,
+      "strouhal_number": 1.4309338551588158,
+      "cd_mean": 26.753539890394833,
+      "cl_rms": 2.672454730678199,
+      "time_physical_range_s": [
+        0.0,
+        15.0
+      ],
+      "time_ctu_range": [
+        0.0,
+        198.14999389648438
+      ],
+      "stationary_ctu_range": [
+        25.0,
+        198.14999389648438
+      ],
+      "flow_regime": "Post-critical turbulent boundary layer regime",
+      "aero_samples": 3289
+    },
+    {
+      "h5_name": "re3m_wm_full_trajectory.h5",
+      "re": 3000000.0,
+      "u0": 11.889,
+      "steps": 2001,
+      "file_size_gb": 36.11773565784097,
+      "strouhal_number": 5.505655414825909,
+      "cd_mean": 240.64832247224723,
+      "cl_rms": 15.303956045833718,
+      "time_physical_range_s": [
+        0.0,
+        10.0
+      ],
+      "time_ctu_range": [
+        0.0,
+        396.29998779296875
+      ],
+      "stationary_ctu_range": [
+        25.0,
+        396.29998779296875
+      ],
+      "flow_regime": "Post-critical turbulent boundary layer regime",
+      "aero_samples": 7419
+    }
+  ]
+}

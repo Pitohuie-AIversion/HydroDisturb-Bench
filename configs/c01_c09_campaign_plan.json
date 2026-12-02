@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "note": "Verified 3x3 U0 x alpha parametric matrix from E:\\cylinder_3d\\三维圆柱绕流数据集方案.png & README.md centered on calibrated C04 (U0=0.50 m/s, alpha=90 deg); customize via --matrix JSON.",
+  "calibrated_solver": {
+    "rtol": "0.0001",
+    "maxstepconstraintbdf": "const",
+    "maxstepbdf": "0.05",
+    "t_end_s": 60.0,
+    "dt_out_s": 0.06
+  },
+  "dual_xeon_execution": {
+    "recommended_mode": "2 concurrent socket-pinned workers for multi-case parametric sweeps",
+    "worker_0": {
+      "np": 16,
+      "numasets": 1,
+      "numafirst": 0
+    },
+    "worker_1": {
+      "np": 16,
+      "numasets": 1,
+      "numafirst": 1
+    },
+    "single_job_mode": {
+      "np": 32,
+      "numasets": 2,
+      "numafirst": 0
+    }
+  },
+  "conditions": [
+    {
+      "case_id": "C01",
+      "U0": 0.2,
+      "alpha_deg": 90,
+      "ReD_approx": 50467,
+      "needs_std1": true
+    },
+    {
+      "case_id": "C02",
+      "U0": 0.2,
+      "alpha_deg": 75,
+      "ReD_approx": 50467,
+      "needs_std1": true
+    },
+    {
+      "case_id": "C03",
+      "U0": 0.2,
+      "alpha_deg": 60,
+      "ReD_approx": 50467,
+      "needs_std1": true
+    },
+    {
+      "case_id": "C04",
+      "U0": 0.5,
+      "alpha_deg": 90,
+      "ReD_approx": 126167,
+      "needs_std1": false
+    },
+    {
+      "case_id": "C05",
+      "U0": 0.5,
+      "alpha_deg": 75,
+      "ReD_approx": 126167,
+      "needs_std1": true
+    },
+    {
+      "case_id": "C06",
+      "U0": 0.5,
+      "alpha_deg": 60,
+      "ReD_approx": 126167,
+      "needs_std1": true
+    },
+    {
+      "case_id": "C07",
+      "U0": 0.8,
+      "alpha_deg": 90,
+      "ReD_approx": 201867,
+      "needs_std1": true
+    },
+    {
+      "case_id": "C08",
+      "U0": 0.8,
+      "alpha_deg": 75,
+      "ReD_approx": 201867,
+      "needs_std1": true
+    },
+    {
+      "case_id": "C09",
+      "U0": 0.8,
+      "alpha_deg": 60,
+      "ReD_approx": 201867,
+      "needs_std1": true
+    }
+  ]
+}

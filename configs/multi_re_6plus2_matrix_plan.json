@@ -1,0 +1,308 @@
+[
+  {
+    "tag": "Re5k",
+    "Re": 5000,
+    "type": "fixed_pilot",
+    "description": "Subcritical laminar vortex shedding",
+    "physics": {
+      "U0_m_s": 0.01982,
+      "D_m": 0.3,
+      "nu_m2_s": 1.1889e-06,
+      "rho_kg_m3": 1025.8944,
+      "Cf_estimate": 0.010778,
+      "tau_w_Pa": 0.0022,
+      "u_tau_m_s": 0.00145,
+      "t_conv_s": 15.14,
+      "T_shedding_s": 73.854
+    },
+    "boundary_layer_mesh": {
+      "target_yplus": 1.0,
+      "delta_y1_mm": 0.81734,
+      "delta_y1_um": 817.34,
+      "num_layers": 8,
+      "growth_rate": 1.2,
+      "total_prism_height_mm": 13.485,
+      "strategy": "Low-Re Resolved (SST, y+<=1.0)",
+      "erroneous_yplus_if_using_c04_mesh": 0.05,
+      "buffer_layer_warning": false
+    },
+    "time_stepping": {
+      "dt_recommended_s": 1.64,
+      "dt_star_ctu": 0.1083,
+      "steps_per_cycle": 45.0,
+      "t_end_15_cycles_s": 1107.8
+    }
+  },
+  {
+    "tag": "Re40k",
+    "Re": 40000,
+    "type": "fixed_pilot",
+    "description": "Subcritical turbulent wake, laminar separation",
+    "physics": {
+      "U0_m_s": 0.15852,
+      "D_m": 0.3,
+      "nu_m2_s": 1.1889e-06,
+      "rho_kg_m3": 1025.8944,
+      "Cf_estimate": 0.007111,
+      "tau_w_Pa": 0.0917,
+      "u_tau_m_s": 0.00945,
+      "t_conv_s": 1.8925,
+      "T_shedding_s": 9.232
+    },
+    "boundary_layer_mesh": {
+      "target_yplus": 1.0,
+      "delta_y1_mm": 0.12578,
+      "delta_y1_um": 125.78,
+      "num_layers": 10,
+      "growth_rate": 1.2,
+      "total_prism_height_mm": 3.265,
+      "strategy": "Low-Re Resolved (SST, y+<=1.0)",
+      "erroneous_yplus_if_using_c04_mesh": 0.36,
+      "buffer_layer_warning": false
+    },
+    "time_stepping": {
+      "dt_recommended_s": 0.205,
+      "dt_star_ctu": 0.1083,
+      "steps_per_cycle": 45.0,
+      "t_end_15_cycles_s": 138.5
+    }
+  },
+  {
+    "tag": "Re126k",
+    "Re": 126167,
+    "type": "c04_anchor",
+    "description": "C04 baseline calibration anchor",
+    "physics": {
+      "U0_m_s": 0.5,
+      "D_m": 0.3,
+      "nu_m2_s": 1.1889e-06,
+      "rho_kg_m3": 1025.8944,
+      "Cf_estimate": 0.005651,
+      "tau_w_Pa": 0.7247,
+      "u_tau_m_s": 0.02658,
+      "t_conv_s": 0.6,
+      "T_shedding_s": 2.927
+    },
+    "boundary_layer_mesh": {
+      "target_yplus": 1.0,
+      "delta_y1_mm": 0.04473,
+      "delta_y1_um": 44.73,
+      "num_layers": 17,
+      "growth_rate": 1.2,
+      "total_prism_height_mm": 4.739,
+      "strategy": "Low-Re Resolved (SST, y+<=1.0)",
+      "erroneous_yplus_if_using_c04_mesh": 1.0,
+      "buffer_layer_warning": false
+    },
+    "time_stepping": {
+      "dt_recommended_s": 0.065,
+      "dt_star_ctu": 0.1083,
+      "steps_per_cycle": 45.0,
+      "t_end_15_cycles_s": 43.9
+    }
+  },
+  {
+    "tag": "Re180k",
+    "Re": 180000,
+    "type": "fixed_pilot",
+    "description": "Upper subcritical baseline",
+    "physics": {
+      "U0_m_s": 0.71334,
+      "D_m": 0.3,
+      "nu_m2_s": 1.1889e-06,
+      "rho_kg_m3": 1025.8944,
+      "Cf_estimate": 0.005263,
+      "tau_w_Pa": 1.3738,
+      "u_tau_m_s": 0.03659,
+      "t_conv_s": 0.4206,
+      "T_shedding_s": 2.051
+    },
+    "boundary_layer_mesh": {
+      "target_yplus": 1.0,
+      "delta_y1_mm": 0.03249,
+      "delta_y1_um": 32.49,
+      "num_layers": 18,
+      "growth_rate": 1.2,
+      "total_prism_height_mm": 4.162,
+      "strategy": "Low-Re Resolved (SST, y+<=1.0)",
+      "erroneous_yplus_if_using_c04_mesh": 1.38,
+      "buffer_layer_warning": false
+    },
+    "time_stepping": {
+      "dt_recommended_s": 0.0456,
+      "dt_star_ctu": 0.1084,
+      "steps_per_cycle": 45.0,
+      "t_end_15_cycles_s": 30.8
+    }
+  },
+  {
+    "tag": "Re200k",
+    "Re": 200000,
+    "type": "adaptive_cand",
+    "description": "Pre-critical transition candidate",
+    "physics": {
+      "U0_m_s": 0.7926,
+      "D_m": 0.3,
+      "nu_m2_s": 1.1889e-06,
+      "rho_kg_m3": 1025.8944,
+      "Cf_estimate": 0.005154,
+      "tau_w_Pa": 1.6607,
+      "u_tau_m_s": 0.04023,
+      "t_conv_s": 0.3785,
+      "T_shedding_s": 1.846
+    },
+    "boundary_layer_mesh": {
+      "target_yplus": 1.0,
+      "delta_y1_mm": 0.02955,
+      "delta_y1_um": 29.55,
+      "num_layers": 19,
+      "growth_rate": 1.2,
+      "total_prism_height_mm": 4.572,
+      "strategy": "Low-Re Resolved (SST, y+<=1.0)",
+      "erroneous_yplus_if_using_c04_mesh": 1.51,
+      "buffer_layer_warning": false
+    },
+    "time_stepping": {
+      "dt_recommended_s": 0.041,
+      "dt_star_ctu": 0.1083,
+      "steps_per_cycle": 45.0,
+      "t_end_15_cycles_s": 27.7
+    }
+  },
+  {
+    "tag": "Re300k",
+    "Re": 300000,
+    "type": "fixed_pilot",
+    "description": "Critical boundary layer transition regime",
+    "physics": {
+      "U0_m_s": 1.1889,
+      "D_m": 0.3,
+      "nu_m2_s": 1.1889e-06,
+      "rho_kg_m3": 1025.8944,
+      "Cf_estimate": 0.004752,
+      "tau_w_Pa": 3.4456,
+      "u_tau_m_s": 0.05795,
+      "t_conv_s": 0.2523,
+      "T_shedding_s": 1.231
+    },
+    "boundary_layer_mesh": {
+      "target_yplus": 1.0,
+      "delta_y1_mm": 0.02051,
+      "delta_y1_um": 20.51,
+      "num_layers": 20,
+      "growth_rate": 1.2,
+      "total_prism_height_mm": 3.83,
+      "strategy": "Low-Re Resolved (SST, y+<=1.0)",
+      "erroneous_yplus_if_using_c04_mesh": 2.18,
+      "buffer_layer_warning": false
+    },
+    "time_stepping": {
+      "dt_recommended_s": 0.0273,
+      "dt_star_ctu": 0.1082,
+      "steps_per_cycle": 45.1,
+      "t_end_15_cycles_s": 18.5
+    }
+  },
+  {
+    "tag": "Re350k",
+    "Re": 350000,
+    "type": "adaptive_cand",
+    "description": "Post-critical drag drop candidate",
+    "physics": {
+      "U0_m_s": 1.38705,
+      "D_m": 0.3,
+      "nu_m2_s": 1.1889e-06,
+      "rho_kg_m3": 1025.8944,
+      "Cf_estimate": 0.004608,
+      "tau_w_Pa": 4.5474,
+      "u_tau_m_s": 0.06658,
+      "t_conv_s": 0.2163,
+      "T_shedding_s": 1.055
+    },
+    "boundary_layer_mesh": {
+      "target_yplus": 1.0,
+      "delta_y1_mm": 0.01786,
+      "delta_y1_um": 17.86,
+      "num_layers": 21,
+      "growth_rate": 1.2,
+      "total_prism_height_mm": 4.018,
+      "strategy": "Low-Re Resolved (SST, y+<=1.0)",
+      "erroneous_yplus_if_using_c04_mesh": 2.5,
+      "buffer_layer_warning": false
+    },
+    "time_stepping": {
+      "dt_recommended_s": 0.0234,
+      "dt_star_ctu": 0.1082,
+      "steps_per_cycle": 45.1,
+      "t_end_15_cycles_s": 15.8
+    }
+  },
+  {
+    "tag": "Re1M",
+    "Re": 1000000,
+    "type": "fixed_pilot",
+    "description": "Supercritical turbulent separation",
+    "physics": {
+      "U0_m_s": 3.963,
+      "D_m": 0.3,
+      "nu_m2_s": 1.1889e-06,
+      "rho_kg_m3": 1025.8944,
+      "Cf_estimate": 0.003735,
+      "tau_w_Pa": 30.0914,
+      "u_tau_m_s": 0.17127,
+      "t_conv_s": 0.0757,
+      "T_shedding_s": 0.369
+    },
+    "boundary_layer_mesh": {
+      "target_yplus": 1.0,
+      "delta_y1_mm": 0.00694,
+      "delta_y1_um": 6.94,
+      "num_layers": 24,
+      "growth_rate": 1.2,
+      "total_prism_height_mm": 2.725,
+      "strategy": "Resolved Low-Re (SST, y+<=1.0) / Wall Function (y+>=30)",
+      "erroneous_yplus_if_using_c04_mesh": 6.44,
+      "buffer_layer_warning": true
+    },
+    "time_stepping": {
+      "dt_recommended_s": 0.0082,
+      "dt_star_ctu": 0.1083,
+      "steps_per_cycle": 45.0,
+      "t_end_15_cycles_s": 5.5
+    }
+  },
+  {
+    "tag": "Re3M",
+    "Re": 3000000,
+    "type": "fixed_pilot",
+    "description": "Transcritical high-Re regime",
+    "physics": {
+      "U0_m_s": 11.889,
+      "D_m": 0.3,
+      "nu_m2_s": 1.1889e-06,
+      "rho_kg_m3": 1025.8944,
+      "Cf_estimate": 0.002998,
+      "tau_w_Pa": 217.4006,
+      "u_tau_m_s": 0.46034,
+      "t_conv_s": 0.0252,
+      "T_shedding_s": 0.123
+    },
+    "boundary_layer_mesh": {
+      "target_yplus": 1.0,
+      "delta_y1_mm": 0.00258,
+      "delta_y1_um": 2.58,
+      "num_layers": 24,
+      "growth_rate": 1.2,
+      "total_prism_height_mm": 1.014,
+      "strategy": "Resolved Low-Re (SST, y+<=1.0) / Wall Function (y+>=30)",
+      "erroneous_yplus_if_using_c04_mesh": 17.31,
+      "buffer_layer_warning": true
+    },
+    "time_stepping": {
+      "dt_recommended_s": 0.00274,
+      "dt_star_ctu": 0.1086,
+      "steps_per_cycle": 44.9,
+      "t_end_15_cycles_s": 1.8
+    }
+  }
+]
