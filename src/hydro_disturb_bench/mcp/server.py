@@ -26,6 +26,7 @@ from .tools_catalog import (
     search_physics,
 )
 from .tools_workflow import (
+    apply_advanced_apis,
     apply_definitions,
     apply_geometry,
     apply_material,
@@ -59,7 +60,7 @@ SERVER_INSTRUCTIONS = (
     "inspect existing models with inspect_model / inspect_node; "
     "build and solve across all Model API lifecycle stages (apply_definitions, apply_geometry, "
     "set_parameters, apply_material, apply_physics, apply_mesh, create_and_run_study, "
-    "manage_study_solver, apply_postprocess, manage_nodes, run_workflow) with strict "
+    "manage_study_solver, apply_postprocess, apply_advanced_apis, manage_nodes, run_workflow) with strict "
     "Copy-on-Write (CoW), SHA-256 verification, atomic staging, and cross-process solver locking; "
     "and render offscreen PNGs via export_image or reverse-engineer/extend via export_to_java / execute_java."
 )
@@ -257,8 +258,9 @@ def create_server(*, log_level: str = "INFO") -> Any:
         apply_definitions,
         name="apply_definitions",
         description=(
-            "Apply model metadata, unit system, parameter groups, functions, variables, "
-            "couplings, coordinate systems, selections, pairs, common features, probes, and views via CoW."
+            "Apply model metadata, history/save_point/envmap/method_call/form, unit system, "
+            "parameter groups, functions, variables, couplings, coordinate systems, selections, "
+            "pairs, common features, probes, mass properties, extra dims, thermodynamics, and views via CoW."
         ),
     )
     server.add_tool(
@@ -274,7 +276,17 @@ def create_server(*, log_level: str = "INFO") -> Any:
         name="apply_postprocess",
         description=(
             "Create or run datasets, numerical evaluations, tables, evaluation groups, "
-            "plot groups, and data exports via CoW."
+            "plot groups, reports/presentations, color tables, result params, configurations, "
+            "and data exports via CoW."
+        ),
+    )
+    server.add_tool(
+        apply_advanced_apis,
+        name="apply_advanced_apis",
+        description=(
+            "Apply extended COMSOL 6.4 Model APIs: extra_dims, mass_properties, thermodynamics, "
+            "reduced_models (ROM), external_interfaces, and low_level_fem (frame/shape/field/weak/"
+            "constr/ode/init/coeff/intRule/elem/elementSet/bem/group/opt) via CoW."
         ),
     )
     server.add_tool(

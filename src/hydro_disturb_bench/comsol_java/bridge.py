@@ -3102,6 +3102,20 @@ def _workflow_needs_solver_lock(workflow_plan: dict[str, Any]) -> bool:
                     "create_auto_sequence",
                 ):
                     return True
+    ext_ops = workflow_plan.get("external_interfaces")
+    if isinstance(ext_ops, list):
+        for op in ext_ops:
+            if isinstance(op, dict) and op.get("action") == "run":
+                return True
+    model_ops = workflow_plan.get("model")
+    if isinstance(model_ops, list):
+        for op in model_ops:
+            if (
+                isinstance(op, dict)
+                and op.get("action") == "method_call"
+                and op.get("sub_action") == "run"
+            ):
+                return True
     return False
 
 

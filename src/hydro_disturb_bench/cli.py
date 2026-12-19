@@ -352,6 +352,19 @@ def main(argv: list[str] | None = None) -> int:
     j_exec.add_argument("--allow-overwrite", action="store_true", default=False)
     j_exec.add_argument("--timeout", type=float, default=300.0)
 
+    j_adv = sub.add_parser(
+        "java-advanced-apis",
+        help="Execute extended COMSOL Model APIs (extra_dims, mass_properties, thermodynamics, reduced_models, external_interfaces, low_level_fem)",
+    )
+    j_adv.add_argument("--model", default=None, help="Optional source .mph model path")
+    j_adv.add_argument("--output", default=None, help="Optional output .mph model path")
+    j_adv.add_argument(
+        "--spec", required=True, help="Path to JSON file or inline JSON advanced API spec"
+    )
+    j_adv.add_argument("--comp-tag", default="comp1")
+    j_adv.add_argument("--geom-tag", default="geom1")
+    j_adv.add_argument("--allow-overwrite", action="store_true", default=False)
+
     j_wf = sub.add_parser(
         "java-workflow",
         help="Execute a declarative multi-stage COMSOL modeling workflow JSON plan",
@@ -930,6 +943,34 @@ def main(argv: list[str] | None = None) -> int:
             timeout_sec=args.timeout,
         )
         print(json.dumps(res, indent=2, ensure_ascii=False))
+    elif args.cmd == "java-advanced-apis":
+        from .comsol_toolbox import apply_advanced_apis
+
+        raw_spec = args.spec.strip()
+        spec_path = Path(raw_spec)
+        try:
+            spec_text = spec_path.read_text(encoding="utf-8") if spec_path.is_file() else raw_spec
+            spec_data = json.loads(spec_text)
+        except Exception as exc:
+            sys.stderr.write(f"Malformed advanced API spec JSON: {exc}\n")
+            raise SystemExit(1) from exc
+        if not isinstance(spec_data, dict):
+            sys.stderr.write("java-advanced-apis --spec must be a JSON object\n")
+            raise SystemExit(1)
+        wf_res = apply_advanced_apis(
+            Path(args.model) if args.model else None,
+            Path(args.output) if args.output else None,
+            extra_dims=spec_data.get("extra_dims"),
+            mass_properties=spec_data.get("mass_properties"),
+            thermodynamics=spec_data.get("thermodynamics"),
+            reduced_models=spec_data.get("reduced_models"),
+            external_interfaces=spec_data.get("external_interfaces"),
+            low_level_fem=spec_data.get("low_level_fem"),
+            comp_tag=args.comp_tag,
+            geom_tag=args.geom_tag,
+            allow_overwrite=args.allow_overwrite,
+        )
+        print(json.dumps(wf_res.model_dump(mode="json"), indent=2, ensure_ascii=False))
     elif args.cmd == "java-workflow":
         plan_path = Path(args.plan)
         if not plan_path.is_file():

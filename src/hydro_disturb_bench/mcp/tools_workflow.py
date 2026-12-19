@@ -7,6 +7,9 @@ from typing import Any
 
 from ..comsol_java import bridge as _bridge
 from ..comsol_toolbox import (
+    apply_advanced_apis as _tb_apply_advanced_apis,
+)
+from ..comsol_toolbox import (
     apply_definitions as _tb_apply_definitions,
 )
 from ..comsol_toolbox import (
@@ -400,6 +403,9 @@ def apply_definitions(
     geom_tag: str | None = "geom1",
     allow_overwrite: bool = False,
     timeout_sec: float = 300.0,
+    extra_dims: list[dict[str, Any]] | None = None,
+    mass_properties: list[dict[str, Any]] | None = None,
+    thermodynamics: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Apply model metadata, parameter groups, functions, variables, couplings, and definitions via CoW."""
     err = validate_cow_paths(source_model, output_model, allow_overwrite=allow_overwrite)
@@ -422,6 +428,46 @@ def apply_definitions(
         common=common,
         probes=probes,
         views=views,
+        comp_tag=comp_tag,
+        geom_tag=resolved_geom_tag,
+        allow_overwrite=allow_overwrite,
+        timeout_sec=timeout_sec,
+        extra_dims=extra_dims,
+        mass_properties=mass_properties,
+        thermodynamics=thermodynamics,
+    )
+
+
+def apply_advanced_apis(
+    source_model: str | None,
+    output_model: str | None,
+    extra_dims: list[dict[str, Any]] | None = None,
+    mass_properties: list[dict[str, Any]] | None = None,
+    thermodynamics: list[dict[str, Any]] | None = None,
+    reduced_models: list[dict[str, Any]] | None = None,
+    external_interfaces: list[dict[str, Any]] | None = None,
+    low_level_fem: list[dict[str, Any]] | None = None,
+    comp_tag: str | None = "comp1",
+    geom_tag: str | None = "geom1",
+    allow_overwrite: bool = False,
+    timeout_sec: float = 300.0,
+) -> dict[str, Any]:
+    """Apply extended COMSOL Model APIs (extra_dims, mass_properties, thermodynamics, reduced_models, external_interfaces, low_level_fem) via CoW."""
+    err = validate_cow_paths(source_model, output_model, allow_overwrite=allow_overwrite)
+    if err is not None:
+        return err
+    resolved_geom_tag = geom_tag if (isinstance(geom_tag, str) and geom_tag.strip()) else "geom1"
+    return run_guarded(
+        "apply_advanced_apis",
+        _tb_apply_advanced_apis,
+        Path(source_model) if source_model is not None else None,
+        Path(output_model) if output_model is not None else None,
+        extra_dims=extra_dims,
+        mass_properties=mass_properties,
+        thermodynamics=thermodynamics,
+        reduced_models=reduced_models,
+        external_interfaces=external_interfaces,
+        low_level_fem=low_level_fem,
         comp_tag=comp_tag,
         geom_tag=resolved_geom_tag,
         allow_overwrite=allow_overwrite,
@@ -506,6 +552,7 @@ def manage_nodes(
 
 
 __all__ = [
+    "apply_advanced_apis",
     "apply_definitions",
     "apply_geometry",
     "apply_material",

@@ -783,10 +783,10 @@ def test_programmatic_4layer_100pct_manifest_parity(tmp_path: Path, capsys):
     assert len(java_plugins) == 30
     assert len(mp_plugins) == 6
 
-    # Layer parity static/structural check across all 22 subsystem wire keys
+    # Layer parity static/structural check across all 28 subsystem wire keys
     parity = verify_layer_manifest_parity()
     assert parity["all_layers_ok"] is True, parity["missing"]
-    assert parity["subsystem_count"] == len(MODEL_API_SUBSYSTEMS) == 22
+    assert parity["subsystem_count"] == len(MODEL_API_SUBSYSTEMS) == 28
 
     # Layer 1 (Java inspect-interface spot-check)
     java_cms = bridge.inspect_interface_command("ConductiveMediaShell", sdim=2)
@@ -799,7 +799,7 @@ def test_programmatic_4layer_100pct_manifest_parity(tmp_path: Path, capsys):
     tb_manifest = get_api_manifest(include_catalog_ids=True, catalog=tb_cat)
     assert set(tb_manifest.physics_ids) == java_phys_ids
     assert set(tb_manifest.coupling_ids) == java_mp_ids
-    assert tb_manifest.subsystem_count == 22
+    assert tb_manifest.subsystem_count == 28
     assert len(tb_cat.multiphysics_templates) >= 400
 
     # Layer 3 (CLI)
@@ -880,7 +880,7 @@ def test_programmatic_4layer_100pct_manifest_parity(tmp_path: Path, capsys):
             include_catalog_ids=True, use_runtime=True, offset=m_off, limit=200
         )
         assert mpage["status"] == "SUCCESS"
-        assert mpage["subsystem_count"] == 22
+        assert mpage["subsystem_count"] == 28
         assert mcp_safety.measure_json_bytes(mpage) <= mcp_safety.MAX_MCP_PAYLOAD_BYTES
         mcp_man_phys.update(mpage["physics_ids"])
         mcp_man_mp.update(mpage["coupling_ids"])
@@ -2273,4 +2273,225 @@ def test_regression_create_component_mesh_collision_and_scope_isolation(tmp_path
         features=[PhysicsFeatureSpec(tag="sub1", action="remove_feature")],
     )
     assert mp_rm.action == "remove_feature"
+
+
+def test_full_extended_model_api_all_28_subsystems_live(tmp_path: Path):
+    """Exercise all newly added COMSOL 6.4 Model, AbstractModel, and Results APIs live."""
+    import uuid
+
+    from hydro_disturb_bench.comsol_toolbox import (
+        ColorTableSpec,
+        ConfigurationSpec,
+        ExternalInterfaceSpec,
+        ExtraDimSpec,
+        LowLevelFemSpec,
+        MassPropertySpec,
+        NodeOpSpec,
+        PostprocessSpec,
+        ReducedModelSpec,
+        ReportSpec,
+        ResultParamSpec,
+        ThermodynamicsSpec,
+        apply_advanced_apis,
+        apply_postprocess,
+        manage_nodes,
+    )
+
+    base_mph = tmp_path / "ext_base.mph"
+    geom_mph = tmp_path / "ext_geom.mph"
+    adv_mph = tmp_path / "ext_adv.mph"
+    post_mph = tmp_path / "ext_post.mph"
+    nodeops_mph = tmp_path / "ext_nodeops.mph"
+    report_html = tmp_path / "model_report.html"
+    env_tag = f"env_e2e_{uuid.uuid4().hex[:8]}"
+    created_env_id = ""
+
+    create_model(base_mph, dim=3, name="ExtendedAll28")
+
+    try:
+        # 1. Build 3D block + ExtraDim 1D component + MeshComponent + model history/save_point/envmap
+        wf_setup = run_workflow(
+            WorkflowPlan(
+                model=[
+                    ModelMetaSpec(
+                        action="create_component",
+                        comp_tag="xdim1",
+                        component_type="ExtraDim",
+                        dim=1,
+                        geom_tag="xgeom1",
+                        mesh_tag="xmesh1",
+                    ),
+                    ModelMetaSpec(
+                        action="create_component",
+                        comp_tag="mcomp1",
+                        component_type="MeshComponent",
+                    ),
+                    ModelMetaSpec(action="history", hist_action="disable"),
+                    ModelMetaSpec(action="history", hist_action="enable"),
+                    ModelMetaSpec(action="history", hist_action="status"),
+                    ModelMetaSpec(action="save_point", sub_action="create", tag="sp1"),
+                    ModelMetaSpec(action="save_point", sub_action="list"),
+                    ModelMetaSpec(action="envmap", sub_action="create_analytic", tag=env_tag, local=False),
+                    ModelMetaSpec(action="method_call", sub_action="list_methods"),
+                    ModelMetaSpec(action="form", sub_action="list"),
+                ],
+                geometry=[
+                    GeometryOpSpec(action="primitive", comp_tag="comp1", geom_tag="geom1", tag="blk1", type="Block"),
+                    GeometryOpSpec(action="run", comp_tag="comp1", geom_tag="geom1"),
+                    GeometryOpSpec(action="primitive", comp_tag="xdim1", geom_tag="xgeom1", tag="i1", type="Interval"),
+                    GeometryOpSpec(action="run", comp_tag="xdim1", geom_tag="xgeom1"),
+                ],
+            ),
+            source_model=base_mph,
+            output_model=geom_mph,
+        )
+        assert wf_setup.status == "SUCCESS"
+        model_results = wf_setup.stage_results["model"]
+        assert any(r.get("comp_tag") == "xdim1" and r.get("component_type") == "ExtraDim" for r in model_results)
+        assert any(r.get("comp_tag") == "mcomp1" and r.get("component_type") == "MeshComponent" for r in model_results)
+        assert any(r.get("action") == "save_point" and r.get("tag") == "sp1" for r in model_results)
+        assert any(
+            r.get("action") == "save_point" and r.get("sub_action") == "list" and "sp1" in r.get("tags", [])
+            for r in model_results
+        )
+        env_res = next(r for r in model_results if r.get("action") == "envmap")
+        created_env_id = str(env_res.get("created") or "")
+        assert created_env_id
+
+        # 2. All 6 new top-level subsystems via apply_advanced_apis
+        wf_adv = apply_advanced_apis(
+            geom_mph,
+            adv_mph,
+            extra_dims=[ExtraDimSpec(tag="xd1", type="AttachDimensions", extradim_tag="xdim1")],
+            mass_properties=[MassPropertySpec(tag="mp1", type="MassProperties")],
+            thermodynamics=[ThermodynamicsSpec(tag="pp1", type="PropertyPackage")],
+            reduced_models=[
+                ReducedModelSpec(tag="rm_awe", type="AWE"),
+                ReducedModelSpec(tag="rm_mod", type="ModalFrequency"),
+            ],
+            external_interfaces=[ExternalInterfaceSpec(tag="ei1", type="SimulinkCosimulation")],
+            low_level_fem=[
+                LowLevelFemSpec(kind="frame", tag="fr1", ref_tag="geom1"),
+                LowLevelFemSpec(kind="shape", tag="sh1", ref_tag="fr1"),
+                LowLevelFemSpec(kind="intRule", tag="ir1", ref_tag="fr1"),
+                LowLevelFemSpec(kind="field", tag="fd1", ref_tag="geom1"),
+                LowLevelFemSpec(kind="coeff", tag="cf1", ref_tag="fd1"),
+                LowLevelFemSpec(kind="weak", tag="wk1", properties={"weak": "test(u)*u"}),
+                LowLevelFemSpec(kind="constr", tag="cn1", properties={"global": 1}),
+                LowLevelFemSpec(kind="ode", tag="od1", ref_tag="geom1"),
+                LowLevelFemSpec(kind="init", tag="in1"),
+                LowLevelFemSpec(kind="elem", tag="el1", ref_tag="geom1"),
+                LowLevelFemSpec(kind="elementSet", tag="es1"),
+            ],
+        )
+        assert wf_adv.status == "SUCCESS"
+        for skey in (
+            "extra_dims",
+            "mass_properties",
+            "thermodynamics",
+            "reduced_models",
+            "external_interfaces",
+            "low_level_fem",
+        ):
+            assert skey in wf_adv.stage_results and wf_adv.stage_results[skey]
+
+        # 3. All 4 new Results subsystems (report, colorTable, resultParam, configuration)
+        wf_post = apply_postprocess(
+            adv_mph,
+            post_mph,
+            PostprocessSpec(
+                reports=[
+                    ReportSpec(action="create", tag="rpt1", type="Report"),
+                    ReportSpec(action="add_feature", tag="rpt1", feature_tag="tp1", feature_type="TitlePage"),
+                    ReportSpec(action="add_feature", tag="rpt1", feature_tag="toc1", feature_type="TableOfContents"),
+                    ReportSpec(action="add_feature", tag="rpt1", feature_tag="sec1", feature_type="Section"),
+                    ReportSpec(
+                        action="run",
+                        tag="rpt1",
+                        output_path=str(report_html),
+                        properties={"imagegeneration": "off"},
+                    ),
+                ],
+                color_tables=[
+                    ColorTableSpec(action="list"),
+                    ColorTableSpec(action="sample", color_table_name="Acanthaster", n_samples=8),
+                    ColorTableSpec(action="create", tag="ct1", type="ColorTable"),
+                ],
+                result_params=[
+                    ResultParamSpec(action="set", name="rp1", expr="42[m]", descr="Result param"),
+                    ResultParamSpec(action="evaluate", name="rp1"),
+                ],
+                configurations=[
+                    ConfigurationSpec(action="create", tag="cfg1", type="GraphStyle"),
+                    ConfigurationSpec(action="create", tag="cfg2", type="PreferredUnits"),
+                ],
+            ),
+        )
+        assert wf_post.status == "SUCCESS"
+        assert report_html.is_file() and report_html.stat().st_size > 0
+        post_items = wf_post.stage_results["postprocess"]
+        ct_list = next(x for x in post_items if x["action"] == "color_table" and x["sub_action"] == "list")
+        assert ct_list["count"] >= 90
+        ct_sample = next(x for x in post_items if x["action"] == "color_table" and x["sub_action"] == "sample")
+        assert ct_sample["has_color_table"] is True and len(ct_sample["rgb"]) == 8
+        rp_eval = next(x for x in post_items if x["action"] == "result_param" and x["sub_action"] == "evaluate")
+        assert abs(float(rp_eval["value"]) - 42.0) < 1e-9
+
+        # 4. inspect_node across newly added model/component/result/FEM categories
+        model_info = inspect_node(post_mph, "model")
+        assert "extraDim" in model_info["collections"]
+        assert "massProp" in model_info["collections"]
+        assert "pp1" in model_info["collections"]["thermodynamics"]
+        assert "rm_awe" in model_info["collections"]["reduced"]
+        assert "ei1" in model_info["collections"]["externalInterface"]
+        assert "rpt1" in model_info["collections"]["report"]
+        assert "ct1" in model_info["collections"]["colorTable"]
+        assert "cfg1" in model_info["collections"]["configuration"]
+        # COMSOL 6.4 savePoint entries are session-transient (verified in same-session list above)
+        assert "savePoint" in model_info["collections"]
+        assert "fr1" in model_info["collections"]["frame"]
+        assert "wk1" in model_info["collections"]["weak"]
+
+        assert inspect_node(post_mph, "comp1/massProp/mp1")["type"] == "MassProperties"
+        assert inspect_node(post_mph, "comp1/extraDim/xd1")["type"] == "AttachDimensions"
+        assert inspect_node(post_mph, "reduced/rm_awe")["type"] == "AWE"
+        assert inspect_node(post_mph, "resultParam/base")["variables"]["rp1"]["expr"] == "42[m]"
+        assert inspect_node(post_mph, "weak/wk1")["weak"] == ["test(u)*u"]
+        assert inspect_node(post_mph, "hist/base")["type"] == "History"
+
+        # 5. manage_nodes on newly added categories (set_label + remove)
+        wf_nodes = manage_nodes(
+            post_mph,
+            nodeops_mph,
+            [
+                NodeOpSpec(
+                    action="set_label",
+                    category="massProp",
+                    tag="mp1",
+                    comp_tag="comp1",
+                    label="PrimaryMassProps",
+                ),
+                NodeOpSpec(
+                    action="remove",
+                    category="configuration",
+                    tag="cfg2",
+                    comp_tag=None,
+                ),
+            ],
+        )
+        assert wf_nodes.status == "SUCCESS"
+        assert inspect_node(nodeops_mph, "comp1/massProp/mp1")["label"] == "PrimaryMassProps"
+        model_after = inspect_node(nodeops_mph, "model")
+        assert "cfg2" not in model_after["collections"]["configuration"]
+        assert "cfg1" in model_after["collections"]["configuration"]
+    finally:
+        candidates = [c for c in (created_env_id, env_tag, f"{env_tag} (Local)") if c]
+        cleanup_lines = "\n".join(
+            f'try {{ model.envmap().delete("{_java_escape_str(c)}"); }} catch (Throwable ignored) {{}}'
+            for c in candidates
+        )
+        try:
+            execute_java(cleanup_lines, timeout_sec=60.0)
+        except Exception:
+            pass
 

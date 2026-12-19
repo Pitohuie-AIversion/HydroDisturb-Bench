@@ -45,9 +45,13 @@ from .schemas import (
     ComsolCatalog,
     CoordSystemSpec,
     CouplingOperatorSpec,
+    ExternalInterfaceSpec,
+    ExtraDimSpec,
     FunctionSpec,
     GeometryOpSpec,
     InterfacePreconditionReport,
+    LowLevelFemSpec,
+    MassPropertySpec,
     MaterialSpec,
     MeshSpec,
     ModelMetaSpec,
@@ -59,10 +63,12 @@ from .schemas import (
     PhysicsInterfaceSpec,
     PostprocessSpec,
     ProbeSpec,
+    ReducedModelSpec,
     SelectionOpSpec,
     SolverEventSpec,
     SolverSequenceSpec,
     StudySpec,
+    ThermodynamicsSpec,
     VariableSpec,
     ViewSpec,
     WorkflowPlan,
@@ -76,6 +82,7 @@ _RAW_WIRE_LIST_KEYS: tuple[str, ...] = (
     "model",
     "functions",
     "geometry",
+    "extra_dims",
     "selections",
     "coord_systems",
     "variables",
@@ -83,7 +90,9 @@ _RAW_WIRE_LIST_KEYS: tuple[str, ...] = (
     "pairs",
     "common",
     "probes",
+    "mass_properties",
     "views",
+    "thermodynamics",
     "materials",
     "physics",
     "multiphysics",
@@ -92,6 +101,9 @@ _RAW_WIRE_LIST_KEYS: tuple[str, ...] = (
     "solver_sequences",
     "batch",
     "solver_events",
+    "reduced_models",
+    "external_interfaces",
+    "low_level_fem",
     "node_ops",
 )
 
@@ -273,6 +285,9 @@ def _compile_workflow_payload(plan: WorkflowPlan | dict[str, Any]) -> dict[str, 
     if wf.geometry:
         payload["geometry"] = [op.model_dump(exclude_none=True) for op in wf.geometry]
 
+    if wf.extra_dims:
+        payload["extra_dims"] = [_dump_comp_scoped(x) for x in wf.extra_dims]
+
     if wf.selections:
         payload["selections"] = [_dump_comp_scoped(s) for s in wf.selections]
 
@@ -294,8 +309,14 @@ def _compile_workflow_payload(plan: WorkflowPlan | dict[str, Any]) -> dict[str, 
     if wf.probes:
         payload["probes"] = [_dump_comp_scoped(p) for p in wf.probes]
 
+    if wf.mass_properties:
+        payload["mass_properties"] = [_dump_comp_scoped(mp) for mp in wf.mass_properties]
+
     if wf.views:
         payload["views"] = [_dump_comp_scoped(v) for v in wf.views]
+
+    if wf.thermodynamics:
+        payload["thermodynamics"] = [t.model_dump(exclude_none=True) for t in wf.thermodynamics]
 
     if wf.materials:
         mat_actions: list[dict[str, Any]] = []
@@ -658,6 +679,17 @@ def _compile_workflow_payload(plan: WorkflowPlan | dict[str, Any]) -> dict[str, 
     if wf.solver_events:
         payload["solver_events"] = [e.model_dump(exclude_none=True) for e in wf.solver_events]
 
+    if wf.reduced_models:
+        payload["reduced_models"] = [r.model_dump(exclude_none=True) for r in wf.reduced_models]
+
+    if wf.external_interfaces:
+        payload["external_interfaces"] = [
+            e.model_dump(exclude_none=True) for e in wf.external_interfaces
+        ]
+
+    if wf.low_level_fem:
+        payload["low_level_fem"] = [f.model_dump(exclude_none=True) for f in wf.low_level_fem]
+
     if wf.postprocess is not None:
         pp_actions: list[dict[str, Any]] = []
         for ds in wf.postprocess.datasets:
@@ -691,6 +723,22 @@ def _compile_workflow_payload(plan: WorkflowPlan | dict[str, Any]) -> dict[str, 
             pp_actions.append(pg_act)
         for exp in wf.postprocess.export_data:
             pp_actions.append({"action": "export_data", **exp})
+        for rpt in wf.postprocess.reports:
+            rd = rpt.model_dump(exclude_none=True) if hasattr(rpt, "model_dump") else dict(rpt)
+            sub_act = rd.pop("action", rd.get("sub_action", "create"))
+            pp_actions.append({"action": "report", "sub_action": sub_act, **rd})
+        for ct in wf.postprocess.color_tables:
+            cd = ct.model_dump(exclude_none=True) if hasattr(ct, "model_dump") else dict(ct)
+            sub_act = cd.pop("action", cd.get("sub_action", "create"))
+            pp_actions.append({"action": "color_table", "sub_action": sub_act, **cd})
+        for rp in wf.postprocess.result_params:
+            rpd = rp.model_dump(exclude_none=True) if hasattr(rp, "model_dump") else dict(rp)
+            sub_act = rpd.pop("action", rpd.get("sub_action", "set"))
+            pp_actions.append({"action": "result_param", "sub_action": sub_act, **rpd})
+        for cfg in wf.postprocess.configurations:
+            cfd = cfg.model_dump(exclude_none=True) if hasattr(cfg, "model_dump") else dict(cfg)
+            sub_act = cfd.pop("action", cfd.get("sub_action", "create"))
+            pp_actions.append({"action": "configuration", "sub_action": sub_act, **cfd})
         payload["postprocess"] = pp_actions
 
     if wf.node_ops:
@@ -700,7 +748,7 @@ def _compile_workflow_payload(plan: WorkflowPlan | dict[str, Any]) -> dict[str, 
 
 
 def _extract_export_targets(payload: dict[str, Any]) -> list[dict[str, Any]]:
-    """Find all export_data (and table save) entries in a compiled workflow payload."""
+    """Find all export_data, table save, report run/generate, and reduced_models export entries."""
     targets: list[dict[str, Any]] = []
     pp = payload.get("postprocess")
     if isinstance(pp, list):
@@ -715,9 +763,24 @@ def _extract_export_targets(payload: dict[str, Any]) -> list[dict[str, Any]]:
                 and item.get("output_path")
             ):
                 targets.append(item)
+            elif (
+                item.get("action") == "report"
+                and item.get("sub_action") in ("run", "generate")
+                and item.get("output_path")
+            ):
+                targets.append(item)
     elif isinstance(pp, dict):
         for item in pp.get("export_data", []):
             if isinstance(item, dict):
+                targets.append(item)
+    rms = payload.get("reduced_models")
+    if isinstance(rms, list):
+        for item in rms:
+            if (
+                isinstance(item, dict)
+                and item.get("action") == "export"
+                and item.get("output_path")
+            ):
                 targets.append(item)
     return targets
 
@@ -1398,6 +1461,9 @@ def apply_definitions(
     lock_dir: Path | str | None = None,
     root: Path | None = None,
     process_runner: Callable[..., Any] | None = None,
+    extra_dims: list[ExtraDimSpec | dict[str, Any]] | None = None,
+    mass_properties: list[MassPropertySpec | dict[str, Any]] | None = None,
+    thermodynamics: list[ThermodynamicsSpec | dict[str, Any]] | None = None,
 ) -> WorkflowResult:
     """Apply model metadata, parameter groups, functions, variables, couplings, and definitions via CoW."""
     if not any(
@@ -1413,6 +1479,9 @@ def apply_definitions(
             common,
             probes,
             views,
+            extra_dims,
+            mass_properties,
+            thermodynamics,
         ]
     ):
         raise InvalidParameterError("At least one definitions section must be non-empty")
@@ -1432,6 +1501,7 @@ def apply_definitions(
         if param_groups
         else {},
         functions=_coerce_comp_scoped(functions, FunctionSpec, comp_tag),
+        extra_dims=_coerce_comp_scoped(extra_dims, ExtraDimSpec, comp_tag),
         selections=_coerce_comp_scoped(selections, SelectionOpSpec, comp_tag),
         coord_systems=_coerce_comp_scoped(coord_systems, CoordSystemSpec, comp_tag),
         variables=_coerce_comp_scoped(variables, VariableSpec, comp_tag),
@@ -1442,7 +1512,78 @@ def apply_definitions(
         ],
         common=_coerce_comp_scoped(common, CommonFeatureSpec, comp_tag),
         probes=_coerce_comp_scoped(probes, ProbeSpec, comp_tag),
+        mass_properties=_coerce_comp_scoped(mass_properties, MassPropertySpec, comp_tag),
         views=_coerce_comp_scoped(views, ViewSpec, comp_tag),
+        thermodynamics=[
+            t if isinstance(t, ThermodynamicsSpec) else ThermodynamicsSpec.model_validate(t)
+            for t in (thermodynamics or [])
+        ],
+    )
+    return run_workflow(
+        plan,
+        source_model=source_model,
+        output_model=output_model,
+        allow_overwrite=allow_overwrite,
+        timeout_sec=timeout_sec,
+        lock_dir=lock_dir,
+        root=root,
+        process_runner=process_runner,
+    )
+
+
+def apply_advanced_apis(
+    source_model: Path | str | None,
+    output_model: Path | str | None,
+    *,
+    extra_dims: list[ExtraDimSpec | dict[str, Any]] | None = None,
+    mass_properties: list[MassPropertySpec | dict[str, Any]] | None = None,
+    thermodynamics: list[ThermodynamicsSpec | dict[str, Any]] | None = None,
+    reduced_models: list[ReducedModelSpec | dict[str, Any]] | None = None,
+    external_interfaces: list[ExternalInterfaceSpec | dict[str, Any]] | None = None,
+    low_level_fem: list[LowLevelFemSpec | dict[str, Any]] | None = None,
+    comp_tag: str | None = "comp1",
+    geom_tag: str = "geom1",
+    allow_overwrite: bool = False,
+    timeout_sec: float | None = 300.0,
+    lock_dir: Path | str | None = None,
+    root: Path | None = None,
+    process_runner: Callable[..., Any] | None = None,
+) -> WorkflowResult:
+    """Apply extended COMSOL 6.4 Model APIs (extra dims, mass properties, thermodynamics, ROMs, external interfaces, low-level FEM) via CoW."""
+    if not any(
+        [
+            extra_dims,
+            mass_properties,
+            thermodynamics,
+            reduced_models,
+            external_interfaces,
+            low_level_fem,
+        ]
+    ):
+        raise InvalidParameterError("At least one advanced API section must be non-empty")
+
+    wf_comp_tag = comp_tag if (isinstance(comp_tag, str) and comp_tag.strip()) else "comp1"
+    plan = WorkflowPlan(
+        comp_tag=wf_comp_tag,
+        geom_tag=geom_tag,
+        extra_dims=_coerce_comp_scoped(extra_dims, ExtraDimSpec, comp_tag),
+        mass_properties=_coerce_comp_scoped(mass_properties, MassPropertySpec, comp_tag),
+        thermodynamics=[
+            t if isinstance(t, ThermodynamicsSpec) else ThermodynamicsSpec.model_validate(t)
+            for t in (thermodynamics or [])
+        ],
+        reduced_models=[
+            r if isinstance(r, ReducedModelSpec) else ReducedModelSpec.model_validate(r)
+            for r in (reduced_models or [])
+        ],
+        external_interfaces=[
+            e if isinstance(e, ExternalInterfaceSpec) else ExternalInterfaceSpec.model_validate(e)
+            for e in (external_interfaces or [])
+        ],
+        low_level_fem=[
+            f if isinstance(f, LowLevelFemSpec) else LowLevelFemSpec.model_validate(f)
+            for f in (low_level_fem or [])
+        ],
     )
     return run_workflow(
         plan,
@@ -2367,6 +2508,7 @@ def execute_java(
 
 
 __all__ = [
+    "apply_advanced_apis",
     "apply_coord_systems",
     "apply_couplings",
     "apply_definitions",

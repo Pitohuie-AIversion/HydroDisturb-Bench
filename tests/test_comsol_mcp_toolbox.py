@@ -632,7 +632,7 @@ def test_paginated_discover_catalog_463_180_and_manifest_tools_offline(
             include_catalog_ids=True, use_runtime=False, offset=m_off, limit=200
         )
         assert mpage["status"] == "SUCCESS"
-        assert mpage["subsystem_count"] == 22
+        assert mpage["subsystem_count"] == 28
         assert mcp_safety.measure_json_bytes(mpage) <= mcp_safety.MAX_MCP_PAYLOAD_BYTES
         man_phys.extend(mpage["physics_ids"])
         man_mp.extend(mpage["coupling_ids"])
@@ -688,12 +688,14 @@ def test_new_workflow_tools_and_resources_offline(
     assert tools_workflow.manage_study_solver(str(src), str(src), study={"tag": "std1"})["error_code"] == "COW_VIOLATION"
     assert tools_workflow.apply_postprocess(str(src), str(src), {"tables": []})["error_code"] == "COW_VIOLATION"
     assert tools_workflow.manage_nodes(str(src), str(src), [{"action": "remove", "category": "physics", "tag": "ht"}])["error_code"] == "COW_VIOLATION"
+    assert tools_workflow.apply_advanced_apis(str(src), str(src), mass_properties=[{"tag": "mp1"}])["error_code"] == "COW_VIOLATION"
 
     # Delegation for new tools
     monkeypatch.setattr(tools_workflow, "_tb_apply_definitions", lambda *a, **kw: WorkflowResult(status="SUCCESS", output_model=str(out)))
     monkeypatch.setattr(tools_workflow, "_tb_manage_study_solver", lambda *a, **kw: WorkflowResult(status="SUCCESS", output_model=str(out)))
     monkeypatch.setattr(tools_workflow, "_tb_apply_postprocess", lambda *a, **kw: WorkflowResult(status="SUCCESS", output_model=str(out)))
     monkeypatch.setattr(tools_workflow, "_tb_manage_nodes", lambda *a, **kw: WorkflowResult(status="SUCCESS", output_model=str(out)))
+    monkeypatch.setattr(tools_workflow, "_tb_apply_advanced_apis", lambda *a, **kw: WorkflowResult(status="SUCCESS", output_model=str(out)))
     monkeypatch.setattr(tools_workflow, "_tb_create_model", lambda p, **kw: {"status": "SUCCESS", "dim": kw.get("dim"), "axisymmetric": kw.get("axisymmetric")})
     monkeypatch.setattr(tools_workflow, "_tb_execute_java", lambda s, **kw: {"status": "SUCCESS", "launch_mode": "standalone_java_api" if kw.get("standalone") else "comsolbatch"})
 
@@ -701,6 +703,7 @@ def test_new_workflow_tools_and_resources_offline(
     assert tools_workflow.manage_study_solver(str(src), str(out), solver_events=[{"action": "create", "tag": "ev1"}])["status"] == "SUCCESS"
     assert tools_workflow.apply_postprocess(str(src), str(out), {"tables": [{"action": "create", "tag": "t1"}]})["status"] == "SUCCESS"
     assert tools_workflow.manage_nodes(str(src), str(out), [{"action": "set_label", "category": "physics", "tag": "ht", "label": "HT"}])["status"] == "SUCCESS"
+    assert tools_workflow.apply_advanced_apis(str(src), str(out), mass_properties=[{"tag": "mp1"}])["status"] == "SUCCESS"
     cm0 = tools_workflow.create_model(str(tmp_path / "m0.mph"), dim=0, axisymmetric=False)
     assert cm0["dim"] == 0
     ej_sa = tools_workflow.execute_java('model.param().set("a","1");', standalone=True)
@@ -710,7 +713,7 @@ def test_new_workflow_tools_and_resources_offline(
     man_res_raw = mcp_resources.get_api_manifest_resource()
     assert len(man_res_raw.encode("utf-8")) < 50_000
     man_res = json.loads(man_res_raw)
-    assert man_res["subsystem_count"] == 22
+    assert man_res["subsystem_count"] == 28
 
     full_res_raw = mcp_resources.get_full_catalog_resource()
     assert len(full_res_raw.encode("utf-8")) < 25_000
@@ -783,15 +786,16 @@ def test_fastmcp_all_24_tools_and_6_resources(
             "export_to_java",
             "export_image",
             "execute_java",
-            # 6 new
+            # 7 new
             "get_api_manifest",
             "inspect_interface",
             "apply_definitions",
             "manage_study_solver",
             "apply_postprocess",
             "manage_nodes",
+            "apply_advanced_apis",
         }
-        assert len(tool_names) >= 24
+        assert len(tool_names) >= 25
         assert expected_24.issubset(tool_names)
 
         res_uris = {str(r.uri) for r in resources}

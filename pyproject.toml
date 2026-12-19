@@ -32,6 +32,9 @@ comsol-mcp = "hydro_disturb_bench.mcp.server:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+"hydro_disturb_bench.comsol_java" = ["*.java"]
+
 [tool.pytest.ini_options]
 pythonpath = ["src", "."]
 testpaths = ["tests"]

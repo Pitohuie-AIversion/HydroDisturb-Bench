@@ -250,7 +250,7 @@ class SelectionSpec(_StrictModel):
 
 
 class ModelMetaSpec(_StrictModel):
-    """Model metadata, unit system, component lifecycle, file resources, and node groups."""
+    """Model metadata, unit system, component lifecycle, file resources, node groups, history, save points, envmap, method calls, and forms."""
 
     action: Literal[
         "set_metadata",
@@ -260,9 +260,15 @@ class ModelMetaSpec(_StrictModel):
         "duplicate_component",
         "file_resource",
         "node_group",
+        "history",
+        "save_point",
+        "envmap",
+        "method_call",
+        "form",
     ]
     comp_tag: str | None = None
     source_comp_tag: str | None = None
+    component_type: str | None = None
     dim: int | None = Field(default=None, ge=0, le=3)
     axisymmetric: bool = False
     geom_tag: str | None = None
@@ -277,10 +283,41 @@ class ModelMetaSpec(_StrictModel):
     label: str | None = None
     exclude_computed_data: bool | None = None
     tag: str | None = None
-    sub_action: Literal["create", "add", "remove", "ungroup"] | None = None
+    sub_action: (
+        Literal[
+            "create",
+            "add",
+            "remove",
+            "ungroup",
+            "list",
+            "modify",
+            "run",
+            "load_file",
+            "set_active",
+            "update",
+            "create_analytic",
+            "create_equirectangular",
+            "create_cubemap",
+            "import_to_model",
+            "export_to_local",
+            "delete",
+            "list_methods",
+        ]
+        | None
+    ) = None
     resource_path: str | None = None
     context: str | None = None
     members: list[str] = Field(default_factory=list)
+    hist_action: Literal["enable", "disable", "clear", "complete", "status"] | None = None
+    complete_flag: bool | None = None
+    method_name: str | None = None
+    form_type: str | None = None
+    file_path: str | None = None
+    local: bool | None = None
+    colors: list[list[int]] = Field(default_factory=list)
+    cube_faces: list[str] = Field(default_factory=list)
+    properties: dict[str, Any] = Field(default_factory=dict)
+    active: bool | None = None
 
     @field_validator("comp_tag", "source_comp_tag", "geom_tag", "mesh_tag", "tag")
     @classmethod
@@ -299,7 +336,7 @@ class ModelMetaSpec(_StrictModel):
             raise ValueError(
                 "ModelMetaSpec action='duplicate_component' requires 'source_comp_tag' and 'comp_tag'"
             )
-        if self.action in ("file_resource", "node_group") and not self.tag:
+        if self.action in ("file_resource", "node_group", "envmap") and not self.tag:
             raise ValueError(f"ModelMetaSpec action={self.action!r} requires 'tag'")
         return self
 
@@ -1120,14 +1157,276 @@ class PlotSpec(_StrictModel):
         return v.strip()
 
 
+class ExtraDimSpec(_StrictModel):
+    """Extra-dimension attachment/operator (`comp.extraDim()` / `model.extraDim()`)."""
+
+    action: Literal["create", "modify", "remove", "set_active"] = "create"
+    tag: str
+    type: Literal["AttachDimensions", "PointsToAttach", "XDAverage", "XDIntegration"] | str = (
+        "AttachDimensions"
+    )
+    comp_tag: str | None = "comp1"
+    extradim_tag: str | None = None
+    selection: SelectionSpec | None = None
+    selection_property: str | None = None
+    properties: dict[str, Any] = Field(default_factory=dict)
+    active: bool | None = None
+
+    @field_validator("tag")
+    @classmethod
+    def _check_tag(cls, v: str) -> str:
+        return _validate_tag(v, "extra_dim tag")
+
+    @field_validator("comp_tag", "extradim_tag")
+    @classmethod
+    def _check_opt_tags(cls, v: str | None) -> str | None:
+        return _validate_optional_tag(v, "extra_dim ref tag")
+
+
+class MassPropertySpec(_StrictModel):
+    """Mass properties calculation node (`comp.massProp()` / `model.massProp()`)."""
+
+    action: Literal["create", "modify", "remove", "set_active"] = "create"
+    tag: str
+    type: str = "MassProperties"
+    comp_tag: str | None = "comp1"
+    selection: SelectionSpec | None = None
+    properties: dict[str, Any] = Field(default_factory=dict)
+    active: bool | None = None
+
+    @field_validator("tag")
+    @classmethod
+    def _check_tag(cls, v: str) -> str:
+        return _validate_tag(v, "mass_property tag")
+
+    @field_validator("comp_tag")
+    @classmethod
+    def _check_comp_tag(cls, v: str | None) -> str | None:
+        return _validate_optional_tag(v, "mass_property comp_tag")
+
+
+class ThermodynamicsSpec(_StrictModel):
+    """Thermodynamics / CAPE-OPEN property package (`model.thermodynamics()`)."""
+
+    action: Literal["create", "feature", "modify", "store_persistence", "remove", "set_active"] = (
+        "create"
+    )
+    tag: str
+    type: str = "PropertyPackage"
+    feature_tag: str | None = None
+    feature_type: str | None = None
+    feature_path: list[str] = Field(default_factory=list)
+    properties: dict[str, Any] = Field(default_factory=dict)
+    active: bool | None = None
+
+    @field_validator("tag")
+    @classmethod
+    def _check_tag(cls, v: str) -> str:
+        return _validate_tag(v, "thermodynamics tag")
+
+    @field_validator("feature_tag")
+    @classmethod
+    def _check_opt_tag(cls, v: str | None) -> str | None:
+        return _validate_optional_tag(v, "thermodynamics feature_tag")
+
+
+class ReducedModelSpec(_StrictModel):
+    """Reduced-order model (`model.reduced()`)."""
+
+    action: Literal[
+        "create",
+        "modify",
+        "set_parameter",
+        "set_control",
+        "rename_control",
+        "rename_output",
+        "inspect_matrices",
+        "export",
+        "import",
+        "remove",
+        "set_active",
+    ] = "create"
+    tag: str
+    type: (
+        Literal[
+            "AWE",
+            "ModalFrequency",
+            "ModalTransient",
+            "PODFrequency",
+            "PODTransient",
+            "RandomVibration",
+        ]
+        | str
+    ) = "AWE"
+    name: str | None = None
+    new_name: str | None = None
+    expr: str | None = None
+    file_path: str | None = None
+    output_path: str | None = None
+    properties: dict[str, Any] = Field(default_factory=dict)
+    active: bool | None = None
+
+    @field_validator("tag")
+    @classmethod
+    def _check_tag(cls, v: str) -> str:
+        return _validate_tag(v, "reduced_model tag")
+
+    @model_validator(mode="after")
+    def _check_io_paths(self) -> ReducedModelSpec:
+        if self.action == "export" and not (self.output_path and self.output_path.strip()):
+            raise ValueError("ReducedModelSpec action='export' requires 'output_path'")
+        if self.action == "import" and not (self.file_path and self.file_path.strip()):
+            raise ValueError("ReducedModelSpec action='import' requires 'file_path'")
+        return self
+
+
+class ExternalInterfaceSpec(_StrictModel):
+    """External co-simulation interface (`model.externalInterface()`)."""
+
+    action: Literal[
+        "create", "modify", "run", "import_image", "discard_image", "remove", "set_active"
+    ] = "create"
+    tag: str
+    type: str = "SimulinkCosimulation"
+    properties: dict[str, Any] = Field(default_factory=dict)
+    active: bool | None = None
+
+    @field_validator("tag")
+    @classmethod
+    def _check_tag(cls, v: str) -> str:
+        return _validate_tag(v, "external_interface tag")
+
+
+class LowLevelFemSpec(_StrictModel):
+    """Low-level FEM / equation-assembly & legacy optimization APIs."""
+
+    action: Literal["create", "feature", "modify", "remove", "set_active"] = "create"
+    kind: Literal[
+        "frame",
+        "shape",
+        "field",
+        "weak",
+        "constr",
+        "ode",
+        "init",
+        "coeff",
+        "intRule",
+        "elem",
+        "elementSet",
+        "bem",
+        "group",
+        "opt",
+    ]
+    tag: str
+    type: str = ""
+    ref_tag: str | None = None
+    sub_collection: Literal["objective", "bound", "gconstr", "scale", "constr"] = "objective"
+    feature_tag: str | None = None
+    feature_type: str | None = None
+    selection: SelectionSpec | None = None
+    properties: dict[str, Any] = Field(default_factory=dict)
+    active: bool | None = None
+
+    @field_validator("tag")
+    @classmethod
+    def _check_tag(cls, v: str) -> str:
+        return _validate_tag(v, "low_level_fem tag")
+
+    @field_validator("ref_tag", "feature_tag")
+    @classmethod
+    def _check_opt_tags(cls, v: str | None) -> str | None:
+        return _validate_optional_tag(v, "low_level_fem ref tag")
+
+
+class ReportSpec(_StrictModel):
+    """Report / presentation generation (`model.result().report()`)."""
+
+    action: Literal[
+        "create",
+        "add_feature",
+        "modify",
+        "run",
+        "generate",
+        "export_template",
+        "import_template",
+        "remove",
+    ] = "create"
+    tag: str
+    type: Literal["Report", "Presentation"] | str = "Report"
+    feature_tag: str | None = None
+    feature_type: str | None = None
+    feature_path: list[str] = Field(default_factory=list)
+    output_path: str | None = None
+    template_path: str | None = None
+    properties: dict[str, Any] = Field(default_factory=dict)
+
+    @field_validator("tag")
+    @classmethod
+    def _check_tag(cls, v: str) -> str:
+        return _validate_tag(v, "report tag")
+
+    @field_validator("feature_tag")
+    @classmethod
+    def _check_opt_tag(cls, v: str | None) -> str | None:
+        return _validate_optional_tag(v, "report feature_tag")
+
+
+class ColorTableSpec(_StrictModel):
+    """Color table inspection & custom color table creation (`model.result().colorTable()`)."""
+
+    action: Literal["list", "sample", "create", "modify", "import_data", "refresh", "remove"] = (
+        "create"
+    )
+    tag: str | None = None
+    type: str = "ColorTable"
+    color_table_name: str | None = None
+    n_samples: int = Field(default=16, ge=2, le=256)
+    properties: dict[str, Any] = Field(default_factory=dict)
+
+    @field_validator("tag")
+    @classmethod
+    def _check_opt_tag(cls, v: str | None) -> str | None:
+        return _validate_optional_tag(v, "color_table tag")
+
+
+class ResultParamSpec(_StrictModel):
+    """Result parameters (`model.result().param()`)."""
+
+    action: Literal["set", "remove", "clear", "evaluate", "load_file", "save_file"] = "set"
+    name: str | None = None
+    expr: str | float | None = None
+    descr: str | None = None
+    file_path: str | None = None
+
+
+class ConfigurationSpec(_StrictModel):
+    """Result configurations (`model.result().configuration()`)."""
+
+    action: Literal["create", "modify", "apply", "remove"] = "create"
+    tag: str
+    type: (
+        Literal["GraphStyle", "MultiSelectSolution", "PreferredUnits", "SingleSelectSolution"] | str
+    ) = "GraphStyle"
+    properties: dict[str, Any] = Field(default_factory=dict)
+
+    @field_validator("tag")
+    @classmethod
+    def _check_tag(cls, v: str) -> str:
+        return _validate_tag(v, "configuration tag")
+
+
 class PostprocessSpec(_StrictModel):
-    """Postprocessing datasets, numerical evals, tables, evaluation groups, plots, exports."""
+    """Postprocessing datasets, numerical evals, tables, evaluation groups, plots, reports, color tables, result params, configurations, exports."""
 
     datasets: list[dict[str, Any]] = Field(default_factory=list)
     numerical: list[NumericalEvalSpec] = Field(default_factory=list)
     tables: list[TableSpec | dict[str, Any]] = Field(default_factory=list)
     evaluation_groups: list[EvaluationGroupSpec | dict[str, Any]] = Field(default_factory=list)
     plot_groups: list[dict[str, Any]] = Field(default_factory=list)
+    reports: list[ReportSpec | dict[str, Any]] = Field(default_factory=list)
+    color_tables: list[ColorTableSpec | dict[str, Any]] = Field(default_factory=list)
+    result_params: list[ResultParamSpec | dict[str, Any]] = Field(default_factory=list)
+    configurations: list[ConfigurationSpec | dict[str, Any]] = Field(default_factory=list)
     export_data: list[dict[str, Any]] = Field(default_factory=list)
 
     @field_validator("datasets")
@@ -1199,6 +1498,46 @@ class PostprocessSpec(_StrictModel):
                     PlotSpec.model_validate(p)
         return items
 
+    @field_validator("reports")
+    @classmethod
+    def _validate_reports(
+        cls, items: list[ReportSpec | dict[str, Any]]
+    ) -> list[ReportSpec | dict[str, Any]]:
+        return [
+            item if isinstance(item, ReportSpec) else ReportSpec.model_validate(item)
+            for item in items
+        ]
+
+    @field_validator("color_tables")
+    @classmethod
+    def _validate_color_tables(
+        cls, items: list[ColorTableSpec | dict[str, Any]]
+    ) -> list[ColorTableSpec | dict[str, Any]]:
+        return [
+            item if isinstance(item, ColorTableSpec) else ColorTableSpec.model_validate(item)
+            for item in items
+        ]
+
+    @field_validator("result_params")
+    @classmethod
+    def _validate_result_params(
+        cls, items: list[ResultParamSpec | dict[str, Any]]
+    ) -> list[ResultParamSpec | dict[str, Any]]:
+        return [
+            item if isinstance(item, ResultParamSpec) else ResultParamSpec.model_validate(item)
+            for item in items
+        ]
+
+    @field_validator("configurations")
+    @classmethod
+    def _validate_configurations(
+        cls, items: list[ConfigurationSpec | dict[str, Any]]
+    ) -> list[ConfigurationSpec | dict[str, Any]]:
+        return [
+            item if isinstance(item, ConfigurationSpec) else ConfigurationSpec.model_validate(item)
+            for item in items
+        ]
+
     @field_validator("export_data")
     @classmethod
     def _validate_export_data(cls, items: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -1226,6 +1565,7 @@ class WorkflowPlan(_StrictModel):
     parameters: dict[str, Any] | list[ParamGroupSpec] = Field(default_factory=dict)
     functions: list[FunctionSpec | dict[str, Any]] = Field(default_factory=list)
     geometry: list[GeometryOpSpec] = Field(default_factory=list)
+    extra_dims: list[ExtraDimSpec] = Field(default_factory=list)
     selections: list[SelectionOpSpec] = Field(default_factory=list)
     coord_systems: list[CoordSystemSpec] = Field(default_factory=list)
     variables: list[VariableSpec] = Field(default_factory=list)
@@ -1233,7 +1573,9 @@ class WorkflowPlan(_StrictModel):
     pairs: list[PairSpec] = Field(default_factory=list)
     common: list[CommonFeatureSpec] = Field(default_factory=list)
     probes: list[ProbeSpec] = Field(default_factory=list)
+    mass_properties: list[MassPropertySpec] = Field(default_factory=list)
     views: list[ViewSpec] = Field(default_factory=list)
+    thermodynamics: list[ThermodynamicsSpec] = Field(default_factory=list)
     materials: list[MaterialSpec] = Field(default_factory=list)
     physics: list[PhysicsInterfaceSpec] = Field(default_factory=list)
     multiphysics: list[MultiphysicsSpec] = Field(default_factory=list)
@@ -1242,6 +1584,9 @@ class WorkflowPlan(_StrictModel):
     solver_sequences: list[SolverSequenceSpec] = Field(default_factory=list)
     batch: list[BatchSpec] = Field(default_factory=list)
     solver_events: list[SolverEventSpec] = Field(default_factory=list)
+    reduced_models: list[ReducedModelSpec] = Field(default_factory=list)
+    external_interfaces: list[ExternalInterfaceSpec] = Field(default_factory=list)
+    low_level_fem: list[LowLevelFemSpec] = Field(default_factory=list)
     postprocess: PostprocessSpec | None = None
     node_ops: list[NodeOpSpec] = Field(default_factory=list)
 

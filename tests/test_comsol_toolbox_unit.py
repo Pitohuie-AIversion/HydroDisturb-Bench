@@ -33,14 +33,20 @@ from hydro_disturb_bench.comsol_toolbox import (
     MODEL_API_SUBSYSTEMS,
     SUBSYSTEM_KEYS,
     BatchSpec,
+    ColorTableSpec,
     CommonFeatureSpec,
     ComsolCatalog,
+    ConfigurationSpec,
     CoordSystemSpec,
     CouplingOperatorSpec,
     EvaluationGroupSpec,
+    ExternalInterfaceSpec,
+    ExtraDimSpec,
     FunctionSpec,
     GeometryOpSpec,
     InterfacePreconditionReport,
+    LowLevelFemSpec,
+    MassPropertySpec,
     MaterialSpec,
     MeshFeatureSpec,
     MeshSpec,
@@ -57,6 +63,9 @@ from hydro_disturb_bench.comsol_toolbox import (
     PhysicsInterfaceSpec,
     PostprocessSpec,
     ProbeSpec,
+    ReducedModelSpec,
+    ReportSpec,
+    ResultParamSpec,
     SelectionOpSpec,
     SelectionSpec,
     SolverEventSpec,
@@ -64,10 +73,12 @@ from hydro_disturb_bench.comsol_toolbox import (
     StudySpec,
     StudyStepSpec,
     TableSpec,
+    ThermodynamicsSpec,
     VariableSpec,
     ViewSpec,
     WorkflowPlan,
     WorkflowResult,
+    apply_advanced_apis,
     apply_coord_systems,
     apply_couplings,
     apply_definitions,
@@ -1023,9 +1034,9 @@ def test_cli_comsol_mcp_missing_dependency_exits_cleanly(monkeypatch: pytest.Mon
 
 def test_manifest_and_4layer_parity_offline():
     parity = verify_layer_manifest_parity()
-    assert parity["subsystem_count"] == 22
-    assert len(MODEL_API_SUBSYSTEMS) == 22
-    assert len(SUBSYSTEM_KEYS) == 22
+    assert parity["subsystem_count"] == 28
+    assert len(MODEL_API_SUBSYSTEMS) == 28
+    assert len(SUBSYSTEM_KEYS) == 28
     assert parity["java_parity"] is True, parity["missing"]
     assert parity["toolbox_parity"] is True, parity["missing"]
     assert parity["cli_parity"] is True, parity["missing"]
@@ -1036,7 +1047,7 @@ def test_manifest_and_4layer_parity_offline():
         assert missing_list == []
 
     all_entries = get_subsystem_manifest()
-    assert len(all_entries) == 22
+    assert len(all_entries) == 28
     phys_only = get_subsystem_manifest("physics")
     assert len(phys_only) == 1 and phys_only[0].key == "physics"
 
@@ -1439,7 +1450,7 @@ def test_precondition_engine_and_comsolbatch_enrichment(synthetic_env, tmp_path:
     # 8. get_api_manifest & get_full_catalog offline lowercase license normalization + template crosslink
     manifest = get_api_manifest(root=root, include_catalog_ids=True, use_runtime=False, catalog=cat)
     assert isinstance(manifest, ModelApiManifest)
-    assert manifest.subsystem_count == 22
+    assert manifest.subsystem_count == 28
     assert "HeatTransfer" in manifest.physics_ids
     assert "ThermalExpansion" in manifest.coupling_ids
     full_off = get_full_catalog(root=root, use_runtime=False)
@@ -1604,7 +1615,7 @@ def test_cli_m2_subcommands_and_mcp_absent_isolation(
     # java-api-manifest --offline-xml --check-parity --include-catalog-ids
     assert cli.main(["java-api-manifest", "--offline-xml", "--check-parity", "--include-catalog-ids"]) == 0
     man_out = json.loads(capsys.readouterr().out)
-    assert man_out["subsystem_count"] == 22
+    assert man_out["subsystem_count"] == 28
     assert man_out["layer_parity"]["all_layers_ok"] is True
 
     # java-inspect-interface
@@ -1652,6 +1663,111 @@ def test_cli_m2_subcommands_and_mcp_absent_isolation(
     ) == 0
     exec_out = json.loads(capsys.readouterr().out)
     assert exec_out["launch_mode"] == "standalone_java_api"
+
+
+def test_extended_28_subsystem_schemas_cli_and_toolbox_offline(
+    synthetic_env, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys
+):
+    root, _, _ = synthetic_env
+    runner = UniversalProcessDouble()
+    monkeypatch.setattr(subprocess, "run", runner)
+    monkeypatch.setattr(bridge, "find_comsol_root", lambda: root)
+
+    # All 10 new schemas + extended model/postprocess actions validate cleanly
+    new_specs: list[Any] = [
+        ModelMetaSpec(action="create_component", comp_tag="xdim1", component_type="ExtraDim"),
+        ModelMetaSpec(action="history", hist_action="disable"),
+        ModelMetaSpec(action="save_point", sub_action="create", tag="sp1"),
+        ModelMetaSpec(action="envmap", sub_action="create_analytic", tag="env1"),
+        ModelMetaSpec(action="method_call", sub_action="list_methods"),
+        ModelMetaSpec(action="form", sub_action="list"),
+        ExtraDimSpec(action="create", tag="xd1", type="AttachDimensions", extradim_tag="xdim1"),
+        MassPropertySpec(action="create", tag="mp1"),
+        ThermodynamicsSpec(action="create", tag="pp1", type="PropertyPackage"),
+        ReducedModelSpec(action="create", tag="rm1", type="AWE"),
+        ExternalInterfaceSpec(action="create", tag="ei1", type="SimulinkCosimulation"),
+        LowLevelFemSpec(action="create", kind="frame", tag="fr1", ref_tag="geom1"),
+        LowLevelFemSpec(action="create", kind="weak", tag="wk1", properties={"weak": "test(u)*u"}),
+        ReportSpec(action="create", tag="rpt1", type="Report"),
+        ColorTableSpec(action="list"),
+        ResultParamSpec(action="set", name="rp1", expr="42[m]"),
+        ConfigurationSpec(action="create", tag="cfg1", type="GraphStyle"),
+    ]
+    assert len(new_specs) == 17
+
+    with pytest.raises(ValidationError):
+        ReducedModelSpec(action="export", tag="rm1")
+    with pytest.raises(ValidationError):
+        ReducedModelSpec(action="import", tag="rm1")
+
+    raw_new_keys = {
+        "extra_dims": {"extra_dims": [{"action": "create", "tag": "xd1"}]},
+        "mass_properties": {"mass_properties": [{"action": "create", "tag": "mp1"}]},
+        "thermodynamics": {"thermodynamics": [{"action": "create", "tag": "pp1"}]},
+        "reduced_models": {"reduced_models": [{"action": "create", "tag": "rm1"}]},
+        "external_interfaces": {"external_interfaces": [{"action": "create", "tag": "ei1"}]},
+        "low_level_fem": {"low_level_fem": [{"action": "create", "kind": "frame", "tag": "fr1"}]},
+    }
+    for name, raw_dict in raw_new_keys.items():
+        assert _is_raw_wire_workflow(raw_dict) is True, f"Failed raw wire check for {name}"
+
+    plan = WorkflowPlan(
+        extra_dims=[ExtraDimSpec(tag="xd1", extradim_tag="xdim1")],
+        mass_properties=[MassPropertySpec(tag="mp1")],
+        thermodynamics=[ThermodynamicsSpec(tag="pp1")],
+        reduced_models=[ReducedModelSpec(tag="rm1", type="AWE")],
+        external_interfaces=[ExternalInterfaceSpec(tag="ei1", type="SimulinkCosimulation")],
+        low_level_fem=[LowLevelFemSpec(kind="frame", tag="fr1", ref_tag="geom1")],
+        postprocess=PostprocessSpec(
+            reports=[ReportSpec(action="run", tag="rpt1", output_path=str(tmp_path / "r.html"))],
+            color_tables=[ColorTableSpec(action="list")],
+            result_params=[ResultParamSpec(action="set", name="rp1", expr="42[m]")],
+            configurations=[ConfigurationSpec(tag="cfg1", type="GraphStyle")],
+        ),
+    )
+    compiled = _compile_workflow_payload(plan)
+    for k in raw_new_keys:
+        assert k in compiled
+    pp_actions = [item["action"] for item in compiled["postprocess"]]
+    assert pp_actions == ["report", "color_table", "result_param", "configuration"]
+
+    # apply_advanced_apis helper + solver lock check for external_interfaces run / method_call run
+    assert bridge._workflow_needs_solver_lock(
+        {"external_interfaces": [{"action": "run", "tag": "ei1"}]}
+    )
+    assert bridge._workflow_needs_solver_lock(
+        {"model": [{"action": "method_call", "sub_action": "run", "tag": "mc1"}]}
+    )
+
+    src = tmp_path / "adv_src.mph"
+    src.write_bytes(b"ADV")
+    adv_res = apply_advanced_apis(
+        src,
+        tmp_path / "adv_out.mph",
+        mass_properties=[{"tag": "mp1"}],
+        reduced_models=[{"tag": "rm1", "type": "AWE"}],
+        low_level_fem=[{"kind": "weak", "tag": "wk1", "properties": {"weak": "test(u)*u"}}],
+        root=root,
+        process_runner=runner,
+    )
+    assert adv_res.status == "SUCCESS"
+
+    # CLI java-advanced-apis subcommand
+    assert (
+        cli.main(
+            [
+                "java-advanced-apis",
+                "--model",
+                str(src),
+                "--output",
+                str(tmp_path / "adv_cli.mph"),
+                "--spec",
+                json.dumps({"mass_properties": [{"tag": "mp1"}]}),
+            ]
+        )
+        == 0
+    )
+    assert json.loads(capsys.readouterr().out)["status"] == "SUCCESS"
 
 
 def test_raw_wire_disqualification_comp_tag_none_and_xml_license_normalization(tmp_path: Path):

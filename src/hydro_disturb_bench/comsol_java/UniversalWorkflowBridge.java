@@ -1251,7 +1251,13 @@ public final class UniversalWorkflowBridge {
                 stageResults.put("geometry", runGeometryStage(model, defaultCompTag, geomOps));
             }
 
-            // 5. Component-scoped functions
+            // 5. Extra dimensions (after geometry, before component functions)
+            List<Map<String, Object>> extraDimOps = asListOfMaps(plan.get("extra_dims"));
+            if (!extraDimOps.isEmpty()) {
+                stageResults.put("extra_dims", runExtraDimsStage(model, defaultCompTag, extraDimOps));
+            }
+
+            // 6. Component-scoped functions
             if (!compFuncs.isEmpty()) {
                 funcResults.addAll(runFunctionsStage(model, compFuncs));
             }
@@ -1301,13 +1307,25 @@ public final class UniversalWorkflowBridge {
                 stageResults.put("probes", runProbesStage(model, defaultCompTag, probeOps));
             }
 
-            // 13. Views
+            // 13. Mass properties
+            List<Map<String, Object>> massPropOps = asListOfMaps(plan.get("mass_properties"));
+            if (!massPropOps.isEmpty()) {
+                stageResults.put("mass_properties", runMassPropertiesStage(model, defaultCompTag, massPropOps));
+            }
+
+            // 14. Views
             List<Map<String, Object>> viewOps = asListOfMaps(plan.get("views"));
             if (!viewOps.isEmpty()) {
                 stageResults.put("views", runViewsStage(model, defaultCompTag, viewOps));
             }
 
-            // 14. Materials
+            // 15. Thermodynamics / CAPE-OPEN property packages
+            List<Map<String, Object>> thermoOps = asListOfMaps(plan.get("thermodynamics"));
+            if (!thermoOps.isEmpty()) {
+                stageResults.put("thermodynamics", runThermodynamicsStage(model, thermoOps));
+            }
+
+            // 16. Materials
             List<Map<String, Object>> matOps = asListOfMaps(plan.get("materials"));
             if (!matOps.isEmpty()) {
                 stageResults.put("materials", runMaterialsStage(model, defaultCompTag, matOps));
@@ -1352,7 +1370,25 @@ public final class UniversalWorkflowBridge {
                 stageResults.put("solver_events", runSolverEventsStage(model, eventOps));
             }
 
-            // 18b. Postprocessing & Node Ops
+            // 23. Reduced-order models
+            List<Map<String, Object>> reducedOps = asListOfMaps(plan.get("reduced_models"));
+            if (!reducedOps.isEmpty()) {
+                stageResults.put("reduced_models", runReducedModelsStage(model, reducedOps));
+            }
+
+            // 24. External interfaces (e.g. Simulink co-simulation)
+            List<Map<String, Object>> extIntOps = asListOfMaps(plan.get("external_interfaces"));
+            if (!extIntOps.isEmpty()) {
+                stageResults.put("external_interfaces", runExternalInterfacesStage(model, extIntOps));
+            }
+
+            // 25. Low-level FEM & optimization equation-assembly APIs
+            List<Map<String, Object>> femOps = asListOfMaps(plan.get("low_level_fem"));
+            if (!femOps.isEmpty()) {
+                stageResults.put("low_level_fem", runLowLevelFemStage(model, femOps));
+            }
+
+            // 26. Postprocessing & 27. Node Ops
             List<Map<String, Object>> postOps = asListOfMaps(plan.get("postprocess"));
             if (!postOps.isEmpty()) {
                 stageResults.put("postprocess", runPostprocessStage(model, defaultCompTag, postOps, numericalResults, exportedFiles));
@@ -1451,7 +1487,15 @@ public final class UniversalWorkflowBridge {
                     results.add(item);
                 } else if ("create_component".equals(action)) {
                     String ctag = asString(step.get("comp_tag"), asString(step.get("tag"), defaultCompTag));
-                    ModelNode comp = model.component().hasTag(ctag) ? model.component(ctag) : model.component().create(ctag, true);
+                    String compType = asStringOrNull(step.get("component_type"));
+                    ModelNode comp;
+                    if (model.component().hasTag(ctag)) {
+                        comp = model.component(ctag);
+                    } else if (compType != null && !compType.trim().isEmpty()) {
+                        comp = model.component().create(ctag, compType.trim());
+                    } else {
+                        comp = model.component().create(ctag, true);
+                    }
                     Integer dim = asIntOrNull(step.get("dim"));
                     boolean axi = asBoolean(step.get("axisymmetric"), false);
                     String explicitGeomTag = asStringOrNull(step.get("geom_tag"));
@@ -1476,6 +1520,7 @@ public final class UniversalWorkflowBridge {
                     Map<String, Object> item = new LinkedHashMap<>();
                     item.put("action", action);
                     item.put("comp_tag", comp.tag());
+                    item.put("component_type", safeStr(comp.getType()));
                     if (dim != null) {
                         int d = dim.intValue();
                         if (d < 0 || d > 3) throw new IllegalArgumentException("dim must be 0..3; got " + d);
@@ -1567,6 +1612,174 @@ public final class UniversalWorkflowBridge {
                     item.put("action", action);
                     item.put("sub_action", sub);
                     item.put("tag", tag);
+                    results.add(item);
+                } else if ("history".equals(action)) {
+                    String hact = asString(step.get("hist_action"), asString(step.get("sub_action"), "status"));
+                    if ("enable".equals(hact)) {
+                        model.hist().enable();
+                    } else if ("disable".equals(hact)) {
+                        model.hist().disable();
+                    } else if ("clear".equals(hact)) {
+                        model.hist().clear();
+                    } else if ("complete".equals(hact)) {
+                        boolean flag = asBoolean(step.get("complete_flag"), true);
+                        model.hist().complete(flag);
+                    } else if (!"status".equals(hact)) {
+                        throw new IllegalArgumentException("Unknown history action: " + hact);
+                    }
+                    Map<String, Object> item = new LinkedHashMap<>();
+                    item.put("action", action);
+                    item.put("hist_action", hact);
+                    item.put("is_complete", model.hist().isComplete());
+                    results.add(item);
+                } else if ("save_point".equals(action)) {
+                    String sub = asString(step.get("sub_action"), "create");
+                    Map<String, Object> item = new LinkedHashMap<>();
+                    item.put("action", action);
+                    item.put("sub_action", sub);
+                    if ("list".equals(sub)) {
+                        item.put("tags", Arrays.asList(model.savePoint().tags()));
+                    } else if ("remove".equals(sub)) {
+                        if (tag.isEmpty()) throw new IllegalArgumentException("save_point remove requires 'tag'");
+                        model.savePoint().remove(tag);
+                        item.put("tag", tag);
+                    } else {
+                        if (tag.isEmpty()) throw new IllegalArgumentException("save_point create requires 'tag'");
+                        if (!model.savePoint().hasTag(tag)) {
+                            model.savePoint().create(tag);
+                        }
+                        item.put("tag", tag);
+                    }
+                    results.add(item);
+                } else if ("envmap".equals(action)) {
+                    String sub = asString(step.get("sub_action"), "create_analytic");
+                    if (tag.isEmpty()) throw new IllegalArgumentException("envmap requires 'tag'");
+                    boolean isLocal = asBoolean(step.get("local"), true);
+                    String filePath = asStringOrNull(step.get("file_path"));
+                    Map<String, Object> item = new LinkedHashMap<>();
+                    item.put("action", action);
+                    item.put("sub_action", sub);
+                    item.put("tag", tag);
+                    if ("create_analytic".equals(sub)) {
+                        Object rawColors = step.get("colors");
+                        int[] c0 = new int[]{255, 255, 255};
+                        int[] c1 = new int[]{192, 192, 192};
+                        int[] c2 = new int[]{96, 96, 96};
+                        int[] c3 = new int[]{32, 32, 32};
+                        if (rawColors instanceof List) {
+                            List<?> cl = (List<?>) rawColors;
+                            if (cl.size() >= 1) c0 = toIntArray(cl.get(0));
+                            if (cl.size() >= 2) c1 = toIntArray(cl.get(1));
+                            if (cl.size() >= 3) c2 = toIntArray(cl.get(2));
+                            if (cl.size() >= 4) c3 = toIntArray(cl.get(3));
+                        }
+                        String created = model.envmap().createAnalytic(tag, isLocal, c0, c1, c2, c3);
+                        item.put("created", safeStr(created));
+                    } else if ("create_equirectangular".equals(sub)) {
+                        if (filePath == null || filePath.isEmpty()) {
+                            throw new IllegalArgumentException("envmap create_equirectangular requires 'file_path'");
+                        }
+                        String created = model.envmap().createEquirectangular(tag, isLocal, filePath);
+                        item.put("created", safeStr(created));
+                    } else if ("create_cubemap".equals(sub)) {
+                        String[] faces = toStringArray(step.get("cube_faces"));
+                        if (faces == null || faces.length != 6) {
+                            throw new IllegalArgumentException("envmap create_cubemap requires 6 'cube_faces' paths");
+                        }
+                        String created = model.envmap().createCubeMap(tag, isLocal, faces[0], faces[1], faces[2], faces[3], faces[4], faces[5]);
+                        item.put("created", safeStr(created));
+                    } else if ("import_to_model".equals(sub)) {
+                        if (filePath == null || filePath.isEmpty()) {
+                            throw new IllegalArgumentException("envmap import_to_model requires 'file_path'");
+                        }
+                        item.put("result", safeStr(model.envmap().importToModel(tag, filePath)));
+                    } else if ("export_to_local".equals(sub)) {
+                        if (filePath == null || filePath.isEmpty()) {
+                            throw new IllegalArgumentException("envmap export_to_local requires 'file_path'");
+                        }
+                        item.put("result", safeStr(model.envmap().exportToLocal(tag, filePath, isLocal)));
+                    } else if ("delete".equals(sub) || "remove".equals(sub)) {
+                        model.envmap().delete(tag);
+                    } else {
+                        throw new IllegalArgumentException("Unknown envmap sub_action: " + sub);
+                    }
+                    results.add(item);
+                } else if ("method_call".equals(action)) {
+                    String sub = asString(step.get("sub_action"), "list_methods");
+                    Map<String, Object> item = new LinkedHashMap<>();
+                    item.put("action", action);
+                    item.put("sub_action", sub);
+                    if ("list_methods".equals(sub)) {
+                        item.put("methods", Arrays.asList(model.methodCall().methods()));
+                        item.put("tags", Arrays.asList(model.methodCall().tags()));
+                    } else if ("remove".equals(sub)) {
+                        if (tag.isEmpty()) throw new IllegalArgumentException("method_call remove requires 'tag'");
+                        model.methodCall().remove(tag);
+                        item.put("tag", tag);
+                    } else if ("set_active".equals(sub)) {
+                        MethodCallFeature mc = model.methodCall(tag);
+                        mc.active(asBoolean(step.get("active"), true));
+                        item.put("tag", mc.tag());
+                        item.put("active", mc.isActive());
+                    } else if ("load_file".equals(sub)) {
+                        String fp = asString(step.get("file_path"), "");
+                        MethodCallFeature mc = model.methodCall(tag);
+                        mc.loadFile(fp);
+                        item.put("tag", mc.tag());
+                    } else if ("run".equals(sub)) {
+                        MethodCallFeature mc = model.methodCall(tag);
+                        mc.run();
+                        item.put("tag", mc.tag());
+                    } else {
+                        if (tag.isEmpty()) throw new IllegalArgumentException("method_call requires 'tag'");
+                        String mname = asString(step.get("method_name"), "");
+                        MethodCallFeature mc;
+                        if (model.methodCall().hasTag(tag)) {
+                            mc = model.methodCall(tag);
+                        } else {
+                            if (mname.isEmpty()) throw new IllegalArgumentException("method_call create requires 'method_name'");
+                            mc = model.methodCall().create(tag, mname);
+                        }
+                        applyProperties(mc, asMap(step.get("properties")));
+                        if (step.get("active") instanceof Boolean) mc.active(((Boolean) step.get("active")).booleanValue());
+                        item.put("tag", mc.tag());
+                        item.put("method_name", safeStr(mc.methodName()));
+                    }
+                    results.add(item);
+                } else if ("form".equals(action)) {
+                    String sub = asString(step.get("sub_action"), "create");
+                    if (tag.isEmpty() && !"list".equals(sub)) throw new IllegalArgumentException("form requires 'tag'");
+                    Map<String, Object> item = new LinkedHashMap<>();
+                    item.put("action", action);
+                    item.put("sub_action", sub);
+                    if ("list".equals(sub)) {
+                        item.put("tags", Arrays.asList(model.form().tags()));
+                    } else if ("remove".equals(sub)) {
+                        model.form().remove(tag);
+                        item.put("tag", tag);
+                    } else if ("set_active".equals(sub)) {
+                        FormFeature ff = model.form(tag);
+                        ff.active(asBoolean(step.get("active"), true));
+                        item.put("tag", ff.tag());
+                        item.put("active", ff.isActive());
+                    } else if ("update".equals(sub)) {
+                        FormFeature ff = model.form(tag);
+                        ff.update();
+                        item.put("tag", ff.tag());
+                    } else {
+                        String ftype = asString(step.get("form_type"), asString(step.get("type"), ""));
+                        FormFeature ff;
+                        if (model.form().hasTag(tag)) {
+                            ff = model.form(tag);
+                        } else {
+                            if (ftype.isEmpty()) throw new IllegalArgumentException("form create requires 'form_type'");
+                            ff = model.form().create(tag, ftype);
+                        }
+                        applyProperties(ff, asMap(step.get("properties")));
+                        if (step.get("active") instanceof Boolean) ff.active(((Boolean) step.get("active")).booleanValue());
+                        item.put("tag", ff.tag());
+                        item.put("type", safeStr(ff.getType()));
+                    }
                     results.add(item);
                 } else {
                     throw new IllegalArgumentException("Unknown model action: " + action);
@@ -4124,6 +4337,591 @@ public final class UniversalWorkflowBridge {
     }
 
     // -----------------------------------------------------------------------
+    // New Extended Subsystems: extra_dims, mass_properties, thermodynamics,
+    // reduced_models, external_interfaces, low_level_fem
+    // -----------------------------------------------------------------------
+
+    private static List<Map<String, Object>> runExtraDimsStage(Model model, String defaultCompTag, List<Map<String, Object>> ops) {
+        List<Map<String, Object>> results = new ArrayList<>();
+        for (int i = 0; i < ops.size(); i++) {
+            Map<String, Object> step = ops.get(i);
+            String action = asString(step.get("action"), "create");
+            String tag = asString(step.get("tag"), "");
+            String type = asString(step.get("type"), "AttachDimensions");
+            String compTag = resolveStepCompTag(step, defaultCompTag);
+            try {
+                if (tag.isEmpty()) throw new IllegalArgumentException("extra_dims step requires 'tag'");
+                ExtraDimList xlist = !compTag.isEmpty()
+                    ? model.component(compTag).extraDim()
+                    : model.extraDim();
+                if ("remove".equals(action)) {
+                    xlist.remove(tag);
+                    Map<String, Object> item = new LinkedHashMap<>();
+                    item.put("action", action);
+                    item.put("tag", tag);
+                    results.add(item);
+                } else if ("set_active".equals(action)) {
+                    ExtraDimFeature xf = (ExtraDimFeature) xlist.get(tag);
+                    xf.active(asBoolean(step.get("active"), true));
+                    Map<String, Object> item = new LinkedHashMap<>();
+                    item.put("action", action);
+                    item.put("tag", xf.tag());
+                    item.put("active", xf.isActive());
+                    results.add(item);
+                } else {
+                    ExtraDimFeature xf = xlist.hasTag(tag)
+                        ? (ExtraDimFeature) xlist.get(tag)
+                        : xlist.create(tag, type);
+                    String xdTag = asStringOrNull(step.get("extradim_tag"));
+                    if (xdTag != null && !xdTag.isEmpty() && xf.hasProperty("extradim")) {
+                        xf.set("extradim", xdTag);
+                    }
+                    Map<String, Object> selSpec = asMapOrNull(step.get("selection"));
+                    if (selSpec != null) {
+                        String selProp = asString(step.get("selection_property"), "");
+                        if (!selProp.isEmpty()) {
+                            applySelection(xf.selection(selProp), selSpec, null);
+                        } else {
+                            applySelection(xf.selection(), selSpec, null);
+                        }
+                    }
+                    applyProperties(xf, asMap(step.get("properties")));
+                    if (step.get("active") instanceof Boolean) xf.active(((Boolean) step.get("active")).booleanValue());
+                    Map<String, Object> item = new LinkedHashMap<>();
+                    item.put("action", action);
+                    item.put("tag", xf.tag());
+                    item.put("type", safeStr(xf.getType()));
+                    results.add(item);
+                }
+            } catch (WorkflowFailure wf) {
+                throw wf;
+            } catch (Throwable t) {
+                throw new WorkflowFailure("INVALID_PARAMETER", "extra_dims", i, action, tag, "ExtraDim step failed: " + t.getMessage(), t);
+            }
+        }
+        return results;
+    }
+
+    private static List<Map<String, Object>> runMassPropertiesStage(Model model, String defaultCompTag, List<Map<String, Object>> ops) {
+        List<Map<String, Object>> results = new ArrayList<>();
+        for (int i = 0; i < ops.size(); i++) {
+            Map<String, Object> step = ops.get(i);
+            String action = asString(step.get("action"), "create");
+            String tag = asString(step.get("tag"), "");
+            String type = asString(step.get("type"), "MassProperties");
+            String compTag = resolveStepCompTag(step, defaultCompTag);
+            try {
+                if (tag.isEmpty()) throw new IllegalArgumentException("mass_properties step requires 'tag'");
+                ProbeFeatureList mlist = !compTag.isEmpty()
+                    ? model.component(compTag).massProp()
+                    : model.massProp();
+                if ("remove".equals(action)) {
+                    mlist.remove(tag);
+                    Map<String, Object> item = new LinkedHashMap<>();
+                    item.put("action", action);
+                    item.put("tag", tag);
+                    results.add(item);
+                } else if ("set_active".equals(action)) {
+                    ProbeFeature mp = (ProbeFeature) mlist.get(tag);
+                    mp.active(asBoolean(step.get("active"), true));
+                    Map<String, Object> item = new LinkedHashMap<>();
+                    item.put("action", action);
+                    item.put("tag", mp.tag());
+                    item.put("active", mp.isActive());
+                    results.add(item);
+                } else {
+                    ProbeFeature mp = mlist.hasTag(tag)
+                        ? (ProbeFeature) mlist.get(tag)
+                        : mlist.create(tag, type);
+                    Map<String, Object> selSpec = asMapOrNull(step.get("selection"));
+                    if (selSpec != null) applySelection(mp.selection(), selSpec, null);
+                    applyProperties(mp, asMap(step.get("properties")));
+                    if (step.get("active") instanceof Boolean) mp.active(((Boolean) step.get("active")).booleanValue());
+                    Map<String, Object> item = new LinkedHashMap<>();
+                    item.put("action", action);
+                    item.put("tag", mp.tag());
+                    item.put("type", safeStr(mp.getType()));
+                    results.add(item);
+                }
+            } catch (WorkflowFailure wf) {
+                throw wf;
+            } catch (Throwable t) {
+                throw new WorkflowFailure("INVALID_PARAMETER", "mass_properties", i, action, tag, "MassProperties step failed: " + t.getMessage(), t);
+            }
+        }
+        return results;
+    }
+
+    private static List<Map<String, Object>> runThermodynamicsStage(Model model, List<Map<String, Object>> ops) {
+        List<Map<String, Object>> results = new ArrayList<>();
+        for (int i = 0; i < ops.size(); i++) {
+            Map<String, Object> step = ops.get(i);
+            String action = asString(step.get("action"), "create");
+            String tag = asString(step.get("tag"), "");
+            String type = asString(step.get("type"), "PropertyPackage");
+            try {
+                if (tag.isEmpty()) throw new IllegalArgumentException("thermodynamics step requires 'tag'");
+                if ("remove".equals(action)) {
+                    String[] fpath = toStringArray(step.get("feature_path"));
+                    if (fpath != null && fpath.length > 0) {
+                        ThermodynamicsFeature cur = model.thermodynamics().feature(tag);
+                        for (int p = 0; p < fpath.length - 1; p++) {
+                            cur = cur.feature(fpath[p]);
+                        }
+                        cur.feature().remove(fpath[fpath.length - 1]);
+                    } else {
+                        model.thermodynamics().feature().remove(tag);
+                    }
+                    Map<String, Object> item = new LinkedHashMap<>();
+                    item.put("action", action);
+                    item.put("tag", tag);
+                    results.add(item);
+                } else if ("set_active".equals(action)) {
+                    ThermodynamicsFeature tf = resolveThermoFeature(model, tag, toStringArray(step.get("feature_path")));
+                    tf.active(asBoolean(step.get("active"), true));
+                    Map<String, Object> item = new LinkedHashMap<>();
+                    item.put("action", action);
+                    item.put("tag", tf.tag());
+                    item.put("active", tf.isActive());
+                    results.add(item);
+                } else if ("store_persistence".equals(action)) {
+                    ThermodynamicsFeature tf = resolveThermoFeature(model, tag, toStringArray(step.get("feature_path")));
+                    tf.storePersistenceData();
+                    Map<String, Object> item = new LinkedHashMap<>();
+                    item.put("action", action);
+                    item.put("tag", tf.tag());
+                    results.add(item);
+                } else if ("feature".equals(action)) {
+                    ThermodynamicsFeature parent = resolveThermoFeature(model, tag, toStringArray(step.get("feature_path")));
+                    String ftag = asString(step.get("feature_tag"), "");
+                    String ftype = asString(step.get("feature_type"), "");
+                    if (ftag.isEmpty() || ftype.isEmpty()) {
+                        throw new IllegalArgumentException("thermodynamics feature requires 'feature_tag' and 'feature_type'");
+                    }
+                    ThermodynamicsFeature child = parent.feature().hasTag(ftag)
+                        ? parent.feature(ftag)
+                        : parent.create(ftag, ftype);
+                    applyProperties(child, asMap(step.get("properties")));
+                    if (step.get("active") instanceof Boolean) child.active(((Boolean) step.get("active")).booleanValue());
+                    Map<String, Object> item = new LinkedHashMap<>();
+                    item.put("action", action);
+                    item.put("tag", tag);
+                    item.put("feature_tag", child.tag());
+                    item.put("type", safeStr(child.getType()));
+                    results.add(item);
+                } else {
+                    ThermodynamicsFeature tf = model.thermodynamics().feature().hasTag(tag)
+                        ? model.thermodynamics().feature(tag)
+                        : model.thermodynamics().create(tag, type);
+                    applyProperties(tf, asMap(step.get("properties")));
+                    if (step.get("active") instanceof Boolean) tf.active(((Boolean) step.get("active")).booleanValue());
+                    Map<String, Object> item = new LinkedHashMap<>();
+                    item.put("action", action);
+                    item.put("tag", tf.tag());
+                    item.put("type", safeStr(tf.getType()));
+                    results.add(item);
+                }
+            } catch (WorkflowFailure wf) {
+                throw wf;
+            } catch (Throwable t) {
+                throw new WorkflowFailure("INVALID_PARAMETER", "thermodynamics", i, action, tag, "Thermodynamics step failed: " + t.getMessage(), t);
+            }
+        }
+        return results;
+    }
+
+    private static ThermodynamicsFeature resolveThermoFeature(Model model, String tag, String[] fpath) {
+        ThermodynamicsFeature cur = model.thermodynamics().feature(tag);
+        if (fpath != null) {
+            for (String seg : fpath) {
+                if (seg != null && !seg.isEmpty()) cur = cur.feature(seg);
+            }
+        }
+        return cur;
+    }
+
+    private static List<Map<String, Object>> runReducedModelsStage(Model model, List<Map<String, Object>> ops) {
+        List<Map<String, Object>> results = new ArrayList<>();
+        for (int i = 0; i < ops.size(); i++) {
+            Map<String, Object> step = ops.get(i);
+            String action = asString(step.get("action"), "create");
+            String tag = asString(step.get("tag"), "");
+            String type = asString(step.get("type"), "AWE");
+            try {
+                if (tag.isEmpty()) throw new IllegalArgumentException("reduced_models step requires 'tag'");
+                Map<String, Object> item = new LinkedHashMap<>();
+                item.put("action", action);
+                item.put("tag", tag);
+                if ("remove".equals(action)) {
+                    model.reduced().remove(tag);
+                } else if ("set_active".equals(action)) {
+                    ReducedModel rm = model.reduced(tag);
+                    rm.active(asBoolean(step.get("active"), true));
+                    item.put("active", rm.isActive());
+                } else if ("export".equals(action)) {
+                    String outPath = asString(step.get("output_path"), "");
+                    if (outPath.isEmpty()) throw new IllegalArgumentException("reduced_models export requires 'output_path'");
+                    model.reduced().exportReducedModel(tag, outPath);
+                    item.put("output_path", outPath);
+                } else if ("import".equals(action)) {
+                    String inPath = asString(step.get("file_path"), "");
+                    if (inPath.isEmpty()) throw new IllegalArgumentException("reduced_models import requires 'file_path'");
+                    ReducedModel rm = model.reduced().importReducedModel(tag, inPath);
+                    item.put("type", safeStr(rm.getType()));
+                } else if ("set_parameter".equals(action)) {
+                    ReducedModel rm = model.reduced(tag);
+                    String pname = asString(step.get("name"), "");
+                    String expr = asString(step.get("expr"), "");
+                    rm.setParameter(pname, expr);
+                    item.put("name", pname);
+                    item.put("expr", expr);
+                } else if ("set_control".equals(action)) {
+                    ReducedModel rm = model.reduced(tag);
+                    String cname = asString(step.get("name"), "");
+                    String expr = asString(step.get("expr"), "");
+                    rm.setControl(cname, expr);
+                    item.put("name", cname);
+                    item.put("expr", expr);
+                } else if ("rename_control".equals(action)) {
+                    ReducedModel rm = model.reduced(tag);
+                    String cname = asString(step.get("name"), "");
+                    String newName = asString(step.get("new_name"), "");
+                    rm.renameControl(cname, newName);
+                    item.put("name", cname);
+                    item.put("new_name", newName);
+                } else if ("rename_output".equals(action)) {
+                    ReducedModel rm = model.reduced(tag);
+                    String oname = asString(step.get("name"), "");
+                    String newName = asString(step.get("new_name"), "");
+                    rm.renameOutput(oname, newName);
+                    item.put("name", oname);
+                    item.put("new_name", newName);
+                } else if ("inspect_matrices".equals(action)) {
+                    ReducedModel rm = model.reduced(tag);
+                    item.put("controls", Arrays.asList(rm.getControls()));
+                    item.put("outputs", Arrays.asList(rm.getOutputs()));
+                    item.put("parameters", Arrays.asList(rm.getParameters()));
+                    item.put("matrices", Arrays.asList(rm.getMatrices()));
+                    item.put("vectors", Arrays.asList(rm.getVectors()));
+                } else {
+                    ReducedModel rm = model.reduced().hasTag(tag)
+                        ? model.reduced(tag)
+                        : model.reduced().create(tag, type);
+                    applyProperties(rm, asMap(step.get("properties")));
+                    if (step.get("active") instanceof Boolean) rm.active(((Boolean) step.get("active")).booleanValue());
+                    item.put("type", safeStr(rm.getType()));
+                }
+                results.add(item);
+            } catch (WorkflowFailure wf) {
+                throw wf;
+            } catch (Throwable t) {
+                throw new WorkflowFailure("INVALID_PARAMETER", "reduced_models", i, action, tag, "ReducedModel step failed: " + t.getMessage(), t);
+            }
+        }
+        return results;
+    }
+
+    private static List<Map<String, Object>> runExternalInterfacesStage(Model model, List<Map<String, Object>> ops) {
+        List<Map<String, Object>> results = new ArrayList<>();
+        for (int i = 0; i < ops.size(); i++) {
+            Map<String, Object> step = ops.get(i);
+            String action = asString(step.get("action"), "create");
+            String tag = asString(step.get("tag"), "");
+            String type = asString(step.get("type"), "SimulinkCosimulation");
+            try {
+                if (tag.isEmpty()) throw new IllegalArgumentException("external_interfaces step requires 'tag'");
+                Map<String, Object> item = new LinkedHashMap<>();
+                item.put("action", action);
+                item.put("tag", tag);
+                if ("remove".equals(action)) {
+                    model.externalInterface().remove(tag);
+                } else if ("set_active".equals(action)) {
+                    ExternalInterfaceFeature ef = model.externalInterface(tag);
+                    ef.active(asBoolean(step.get("active"), true));
+                    item.put("active", ef.isActive());
+                } else if ("run".equals(action)) {
+                    model.externalInterface(tag).run();
+                } else if ("import_image".equals(action)) {
+                    model.externalInterface(tag).importImage();
+                } else if ("discard_image".equals(action)) {
+                    model.externalInterface(tag).discardImage();
+                } else {
+                    ExternalInterfaceFeature ef = model.externalInterface().hasTag(tag)
+                        ? model.externalInterface(tag)
+                        : model.externalInterface().create(tag, type);
+                    applyProperties(ef, asMap(step.get("properties")));
+                    if (step.get("active") instanceof Boolean) ef.active(((Boolean) step.get("active")).booleanValue());
+                    item.put("type", safeStr(ef.getType()));
+                }
+                results.add(item);
+            } catch (WorkflowFailure wf) {
+                throw wf;
+            } catch (Throwable t) {
+                throw new WorkflowFailure("INVALID_PARAMETER", "external_interfaces", i, action, tag, "ExternalInterface step failed: " + t.getMessage(), t);
+            }
+        }
+        return results;
+    }
+
+    private static List<Map<String, Object>> runLowLevelFemStage(Model model, List<Map<String, Object>> ops) {
+        List<Map<String, Object>> results = new ArrayList<>();
+        for (int i = 0; i < ops.size(); i++) {
+            Map<String, Object> step = ops.get(i);
+            String action = asString(step.get("action"), "create");
+            String kind = asString(step.get("kind"), "");
+            String tag = asString(step.get("tag"), "");
+            String refTag = asString(step.get("ref_tag"), "");
+            String ftype = asString(step.get("type"), "");
+            String subColl = asString(step.get("sub_collection"), "objective");
+            Map<String, Object> props = asMap(step.get("properties"));
+            Map<String, Object> selSpec = asMapOrNull(step.get("selection"));
+            try {
+                if (kind.isEmpty() || tag.isEmpty()) {
+                    throw new IllegalArgumentException("low_level_fem step requires 'kind' and 'tag'");
+                }
+                Map<String, Object> item = new LinkedHashMap<>();
+                item.put("action", action);
+                item.put("kind", kind);
+                item.put("tag", tag);
+
+                if ("frame".equals(kind)) {
+                    if ("remove".equals(action)) model.frame().remove(tag);
+                    else if ("set_active".equals(action)) model.frame(tag).active(asBoolean(step.get("active"), true));
+                    else {
+                        Frame fr = model.frame().hasTag(tag)
+                            ? model.frame(tag)
+                            : model.frame().create(tag, refTag.isEmpty() ? "geom1" : refTag);
+                        String[] coord = toStringArray(props.get("coord"));
+                        if (coord != null) fr.coord(coord);
+                        if (props.get("geom") != null) fr.geom(String.valueOf(props.get("geom")));
+                        if (step.get("active") instanceof Boolean) fr.active(((Boolean) step.get("active")).booleanValue());
+                        item.put("coord", Arrays.asList(fr.coord()));
+                    }
+                } else if ("shape".equals(kind)) {
+                    if ("remove".equals(action)) model.shape().remove(tag);
+                    else if ("set_active".equals(action)) model.shape(tag).active(asBoolean(step.get("active"), true));
+                    else {
+                        Shape sh = model.shape().hasTag(tag)
+                            ? model.shape(tag)
+                            : model.shape().create(tag, refTag.isEmpty() ? "fr1" : refTag);
+                        if (selSpec != null) applySelection(sh.selection(), selSpec, null);
+                        if ("feature".equals(action)) {
+                            String ctag = asString(step.get("feature_tag"), "");
+                            String ctype = asString(step.get("feature_type"), ftype);
+                            sh.create(ctag, ctype);
+                            item.put("feature_tag", ctag);
+                        }
+                        if (props.get("frame") != null) sh.frame(String.valueOf(props.get("frame")));
+                        if (props.get("elementSet") != null) sh.elementSet(String.valueOf(props.get("elementSet")));
+                        if (step.get("active") instanceof Boolean) sh.active(((Boolean) step.get("active")).booleanValue());
+                    }
+                } else if ("field".equals(kind)) {
+                    if ("remove".equals(action)) model.field().remove(tag);
+                    else if ("set_active".equals(action)) model.field(tag).active(asBoolean(step.get("active"), true));
+                    else {
+                        Field fd = model.field().hasTag(tag)
+                            ? model.field(tag)
+                            : model.field().create(tag, refTag.isEmpty() ? "geom1" : refTag);
+                        if (props.get("field") != null) fd.field(String.valueOf(props.get("field")));
+                        if (props.get("fieldname") != null) fd.fieldname(String.valueOf(props.get("fieldname")));
+                        if (props.get("type") != null) fd.type(String.valueOf(props.get("type")));
+                        String[] shp = toStringArray(props.get("shape"));
+                        if (shp != null) fd.shape(shp);
+                        if (step.get("active") instanceof Boolean) fd.active(((Boolean) step.get("active")).booleanValue());
+                    }
+                } else if ("weak".equals(kind)) {
+                    if ("remove".equals(action)) model.weak().remove(tag);
+                    else if ("set_active".equals(action)) model.weak(tag).active(asBoolean(step.get("active"), true));
+                    else {
+                        Weak wk = model.weak().hasTag(tag)
+                            ? model.weak(tag)
+                            : (Weak) model.weak().create(tag);
+                        if (props.get("weak") instanceof List) wk.weak(toStringArray(props.get("weak")));
+                        else if (props.get("weak") instanceof String) wk.weak((String) props.get("weak"));
+                        if (props.get("condition") != null) wk.condition(String.valueOf(props.get("condition")));
+                        if (props.get("intRule") instanceof List) wk.intRule(toStringArray(props.get("intRule")));
+                        else if (props.get("intRule") instanceof String) wk.intRule((String) props.get("intRule"));
+                        if (selSpec != null) applySelection(wk.selection(), selSpec, null);
+                        if (step.get("active") instanceof Boolean) wk.active(((Boolean) step.get("active")).booleanValue());
+                    }
+                } else if ("constr".equals(kind)) {
+                    if ("remove".equals(action)) model.constr().remove(tag);
+                    else if ("set_active".equals(action)) model.constr(tag).active(asBoolean(step.get("active"), true));
+                    else {
+                        Constr cn;
+                        if (model.constr().hasTag(tag)) {
+                            cn = model.constr(tag);
+                        } else {
+                            String[] shapes = toStringArray(props.get("shape"));
+                            if (shapes != null && shapes.length > 0) {
+                                cn = model.constr().create(tag, shapes);
+                            } else {
+                                int gflag = asInt(props.get("global"), 1);
+                                cn = model.constr().create(tag, gflag);
+                            }
+                        }
+                        if ("feature".equals(action)) {
+                            String ctag = asString(step.get("feature_tag"), "");
+                            cn.create(ctag);
+                            item.put("feature_tag", ctag);
+                        }
+                        if (step.get("active") instanceof Boolean) cn.active(((Boolean) step.get("active")).booleanValue());
+                    }
+                } else if ("ode".equals(kind)) {
+                    if ("remove".equals(action)) model.ode().remove(tag);
+                    else if ("set_active".equals(action)) model.ode(tag).active(asBoolean(step.get("active"), true));
+                    else {
+                        Ode od = model.ode().hasTag(tag)
+                            ? model.ode(tag)
+                            : model.ode().create(tag, refTag.isEmpty() ? "geom1" : refTag);
+                        if (props.get("field") != null) od.field(String.valueOf(props.get("field")));
+                        if (props.get("type") != null) od.type(String.valueOf(props.get("type")));
+                        if (props.get("valueType") != null) od.valueType(String.valueOf(props.get("valueType")));
+                        String[] state = toStringArray(props.get("state"));
+                        if (state != null) od.state(state);
+                        String[] warr = toStringArray(props.get("weak"));
+                        if (warr != null) od.weak(warr);
+                        Map<String, Object> eqs = asMapOrNull(props.get("ode"));
+                        if (eqs != null) {
+                            for (Map.Entry<String, Object> e : eqs.entrySet()) {
+                                od.ode(e.getKey(), String.valueOf(e.getValue()));
+                            }
+                        }
+                        if (step.get("active") instanceof Boolean) od.active(((Boolean) step.get("active")).booleanValue());
+                    }
+                } else if ("init".equals(kind)) {
+                    if ("remove".equals(action)) model.init().remove(tag);
+                    else if ("set_active".equals(action)) model.init(tag).active(asBoolean(step.get("active"), true));
+                    else {
+                        Init inNode = model.init().hasTag(tag)
+                            ? model.init(tag)
+                            : (Init) model.init().create(tag);
+                        if (selSpec != null) applySelection(inNode.selection(), selSpec, null);
+                        for (Map.Entry<String, Object> e : props.entrySet()) {
+                            inNode.set(e.getKey(), String.valueOf(e.getValue()));
+                        }
+                        if (step.get("active") instanceof Boolean) inNode.active(((Boolean) step.get("active")).booleanValue());
+                    }
+                } else if ("coeff".equals(kind)) {
+                    if ("remove".equals(action)) model.coeff().remove(tag);
+                    else if ("set_active".equals(action)) model.coeff(tag).active(asBoolean(step.get("active"), true));
+                    else {
+                        Coeff cf = model.coeff().hasTag(tag)
+                            ? model.coeff(tag)
+                            : model.coeff().create(tag, refTag.isEmpty() ? "fd1" : refTag);
+                        String[] flds = toStringArray(props.get("field"));
+                        if (flds != null) cf.field(flds);
+                        String[] irs = toStringArray(props.get("intRule"));
+                        if (irs != null) cf.intRule(irs);
+                        if ("feature".equals(action)) {
+                            String ctag = asString(step.get("feature_tag"), "");
+                            cf.create(ctag);
+                            item.put("feature_tag", ctag);
+                        }
+                        if (step.get("active") instanceof Boolean) cf.active(((Boolean) step.get("active")).booleanValue());
+                    }
+                } else if ("intRule".equals(kind)) {
+                    if ("remove".equals(action)) model.intRule().remove(tag);
+                    else if ("set_active".equals(action)) model.intRule(tag).active(asBoolean(step.get("active"), true));
+                    else {
+                        IntRule ir = model.intRule().hasTag(tag)
+                            ? model.intRule(tag)
+                            : model.intRule().create(tag, refTag.isEmpty() ? "fr1" : refTag);
+                        if (props.get("frame") != null) ir.frame(String.valueOf(props.get("frame")));
+                        if ("feature".equals(action)) {
+                            String ctag = asString(step.get("feature_tag"), "");
+                            ir.create(ctag);
+                            item.put("feature_tag", ctag);
+                        }
+                        if (step.get("active") instanceof Boolean) ir.active(((Boolean) step.get("active")).booleanValue());
+                    }
+                } else if ("elem".equals(kind)) {
+                    if ("remove".equals(action)) model.elem().remove(tag);
+                    else if ("set_active".equals(action)) model.elem(tag).active(asBoolean(step.get("active"), true));
+                    else {
+                        Element el = model.elem().hasTag(tag)
+                            ? model.elem(tag)
+                            : model.elem().create(tag, refTag.isEmpty() ? "geom1" : refTag);
+                        if (step.get("active") instanceof Boolean) el.active(((Boolean) step.get("active")).booleanValue());
+                    }
+                } else if ("elementSet".equals(kind)) {
+                    if ("remove".equals(action)) model.elementSet().remove(tag);
+                    else if ("set_active".equals(action)) model.elementSet(tag).active(asBoolean(step.get("active"), true));
+                    else {
+                        ElementSet es = model.elementSet().hasTag(tag)
+                            ? model.elementSet(tag)
+                            : (ElementSet) model.elementSet().create(tag);
+                        for (Map.Entry<String, Object> e : props.entrySet()) {
+                            es.set(e.getKey(), String.valueOf(e.getValue()));
+                        }
+                        if (step.get("active") instanceof Boolean) es.active(((Boolean) step.get("active")).booleanValue());
+                    }
+                } else if ("bem".equals(kind)) {
+                    if ("remove".equals(action)) model.bem().remove(tag);
+                    else if ("set_active".equals(action)) model.bem(tag).active(asBoolean(step.get("active"), true));
+                    else {
+                        BEMFeature bf = model.bem().hasTag(tag)
+                            ? model.bem(tag)
+                            : model.bem().create(tag, ftype);
+                        applyProperties(bf, props);
+                        if (selSpec != null) applySelection(bf.selection(), selSpec, null);
+                        if (step.get("active") instanceof Boolean) bf.active(((Boolean) step.get("active")).booleanValue());
+                    }
+                } else if ("group".equals(kind)) {
+                    if ("remove".equals(action)) model.group().remove(tag);
+                    else if ("set_active".equals(action)) model.group(tag).active(asBoolean(step.get("active"), true));
+                    else {
+                        Group gp = model.group().hasTag(tag)
+                            ? model.group(tag)
+                            : model.group().create(tag, ftype);
+                        if (props.get("identifier") != null) gp.identifier(String.valueOf(props.get("identifier")));
+                        if (props.get("paramName") != null) gp.paramName(String.valueOf(props.get("paramName")));
+                        if (step.get("active") instanceof Boolean) gp.active(((Boolean) step.get("active")).booleanValue());
+                    }
+                } else if ("opt".equals(kind)) {
+                    if ("constr".equals(subColl)) {
+                        if ("remove".equals(action)) model.opt().constr().remove(tag);
+                        else {
+                            Constr cn = model.opt().constr().hasTag(tag)
+                                ? model.opt().constr(tag)
+                                : model.opt().constr().create(tag, asInt(props.get("global"), 1));
+                            if (step.get("active") instanceof Boolean) cn.active(((Boolean) step.get("active")).booleanValue());
+                        }
+                    } else {
+                        OptFeatureList olist;
+                        if ("bound".equals(subColl)) olist = model.opt().bound();
+                        else if ("gconstr".equals(subColl)) olist = model.opt().gconstr();
+                        else if ("scale".equals(subColl)) olist = model.opt().scale();
+                        else olist = model.opt().objective();
+                        if ("remove".equals(action)) olist.remove(tag);
+                        else if ("set_active".equals(action)) olist.get(tag).active(asBoolean(step.get("active"), true));
+                        else {
+                            OptFeature of = olist.hasTag(tag) ? olist.get(tag) : olist.create(tag);
+                            if (props.get("comp") != null) of.comp(String.valueOf(props.get("comp")));
+                            if (props.get("field") != null) of.field(String.valueOf(props.get("field")));
+                            if (props.get("lbound") != null) of.lbound(String.valueOf(props.get("lbound")));
+                            if (props.get("ubound") != null) of.ubound(String.valueOf(props.get("ubound")));
+                            if (props.get("scale") != null) of.scale(String.valueOf(props.get("scale")));
+                            if (props.get("constr") != null) of.constr(String.valueOf(props.get("constr")));
+                            applyProperties(of, props);
+                            if (step.get("active") instanceof Boolean) of.active(((Boolean) step.get("active")).booleanValue());
+                        }
+                    }
+                    item.put("sub_collection", subColl);
+                } else {
+                    throw new IllegalArgumentException("Unknown low_level_fem kind: " + kind);
+                }
+                results.add(item);
+            } catch (WorkflowFailure wf) {
+                throw wf;
+            } catch (Throwable t) {
+                throw new WorkflowFailure("INVALID_PARAMETER", "low_level_fem", i, action, tag, "Low-level FEM step (" + kind + ") failed: " + t.getMessage(), t);
+            }
+        }
+        return results;
+    }
+
+    // -----------------------------------------------------------------------
     // Subsystem 18b: postprocess & node_ops
     // -----------------------------------------------------------------------
 
@@ -4359,6 +5157,170 @@ public final class UniversalWorkflowBridge {
                     item.put("type", safeStr(ef.getType()));
                     item.put("output_path", outputPath);
                     results.add(item);
+                } else if ("report".equals(action)) {
+                    String rAct = subAction.isEmpty() ? "create" : subAction;
+                    String type = asString(step.get("type"), "Report");
+                    if (tag.isEmpty()) throw new IllegalArgumentException("report step requires 'tag'");
+                    if ("remove".equals(rAct)) {
+                        model.result().report().remove(tag);
+                        Map<String, Object> item = new LinkedHashMap<>();
+                        item.put("action", action);
+                        item.put("sub_action", rAct);
+                        item.put("tag", tag);
+                        results.add(item);
+                    } else {
+                        ReportFeature rpt = model.result().report().hasTag(tag)
+                            ? model.result().report(tag)
+                            : model.result().report().create(tag, type);
+                        applyProperties(rpt, asMap(step.get("properties")));
+                        String ftag = asStringOrNull(step.get("feature_tag"));
+                        String ftype = asStringOrNull(step.get("feature_type"));
+                        String[] fpath = toStringArray(step.get("feature_path"));
+                        if ("add_feature".equals(rAct) || (ftag != null && !ftag.isEmpty() && ftype != null && !ftype.isEmpty())) {
+                            if (ftag == null || ftag.isEmpty() || ftype == null || ftype.isEmpty()) {
+                                throw new IllegalArgumentException("report add_feature requires 'feature_tag' and 'feature_type'");
+                            }
+                            ReportFeature target = rpt;
+                            if (fpath != null) {
+                                for (String seg : fpath) {
+                                    if (seg != null && !seg.isEmpty()) target = target.feature(seg);
+                                }
+                            }
+                            ReportFeature child = target.feature().hasTag(ftag)
+                                ? target.feature(ftag)
+                                : target.create(ftag, ftype);
+                            applyProperties(child, asMap(step.get("properties")));
+                        }
+                        Map<String, Object> item = new LinkedHashMap<>();
+                        item.put("action", action);
+                        item.put("sub_action", rAct);
+                        item.put("tag", rpt.tag());
+                        item.put("type", safeStr(rpt.getType()));
+                        if ("export_template".equals(rAct)) {
+                            String tpath = asString(step.get("template_path"), "");
+                            if (tpath.isEmpty()) throw new IllegalArgumentException("report export_template requires 'template_path'");
+                            rpt.exportTemplateFile(tpath);
+                            item.put("template_path", tpath);
+                        } else if ("import_template".equals(rAct)) {
+                            String tpath = asStringOrNull(step.get("template_path"));
+                            if (tpath != null && !tpath.isEmpty()) rpt.importTemplateFile(tpath);
+                            else rpt.importTemplateFile();
+                        } else if ("run".equals(rAct) || "generate".equals(rAct)) {
+                            String outPath = asStringOrNull(step.get("output_path"));
+                            if (outPath != null && !outPath.isEmpty()) {
+                                if (rpt.hasProperty("format")) {
+                                    String lower = outPath.toLowerCase(Locale.ROOT);
+                                    Map<String, Object> pmap = asMap(step.get("properties"));
+                                    if (!pmap.containsKey("format")) {
+                                        if (lower.endsWith(".html") || lower.endsWith(".htm")) rpt.set("format", "html");
+                                        else if (lower.endsWith(".docx")) rpt.set("format", "docx");
+                                        else if (lower.endsWith(".pptx")) rpt.set("format", "pptx");
+                                    }
+                                }
+                                if (rpt.hasProperty("filename")) {
+                                    rpt.set("filename", outPath);
+                                }
+                            }
+                            if ("generate".equals(rAct)) rpt.generate();
+                            else rpt.run();
+                            if (outPath != null && !outPath.isEmpty()) {
+                                exportedFiles.add(outPath);
+                                item.put("output_path", outPath);
+                            }
+                        }
+                        results.add(item);
+                    }
+                } else if ("color_table".equals(action)) {
+                    String ctAct = subAction.isEmpty() ? "create" : subAction;
+                    Map<String, Object> item = new LinkedHashMap<>();
+                    item.put("action", action);
+                    item.put("sub_action", ctAct);
+                    if ("list".equals(ctAct)) {
+                        String[] names = model.result().colorTable().getColorTableNames();
+                        item.put("count", names != null ? names.length : 0);
+                        item.put("names", names != null ? Arrays.asList(names) : Collections.emptyList());
+                    } else if ("sample".equals(ctAct)) {
+                        String cname = asString(step.get("color_table_name"), tag);
+                        int n = asInt(step.get("n_samples"), 16);
+                        item.put("color_table_name", cname);
+                        boolean exists = model.result().colorTable().hasColorTable(cname);
+                        item.put("has_color_table", exists);
+                        if (exists) {
+                            item.put("continuous", model.result().colorTable().isColorTableContinuous(cname));
+                            try { item.put("categories", Arrays.asList(model.result().colorTable().getColorTableCategories(cname))); } catch (Throwable ignored) {}
+                            item.put("rgb", model.result().colorTable().sampleColorTableRGB(cname, n));
+                        }
+                    } else if ("remove".equals(ctAct)) {
+                        if (tag.isEmpty()) throw new IllegalArgumentException("color_table remove requires 'tag'");
+                        model.result().colorTable().remove(tag);
+                        item.put("tag", tag);
+                    } else {
+                        if (tag.isEmpty()) throw new IllegalArgumentException("color_table requires 'tag'");
+                        String type = asString(step.get("type"), "ColorTable");
+                        ColorTableFeature ctf = model.result().colorTable().hasTag(tag)
+                            ? model.result().colorTable(tag)
+                            : model.result().colorTable().create(tag, type);
+                        applyProperties(ctf, asMap(step.get("properties")));
+                        if ("import_data".equals(ctAct)) ctf.importData();
+                        else if ("refresh".equals(ctAct)) ctf.refresh();
+                        item.put("tag", ctf.tag());
+                        item.put("type", safeStr(ctf.getType()));
+                    }
+                    results.add(item);
+                } else if ("result_param".equals(action)) {
+                    String rpAct = subAction.isEmpty() ? "set" : subAction;
+                    ResultParam rp = model.result().param();
+                    String name = asString(step.get("name"), "");
+                    Map<String, Object> item = new LinkedHashMap<>();
+                    item.put("action", action);
+                    item.put("sub_action", rpAct);
+                    if ("set".equals(rpAct)) {
+                        String expr = asString(step.get("expr"), "");
+                        String descr = asStringOrNull(step.get("descr"));
+                        if (name.isEmpty() || expr.isEmpty()) throw new IllegalArgumentException("result_param set requires 'name' and 'expr'");
+                        if (descr != null) rp.set(name, expr, descr);
+                        else rp.set(name, expr);
+                        item.put("name", name);
+                        item.put("expr", safeStr(rp.get(name)));
+                        try { item.put("value", rp.evaluate(name)); } catch (Throwable ignored) {}
+                        try { item.put("unit", safeStr(rp.evaluateUnit(name))); } catch (Throwable ignored) {}
+                    } else if ("evaluate".equals(rpAct)) {
+                        if (name.isEmpty()) throw new IllegalArgumentException("result_param evaluate requires 'name'");
+                        item.put("name", name);
+                        item.put("value", rp.evaluate(name));
+                        try { item.put("unit", safeStr(rp.evaluateUnit(name))); } catch (Throwable ignored) {}
+                    } else if ("remove".equals(rpAct)) {
+                        rp.remove(name);
+                        item.put("name", name);
+                    } else if ("clear".equals(rpAct)) {
+                        rp.clear();
+                    } else if ("load_file".equals(rpAct)) {
+                        rp.loadFile(asString(step.get("file_path"), ""));
+                    } else if ("save_file".equals(rpAct)) {
+                        rp.saveFile(asString(step.get("file_path"), ""));
+                    } else {
+                        throw new IllegalArgumentException("Unknown result_param sub_action: " + rpAct);
+                    }
+                    results.add(item);
+                } else if ("configuration".equals(action)) {
+                    String cfgAct = subAction.isEmpty() ? "create" : subAction;
+                    if (tag.isEmpty()) throw new IllegalArgumentException("configuration step requires 'tag'");
+                    Map<String, Object> item = new LinkedHashMap<>();
+                    item.put("action", action);
+                    item.put("sub_action", cfgAct);
+                    item.put("tag", tag);
+                    if ("remove".equals(cfgAct)) {
+                        model.result().configuration().remove(tag);
+                    } else {
+                        String type = asString(step.get("type"), "GraphStyle");
+                        ConfigurationFeature cf = model.result().configuration().hasTag(tag)
+                            ? model.result().configuration(tag)
+                            : model.result().configuration().create(tag, type);
+                        applyProperties(cf, asMap(step.get("properties")));
+                        if ("apply".equals(cfgAct)) cf.apply();
+                        item.put("type", safeStr(cf.getType()));
+                    }
+                    results.add(item);
                 } else {
                     throw new IllegalArgumentException("Unknown postprocess action: " + action);
                 }
@@ -4386,6 +5348,8 @@ public final class UniversalWorkflowBridge {
             if ("pair".equals(category)) return comp.pair().hasTag(tag);
             if ("common".equals(category)) return comp.common().hasTag(tag);
             if ("probe".equals(category)) return comp.probe().hasTag(tag);
+            if ("massProp".equals(category)) return comp.massProp().hasTag(tag);
+            if ("extraDim".equals(category)) return comp.extraDim().hasTag(tag);
             if ("view".equals(category)) return comp.view().hasTag(tag);
             if ("material".equals(category)) return comp.material().hasTag(tag);
         } catch (Throwable ignored) {}
@@ -4415,6 +5379,8 @@ public final class UniversalWorkflowBridge {
             if ("pair".equals(category)) return model.pair().hasTag(tag);
             if ("common".equals(category)) return model.common().hasTag(tag);
             if ("probe".equals(category)) return model.probe().hasTag(tag);
+            if ("massProp".equals(category)) return model.massProp().hasTag(tag);
+            if ("extraDim".equals(category)) return model.extraDim().hasTag(tag);
             if ("view".equals(category)) return model.view().hasTag(tag);
             if ("material".equals(category)) return model.material().hasTag(tag);
         } catch (Throwable ignored) {}
@@ -4441,8 +5407,8 @@ public final class UniversalWorkflowBridge {
     private static boolean isDualScopeCategory(String cat) {
         return "func".equals(cat) || "selection".equals(cat) || "coordSystem".equals(cat)
             || "variable".equals(cat) || "cpl".equals(cat) || "pair".equals(cat)
-            || "common".equals(cat) || "probe".equals(cat) || "view".equals(cat)
-            || "material".equals(cat);
+            || "common".equals(cat) || "probe".equals(cat) || "massProp".equals(cat)
+            || "extraDim".equals(cat) || "view".equals(cat) || "material".equals(cat);
     }
 
     private static boolean isComponentOnlyCategory(String cat) {
@@ -4454,6 +5420,14 @@ public final class UniversalWorkflowBridge {
             || "study".equals(cat) || "sol".equals(cat) || "batch".equals(cat) || "solverEvent".equals(cat)
             || "result".equals(cat) || "dataset".equals(cat) || "numerical".equals(cat) || "table".equals(cat)
             || "evaluationGroup".equals(cat) || "export".equals(cat) || "component".equals(cat)
+            || "report".equals(cat) || "colorTable".equals(cat) || "resultParam".equals(cat)
+            || "configuration".equals(cat) || "thermodynamics".equals(cat) || "reduced".equals(cat)
+            || "externalInterface".equals(cat) || "hist".equals(cat) || "savePoint".equals(cat)
+            || "methodCall".equals(cat) || "form".equals(cat) || "envmap".equals(cat)
+            || "frame".equals(cat) || "shape".equals(cat) || "field".equals(cat) || "weak".equals(cat)
+            || "constr".equals(cat) || "ode".equals(cat) || "init".equals(cat) || "coeff".equals(cat)
+            || "intRule".equals(cat) || "elem".equals(cat) || "elementSet".equals(cat)
+            || "bem".equals(cat) || "group".equals(cat) || "opt".equals(cat)
             || isComponentOnlyCategory(cat) || isDualScopeCategory(cat);
     }
 
@@ -4581,6 +5555,8 @@ public final class UniversalWorkflowBridge {
                 else if ("pair".equals(category)) comp.pair().remove(tag);
                 else if ("common".equals(category)) comp.common().remove(tag);
                 else if ("probe".equals(category)) comp.probe().remove(tag);
+                else if ("massProp".equals(category)) comp.massProp().remove(tag);
+                else if ("extraDim".equals(category)) comp.extraDim().remove(tag);
                 else if ("view".equals(category)) comp.view().remove(tag);
                 else if ("material".equals(category)) comp.material().remove(tag);
             } else {
@@ -4592,6 +5568,8 @@ public final class UniversalWorkflowBridge {
                 else if ("pair".equals(category)) model.pair().remove(tag);
                 else if ("common".equals(category)) model.common().remove(tag);
                 else if ("probe".equals(category)) model.probe().remove(tag);
+                else if ("massProp".equals(category)) model.massProp().remove(tag);
+                else if ("extraDim".equals(category)) model.extraDim().remove(tag);
                 else if ("view".equals(category)) model.view().remove(tag);
                 else if ("material".equals(category)) model.material().remove(tag);
             }
@@ -4633,6 +5611,29 @@ public final class UniversalWorkflowBridge {
         else if ("evaluationGroup".equals(category)) model.result().evaluationGroup().remove(tag);
         else if ("result".equals(category)) model.result().remove(tag);
         else if ("export".equals(category)) model.result().export().remove(tag);
+        else if ("report".equals(category)) model.result().report().remove(tag);
+        else if ("colorTable".equals(category)) model.result().colorTable().remove(tag);
+        else if ("configuration".equals(category)) model.result().configuration().remove(tag);
+        else if ("thermodynamics".equals(category)) model.thermodynamics().feature().remove(tag);
+        else if ("reduced".equals(category)) model.reduced().remove(tag);
+        else if ("externalInterface".equals(category)) model.externalInterface().remove(tag);
+        else if ("savePoint".equals(category)) model.savePoint().remove(tag);
+        else if ("methodCall".equals(category)) model.methodCall().remove(tag);
+        else if ("form".equals(category)) model.form().remove(tag);
+        else if ("envmap".equals(category)) model.envmap().delete(tag);
+        else if ("frame".equals(category)) model.frame().remove(tag);
+        else if ("shape".equals(category)) model.shape().remove(tag);
+        else if ("field".equals(category)) model.field().remove(tag);
+        else if ("weak".equals(category)) model.weak().remove(tag);
+        else if ("constr".equals(category)) model.constr().remove(tag);
+        else if ("ode".equals(category)) model.ode().remove(tag);
+        else if ("init".equals(category)) model.init().remove(tag);
+        else if ("coeff".equals(category)) model.coeff().remove(tag);
+        else if ("intRule".equals(category)) model.intRule().remove(tag);
+        else if ("elem".equals(category)) model.elem().remove(tag);
+        else if ("elementSet".equals(category)) model.elementSet().remove(tag);
+        else if ("bem".equals(category)) model.bem().remove(tag);
+        else if ("group".equals(category)) model.group().remove(tag);
         else throw new IllegalArgumentException("Unsupported remove category: " + category);
     }
 
@@ -4654,6 +5655,8 @@ public final class UniversalWorkflowBridge {
                 else if ("pair".equals(category)) comp.pair().duplicate(newTag, tag);
                 else if ("common".equals(category)) comp.common().duplicate(newTag, tag);
                 else if ("probe".equals(category)) comp.probe().duplicate(newTag, tag);
+                else if ("massProp".equals(category)) comp.massProp().duplicate(newTag, tag);
+                else if ("extraDim".equals(category)) comp.extraDim().duplicate(newTag, tag);
                 else if ("view".equals(category)) comp.view().duplicate(newTag, tag);
                 else if ("material".equals(category)) comp.material().duplicate(newTag, tag);
             } else {
@@ -4665,6 +5668,8 @@ public final class UniversalWorkflowBridge {
                 else if ("pair".equals(category)) model.pair().duplicate(newTag, tag);
                 else if ("common".equals(category)) model.common().duplicate(newTag, tag);
                 else if ("probe".equals(category)) model.probe().duplicate(newTag, tag);
+                else if ("massProp".equals(category)) model.massProp().duplicate(newTag, tag);
+                else if ("extraDim".equals(category)) model.extraDim().duplicate(newTag, tag);
                 else if ("view".equals(category)) model.view().duplicate(newTag, tag);
                 else if ("material".equals(category)) model.material().duplicate(newTag, tag);
             }
@@ -4702,6 +5707,13 @@ public final class UniversalWorkflowBridge {
         else if ("evaluationGroup".equals(category)) model.result().evaluationGroup().duplicate(newTag, tag);
         else if ("result".equals(category)) model.result().duplicate(newTag, tag);
         else if ("export".equals(category)) model.result().export().duplicate(newTag, tag);
+        else if ("report".equals(category)) model.result().report().duplicate(newTag, tag);
+        else if ("colorTable".equals(category)) model.result().colorTable().duplicate(newTag, tag);
+        else if ("configuration".equals(category)) model.result().configuration().duplicate(newTag, tag);
+        else if ("reduced".equals(category)) model.reduced().duplicate(newTag, tag);
+        else if ("externalInterface".equals(category)) model.externalInterface().duplicate(newTag, tag);
+        else if ("methodCall".equals(category)) model.methodCall().duplicate(newTag, tag);
+        else if ("form".equals(category)) model.form().duplicate(newTag, tag);
         else throw new IllegalArgumentException("Unsupported duplicate category: " + category);
     }
 
@@ -4989,6 +6001,8 @@ public final class UniversalWorkflowBridge {
                     return cf;
                 }
                 if ("probe".equals(category)) return onComp ? comp.probe(tag) : model.probe(tag);
+                if ("massProp".equals(category)) return onComp ? comp.massProp().get(tag) : model.massProp().get(tag);
+                if ("extraDim".equals(category)) return onComp ? comp.extraDim().get(tag) : model.extraDim().get(tag);
                 if ("view".equals(category)) {
                     View vw = onComp ? comp.view(tag) : model.view(tag);
                     if ("camera".equals(featureTag)) return vw.camera();
@@ -5063,6 +6077,104 @@ public final class UniversalWorkflowBridge {
                 if (featureTag != null && !featureTag.isEmpty()) return rf.feature(featureTag);
                 return rf;
             }
+            if ("report".equals(category)) {
+                if (!model.result().report().hasTag(tag)) return null;
+                ReportFeature rf = model.result().report(tag);
+                if (featureTag != null && !featureTag.isEmpty()) {
+                    ReportFeature cf = rf.feature(featureTag);
+                    if (subfeatureTag != null && !subfeatureTag.isEmpty()) return cf.feature(subfeatureTag);
+                    return cf;
+                }
+                return rf;
+            }
+            if ("colorTable".equals(category)) {
+                return model.result().colorTable().hasTag(tag) ? model.result().colorTable(tag) : null;
+            }
+            if ("resultParam".equals(category)) {
+                return model.result().param();
+            }
+            if ("configuration".equals(category)) {
+                return model.result().configuration().hasTag(tag) ? model.result().configuration(tag) : null;
+            }
+            if ("thermodynamics".equals(category)) {
+                if (!model.thermodynamics().feature().hasTag(tag)) return null;
+                ThermodynamicsFeature tf = model.thermodynamics().feature(tag);
+                if (featureTag != null && !featureTag.isEmpty()) {
+                    ThermodynamicsFeature cf = tf.feature(featureTag);
+                    if (subfeatureTag != null && !subfeatureTag.isEmpty()) return cf.feature(subfeatureTag);
+                    return cf;
+                }
+                return tf;
+            }
+            if ("reduced".equals(category)) {
+                return model.reduced().hasTag(tag) ? model.reduced(tag) : null;
+            }
+            if ("externalInterface".equals(category)) {
+                return model.externalInterface().hasTag(tag) ? model.externalInterface(tag) : null;
+            }
+            if ("hist".equals(category)) {
+                return model.hist();
+            }
+            if ("savePoint".equals(category)) {
+                return model.savePoint().hasTag(tag) ? model.savePoint().get(tag) : null;
+            }
+            if ("methodCall".equals(category)) {
+                return model.methodCall().hasTag(tag) ? model.methodCall(tag) : null;
+            }
+            if ("form".equals(category)) {
+                return model.form().hasTag(tag) ? model.form(tag) : null;
+            }
+            if ("envmap".equals(category)) {
+                return model.envmap();
+            }
+            if ("frame".equals(category)) {
+                return model.frame().hasTag(tag) ? model.frame(tag) : null;
+            }
+            if ("shape".equals(category)) {
+                return model.shape().hasTag(tag) ? model.shape(tag) : null;
+            }
+            if ("field".equals(category)) {
+                return model.field().hasTag(tag) ? model.field(tag) : null;
+            }
+            if ("weak".equals(category)) {
+                return model.weak().hasTag(tag) ? model.weak(tag) : null;
+            }
+            if ("constr".equals(category)) {
+                return model.constr().hasTag(tag) ? model.constr(tag) : null;
+            }
+            if ("ode".equals(category)) {
+                return model.ode().hasTag(tag) ? model.ode(tag) : null;
+            }
+            if ("init".equals(category)) {
+                return model.init().hasTag(tag) ? model.init(tag) : null;
+            }
+            if ("coeff".equals(category)) {
+                return model.coeff().hasTag(tag) ? model.coeff(tag) : null;
+            }
+            if ("intRule".equals(category)) {
+                return model.intRule().hasTag(tag) ? model.intRule(tag) : null;
+            }
+            if ("elem".equals(category)) {
+                return model.elem().hasTag(tag) ? model.elem(tag) : null;
+            }
+            if ("elementSet".equals(category)) {
+                return model.elementSet().hasTag(tag) ? model.elementSet(tag) : null;
+            }
+            if ("bem".equals(category)) {
+                return model.bem().hasTag(tag) ? model.bem(tag) : null;
+            }
+            if ("group".equals(category)) {
+                return model.group().hasTag(tag) ? model.group(tag) : null;
+            }
+            if ("opt".equals(category)) {
+                if (tag == null || tag.isEmpty()) return model.opt();
+                if ("objective".equals(featureTag)) return model.opt().objective(tag);
+                if ("bound".equals(featureTag)) return model.opt().bound(tag);
+                if ("gconstr".equals(featureTag)) return model.opt().gconstr(tag);
+                if ("scale".equals(featureTag)) return model.opt().scale(tag);
+                if ("constr".equals(featureTag)) return model.opt().constr(tag);
+                return model.opt();
+            }
         } catch (Throwable ignored) {
             return null;
         }
@@ -5111,6 +6223,32 @@ public final class UniversalWorkflowBridge {
             collections.put("evaluationGroup", Arrays.asList(m.result().evaluationGroup().tags()));
             collections.put("result", Arrays.asList(m.result().tags()));
             collections.put("export", Arrays.asList(m.result().export().tags()));
+            try { collections.put("extraDim", Arrays.asList(m.extraDim().tags())); } catch (Throwable ignored) {}
+            try { collections.put("massProp", Arrays.asList(m.massProp().tags())); } catch (Throwable ignored) {}
+            try { collections.put("thermodynamics", Arrays.asList(m.thermodynamics().feature().tags())); } catch (Throwable ignored) {}
+            try { collections.put("reduced", Arrays.asList(m.reduced().tags())); } catch (Throwable ignored) {}
+            try { collections.put("externalInterface", Arrays.asList(m.externalInterface().tags())); } catch (Throwable ignored) {}
+            try { collections.put("report", Arrays.asList(m.result().report().tags())); } catch (Throwable ignored) {}
+            try { collections.put("colorTable", Arrays.asList(m.result().colorTable().tags())); } catch (Throwable ignored) {}
+            try { collections.put("configuration", Arrays.asList(m.result().configuration().tags())); } catch (Throwable ignored) {}
+            try { collections.put("savePoint", Arrays.asList(m.savePoint().tags())); } catch (Throwable ignored) {}
+            try { collections.put("methodCall", Arrays.asList(m.methodCall().tags())); } catch (Throwable ignored) {}
+            try { collections.put("form", Arrays.asList(m.form().tags())); } catch (Throwable ignored) {}
+            try { collections.put("frame", Arrays.asList(m.frame().tags())); } catch (Throwable ignored) {}
+            try { collections.put("shape", Arrays.asList(m.shape().tags())); } catch (Throwable ignored) {}
+            try { collections.put("field", Arrays.asList(m.field().tags())); } catch (Throwable ignored) {}
+            try { collections.put("weak", Arrays.asList(m.weak().tags())); } catch (Throwable ignored) {}
+            try { collections.put("constr", Arrays.asList(m.constr().tags())); } catch (Throwable ignored) {}
+            try { collections.put("ode", Arrays.asList(m.ode().tags())); } catch (Throwable ignored) {}
+            try { collections.put("init", Arrays.asList(m.init().tags())); } catch (Throwable ignored) {}
+            try { collections.put("coeff", Arrays.asList(m.coeff().tags())); } catch (Throwable ignored) {}
+            try { collections.put("intRule", Arrays.asList(m.intRule().tags())); } catch (Throwable ignored) {}
+            try { collections.put("elem", Arrays.asList(m.elem().tags())); } catch (Throwable ignored) {}
+            try { collections.put("elementSet", Arrays.asList(m.elementSet().tags())); } catch (Throwable ignored) {}
+            try { collections.put("bem", Arrays.asList(m.bem().tags())); } catch (Throwable ignored) {}
+            try { collections.put("group", Arrays.asList(m.group().tags())); } catch (Throwable ignored) {}
+            try { info.put("history_complete", m.hist().isComplete()); } catch (Throwable ignored) {}
+            try { info.put("has_app", m.app() != null); } catch (Throwable ignored) { info.put("has_app", false); }
             info.put("collections", collections);
         } else if (obj instanceof ModelNode) {
             ModelNode c = (ModelNode) obj;
@@ -5129,6 +6267,8 @@ public final class UniversalWorkflowBridge {
             collections.put("pair", Arrays.asList(c.pair().tags()));
             collections.put("common", Arrays.asList(c.common().tags()));
             collections.put("probe", Arrays.asList(c.probe().tags()));
+            try { collections.put("massProp", Arrays.asList(c.massProp().tags())); } catch (Throwable ignored) {}
+            try { collections.put("extraDim", Arrays.asList(c.extraDim().tags())); } catch (Throwable ignored) {}
             collections.put("view", Arrays.asList(c.view().tags()));
             collections.put("func", Arrays.asList(c.func().tags()));
             info.put("collections", collections);
@@ -5225,6 +6365,71 @@ public final class UniversalWorkflowBridge {
             info.put("period", safeStr(ev.period()));
             info.put("start", safeStr(ev.start()));
             try { info.put("reinit_tags", Arrays.asList(ev.reinit().tags())); } catch (Throwable ignored) {}
+        } else if (obj instanceof ResultParam) {
+            ResultParam rp = (ResultParam) obj;
+            info.put("type", "ResultParam");
+            Map<String, Object> entries = new LinkedHashMap<>();
+            for (String v : rp.varnames()) {
+                Map<String, Object> row = new LinkedHashMap<>();
+                row.put("expr", safeStr(rp.get(v)));
+                row.put("descr", safeStr(rp.descr(v)));
+                entries.put(v, row);
+            }
+            info.put("variables", entries);
+        } else if (obj instanceof ReducedModel) {
+            ReducedModel rm = (ReducedModel) obj;
+            try { info.put("controls", Arrays.asList(rm.getControls())); } catch (Throwable ignored) {}
+            try { info.put("outputs", Arrays.asList(rm.getOutputs())); } catch (Throwable ignored) {}
+            try { info.put("parameters", Arrays.asList(rm.getParameters())); } catch (Throwable ignored) {}
+            try { info.put("matrices", Arrays.asList(rm.getMatrices())); } catch (Throwable ignored) {}
+            try { info.put("vectors", Arrays.asList(rm.getVectors())); } catch (Throwable ignored) {}
+        } else if (obj instanceof History) {
+            History h = (History) obj;
+            info.put("type", "History");
+            info.put("is_complete", h.isComplete());
+        } else if (obj instanceof MethodCallFeature) {
+            MethodCallFeature mc = (MethodCallFeature) obj;
+            info.put("method_name", safeStr(mc.methodName()));
+            try { info.put("input_names", Arrays.asList(mc.inputNames())); } catch (Throwable ignored) {}
+        } else if (obj instanceof Frame) {
+            Frame fr = (Frame) obj;
+            info.put("type", "Frame");
+            try { info.put("coord", Arrays.asList(fr.coord())); } catch (Throwable ignored) {}
+            try { info.put("geom", safeStr(fr.geom())); } catch (Throwable ignored) {}
+        } else if (obj instanceof Weak) {
+            Weak wk = (Weak) obj;
+            info.put("type", "Weak");
+            try { info.put("weak", Arrays.asList(wk.weak())); } catch (Throwable ignored) {}
+            try { info.put("condition", safeStr(wk.condition())); } catch (Throwable ignored) {}
+            try { info.put("int_rule", Arrays.asList(wk.intRule())); } catch (Throwable ignored) {}
+        } else if (obj instanceof Ode) {
+            Ode od = (Ode) obj;
+            try { info.put("state", Arrays.asList(od.state())); } catch (Throwable ignored) {}
+            try { info.put("field", safeStr(od.field())); } catch (Throwable ignored) {}
+            try { info.put("ode_type", safeStr(od.type())); } catch (Throwable ignored) {}
+            try { info.put("value_type", safeStr(od.valueType())); } catch (Throwable ignored) {}
+            try { info.put("weak", Arrays.asList(od.weak())); } catch (Throwable ignored) {}
+        } else if (obj instanceof Field) {
+            Field fd = (Field) obj;
+            try { info.put("field", safeStr(fd.field())); } catch (Throwable ignored) {}
+            try { info.put("fieldname", safeStr(fd.fieldname())); } catch (Throwable ignored) {}
+            try { info.put("shape", Arrays.asList(fd.shape())); } catch (Throwable ignored) {}
+            try { info.put("field_type", safeStr(fd.type())); } catch (Throwable ignored) {}
+        } else if (obj instanceof Group) {
+            Group gp = (Group) obj;
+            try { info.put("identifier", safeStr(gp.identifier())); } catch (Throwable ignored) {}
+            try { info.put("param_name", safeStr(gp.paramName())); } catch (Throwable ignored) {}
+            try { info.put("group_type", safeStr(gp.type())); } catch (Throwable ignored) {}
+        } else if (obj instanceof OptSequence) {
+            OptSequence opt = (OptSequence) obj;
+            info.put("type", "OptSequence");
+            Map<String, Object> optColls = new LinkedHashMap<>();
+            try { optColls.put("objective", Arrays.asList(opt.objective().tags())); } catch (Throwable ignored) {}
+            try { optColls.put("bound", Arrays.asList(opt.bound().tags())); } catch (Throwable ignored) {}
+            try { optColls.put("gconstr", Arrays.asList(opt.gconstr().tags())); } catch (Throwable ignored) {}
+            try { optColls.put("scale", Arrays.asList(opt.scale().tags())); } catch (Throwable ignored) {}
+            try { optColls.put("constr", Arrays.asList(opt.constr().tags())); } catch (Throwable ignored) {}
+            info.put("collections", optColls);
         }
 
         Map<String, Object> propsMap = new LinkedHashMap<>();
