@@ -194,6 +194,51 @@ public class ComsolBridge {
                     return;
                 }
                 PropellerOptModel.handleExportCAD(args[1], args[2]);
+            } else if ("discover-catalog".equals(command)) {
+                String opts = (args.length >= 2) ? args[1] : "";
+                UniversalWorkflowBridge.handleDiscoverCatalog(opts);
+            } else if ("inspect-interface".equals(command)) {
+                if (args.length < 2) {
+                    outputError("INVALID_PARAMETER", "Usage: inspect-interface <base64:queryJson>", "");
+                    return;
+                }
+                UniversalWorkflowBridge.handleInspectInterface(args[1]);
+            } else if ("create-model".equals(command)) {
+                if (args.length != 3) {
+                    outputError("INVALID_PARAMETER", "Usage: create-model <outputMphPath> <base64:specJson>", "");
+                    return;
+                }
+                UniversalWorkflowBridge.handleCreateModel(args[1], args[2]);
+            } else if ("run-workflow".equals(command)) {
+                if (args.length != 4) {
+                    outputError("INVALID_PARAMETER", "Usage: run-workflow <sourceMphOrDash> <outputMphOrDash> <base64:workflowJson>", "");
+                    return;
+                }
+                UniversalWorkflowBridge.handleRunWorkflow(args[1], args[2], args[3]);
+            } else if ("inspect-node".equals(command)) {
+                if (args.length != 3) {
+                    outputError("INVALID_PARAMETER", "Usage: inspect-node <modelPath> <base64:targetJson>", "");
+                    return;
+                }
+                UniversalWorkflowBridge.handleInspectNode(args[1], args[2]);
+            } else if ("eval-expressions".equals(command)) {
+                if (args.length != 3) {
+                    outputError("INVALID_PARAMETER", "Usage: eval-expressions <modelPath> <base64:evalSpecJson>", "");
+                    return;
+                }
+                UniversalWorkflowBridge.handleEvalExpressions(args[1], args[2]);
+            } else if ("export-to-java".equals(command)) {
+                if (args.length != 3) {
+                    outputError("INVALID_PARAMETER", "Usage: export-to-java <modelPath> <outputJavaPath>", "");
+                    return;
+                }
+                UniversalWorkflowBridge.handleExportToJava(args[1], args[2]);
+            } else if ("export-image".equals(command)) {
+                if (args.length != 3) {
+                    outputError("INVALID_PARAMETER", "Usage: export-image <modelPath> <base64:imageSpecJson>", "");
+                    return;
+                }
+                UniversalWorkflowBridge.handleExportImage(args[1], args[2]);
             } else {
                 outputError("API_UNSUPPORTED", "Unknown command: " + command, "");
             }
@@ -3211,6 +3256,19 @@ public class ComsolBridge {
         sb.append("  \"error_code\": ").append(quote(errorCode)).append(",\n");
         sb.append("  \"message\": ").append(quote(message)).append(",\n");
         sb.append("  \"details\": ").append(quote(details != null ? details : "")).append("\n");
+        sb.append("}\n");
+        emitResult(sb.toString());
+    }
+
+    public static void outputError(String errorCode, String message, String details, String preconditionsJson) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("{\n");
+        sb.append("  \"status\": \"ERROR\",\n");
+        sb.append("  \"error_code\": ").append(quote(errorCode)).append(",\n");
+        sb.append("  \"message\": ").append(quote(message)).append(",\n");
+        sb.append("  \"details\": ").append(quote(details != null ? details : "")).append(",\n");
+        String pre = (preconditionsJson != null && !preconditionsJson.trim().isEmpty()) ? preconditionsJson : "null";
+        sb.append("  \"preconditions\": ").append(pre).append("\n");
         sb.append("}\n");
         emitResult(sb.toString());
     }

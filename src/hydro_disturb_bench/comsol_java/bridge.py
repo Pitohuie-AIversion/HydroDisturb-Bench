@@ -169,8 +169,41 @@ PROPELLER_OPT_CLASS_NAMES: tuple[str, ...] = (
     "PropellerOptModel$OptConfig.class",
     "PropellerOptModel$ModelSummary.class",
 )
+UNIVERSAL_COMMANDS: tuple[str, ...] = (
+    "discover-catalog",
+    "inspect-interface",
+    "create-model",
+    "run-workflow",
+    "inspect-node",
+    "eval-expressions",
+    "export-to-java",
+    "export-image",
+)
+GRAPHICS_COMMANDS: tuple[str, ...] = (
+    "export-s1-diagnostics",
+    "export-image",
+    "execute-java-graphics",
+)
+UNIVERSAL_CLASS_NAMES: tuple[str, ...] = (
+    "UniversalWorkflowBridge.class",
+    "UniversalWorkflowBridge$JsonParser.class",
+    "UniversalWorkflowBridge$WorkflowFailure.class",
+    "UniversalWorkflowBridge$CatalogDiscovery.class",
+    "UniversalWorkflowBridge$InterfaceInspector.class",
+    "UniversalWorkflowBridge$AllApplModesPredicate.class",
+    "UniversalWorkflowBridge$AllCouplingsPredicate.class",
+)
+_SOLVER_TIMEOUT_COMMANDS: frozenset[str] = frozenset(
+    {"run-study", "run-workflow", "execute-java", "execute-java-graphics"}
+)
 
 _SOLVER_THREAD_LOCK = threading.Lock()
+
+
+def _default_lock_dir() -> Path:
+    env_dir = os.environ.get("HYDROBENCH_COMSOL_LOCK_DIR", "").strip()
+    base = Path(env_dir) if env_dir else Path(tempfile.gettempdir())
+    return base / "hydrobench_comsol_locks"
 
 
 @contextmanager
@@ -179,8 +212,8 @@ def comsol_solver_lock(
     timeout_sec: float = 3600.0,
     lock_name: str = "comsol_solver.lock",
 ) -> Iterator[Path]:
-    """Serialize all COMSOL 3D propeller solver executions across threads and processes (max_workers=1)."""
-    resolved_dir = Path(lock_dir) if lock_dir is not None else Path("runs/propeller_opt/.locks")
+    """Serialize COMSOL solver executions across threads and processes (max_workers=1)."""
+    resolved_dir = Path(lock_dir) if lock_dir is not None else _default_lock_dir()
     resolved_dir.mkdir(parents=True, exist_ok=True)
     lock_path = resolved_dir / lock_name
     with _SOLVER_THREAD_LOCK:
@@ -330,6 +363,10 @@ def ensure_bridge_compiled(
     if opt_model_source.is_file():
         sources.append(opt_model_source)
         required_classes.extend(java_dir / name for name in PROPELLER_OPT_CLASS_NAMES)
+    universal_source = java_dir / "UniversalWorkflowBridge.java"
+    if universal_source.is_file():
+        sources.append(universal_source)
+        required_classes.extend(java_dir / name for name in UNIVERSAL_CLASS_NAMES)
     newest_source = max(source.stat().st_mtime for source in sources)
     needs_compile = any(
         not target.is_file() or target.stat().st_mtime < newest_source
@@ -393,6 +430,7 @@ def _run_standalone(
     args: list[str],
     *,
     process_runner: Callable[..., subprocess.CompletedProcess] | None = None,
+    timeout_sec: float | None = None,
 ) -> subprocess.CompletedProcess:
     """Use the official single-process Java API after a native batch startup failure.
 
@@ -445,6 +483,17 @@ def _run_standalone(
         )
         for helper in opt_helpers:
             shutil.copy2(helper, work / helper.name)
+        univ_helpers = sorted(
+            path
+            for path in class_file.parent.glob("UniversalWorkflowBridge*.class")
+            if path.name == "UniversalWorkflowBridge.class"
+            or path.name.startswith("UniversalWorkflowBridge$")
+        )
+        if args and args[0] in UNIVERSAL_COMMANDS:
+            if not set(UNIVERSAL_CLASS_NAMES).issubset(path.name for path in univ_helpers):
+                raise ComsolConnectionError("Universal workflow bridge helper bytecode is incomplete")
+        for helper in univ_helpers:
+            shutil.copy2(helper, work / helper.name)
         source = work / "ComsolStandalone.java"
         shutil.copy2(Path(__file__).with_name("ComsolStandalone.java"), source)
         classpath = str(root / "plugins" / "*") + os.pathsep + str(work)
@@ -467,7 +516,7 @@ def _run_standalone(
         graphics_options = []
         isolated_preferences = None
         preference_seed_hashes = {}
-        if args and args[0] == "export-s1-diagnostics":
+        if args and args[0] in GRAPHICS_COMMANDS:
             isolated_preferences = work / "preferences"
             isolated_preferences.mkdir()
             # A blank profile lacks resource paths needed by model loading. Copy the
@@ -488,22 +537,41 @@ def _run_standalone(
         heap_flag = (
             f"-Xmx{heap_env}" if re.fullmatch(r"[0-9]+[kmgKMG]?", heap_env) else "-Xmx2g"
         )
+        cp_args: list[str] = ["-cp", classpath]
+        plugins_dir = root / "plugins"
+        if plugins_dir.is_dir() and any(plugins_dir.glob("org.osgi.slf4j.osgi*.jar")):
+            # OSGi SLF4J bridge throws NPE outside Equinox when physics modules (e.g. HeatTransfer)
+            # initialize SLF4J/SQLite; exclude it so SLF4J cleanly falls back to NOPLogger.
+            filtered_jars = [
+                str(jar)
+                for jar in sorted(plugins_dir.glob("*.jar"))
+                if not jar.name.startswith("org.osgi.slf4j.osgi")
+            ]
+            filtered_cp = os.pathsep.join([*filtered_jars, str(work)])
+            cp_file = work / "standalone_cp.args"
+            escaped_cp = filtered_cp.replace("\\", "\\\\").replace('"', '\\"')
+            cp_file.write_text(f'-cp\n"{escaped_cp}"\n', encoding="utf-8")
+            cp_args = [f"@{cp_file}"]
+        run_kwargs: dict[str, Any] = {
+            "cwd": work,
+            "capture_output": True,
+            "text": True,
+            "encoding": "utf-8",
+            "errors": "replace",
+        }
+        if timeout_sec is not None:
+            run_kwargs["timeout"] = timeout_sec
         process = run_process(
             [
                 str(java_bin / "java.exe"),
                 heap_flag,
                 "-Xss4m",
                 *graphics_options,
-                "-cp",
-                classpath,
+                *cp_args,
                 "ComsolStandalone",
                 *encoded,
             ],
-            cwd=work,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
+            **run_kwargs,
         )
         if isolated_preferences is not None:
             process.graphics_preferences_dir = str(isolated_preferences)
@@ -546,11 +614,24 @@ def _extra_comsolbatch_args() -> list[str]:
     return extra
 
 
+def _raise_timeout_error(
+    args: list[str],
+    timeout_sec: float | None,
+    exc: subprocess.TimeoutExpired,
+) -> None:
+    cmd_name = args[0] if args else "unknown"
+    msg = f"[TIMEOUT_EXCEEDED] COMSOL command '{cmd_name}' timed out after {timeout_sec}s"
+    if cmd_name in _SOLVER_TIMEOUT_COMMANDS:
+        raise SolverFailedError(msg, details=str(exc)) from exc
+    raise ComsolConnectionError(msg, details=str(exc)) from exc
+
+
 def _run_bridge(
     args: list[str],
     root: Path | None = None,
     *,
     process_runner: Callable[..., subprocess.CompletedProcess] | None = None,
+    timeout_sec: float | None = None,
 ) -> dict[str, Any]:
     """Execute ComsolBridge with given arguments and parse JSON result."""
     root = root or find_comsol_root()
@@ -561,13 +642,22 @@ def _run_bridge(
 
     # Omit the optional keyword on the default path to retain existing adapters.
     process_options = {} if process_runner is None else {"process_runner": process_runner}
+    standalone_options = dict(process_options)
+    if timeout_sec is not None:
+        standalone_options["timeout_sec"] = timeout_sec
     run_process = subprocess.run if process_runner is None else process_runner
     class_file = ensure_bridge_compiled(root, **process_options)
 
-    # On Windows, image export requires headless software rendering and isolated preferences
-    # via the standalone Java launcher. comsolbatch without a display skips PNG rendering.
-    if sys.platform == "win32" and args and args[0] == "export-s1-diagnostics":
-        proc = _run_standalone(root, class_file, args, **process_options)
+    # On Windows:
+    # - GRAPHICS_COMMANDS require headless software rendering + isolated preferences.
+    # - discover-catalog & inspect-interface require full plugins/* classpath (ApplModeCreatorManager is not exposed in comsolbatch).
+    if sys.platform == "win32" and args and (
+        args[0] in GRAPHICS_COMMANDS or args[0] in ("discover-catalog", "inspect-interface")
+    ):
+        try:
+            proc = _run_standalone(root, class_file, args, **standalone_options)
+        except subprocess.TimeoutExpired as exc:
+            _raise_timeout_error(args, timeout_sec, exc)
         launch_mode = "standalone_java_api"
         startup_failure = None
     else:
@@ -589,7 +679,7 @@ def _run_bridge(
             str(comsolbatch),
             "-nosave",
         ]
-        if args and args[0] in PROPELLER_COMMANDS:
+        if args and (args[0] in PROPELLER_COMMANDS or args[0] in UNIVERSAL_COMMANDS):
             cmd.extend(["-classpathadd", to_safe_path(exec_class_file.parent)])
         cmd.extend(extra_batch_args)
         cmd.extend([
@@ -598,14 +688,20 @@ def _run_bridge(
         ])
         cmd.extend(args)
 
-        proc = run_process(
-            cmd,
-            cwd=str(exec_cwd),
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-        )
+        batch_kwargs: dict[str, Any] = {
+            "cwd": str(exec_cwd),
+            "capture_output": True,
+            "text": True,
+            "encoding": "utf-8",
+            "errors": "replace",
+        }
+        if timeout_sec is not None:
+            batch_kwargs["timeout"] = timeout_sec
+
+        try:
+            proc = run_process(cmd, **batch_kwargs)
+        except subprocess.TimeoutExpired as exc:
+            _raise_timeout_error(args, timeout_sec, exc)
 
         # Retry only an identified startup failure, before any bridge command ran.
         # Never retry solver/model errors or a process that emitted bridge JSON.
@@ -622,7 +718,10 @@ def _run_bridge(
                 "stderr": proc.stderr,
                 "returncode": proc.returncode,
             }
-            proc = _run_standalone(root, class_file, args, **process_options)
+            try:
+                proc = _run_standalone(root, class_file, args, **standalone_options)
+            except subprocess.TimeoutExpired as exc:
+                _raise_timeout_error(args, timeout_sec, exc)
             launch_mode = "standalone_java_api"
 
     # Clean up comsolbatch status file if created in the directory
@@ -662,7 +761,9 @@ def _run_bridge(
             err_code = ERR_COMSOL_CONNECTION_FAILED
         msg = data.get("message", "Bridge execution failed")
         details = data.get("details", "")
-        raise map_error(str(err_code), str(msg), str(details))
+        raw_preconditions = data.get("preconditions")
+        preconditions = raw_preconditions if isinstance(raw_preconditions, dict) else None
+        raise map_error(str(err_code), str(msg), str(details), preconditions=preconditions)
 
     # If subprocess returned non-zero without a structured SUCCESS
     if proc.returncode != 0:
@@ -739,10 +840,52 @@ def _run_bridge(
             raise ComsolConnectionError(
                 f"Schema violation in {op} response: missing required propeller evaluation fields"
             )
+    elif op == "discover_catalog":
+        required = ("comsol_version", "licensed_products", "physics_interfaces", "multiphysics_couplings")
+        if any(k not in data for k in required):
+            raise ComsolConnectionError(
+                "Schema violation in discover_catalog response: missing catalog fields"
+            )
+    elif op == "inspect_interface":
+        if "id" not in data and "interface_id" not in data and "preconditions" not in data:
+            raise ComsolConnectionError(
+                "Schema violation in inspect_interface response: missing interface identity/preconditions"
+            )
+    elif op == "create_model":
+        required = ("output_model", "comp_tag", "geom_tag")
+        if any(k not in data for k in required):
+            raise ComsolConnectionError(
+                "Schema violation in create_model response: missing model metadata fields"
+            )
+    elif op == "run_workflow":
+        if "stage_results" not in data:
+            raise ComsolConnectionError(
+                "Schema violation in run_workflow response: missing stage_results"
+            )
+    elif op == "inspect_node":
+        if "node_path" not in data and "properties" not in data:
+            raise ComsolConnectionError(
+                "Schema violation in inspect_node response: missing node_path or properties"
+            )
+    elif op == "eval_expressions":
+        if "results" not in data:
+            raise ComsolConnectionError(
+                "Schema violation in eval_expressions response: missing results"
+            )
+    elif op == "export_to_java":
+        if "output_java_path" not in data:
+            raise ComsolConnectionError(
+                "Schema violation in export_to_java response: missing output_java_path"
+            )
+    elif op == "export_image":
+        if "output_image_path" not in data or "plot_tag" not in data:
+            raise ComsolConnectionError(
+                "Schema violation in export_image response: missing output_image_path or plot_tag"
+            )
 
     data.setdefault("log", stdout)
     data["launch_mode"] = launch_mode
-    if launch_mode == "standalone_java_api" and args and args[0] == "export-s1-diagnostics":
+    if launch_mode == "standalone_java_api" and args and args[0] in GRAPHICS_COMMANDS:
         renderer_values = re.findall(
             r"^COMSOL_GRAPHICS_RENDERER_READBACK=([^\r\n]+)\r?$", stdout, re.MULTILINE
         )
@@ -784,6 +927,7 @@ def run_command(
     root: Path | None = None,
     *,
     process_runner: Callable[..., subprocess.CompletedProcess] | None = None,
+    timeout_sec: float | None = None,
 ) -> dict[str, Any]:
     """Run one bridge command with an optional invocation-local process runner.
 
@@ -792,9 +936,12 @@ def run_command(
     and standalone fallback for this call without changing global subprocess state.
     Model/output identity and experiment-specific admission remain caller contracts.
     """
-    if process_runner is None:
-        return _run_bridge(args, root=root)
-    return _run_bridge(args, root=root, process_runner=process_runner)
+    opts: dict[str, Any] = {}
+    if process_runner is not None:
+        opts["process_runner"] = process_runner
+    if timeout_sec is not None:
+        opts["timeout_sec"] = timeout_sec
+    return _run_bridge(args, root=root, **opts)
 
 
 def inspect_api(root: Path | None = None) -> dict[str, Any]:
@@ -2904,6 +3051,483 @@ def export_propeller_cad(
     ]
     process_options = {} if process_runner is None else {"process_runner": process_runner}
     return _run_bridge(args, root=root, **process_options)
+
+
+# ---------------------------------------------------------------------------
+# Universal Workflow & Catalog Bridge Wrappers (M1)
+# ---------------------------------------------------------------------------
+
+
+def _encode_json_arg(payload: Any) -> str:
+    """Encode a JSON-serializable payload as ``base64:<utf8_json>``."""
+    raw = json.dumps(payload, ensure_ascii=False, allow_nan=False).encode("utf-8")
+    return "base64:" + base64.b64encode(raw).decode("ascii")
+
+
+def _bridge_call_options(
+    process_runner: Callable[..., subprocess.CompletedProcess] | None,
+    timeout_sec: float | None,
+) -> dict[str, Any]:
+    opts: dict[str, Any] = {}
+    if process_runner is not None:
+        opts["process_runner"] = process_runner
+    if timeout_sec is not None:
+        opts["timeout_sec"] = timeout_sec
+    return opts
+
+
+def _validate_output_target(output_path: Path, expected_suffix: str) -> None:
+    if output_path.is_symlink():
+        raise ModelValidationError(f"Refusing to write to symbolic link: {output_path}")
+    if output_path.suffix.lower() != expected_suffix:
+        raise InvalidParameterError(
+            f"Expected output path with '{expected_suffix}' extension, got: {output_path}"
+        )
+
+
+def _workflow_needs_solver_lock(workflow_plan: dict[str, Any]) -> bool:
+    study_ops = workflow_plan.get("study")
+    if isinstance(study_ops, list) and study_ops:
+        for op in study_ops:
+            if isinstance(op, dict) and op.get("action") in ("run", "run_no_gen", "configure_solver"):
+                return True
+        return True
+    for key in ("solver_sequences", "batch"):
+        ops = workflow_plan.get(key)
+        if isinstance(ops, list):
+            for op in ops:
+                if isinstance(op, dict) and op.get("action") in (
+                    "run",
+                    "run_from",
+                    "create_auto_sequence",
+                ):
+                    return True
+    return False
+
+
+def discover_catalog(
+    include_hidden: bool = False,
+    include_deprecated: bool = False,
+    check_licenses: bool = True,
+    *,
+    root: Path | None = None,
+    timeout_sec: float | None = None,
+    process_runner: Callable[..., subprocess.CompletedProcess] | None = None,
+) -> dict[str, Any]:
+    """Discover all installed COMSOL physics interfaces, couplings, and licensed modules."""
+    options = {
+        "include_hidden": bool(include_hidden),
+        "include_deprecated": bool(include_deprecated),
+        "check_licenses": bool(check_licenses),
+    }
+    opts = _bridge_call_options(process_runner, timeout_sec)
+    return _run_bridge(["discover-catalog", _encode_json_arg(options)], root=root, **opts)
+
+
+def inspect_interface_command(
+    interface_id: str,
+    *,
+    kind: str = "auto",
+    sdim: int | None = None,
+    axisymmetric: bool = False,
+    active_physics: list[str] | None = None,
+    check_licenses: bool = True,
+    root: Path | None = None,
+    timeout_sec: float | None = None,
+    process_runner: Callable[..., subprocess.CompletedProcess] | None = None,
+) -> dict[str, Any]:
+    """Inspect a single COMSOL physics or multiphysics coupling interface and evaluate preconditions."""
+    if not isinstance(interface_id, str) or not interface_id.strip():
+        raise InvalidParameterError("interface_id must be a non-empty string")
+    if sdim is not None and sdim not in (0, 1, 2, 3):
+        raise InvalidParameterError(f"sdim must be 0, 1, 2, or 3; got {sdim!r}")
+    if axisymmetric and sdim is not None and sdim not in (1, 2):
+        raise InvalidParameterError(
+            f"Axisymmetric geometry is only valid for sdim=1 or sdim=2; got sdim={sdim!r}"
+        )
+    query: dict[str, Any] = {
+        "interface_id": interface_id.strip(),
+        "kind": str(kind or "auto"),
+        "axisymmetric": bool(axisymmetric),
+        "check_licenses": bool(check_licenses),
+    }
+    if sdim is not None:
+        query["sdim"] = int(sdim)
+    if active_physics is not None:
+        query["active_physics"] = [str(p) for p in active_physics]
+    opts = _bridge_call_options(process_runner, timeout_sec)
+    return _run_bridge(["inspect-interface", _encode_json_arg(query)], root=root, **opts)
+
+
+def create_blank_model(
+    output_path: Path | str,
+    *,
+    dim: int = 3,
+    axisymmetric: bool = False,
+    name: str = "Model",
+    comp_tag: str = "comp1",
+    geom_tag: str = "geom1",
+    mesh_tag: str = "mesh1",
+    length_unit: str = "m",
+    allow_overwrite: bool = False,
+    root: Path | None = None,
+    timeout_sec: float | None = None,
+    process_runner: Callable[..., subprocess.CompletedProcess] | None = None,
+) -> dict[str, Any]:
+    """Create a blank COMSOL model with component and optional geometry/mesh sequence via atomic staging."""
+    if dim not in (0, 1, 2, 3):
+        raise InvalidParameterError(f"Model dimension must be 0, 1, 2, or 3; got {dim!r}")
+    if axisymmetric and dim not in (1, 2):
+        raise InvalidParameterError(
+            f"Axisymmetric mode is only valid for dim=1 or dim=2; got dim={dim!r}"
+        )
+    out_p = Path(output_path)
+    _validate_output_target(out_p, ".mph")
+
+    spec = {
+        "dim": int(dim),
+        "axisymmetric": bool(axisymmetric),
+        "name": str(name),
+        "comp_tag": str(comp_tag),
+        "geom_tag": str(geom_tag),
+        "mesh_tag": str(mesh_tag),
+        "length_unit": str(length_unit),
+    }
+
+    out_p.parent.mkdir(parents=True, exist_ok=True)
+    staging_dir = out_p.parent / ".staging"
+    staging_dir.mkdir(parents=True, exist_ok=True)
+    stage_id = uuid.uuid4().hex[:12]
+    staging_path = staging_dir / f"stage_{stage_id}_{out_p.name}"
+
+    args = ["create-model", to_safe_path(staging_path), _encode_json_arg(spec)]
+    opts = _bridge_call_options(process_runner, timeout_sec)
+
+    with task_staging_session(staging_path, stage_id):
+        try:
+            res = _run_bridge(args, root=root, **opts)
+        except Exception:
+            quarantine_staging_file(staging_path, out_p, stage_id, reason="failed")
+            raise
+
+        try:
+            publish_staging_file(
+                staging_path=staging_path,
+                output_path=out_p,
+                stage_id=stage_id,
+                allow_overwrite=allow_overwrite,
+            )
+        except Exception:
+            quarantine_staging_file(staging_path, out_p, stage_id, reason="failed")
+            raise
+
+    res["output_model"] = str(out_p.resolve())
+    res["output_sha256"] = compute_file_hash(out_p)
+    return res
+
+
+def run_workflow_command(
+    workflow_plan: dict[str, Any],
+    *,
+    source_model: Path | str | None = None,
+    output_model: Path | str | None = None,
+    allow_overwrite: bool = False,
+    lock_dir: Path | str | None = None,
+    root: Path | None = None,
+    timeout_sec: float | None = None,
+    process_runner: Callable[..., subprocess.CompletedProcess] | None = None,
+) -> dict[str, Any]:
+    """Execute a 6-stage declarative workflow with CoW, SHA-256 verification, and atomic staging."""
+    if not isinstance(workflow_plan, dict):
+        raise InvalidParameterError("workflow_plan must be a dictionary")
+
+    src_p = Path(source_model) if source_model is not None else None
+    out_p = Path(output_model) if output_model is not None else None
+
+    hash_before: str | None = None
+    if src_p is not None:
+        if not src_p.is_file():
+            raise ModelNotFoundError(f"Source model file does not exist: {src_p}")
+        hash_before = compute_file_hash(src_p)
+
+    if out_p is not None:
+        _validate_output_target(out_p, ".mph")
+        if src_p is not None and src_p.resolve() == out_p.resolve():
+            raise ModelValidationError(
+                "Refusing to overwrite source model: source and output path are identical"
+            )
+
+    encoded_plan = _encode_json_arg(workflow_plan)
+    src_arg = to_safe_path(src_p) if src_p is not None else "-"
+    opts = _bridge_call_options(process_runner, timeout_sec)
+    needs_lock = _workflow_needs_solver_lock(workflow_plan)
+
+    effective_lock_dir = (
+        Path(lock_dir)
+        if lock_dir is not None
+        else (out_p.parent / ".locks" if out_p is not None else _default_lock_dir())
+    )
+
+    def _invoke(out_arg: str) -> dict[str, Any]:
+        args = ["run-workflow", src_arg, out_arg, encoded_plan]
+        if needs_lock:
+            with comsol_solver_lock(lock_dir=effective_lock_dir):
+                return _run_bridge(args, root=root, **opts)
+        return _run_bridge(args, root=root, **opts)
+
+    if out_p is not None:
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        staging_dir = out_p.parent / ".staging"
+        staging_dir.mkdir(parents=True, exist_ok=True)
+        stage_id = uuid.uuid4().hex[:12]
+        staging_path = staging_dir / f"stage_{stage_id}_{out_p.name}"
+
+        with task_staging_session(staging_path, stage_id):
+            try:
+                res = _invoke(to_safe_path(staging_path))
+            except Exception:
+                quarantine_staging_file(staging_path, out_p, stage_id, reason="failed")
+                raise
+
+            if src_p is not None and hash_before is not None:
+                hash_after = compute_file_hash(src_p)
+                if hash_before != hash_after:
+                    quarantine_staging_file(staging_path, out_p, stage_id, reason="failed")
+                    raise ModelValidationError(
+                        f"Safety violation: source model was modified during run_workflow! "
+                        f"Before: {hash_before}, After: {hash_after}"
+                    )
+
+            try:
+                publish_staging_file(
+                    staging_path=staging_path,
+                    output_path=out_p,
+                    stage_id=stage_id,
+                    allow_overwrite=allow_overwrite,
+                )
+            except Exception:
+                quarantine_staging_file(staging_path, out_p, stage_id, reason="failed")
+                raise
+
+        res["output_model"] = str(out_p.resolve())
+        res["output_sha256"] = compute_file_hash(out_p)
+    else:
+        res = _invoke("-")
+        if src_p is not None and hash_before is not None:
+            hash_after = compute_file_hash(src_p)
+            if hash_before != hash_after:
+                raise ModelValidationError(
+                    f"Safety violation: source model was modified during read-only run_workflow! "
+                    f"Before: {hash_before}, After: {hash_after}"
+                )
+        res["output_model"] = None
+        res["output_sha256"] = None
+
+    if hash_before is not None:
+        res["source_sha256"] = hash_before
+    return res
+
+
+def inspect_node_command(
+    model_path: Path | str,
+    target: dict[str, Any] | str,
+    *,
+    root: Path | None = None,
+    timeout_sec: float | None = None,
+    process_runner: Callable[..., subprocess.CompletedProcess] | None = None,
+) -> dict[str, Any]:
+    """Inspect a specific node's properties, allowed values, selections, and child features read-only."""
+    src_p = Path(model_path)
+    if not src_p.is_file():
+        raise ModelNotFoundError(f"Model file does not exist: {src_p}")
+
+    target_obj = {"node_path": target} if isinstance(target, str) else target
+    if not isinstance(target_obj, dict):
+        raise InvalidParameterError("target must be a node_path string or dict")
+
+    hash_before = compute_file_hash(src_p)
+    opts = _bridge_call_options(process_runner, timeout_sec)
+    res = _run_bridge(
+        ["inspect-node", to_safe_path(src_p), _encode_json_arg(target_obj)],
+        root=root,
+        **opts,
+    )
+    hash_after = compute_file_hash(src_p)
+    if hash_before != hash_after:
+        raise ModelValidationError(
+            f"Safety violation: source model modified during inspect_node! "
+            f"Before: {hash_before}, After: {hash_after}"
+        )
+    res["source_sha256"] = hash_before
+    return res
+
+
+def eval_expressions_command(
+    model_path: Path | str,
+    eval_spec: dict[str, Any] | list[dict[str, Any]],
+    *,
+    root: Path | None = None,
+    timeout_sec: float | None = None,
+    process_runner: Callable[..., subprocess.CompletedProcess] | None = None,
+) -> dict[str, Any]:
+    """Evaluate numerical expressions on a solved COMSOL model without mutating the file."""
+    src_p = Path(model_path)
+    if not src_p.is_file():
+        raise ModelNotFoundError(f"Model file does not exist: {src_p}")
+    if not isinstance(eval_spec, (dict, list)):
+        raise InvalidParameterError("eval_spec must be a dict or list of evaluation dicts")
+
+    hash_before = compute_file_hash(src_p)
+    opts = _bridge_call_options(process_runner, timeout_sec)
+    res = _run_bridge(
+        ["eval-expressions", to_safe_path(src_p), _encode_json_arg(eval_spec)],
+        root=root,
+        **opts,
+    )
+    hash_after = compute_file_hash(src_p)
+    if hash_before != hash_after:
+        raise ModelValidationError(
+            f"Safety violation: source model modified during eval_expressions! "
+            f"Before: {hash_before}, After: {hash_after}"
+        )
+    res["source_sha256"] = hash_before
+    return res
+
+
+def export_to_java_command(
+    model_path: Path | str,
+    output_java_path: Path | str,
+    *,
+    allow_overwrite: bool = False,
+    root: Path | None = None,
+    timeout_sec: float | None = None,
+    process_runner: Callable[..., subprocess.CompletedProcess] | None = None,
+) -> dict[str, Any]:
+    """Export a COMSOL .mph model to equivalent COMSOL Java API source via atomic staging."""
+    src_p = Path(model_path)
+    out_p = Path(output_java_path)
+    if not src_p.is_file():
+        raise ModelNotFoundError(f"Source model file does not exist: {src_p}")
+    _validate_output_target(out_p, ".java")
+    if src_p.resolve() == out_p.resolve():
+        raise ModelValidationError("Source and output path cannot be identical")
+
+    hash_before = compute_file_hash(src_p)
+    out_p.parent.mkdir(parents=True, exist_ok=True)
+    staging_dir = out_p.parent / ".staging"
+    staging_dir.mkdir(parents=True, exist_ok=True)
+    stage_id = uuid.uuid4().hex[:12]
+    staging_path = staging_dir / f"stage_{stage_id}_{out_p.name}"
+
+    args = ["export-to-java", to_safe_path(src_p), to_safe_path(staging_path)]
+    opts = _bridge_call_options(process_runner, timeout_sec)
+
+    with task_staging_session(staging_path, stage_id):
+        try:
+            res = _run_bridge(args, root=root, **opts)
+        except Exception:
+            quarantine_staging_file(staging_path, out_p, stage_id, reason="failed")
+            raise
+
+        hash_after = compute_file_hash(src_p)
+        if hash_before != hash_after:
+            quarantine_staging_file(staging_path, out_p, stage_id, reason="failed")
+            raise ModelValidationError(
+                f"Safety violation: source model modified during export_to_java! "
+                f"Before: {hash_before}, After: {hash_after}"
+            )
+
+        try:
+            publish_staging_file(
+                staging_path=staging_path,
+                output_path=out_p,
+                stage_id=stage_id,
+                allow_overwrite=allow_overwrite,
+            )
+        except Exception:
+            quarantine_staging_file(staging_path, out_p, stage_id, reason="failed")
+            raise
+
+    res["source_sha256"] = hash_before
+    res["output_java_path"] = str(out_p.resolve())
+    res["output_sha256"] = compute_file_hash(out_p)
+    return res
+
+
+def export_image_command(
+    model_path: Path | str,
+    output_image_path: Path | str,
+    plot_tag: str,
+    *,
+    width: int = 1200,
+    height: int = 800,
+    solnum: int | str | None = None,
+    allow_overwrite: bool = False,
+    root: Path | None = None,
+    timeout_sec: float | None = None,
+    process_runner: Callable[..., subprocess.CompletedProcess] | None = None,
+) -> dict[str, Any]:
+    """Render a COMSOL plot group to PNG via isolated software rendering and atomic staging."""
+    src_p = Path(model_path)
+    out_p = Path(output_image_path)
+    if not src_p.is_file():
+        raise ModelNotFoundError(f"Source model file does not exist: {src_p}")
+    _validate_output_target(out_p, ".png")
+    if src_p.resolve() == out_p.resolve():
+        raise ModelValidationError("Source and output path cannot be identical")
+    if not isinstance(plot_tag, str) or not plot_tag.strip():
+        raise InvalidParameterError("plot_tag must be a non-empty string")
+    if int(width) <= 0 or int(height) <= 0:
+        raise InvalidParameterError("width and height must be positive integers")
+
+    hash_before = compute_file_hash(src_p)
+    out_p.parent.mkdir(parents=True, exist_ok=True)
+    staging_dir = out_p.parent / ".staging"
+    staging_dir.mkdir(parents=True, exist_ok=True)
+    stage_id = uuid.uuid4().hex[:12]
+    staging_path = staging_dir / f"stage_{stage_id}_{out_p.name}"
+
+    image_spec: dict[str, Any] = {
+        "plot_tag": plot_tag.strip(),
+        "output_image_path": to_safe_path(staging_path),
+        "width": int(width),
+        "height": int(height),
+        "solnum": solnum,
+    }
+    args = ["export-image", to_safe_path(src_p), _encode_json_arg(image_spec)]
+    opts = _bridge_call_options(process_runner, timeout_sec)
+
+    with task_staging_session(staging_path, stage_id):
+        try:
+            res = _run_bridge(args, root=root, **opts)
+        except Exception:
+            quarantine_staging_file(staging_path, out_p, stage_id, reason="failed")
+            raise
+
+        hash_after = compute_file_hash(src_p)
+        if hash_before != hash_after:
+            quarantine_staging_file(staging_path, out_p, stage_id, reason="failed")
+            raise ModelValidationError(
+                f"Safety violation: source model modified during export_image! "
+                f"Before: {hash_before}, After: {hash_after}"
+            )
+
+        try:
+            publish_staging_file(
+                staging_path=staging_path,
+                output_path=out_p,
+                stage_id=stage_id,
+                allow_overwrite=allow_overwrite,
+            )
+        except Exception:
+            quarantine_staging_file(staging_path, out_p, stage_id, reason="failed")
+            raise
+
+    res["source_sha256"] = hash_before
+    res["output_image_path"] = str(out_p.resolve())
+    res["output_sha256"] = compute_file_hash(out_p)
+    return res
+
 
 
 

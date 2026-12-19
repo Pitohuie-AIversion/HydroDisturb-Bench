@@ -240,6 +240,167 @@ def main(argv: list[str] | None = None) -> int:
         help="Allow overwriting destination if it already exists",
     )
 
+    # Full-physics & full-workflow Java toolbox subcommands
+    j_cat = sub.add_parser(
+        "java-discover-catalog",
+        help="Discover installed COMSOL physics interfaces and multiphysics couplings",
+    )
+    j_cat.add_argument("--include-hidden", action="store_true", default=False)
+    j_cat.add_argument("--include-deprecated", action="store_true", default=False)
+    j_cat.add_argument(
+        "--all",
+        action="store_true",
+        default=False,
+        help="Include all hidden, develop, deprecated, and replaced interfaces",
+    )
+    j_cat.add_argument(
+        "--kind",
+        choices=["all", "physics", "couplings"],
+        default="all",
+        help="Filter returned catalog entries by kind",
+    )
+    j_cat.add_argument(
+        "--licensed-only",
+        action="store_true",
+        default=False,
+        help="Filter returned catalog entries to locally licensed interfaces",
+    )
+    j_cat.add_argument(
+        "--offline-xml",
+        action="store_true",
+        default=False,
+        help="Parse plugin.xml archives offline without launching a COMSOL JVM",
+    )
+    j_cat.add_argument("--out", default=None, help="Optional output JSON file path")
+
+    j_create = sub.add_parser(
+        "java-create-model",
+        help="Create a fresh blank COMSOL .mph model via official Java API",
+    )
+    j_create.add_argument("--output", required=True, help="Destination .mph model path")
+    j_create.add_argument("--dim", type=int, choices=[0, 1, 2, 3], default=3)
+    j_create.add_argument(
+        "--axisymmetric",
+        action="store_true",
+        default=False,
+        help="Enable axisymmetric geometry (valid for dim=1 or dim=2)",
+    )
+    j_create.add_argument("--name", default="Model")
+    j_create.add_argument("--comp-tag", default="comp1")
+    j_create.add_argument("--geom-tag", default="geom1")
+    j_create.add_argument("--mesh-tag", default="mesh1")
+    j_create.add_argument("--length-unit", default="m")
+    j_create.add_argument("--allow-overwrite", action="store_true", default=False)
+
+    j_manifest = sub.add_parser(
+        "java-api-manifest",
+        help="Inspect the COMSOL Model API lifecycle subsystem manifest and full ID roster",
+    )
+    j_manifest.add_argument("--subsystem", default="", help="Optional subsystem key filter")
+    j_manifest.add_argument("--include-catalog-ids", action="store_true", default=False)
+    j_manifest.add_argument("--offline-xml", action="store_true", default=False)
+    j_manifest.add_argument("--check-parity", action="store_true", default=False)
+    j_manifest.add_argument("--out", default=None, help="Optional output JSON file path")
+
+    j_iiface = sub.add_parser(
+        "java-inspect-interface",
+        help="Inspect a single COMSOL physics or coupling interface and evaluate preconditions",
+    )
+    j_iiface.add_argument("--id", required=True, help="Physics or multiphysics coupling ID")
+    j_iiface.add_argument("--kind", choices=["auto", "physics", "couplings"], default="auto")
+    j_iiface.add_argument("--sdim", type=int, choices=[0, 1, 2, 3], default=None)
+    j_iiface.add_argument("--axisymmetric", action="store_true", default=False)
+    j_iiface.add_argument(
+        "--active-physics",
+        default="",
+        help="Comma-separated active physics IDs for host-physics check",
+    )
+    j_iiface.add_argument("--offline-xml", action="store_true", default=False)
+    j_iiface.add_argument("--no-license-check", action="store_true", default=False)
+
+    j_mnode = sub.add_parser(
+        "java-manage-node",
+        help="Execute generic Model API node CRUD operations (remove, set_active, set_label, duplicate, modify_properties)",
+    )
+    j_mnode.add_argument("--model", required=True, help="Source .mph model path")
+    j_mnode.add_argument("--output", default=None, help="Optional output .mph model path")
+    j_mnode.add_argument("--ops", required=True, help="Path to JSON file or inline JSON node ops")
+    j_mnode.add_argument("--comp-tag", default="comp1")
+    j_mnode.add_argument("--allow-overwrite", action="store_true", default=False)
+
+    j_post = sub.add_parser(
+        "java-postprocess",
+        help="Execute postprocessing datasets, numerical evals, tables, evaluation groups, plots, and data exports",
+    )
+    j_post.add_argument("--model", required=True, help="Source .mph model path")
+    j_post.add_argument("--output", default=None, help="Optional output .mph model path")
+    j_post.add_argument(
+        "--spec", required=True, help="Path to JSON file or inline JSON postprocess spec"
+    )
+    j_post.add_argument("--allow-overwrite", action="store_true", default=False)
+
+    j_exec = sub.add_parser(
+        "java-execute-java",
+        help="Compile and run a COMSOL Java API snippet in an isolated JVM with CoW safety",
+    )
+    j_exec.add_argument("--code", default=None, help="Inline Java snippet")
+    j_exec.add_argument("--file", default=None, help="Path to Java snippet file")
+    j_exec.add_argument("--model", default=None, help="Optional source .mph model path")
+    j_exec.add_argument("--output", default=None, help="Optional output .mph model path")
+    j_exec.add_argument("--standalone", action="store_true", default=False)
+    j_exec.add_argument("--graphics", action="store_true", default=False)
+    j_exec.add_argument("--allow-overwrite", action="store_true", default=False)
+    j_exec.add_argument("--timeout", type=float, default=300.0)
+
+    j_wf = sub.add_parser(
+        "java-workflow",
+        help="Execute a declarative multi-stage COMSOL modeling workflow JSON plan",
+    )
+    j_wf.add_argument("--plan", required=True, help="Path to workflow JSON plan")
+    j_wf.add_argument("--model", default=None, help="Optional source .mph model path")
+    j_wf.add_argument("--output", default=None, help="Optional output .mph model path")
+    j_wf.add_argument("--allow-overwrite", action="store_true", default=False)
+    j_wf.add_argument("--timeout", type=float, default=1800.0, help="Execution timeout in seconds")
+
+    j_inode = sub.add_parser(
+        "java-inspect-node",
+        help="Read-only inspection of a model node's properties and allowed values",
+    )
+    j_inode.add_argument("--model", required=True, help="Path to .mph model")
+    j_inode.add_argument("--target", required=True, help="Node path or JSON target specification")
+
+    j_jeval = sub.add_parser(
+        "java-eval",
+        help="Evaluate derived numerical expressions on a solved COMSOL model",
+    )
+    j_jeval.add_argument("--model", required=True, help="Path to solved .mph model")
+    j_jeval.add_argument("--spec", required=True, help="Path to evaluation spec JSON file")
+
+    j_ejava = sub.add_parser(
+        "java-export-java",
+        help="Export a COMSOL .mph model to readable Java API source (.java)",
+    )
+    j_ejava.add_argument("--model", required=True, help="Path to .mph model")
+    j_ejava.add_argument("--output", required=True, help="Output .java file path")
+    j_ejava.add_argument("--allow-overwrite", action="store_true", default=False)
+
+    j_eimg = sub.add_parser(
+        "java-export-image",
+        help="Render a PlotGroup to an offscreen PNG image via isolated software graphics",
+    )
+    j_eimg.add_argument("--model", required=True, help="Path to solved .mph model")
+    j_eimg.add_argument("--plot", required=True, help="PlotGroup tag (e.g. pg1)")
+    j_eimg.add_argument("--output", required=True, help="Output .png file path")
+    j_eimg.add_argument("--width", type=int, default=1200)
+    j_eimg.add_argument("--height", type=int, default=800)
+    j_eimg.add_argument("--solnum", type=int, default=None)
+    j_eimg.add_argument("--allow-overwrite", action="store_true", default=False)
+
+    sub.add_parser(
+        "comsol-mcp",
+        help="Run the COMSOL Multiphysics FastMCP stdio server",
+    )
+
     # C04 World Model Data Windows and Baseline Forecasting
     c04_win = sub.add_parser(
         "c04-inspect-windows",
@@ -627,6 +788,231 @@ def main(argv: list[str] | None = None) -> int:
             allow_overwrite=args.allow_overwrite,
         )
         print(json.dumps(res, indent=2, ensure_ascii=False))
+    elif args.cmd == "java-discover-catalog":
+        from .comsol_toolbox import discover_comsol_catalog
+
+        include_hidden = bool(args.include_hidden or args.all)
+        include_deprecated = bool(args.include_deprecated or args.all)
+        cat = discover_comsol_catalog(
+            include_hidden=include_hidden,
+            include_deprecated=include_deprecated,
+            use_runtime=not args.offline_xml,
+        )
+        cat_dict = cat.model_dump(mode="json")
+        if args.licensed_only:
+            cat_dict["physics_interfaces"] = [
+                p for p in cat_dict["physics_interfaces"] if p.get("licensed")
+            ]
+            cat_dict["multiphysics_couplings"] = [
+                c for c in cat_dict["multiphysics_couplings"] if c.get("licensed")
+            ]
+        if args.kind == "physics":
+            cat_dict["multiphysics_couplings"] = []
+        elif args.kind == "couplings":
+            cat_dict["physics_interfaces"] = []
+        if args.out:
+            out_path = Path(args.out)
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            out_path.write_text(
+                json.dumps(cat_dict, indent=2, ensure_ascii=False), encoding="utf-8"
+            )
+        print(json.dumps(cat_dict, indent=2, ensure_ascii=False))
+    elif args.cmd == "java-create-model":
+        from .comsol_toolbox import create_model
+
+        res = create_model(
+            output_path=Path(args.output),
+            dim=args.dim,
+            axisymmetric=args.axisymmetric,
+            name=args.name,
+            comp_tag=args.comp_tag,
+            geom_tag=args.geom_tag,
+            mesh_tag=args.mesh_tag,
+            length_unit=args.length_unit,
+            allow_overwrite=args.allow_overwrite,
+        )
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+    elif args.cmd == "java-api-manifest":
+        from .comsol_toolbox import get_api_manifest, verify_layer_manifest_parity
+
+        manifest = get_api_manifest(
+            subsystem=args.subsystem,
+            include_catalog_ids=args.include_catalog_ids,
+            use_runtime=not args.offline_xml,
+        )
+        out_dict = manifest.model_dump(mode="json")
+        if args.check_parity:
+            out_dict["layer_parity"] = verify_layer_manifest_parity()
+        if args.out:
+            out_path = Path(args.out)
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            out_path.write_text(
+                json.dumps(out_dict, indent=2, ensure_ascii=False), encoding="utf-8"
+            )
+        print(json.dumps(out_dict, indent=2, ensure_ascii=False))
+    elif args.cmd == "java-inspect-interface":
+        from .comsol_toolbox import inspect_interface
+
+        active_phys = (
+            [p.strip() for p in args.active_physics.split(",") if p.strip()]
+            if args.active_physics.strip()
+            else None
+        )
+        res = inspect_interface(
+            args.id,
+            kind=args.kind,
+            sdim=args.sdim,
+            axisymmetric=args.axisymmetric,
+            active_physics=active_phys,
+            check_licenses=not args.no_license_check,
+            use_runtime=not args.offline_xml,
+        )
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+    elif args.cmd == "java-manage-node":
+        from .comsol_toolbox import manage_nodes
+
+        raw_ops = args.ops.strip()
+        ops_path = Path(raw_ops)
+        try:
+            ops_text = ops_path.read_text(encoding="utf-8") if ops_path.is_file() else raw_ops
+            ops_data = json.loads(ops_text)
+        except Exception as exc:
+            sys.stderr.write(f"Malformed node_ops JSON: {exc}\n")
+            raise SystemExit(1) from exc
+        ops_list = ops_data if isinstance(ops_data, list) else [ops_data]
+        wf_res = manage_nodes(
+            Path(args.model),
+            Path(args.output) if args.output else None,
+            ops_list,
+            comp_tag=args.comp_tag,
+            allow_overwrite=args.allow_overwrite,
+        )
+        print(json.dumps(wf_res.model_dump(mode="json"), indent=2, ensure_ascii=False))
+    elif args.cmd == "java-postprocess":
+        from .comsol_toolbox import apply_postprocess
+
+        raw_spec = args.spec.strip()
+        spec_path = Path(raw_spec)
+        try:
+            spec_text = spec_path.read_text(encoding="utf-8") if spec_path.is_file() else raw_spec
+            spec_data = json.loads(spec_text)
+        except Exception as exc:
+            sys.stderr.write(f"Malformed postprocess spec JSON: {exc}\n")
+            raise SystemExit(1) from exc
+        wf_res = apply_postprocess(
+            Path(args.model),
+            Path(args.output) if args.output else None,
+            spec_data,
+            allow_overwrite=args.allow_overwrite,
+        )
+        print(json.dumps(wf_res.model_dump(mode="json"), indent=2, ensure_ascii=False))
+    elif args.cmd == "java-execute-java":
+        from .comsol_toolbox import execute_java
+
+        if args.code is not None:
+            snippet = args.code
+        elif args.file is not None:
+            code_path = Path(args.file)
+            if not code_path.is_file():
+                sys.stderr.write(f"Java snippet file not found: {code_path}\n")
+                raise SystemExit(1)
+            snippet = code_path.read_text(encoding="utf-8")
+        else:
+            sys.stderr.write("java-execute-java requires either --code or --file\n")
+            raise SystemExit(1)
+        res = execute_java(
+            snippet,
+            source_model=Path(args.model) if args.model else None,
+            output_model=Path(args.output) if args.output else None,
+            is_graphics=args.graphics,
+            standalone=args.standalone,
+            allow_overwrite=args.allow_overwrite,
+            timeout_sec=args.timeout,
+        )
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+    elif args.cmd == "java-workflow":
+        plan_path = Path(args.plan)
+        if not plan_path.is_file():
+            sys.stderr.write(f"Workflow plan file not found: {plan_path}\n")
+            raise SystemExit(1)
+        try:
+            plan_data = json.loads(plan_path.read_text(encoding="utf-8"))
+        except Exception as exc:
+            sys.stderr.write(f"Malformed workflow plan JSON: {exc}\n")
+            raise SystemExit(1) from exc
+
+        from .comsol_toolbox import run_workflow
+
+        wf_res = run_workflow(
+            plan_data,
+            source_model=Path(args.model) if args.model else None,
+            output_model=Path(args.output) if args.output else None,
+            allow_overwrite=args.allow_overwrite,
+            timeout_sec=args.timeout,
+        )
+        print(json.dumps(wf_res.model_dump(mode="json"), indent=2, ensure_ascii=False))
+    elif args.cmd == "java-inspect-node":
+        from .comsol_toolbox import inspect_node
+
+        raw_target = args.target.strip()
+        target: str | dict[str, object]
+        if raw_target.startswith("{"):
+            target = json.loads(raw_target)
+        else:
+            target = raw_target
+        res = inspect_node(Path(args.model), target)
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+    elif args.cmd == "java-eval":
+        spec_path = Path(args.spec)
+        if not spec_path.is_file():
+            sys.stderr.write(f"Evaluation spec file not found: {spec_path}\n")
+            raise SystemExit(1)
+        try:
+            spec_data = json.loads(spec_path.read_text(encoding="utf-8"))
+        except Exception as exc:
+            sys.stderr.write(f"Malformed evaluation spec JSON: {exc}\n")
+            raise SystemExit(1) from exc
+
+        from .comsol_toolbox import evaluate_results
+
+        res = evaluate_results(Path(args.model), spec_data)
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+    elif args.cmd == "java-export-java":
+        from .comsol_toolbox import export_to_java
+
+        res = export_to_java(
+            model_path=Path(args.model),
+            output_java_path=Path(args.output),
+            allow_overwrite=args.allow_overwrite,
+        )
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+    elif args.cmd == "java-export-image":
+        from .comsol_toolbox import export_image
+
+        res = export_image(
+            model_path=Path(args.model),
+            output_image_path=Path(args.output),
+            plot_tag=args.plot,
+            width=args.width,
+            height=args.height,
+            solnum=args.solnum,
+            allow_overwrite=args.allow_overwrite,
+        )
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+    elif args.cmd == "comsol-mcp":
+        try:
+            from .mcp.server import main as mcp_main
+        except (ImportError, RuntimeError) as exc:
+            sys.stderr.write(
+                f"COMSOL MCP server is unavailable ({exc}). "
+                "Install the optional 'mcp' extra: uv sync --extra mcp\n"
+            )
+            raise SystemExit(1) from exc
+        try:
+            return int(mcp_main() or 0)
+        except RuntimeError as exc:
+            sys.stderr.write(f"COMSOL MCP server failed to start: {exc}\n")
+            raise SystemExit(1) from exc
     elif args.cmd == "c04-inspect-windows":
         from .c04_windows import C04WindowIndex, C04WindowSpec
 

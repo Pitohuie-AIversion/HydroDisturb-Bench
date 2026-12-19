@@ -1,0 +1,406 @@
+"""AI-ready FastMCP / MCPServer entrypoint for COMSOL Multiphysics."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+from typing import Any
+
+from .resources import (
+    get_api_manifest_resource,
+    get_catalog_resource,
+    get_environment_resource,
+    get_full_catalog_resource,
+    get_interface_resource,
+    get_model_resource,
+    multiphysics_workflow_sop,
+)
+from .safety import configure_stderr_logging
+from .tools_catalog import (
+    discover_catalog,
+    get_api_manifest,
+    inspect_environment,
+    inspect_interface,
+    search_couplings,
+    search_physics,
+)
+from .tools_workflow import (
+    apply_definitions,
+    apply_geometry,
+    apply_material,
+    apply_mesh,
+    apply_physics,
+    apply_postprocess,
+    create_and_run_study,
+    create_model,
+    evaluate_results,
+    execute_java,
+    export_image,
+    export_to_java,
+    inspect_model,
+    inspect_node,
+    manage_nodes,
+    manage_study_solver,
+    run_workflow,
+    set_parameters,
+)
+
+_INSTALL_HINT = (
+    "The optional 'mcp' dependency is required to run the COMSOL MCP server. "
+    "Install it with: pip install -e \".[mcp]\" or uv sync --extra mcp"
+)
+
+SERVER_INSTRUCTIONS = (
+    "Universal full-physics, full-workflow COMSOL Multiphysics MCP server. "
+    "Discover exact installed modules, physics interfaces, multiphysics couplings, and lifecycle "
+    "subsystems via inspect_environment / discover_catalog / search_physics / search_couplings / "
+    "get_api_manifest / inspect_interface; "
+    "inspect existing models with inspect_model / inspect_node; "
+    "build and solve across all Model API lifecycle stages (apply_definitions, apply_geometry, "
+    "set_parameters, apply_material, apply_physics, apply_mesh, create_and_run_study, "
+    "manage_study_solver, apply_postprocess, manage_nodes, run_workflow) with strict "
+    "Copy-on-Write (CoW), SHA-256 verification, atomic staging, and cross-process solver locking; "
+    "and render offscreen PNGs via export_image or reverse-engineer/extend via export_to_java / execute_java."
+)
+
+
+def _load_mcp_server_class() -> tuple[type[Any], Any]:
+    """Import ``MCPServer`` (mcp>=2) or ``FastMCP`` (mcp<2), raising RuntimeError if absent."""
+    try:
+        from mcp.server.mcpserver import MCPServer
+
+        try:
+            from mcp.server.mcpserver.resources import ResourceSecurity
+        except ImportError:
+            ResourceSecurity = None
+        return MCPServer, ResourceSecurity
+    except ImportError as primary_exc:
+        try:
+            from mcp.server.fastmcp import FastMCP
+
+            return FastMCP, None
+        except ImportError as fallback_exc:
+            raise RuntimeError(_INSTALL_HINT) from (fallback_exc or primary_exc)
+
+
+def create_server(*, log_level: str = "INFO") -> Any:
+    """Create and configure the COMSOL Multiphysics MCP server instance."""
+    server_cls, resource_security_cls = _load_mcp_server_class()
+    configure_stderr_logging(log_level)
+
+    server = server_cls(
+        "comsol-multiphysics",
+        instructions=SERVER_INSTRUCTIONS,
+        log_level=log_level.upper(),
+    )
+    # Re-verify zero stdout logging handlers after MCPServer initializes its logger
+    configure_stderr_logging(log_level)
+
+    # 1. Environment & dynamic catalog discovery tools
+    server.add_tool(
+        inspect_environment,
+        name="inspect_environment",
+        description=(
+            "Inspect local COMSOL installation, licensed products, plugin JARs, "
+            "and catalog summary counts."
+        ),
+    )
+    server.add_tool(
+        discover_catalog,
+        name="discover_catalog",
+        description=(
+            "Discover installed COMSOL physics interfaces, multiphysics couplings, "
+            "and license availability."
+        ),
+    )
+    server.add_tool(
+        search_physics,
+        name="search_physics",
+        description=(
+            "Search COMSOL physics interfaces by keyword, module, spatial dimension (0-3), "
+            "and license status."
+        ),
+    )
+    server.add_tool(
+        search_couplings,
+        name="search_couplings",
+        description=(
+            "Search COMSOL multiphysics couplings by keyword, module, dimension, "
+            "or required physics interface."
+        ),
+    )
+    server.add_tool(
+        get_api_manifest,
+        name="get_api_manifest",
+        description=(
+            "Retrieve the canonical COMSOL Model API lifecycle subsystem manifest "
+            "and paginated physics/coupling ID roster."
+        ),
+    )
+    server.add_tool(
+        inspect_interface,
+        name="inspect_interface",
+        description=(
+            "Inspect a physics or multiphysics coupling interface and evaluate license, "
+            "spatial dimension, axisymmetric, and host-physics preconditions."
+        ),
+    )
+
+    # 2. Model & node introspection tools (read-only)
+    server.add_tool(
+        inspect_model,
+        name="inspect_model",
+        description=(
+            "Read-only inspection of a COMSOL .mph model tree (components, parameters, "
+            "geometries, materials, physics, meshes, studies)."
+        ),
+    )
+    server.add_tool(
+        inspect_node,
+        name="inspect_node",
+        description=(
+            "Read-only inspection of a specific model node's properties, allowed values, "
+            "selections, and child features."
+        ),
+    )
+
+    # 3. 6-stage modeling & declarative full-workflow tools (CoW + SHA-256 + staging)
+    server.add_tool(
+        create_model,
+        name="create_model",
+        description=(
+            "Create a fresh blank COMSOL .mph model (0D/1D/2D/3D, optional axisymmetric) "
+            "with atomic staging."
+        ),
+    )
+    server.add_tool(
+        set_parameters,
+        name="set_parameters",
+        description="Set global parameters with units on a Copy-on-Write copy of a .mph model.",
+    )
+    server.add_tool(
+        apply_geometry,
+        name="apply_geometry",
+        description=(
+            "Apply 1D/2D/3D geometry primitives, Booleans, named selections, and geometry "
+            "build operations on a Copy-on-Write model copy."
+        ),
+    )
+    server.add_tool(
+        apply_material,
+        name="apply_material",
+        description=(
+            "Create materials, assign domain selections, and set constitutive properties "
+            "on a Copy-on-Write model copy."
+        ),
+    )
+    server.add_tool(
+        apply_physics,
+        name="apply_physics",
+        description=(
+            "Add any installed COMSOL physics interfaces, domain/boundary features, and "
+            "multiphysics couplings on a Copy-on-Write model copy."
+        ),
+    )
+    server.add_tool(
+        apply_mesh,
+        name="apply_mesh",
+        description="Configure and build a COMSOL mesh sequence on a Copy-on-Write model copy.",
+    )
+    server.add_tool(
+        create_and_run_study,
+        name="create_and_run_study",
+        description=(
+            "Create a study, configure solver tolerances/time steps, and solve under "
+            "the cross-process COMSOL license lock."
+        ),
+    )
+    server.add_tool(
+        run_workflow,
+        name="run_workflow",
+        description=(
+            "Execute a declarative multi-stage COMSOL modeling workflow plan across all 6 stages "
+            "with Copy-on-Write, SHA-256 verification, atomic staging, and license locking."
+        ),
+    )
+    server.add_tool(
+        evaluate_results,
+        name="evaluate_results",
+        description=(
+            "Evaluate derived numerical expressions/KPIs on a solved .mph model without mutating it."
+        ),
+    )
+
+    # 4. Reverse-engineering, offscreen rendering & custom Java escape-hatch tools
+    server.add_tool(
+        export_to_java,
+        name="export_to_java",
+        description="Export a COMSOL .mph model into readable Java API source (.java).",
+    )
+    server.add_tool(
+        export_image,
+        name="export_image",
+        description=(
+            "Render a PlotGroup to an offscreen PNG image using isolated software graphics (-Dcs.3drend=sw)."
+        ),
+    )
+    server.add_tool(
+        execute_java,
+        name="execute_java",
+        description=(
+            "Compile and execute a custom COMSOL Java snippet in an isolated JVM with CoW, "
+            "SHA-256 verification, and atomic staging."
+        ),
+    )
+    server.add_tool(
+        apply_definitions,
+        name="apply_definitions",
+        description=(
+            "Apply model metadata, unit system, parameter groups, functions, variables, "
+            "couplings, coordinate systems, selections, pairs, common features, probes, and views via CoW."
+        ),
+    )
+    server.add_tool(
+        manage_study_solver,
+        name="manage_study_solver",
+        description=(
+            "Configure and run studies, solver sequences, parametric/batch sweeps, and "
+            "solver events via CoW under the COMSOL solver lock."
+        ),
+    )
+    server.add_tool(
+        apply_postprocess,
+        name="apply_postprocess",
+        description=(
+            "Create or run datasets, numerical evaluations, tables, evaluation groups, "
+            "plot groups, and data exports via CoW."
+        ),
+    )
+    server.add_tool(
+        manage_nodes,
+        name="manage_nodes",
+        description=(
+            "Perform generic Model API node CRUD (remove, set_active, set_label, duplicate, "
+            "modify_properties) across all subsystems via CoW."
+        ),
+    )
+
+    # 5. Resources
+    server.resource(
+        "comsol://env",
+        name="comsol-environment",
+        description="Local COMSOL installation, plugin JARs, and safety contract summary.",
+        mime_type="application/json",
+    )(get_environment_resource)
+
+    server.resource(
+        "comsol://catalog",
+        name="comsol-catalog",
+        description="Offline plugin.xml summary of installed COMSOL physics and coupling IDs.",
+        mime_type="application/json",
+    )(get_catalog_resource)
+
+    server.resource(
+        "comsol://api-manifest",
+        name="comsol-api-manifest",
+        description="Canonical COMSOL Model API lifecycle subsystem manifest (< 50 KB).",
+        mime_type="application/json",
+    )(get_api_manifest_resource)
+
+    server.resource(
+        "comsol://catalog/all",
+        name="comsol-catalog-all",
+        description=(
+            "Ultra-compact tuple roster [id, licensed, is_hidden, is_deprecated, is_replaced] "
+            "for all COMSOL physics and multiphysics coupling IDs (< 25 KB)."
+        ),
+        mime_type="application/json",
+    )(get_full_catalog_resource)
+
+    model_res_kwargs: dict[str, Any] = {
+        "name": "comsol-model-tree",
+        "description": "Read-only JSON model tree inspection for a COMSOL .mph file.",
+        "mime_type": "application/json",
+    }
+    if resource_security_cls is not None:
+        model_res_kwargs["security"] = resource_security_cls(
+            reject_absolute_paths=False,
+            reject_path_traversal=True,
+            reject_null_bytes=True,
+        )
+
+    server.resource("comsol://models/{path}", **model_res_kwargs)(get_model_resource)
+    if resource_security_cls is not None:
+        # Also support multi-segment unencoded paths (e.g. comsol://models/dir/model.mph)
+        fullpath_kwargs = dict(model_res_kwargs)
+        fullpath_kwargs["name"] = "comsol-model-tree-path"
+        server.resource("comsol://models/{+path}", **fullpath_kwargs)(get_model_resource)
+
+    server.resource(
+        "comsol://interface/{interface_id}",
+        name="comsol-interface-spec",
+        description="Complete metadata and precondition evaluation for a COMSOL physics or coupling ID.",
+        mime_type="application/json",
+    )(get_interface_resource)
+
+    # 6. Prompts
+    server.prompt(
+        name="multiphysics-workflow-sop",
+        description=(
+            "Standard 6-stage multiphysics COMSOL modeling SOP enforcing dynamic catalog discovery, "
+            "Copy-on-Write safety, and downsampled evaluation."
+        ),
+    )(multiphysics_workflow_sop)
+
+    return server
+
+
+def main(argv: list[str] | None = None) -> int:
+    """CLI entrypoint for ``comsol-mcp`` and ``hydrobench comsol-mcp``."""
+    if hasattr(sys.stderr, "reconfigure"):
+        try:
+            sys.stderr.reconfigure(encoding="utf-8")
+        except Exception:
+            pass
+
+    if argv is None:
+        raw_argv = list(sys.argv[1:])
+        # When invoked via `hydrobench comsol-mcp`, skip the parent subcommand token
+        if raw_argv and raw_argv[0] == "comsol-mcp" and not Path(sys.argv[0]).name.startswith(
+            "comsol-mcp"
+        ):
+            raw_argv = raw_argv[1:]
+    else:
+        raw_argv = list(argv)
+
+    parser = argparse.ArgumentParser(
+        prog="comsol-mcp",
+        description="Run the AI-ready COMSOL Multiphysics MCP server.",
+    )
+    parser.add_argument(
+        "--transport",
+        choices=["stdio", "sse", "streamable-http"],
+        default="stdio",
+        help="MCP transport protocol (default: stdio)",
+    )
+    parser.add_argument(
+        "--log-level",
+        choices=["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"],
+        default="INFO",
+        help="Logging level emitted strictly to stderr (default: INFO)",
+    )
+    args = parser.parse_args(raw_argv)
+
+    server = create_server(log_level=args.log_level)
+    logger = configure_stderr_logging(args.log_level)
+    logger.info("Starting COMSOL Multiphysics MCP server (transport=%s)", args.transport)
+    server.run(transport=args.transport)
+    return 0
+
+
+__all__ = [
+    "SERVER_INSTRUCTIONS",
+    "create_server",
+    "main",
+]

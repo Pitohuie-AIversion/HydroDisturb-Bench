@@ -1,0 +1,516 @@
+"""Canonical COMSOL Model API lifecycle subsystem manifest and 4-layer parity checks."""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+from typing import Any
+
+from .schemas import SubsystemManifestEntry, WorkflowPlan
+
+MODEL_API_SUBSYSTEMS: tuple[SubsystemManifestEntry, ...] = (
+    SubsystemManifestEntry(
+        order=1,
+        key="model",
+        java_api=[
+            "Model",
+            "model.component()",
+            "model.baseSystem(tag)",
+            "model.file()",
+            "model.nodeGroup()",
+        ],
+        java_handler="runModelStage",
+        actions=[
+            "set_metadata",
+            "unit_system",
+            "create_component",
+            "remove_component",
+            "duplicate_component",
+            "file_resource",
+            "node_group",
+        ],
+        inspect_categories=["model", "component", "file", "nodeGroup", "unitSystem"],
+        schema_class="ModelMetaSpec",
+    ),
+    SubsystemManifestEntry(
+        order=2,
+        key="parameters",
+        java_api=["model.param()", "model.param().group()", "model.param(group)"],
+        java_handler="runParametersStage",
+        actions=[
+            "set",
+            "create_group",
+            "remove",
+            "rename",
+            "clear",
+            "load_file",
+            "save_file",
+        ],
+        inspect_categories=["param"],
+        schema_class="ParamGroupSpec",
+    ),
+    SubsystemManifestEntry(
+        order=3,
+        key="functions",
+        java_api=["model.func()", "comp.func()"],
+        java_handler="runFunctionsStage",
+        actions=["create", "modify", "remove", "set_active", "import_data"],
+        inspect_categories=["func"],
+        schema_class="FunctionSpec",
+        execution_phases=[
+            "global (comp_tag=null) before geometry",
+            "component (comp_tag!=null) after geometry",
+        ],
+    ),
+    SubsystemManifestEntry(
+        order=4,
+        key="geometry",
+        java_api=["comp.geom()", "GeomSequence", "GeomFeature"],
+        java_handler="runGeometryStage",
+        actions=[
+            "create_component",
+            "primitive",
+            "boolean",
+            "selection",
+            "geom_selection",
+            "modify_feature",
+            "remove_feature",
+            "set_active",
+            "set_assembly",
+            "measure",
+            "export",
+            "run",
+            "run_pre",
+            "run_all",
+        ],
+        inspect_categories=["geom"],
+        schema_class="GeometryOpSpec",
+    ),
+    SubsystemManifestEntry(
+        order=6,
+        key="selections",
+        java_api=["model.selection()", "comp.selection()", "geom.selection()"],
+        java_handler="runSelectionsStage",
+        actions=["create", "modify", "remove", "set_active"],
+        inspect_categories=["selection"],
+        schema_class="SelectionOpSpec",
+    ),
+    SubsystemManifestEntry(
+        order=7,
+        key="coord_systems",
+        java_api=["comp.coordSystem()", "model.coordSystem()", "Coordsys"],
+        java_handler="runCoordSystemsStage",
+        actions=["create", "modify", "remove", "set_active"],
+        inspect_categories=["coordSystem"],
+        schema_class="CoordSystemSpec",
+    ),
+    SubsystemManifestEntry(
+        order=8,
+        key="variables",
+        java_api=["model.variable()", "comp.variable()", "Expr"],
+        java_handler="runVariablesStage",
+        actions=["create", "set", "remove_var", "modify", "remove", "set_active"],
+        inspect_categories=["variable"],
+        schema_class="VariableSpec",
+    ),
+    SubsystemManifestEntry(
+        order=9,
+        key="couplings",
+        java_api=["model.cpl()", "comp.cpl()", "Cpl"],
+        java_handler="runCouplingsStage",
+        actions=["create", "modify", "remove", "set_active"],
+        inspect_categories=["cpl"],
+        schema_class="CouplingOperatorSpec",
+    ),
+    SubsystemManifestEntry(
+        order=10,
+        key="pairs",
+        java_api=["comp.pair()", "Pair"],
+        java_handler="runPairsStage",
+        actions=["create", "modify", "swap", "remove", "set_active"],
+        inspect_categories=["pair"],
+        schema_class="PairSpec",
+    ),
+    SubsystemManifestEntry(
+        order=11,
+        key="common",
+        java_api=["model.common()", "comp.common()", "CommonFeature"],
+        java_handler="runCommonStage",
+        actions=["create", "feature", "modify", "remove", "set_active"],
+        inspect_categories=["common"],
+        schema_class="CommonFeatureSpec",
+    ),
+    SubsystemManifestEntry(
+        order=12,
+        key="probes",
+        java_api=["model.probe()", "comp.probe()", "ProbeFeature"],
+        java_handler="runProbesStage",
+        actions=["create", "modify", "gen_result", "remove", "set_active"],
+        inspect_categories=["probe"],
+        schema_class="ProbeSpec",
+    ),
+    SubsystemManifestEntry(
+        order=13,
+        key="views",
+        java_api=["model.view()", "comp.view()", "View"],
+        java_handler="runViewsStage",
+        actions=["create", "modify", "remove"],
+        inspect_categories=["view"],
+        schema_class="ViewSpec",
+    ),
+    SubsystemManifestEntry(
+        order=14,
+        key="materials",
+        java_api=["comp.material()", "model.material()", "Material", "MaterialModel"],
+        java_handler="runMaterialsStage",
+        actions=[
+            "create",
+            "set_properties",
+            "create_property_group",
+            "material_func",
+            "modify",
+            "remove",
+            "set_active",
+        ],
+        inspect_categories=["material"],
+        schema_class="MaterialSpec",
+    ),
+    SubsystemManifestEntry(
+        order=15,
+        key="physics",
+        java_api=[
+            "comp.physics()",
+            "Physics",
+            "PhysicsFeature",
+            "PhysicsProp",
+            "PhysicsField",
+        ],
+        java_handler="runPhysicsStage",
+        actions=[
+            "create",
+            "prop",
+            "field",
+            "feature",
+            "modify_feature",
+            "remove_feature",
+            "set_active",
+            "remove",
+            "multiphysics",
+        ],
+        inspect_categories=["physics"],
+        schema_class="PhysicsInterfaceSpec",
+    ),
+    SubsystemManifestEntry(
+        order=16,
+        key="multiphysics",
+        java_api=["comp.multiphysics()", "MultiphysicsCoupling"],
+        java_handler="runMultiphysicsStage",
+        actions=[
+            "create",
+            "multiphysics",
+            "modify",
+            "feature",
+            "modify_feature",
+            "remove",
+            "set_active",
+        ],
+        inspect_categories=["multiphysics"],
+        schema_class="MultiphysicsSpec",
+    ),
+    SubsystemManifestEntry(
+        order=17,
+        key="mesh",
+        java_api=["comp.mesh()", "MeshSequence", "MeshFeature"],
+        java_handler="runMeshStage",
+        actions=[
+            "create_sequence",
+            "feature",
+            "modify_feature",
+            "remove_feature",
+            "set_active",
+            "clear_mesh",
+            "lock_mesh",
+            "auto_mesh_size",
+            "export",
+            "run",
+            "run_feature",
+        ],
+        inspect_categories=["mesh"],
+        schema_class="MeshSpec",
+    ),
+    SubsystemManifestEntry(
+        order=18,
+        key="study",
+        java_api=["model.study()", "Study", "StudyFeature"],
+        java_handler="runStudyStage",
+        actions=[
+            "create",
+            "modify_step",
+            "configure_solver",
+            "run",
+            "run_no_gen",
+            "remove",
+            "clear_solution",
+        ],
+        inspect_categories=["study"],
+        schema_class="StudySpec",
+    ),
+    SubsystemManifestEntry(
+        order=19,
+        key="solver_sequences",
+        java_api=["model.sol()", "SolverSequence", "SolverFeature"],
+        java_handler="runSolverSequencesStage",
+        actions=[
+            "create",
+            "create_auto_sequence",
+            "feature",
+            "modify_feature",
+            "remove_feature",
+            "run",
+            "run_from",
+            "clear_solution_data",
+            "remove",
+        ],
+        inspect_categories=["sol"],
+        schema_class="SolverSequenceSpec",
+    ),
+    SubsystemManifestEntry(
+        order=20,
+        key="batch",
+        java_api=["model.batch()", "BatchFeature"],
+        java_handler="runBatchStage",
+        actions=["create", "feature", "modify", "attach", "detach", "run", "remove"],
+        inspect_categories=["batch"],
+        schema_class="BatchSpec",
+    ),
+    SubsystemManifestEntry(
+        order=21,
+        key="solver_events",
+        java_api=["model.solverEvent()", "Event"],
+        java_handler="runSolverEventsStage",
+        actions=["create", "modify", "remove", "set_active"],
+        inspect_categories=["solverEvent"],
+        schema_class="SolverEventSpec",
+    ),
+    SubsystemManifestEntry(
+        order=22,
+        key="postprocess",
+        java_api=[
+            "model.result()",
+            "model.result().dataset()",
+            "model.result().numerical()",
+            "model.result().table()",
+            "model.result().evaluationGroup()",
+            "model.result().export()",
+        ],
+        java_handler="runPostprocessStage",
+        actions=[
+            "dataset",
+            "numerical",
+            "table",
+            "evaluation_group",
+            "plot_group",
+            "export_data",
+        ],
+        inspect_categories=[
+            "dataset",
+            "numerical",
+            "table",
+            "evaluationGroup",
+            "result",
+            "export",
+        ],
+        schema_class="PostprocessSpec",
+    ),
+    SubsystemManifestEntry(
+        order=23,
+        key="node_ops",
+        java_api=["ModelEntity", "PropFeature", "ParameterEntity"],
+        java_handler="runNodeOpsStage",
+        actions=[
+            "remove",
+            "set_active",
+            "set_label",
+            "duplicate",
+            "modify_properties",
+        ],
+        inspect_categories=[
+            "model",
+            "component",
+            "file",
+            "nodeGroup",
+            "func",
+            "geom",
+            "selection",
+            "coordSystem",
+            "variable",
+            "cpl",
+            "pair",
+            "common",
+            "probe",
+            "view",
+            "material",
+            "physics",
+            "multiphysics",
+            "mesh",
+            "study",
+            "sol",
+            "batch",
+            "solverEvent",
+            "dataset",
+            "numerical",
+            "table",
+            "evaluationGroup",
+            "result",
+            "export",
+        ],
+        schema_class="NodeOpSpec",
+    ),
+)
+
+SUBSYSTEM_KEYS: tuple[str, ...] = tuple(entry.key for entry in MODEL_API_SUBSYSTEMS)
+
+
+def get_subsystem_manifest(subsystem: str = "") -> list[SubsystemManifestEntry]:
+    """Return ordered Model API subsystem entries, optionally filtered by subsystem key."""
+    key = subsystem.strip()
+    if not key:
+        return list(MODEL_API_SUBSYSTEMS)
+    return [entry for entry in MODEL_API_SUBSYSTEMS if entry.key == key]
+
+
+def verify_layer_manifest_parity() -> dict[str, Any]:
+    """Programmatically verify parity across Java Bridge, Python Toolbox, CLI, and MCP layers."""
+    pkg_dir = Path(__file__).resolve().parent.parent
+    java_dir = pkg_dir / "comsol_java"
+    univ_java_path = java_dir / "UniversalWorkflowBridge.java"
+    bridge_java_path = java_dir / "ComsolBridge.java"
+    cli_path = pkg_dir / "cli.py"
+    mcp_dir = pkg_dir / "mcp"
+
+    univ_src = univ_java_path.read_text(encoding="utf-8") if univ_java_path.is_file() else ""
+    bridge_src = bridge_java_path.read_text(encoding="utf-8") if bridge_java_path.is_file() else ""
+    cli_src = cli_path.read_text(encoding="utf-8") if cli_path.is_file() else ""
+
+    # 1. Java layer checks
+    java_missing_subsystems: list[str] = []
+    java_missing_handlers: list[str] = []
+    java_missing_categories: list[str] = []
+    for entry in MODEL_API_SUBSYSTEMS:
+        if f'plan.get("{entry.key}")' not in univ_src:
+            java_missing_subsystems.append(entry.key)
+        if entry.java_handler and f"{entry.java_handler}(" not in univ_src:
+            java_missing_handlers.append(entry.java_handler)
+        for cat in entry.inspect_categories:
+            if f'"{cat}".equals(category)' not in univ_src:
+                java_missing_categories.append(cat)
+
+    from ..comsol_java import bridge as _bridge
+
+    java_missing_commands = [
+        cmd
+        for cmd in _bridge.UNIVERSAL_COMMANDS
+        if f'"{cmd}"' not in bridge_src
+    ]
+    java_ok = not (
+        java_missing_subsystems
+        or java_missing_handlers
+        or java_missing_categories
+        or java_missing_commands
+    )
+
+    # 2. Toolbox layer checks
+    from . import schemas as _schemas
+    from . import toolbox as _toolbox
+
+    wf_fields = set(WorkflowPlan.model_fields.keys())
+    tb_missing_fields = [entry.key for entry in MODEL_API_SUBSYSTEMS if entry.key not in wf_fields]
+    tb_missing_schemas = [
+        entry.schema_class
+        for entry in MODEL_API_SUBSYSTEMS
+        if entry.schema_class and not hasattr(_schemas, entry.schema_class)
+    ]
+    tb_missing_raw_wire = [
+        entry.key
+        for entry in MODEL_API_SUBSYSTEMS
+        if not _toolbox._is_raw_wire_workflow({entry.key: [{"action": "noop"}]})
+    ]
+    toolbox_ok = not (tb_missing_fields or tb_missing_schemas or tb_missing_raw_wire)
+
+    # 3. CLI layer checks
+    required_cli_cmds = (
+        "java-discover-catalog",
+        "java-create-model",
+        "java-workflow",
+        "java-inspect-node",
+        "java-eval",
+        "java-export-java",
+        "java-export-image",
+        "java-api-manifest",
+        "java-inspect-interface",
+        "java-manage-node",
+        "java-postprocess",
+        "java-execute-java",
+    )
+    found_cli_cmds = set(re.findall(r'sub\.add_parser\(\s*"([^"]+)"', cli_src))
+    cli_missing_cmds = [cmd for cmd in required_cli_cmds if cmd not in found_cli_cmds]
+    cli_ok = not cli_missing_cmds
+
+    # 4. MCP layer checks (source-level, does not require optional `mcp` package)
+    required_mcp_tools = (
+        "inspect_environment",
+        "discover_catalog",
+        "search_physics",
+        "search_couplings",
+        "get_api_manifest",
+        "inspect_interface",
+        "inspect_model",
+        "inspect_node",
+        "create_model",
+        "set_parameters",
+        "apply_geometry",
+        "apply_material",
+        "apply_physics",
+        "apply_mesh",
+        "create_and_run_study",
+        "run_workflow",
+        "evaluate_results",
+        "export_to_java",
+        "export_image",
+        "execute_java",
+        "apply_definitions",
+        "manage_study_solver",
+        "apply_postprocess",
+        "manage_nodes",
+    )
+    mcp_combined_src = ""
+    for fname in ("tools_catalog.py", "tools_workflow.py", "resources.py", "server.py"):
+        p = mcp_dir / fname
+        if p.is_file():
+            mcp_combined_src += "\n" + p.read_text(encoding="utf-8")
+    mcp_missing_tools = [
+        t for t in required_mcp_tools if f"def {t}(" not in mcp_combined_src
+    ]
+    mcp_ok = not mcp_missing_tools
+
+    return {
+        "subsystem_count": len(MODEL_API_SUBSYSTEMS),
+        "subsystem_keys": list(SUBSYSTEM_KEYS),
+        "java_parity": java_ok,
+        "toolbox_parity": toolbox_ok,
+        "cli_parity": cli_ok,
+        "mcp_parity": mcp_ok,
+        "all_core_layers_ok": java_ok and toolbox_ok and cli_ok,
+        "all_layers_ok": java_ok and toolbox_ok and cli_ok and mcp_ok,
+        "missing": {
+            "java_subsystems": java_missing_subsystems,
+            "java_handlers": java_missing_handlers,
+            "java_inspect_categories": sorted(set(java_missing_categories)),
+            "java_commands": java_missing_commands,
+            "toolbox_workflow_fields": tb_missing_fields,
+            "toolbox_schemas": tb_missing_schemas,
+            "toolbox_raw_wire_keys": tb_missing_raw_wire,
+            "cli_commands": cli_missing_cmds,
+            "mcp_tools": mcp_missing_tools,
+        },
+    }

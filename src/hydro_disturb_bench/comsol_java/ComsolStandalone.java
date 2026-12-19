@@ -1,11 +1,19 @@
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.Base64;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
 import java.io.PrintStream;
 import com.sun.jna.*;
 import com.comsol.model.util.ModelUtil;
 
 /** Supported single-process COMSOL Java API launcher for Windows native DLL lookup. */
 public class ComsolStandalone {
+    private static final Set<String> GRAPHICS_COMMANDS = Collections.unmodifiableSet(
+        new HashSet<>(Arrays.asList("export-s1-diagnostics", "export-image", "execute-java-graphics"))
+    );
+
     private static String decode(String value) {
         return new String(Base64.getDecoder().decode(value), StandardCharsets.UTF_8);
     }
@@ -28,7 +36,7 @@ public class ComsolStandalone {
             String[] commands = new String[args.length - 1];
             for (int i = 1; i < args.length; i++) commands[i - 1] = decode(args[i]);
             // Image exports require plotting support; no progress window is opened.
-            boolean graphics = commands.length > 0 && "export-s1-diagnostics".equals(commands[0]);
+            boolean graphics = commands.length > 0 && GRAPHICS_COMMANDS.contains(commands[0]);
             String isolatedPreferences = System.getProperty("cs.prefsdir");
             if (graphics && (!"sw".equals(System.getProperty("cs.3drend"))
                     || isolatedPreferences == null || !new java.io.File(isolatedPreferences).isDirectory())) {
