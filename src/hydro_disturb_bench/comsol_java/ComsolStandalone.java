@@ -25,7 +25,9 @@ public class ComsolStandalone {
             String root = decode(args[0]);
             NativeLibrary kernel = NativeLibrary.getInstance("kernel32");
             Function add = kernel.getFunction("AddDllDirectory");
-            for (String sub : new String[]{"bin/win64", "lib/win64", "java/win64/jre/bin"}) {
+            for (String sub : new String[]{"bin/win64", "lib/win64", "java/win64/jre/bin",
+                    "ext/cadimport/win64", "ext/dcm/win64", "ext/dnn/win64"}) {
+                if (sub.startsWith("ext/") && !new java.io.File(root, sub).isDirectory()) continue;
                 if (add.invoke(Pointer.class, new Object[]{new WString(root + "/" + sub)}) == null) {
                     throw new IllegalStateException("AddDllDirectory failed: " + sub);
                 }

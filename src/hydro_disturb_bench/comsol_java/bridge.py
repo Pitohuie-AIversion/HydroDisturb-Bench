@@ -652,7 +652,8 @@ def _run_bridge(
     # - GRAPHICS_COMMANDS require headless software rendering + isolated preferences.
     # - discover-catalog & inspect-interface require full plugins/* classpath (ApplModeCreatorManager is not exposed in comsolbatch).
     if sys.platform == "win32" and args and (
-        args[0] in GRAPHICS_COMMANDS or args[0] in ("discover-catalog", "inspect-interface")
+        # The batch JVM denies Files.readAllLines on the freshly exported source.
+        args[0] in GRAPHICS_COMMANDS or args[0] in ("discover-catalog", "inspect-interface", "export-to-java")
     ):
         try:
             proc = _run_standalone(root, class_file, args, **standalone_options)
@@ -3423,6 +3424,8 @@ def export_to_java_command(
     if not src_p.is_file():
         raise ModelNotFoundError(f"Source model file does not exist: {src_p}")
     _validate_output_target(out_p, ".java")
+    if not out_p.stem.replace("$", "_").isidentifier():
+        raise InvalidParameterError("Use a Java class name as the filename, e.g. Channel.java")
     if src_p.resolve() == out_p.resolve():
         raise ModelValidationError("Source and output path cannot be identical")
 
@@ -3431,36 +3434,36 @@ def export_to_java_command(
     staging_dir = out_p.parent / ".staging"
     staging_dir.mkdir(parents=True, exist_ok=True)
     stage_id = uuid.uuid4().hex[:12]
-    staging_path = staging_dir / f"stage_{stage_id}_{out_p.name}"
-
-    args = ["export-to-java", to_safe_path(src_p), to_safe_path(staging_path)]
+    # COMSOL derives the public class name from the basename. Isolate by directory.
     opts = _bridge_call_options(process_runner, timeout_sec)
+    with tempfile.TemporaryDirectory(dir=staging_dir, prefix=stage_id) as work:
+        staging_path = Path(work) / out_p.name
+        args = ["export-to-java", to_safe_path(src_p), to_safe_path(staging_path)]
+        with task_staging_session(staging_path, stage_id):
+            try:
+                res = _run_bridge(args, root=root, **opts)
+            except Exception:
+                quarantine_staging_file(staging_path, out_p, stage_id, reason="failed")
+                raise
 
-    with task_staging_session(staging_path, stage_id):
-        try:
-            res = _run_bridge(args, root=root, **opts)
-        except Exception:
-            quarantine_staging_file(staging_path, out_p, stage_id, reason="failed")
-            raise
+            hash_after = compute_file_hash(src_p)
+            if hash_before != hash_after:
+                quarantine_staging_file(staging_path, out_p, stage_id, reason="failed")
+                raise ModelValidationError(
+                    f"Safety violation: source model modified during export_to_java! "
+                    f"Before: {hash_before}, After: {hash_after}"
+                )
 
-        hash_after = compute_file_hash(src_p)
-        if hash_before != hash_after:
-            quarantine_staging_file(staging_path, out_p, stage_id, reason="failed")
-            raise ModelValidationError(
-                f"Safety violation: source model modified during export_to_java! "
-                f"Before: {hash_before}, After: {hash_after}"
-            )
-
-        try:
-            publish_staging_file(
-                staging_path=staging_path,
-                output_path=out_p,
-                stage_id=stage_id,
-                allow_overwrite=allow_overwrite,
-            )
-        except Exception:
-            quarantine_staging_file(staging_path, out_p, stage_id, reason="failed")
-            raise
+            try:
+                publish_staging_file(
+                    staging_path=staging_path,
+                    output_path=out_p,
+                    stage_id=stage_id,
+                    allow_overwrite=allow_overwrite,
+                )
+            except Exception:
+                quarantine_staging_file(staging_path, out_p, stage_id, reason="failed")
+                raise
 
     res["source_sha256"] = hash_before
     res["output_java_path"] = str(out_p.resolve())

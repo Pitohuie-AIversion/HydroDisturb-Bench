@@ -2022,7 +2022,9 @@ def _render_dynamic_executor_java(java_snippet: str, *, is_graphics: bool) -> st
         win_dll_setup = """
             NativeLibrary kernel = NativeLibrary.getInstance("kernel32");
             Function add = kernel.getFunction("AddDllDirectory");
-            for (String sub : new String[]{"bin/win64", "lib/win64", "java/win64/jre/bin"}) {
+            for (String sub : new String[]{"bin/win64", "lib/win64", "java/win64/jre/bin",
+                    "ext/cadimport/win64", "ext/dcm/win64", "ext/dnn/win64"}) {
+                if (sub.startsWith("ext/") && !new java.io.File(rootPath, sub).isDirectory()) continue;
                 if (add.invoke(Pointer.class, new Object[]{new WString(rootPath + "/" + sub)}) == null) {
                     throw new IllegalStateException("AddDllDirectory failed: " + sub);
                 }
