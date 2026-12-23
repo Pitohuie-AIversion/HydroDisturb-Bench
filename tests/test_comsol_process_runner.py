@@ -14,6 +14,37 @@ import pytest
 from hydro_disturb_bench.comsol_java import bridge, run_command
 
 
+@pytest.mark.parametrize(
+    "platform,cores,release,enable",
+    [
+        ("win32", 92, 'JAVA_VERSION="21.0.11"\n', True),
+        ("win32", 92, 'JAVA_VERSION="21"\n', True),
+        ("win32", 64, 'JAVA_VERSION="21.0.11"\n', False),
+        ("win32", 92, 'JAVA_VERSION="17.0.3"\n', False),
+        ("win32", 92, 'JAVA_VERSION="21.0.11"\nJVM_VARIANT="OpenJ9"', False),
+        ("win32", 92, None, False),
+        ("linux", 92, 'JAVA_VERSION="21.0.11"\n', False),
+    ],
+)
+def test_processor_groups_in_standalone_java(
+    tmp_path, monkeypatch, platform, cores, release, enable
+):
+    from hydro_disturb_bench.comsol_toolbox.toolbox import _build_standalone_java_cmd
+
+    java = tmp_path / "bin" / "java.exe"
+    if release is not None:
+        (tmp_path / "release").write_text(release, encoding="utf-8")
+    monkeypatch.setattr(bridge.sys, "platform", platform)
+    monkeypatch.setattr(bridge.os, "cpu_count", lambda: cores)
+    args, _, _ = _build_standalone_java_cmd(
+        tmp_path, tmp_path, java, "classpath", "source", "output", is_graphics=False
+    )
+    flag = "-XX:+UseAllWindowsProcessorGroups"
+    assert args.count(flag) == int(enable)
+    if enable:
+        assert args.index(flag) < args.index("DynamicSnippetExecutor")
+
+
 def _json_output(payload):
     return "<<<JSON_START>>>\n" + json.dumps(payload) + "\n<<<JSON_END>>>"
 
@@ -200,7 +231,8 @@ def test_opt_in_comsolbatch_env_flags_and_default_invariance(installation, monke
     monkeypatch.setenv("HYDROBENCH_COMSOL_NP", "32")
     monkeypatch.setenv("HYDROBENCH_COMSOL_NUMASETS", "2")
     monkeypatch.setenv("HYDROBENCH_COMSOL_MPMODE", "turnaround")
-    monkeypatch.setenv("HYDROBENCH_COMSOL_TMPDIR", r"E:\comsol_scratch\tmp")
+    scratch = root / "comsol scratch" / "tmp"
+    monkeypatch.setenv("HYDROBENCH_COMSOL_TMPDIR", str(scratch))
     monkeypatch.setenv("HYDROBENCH_COMSOL_BATCH_ARGS", "-blas mkl")
 
     runner_opt = ProcessDouble("tuned")
@@ -216,7 +248,7 @@ def test_opt_in_comsolbatch_env_flags_and_default_invariance(installation, monke
         "-mpmode",
         "turnaround",
         "-tmpdir",
-        r"E:\comsol_scratch\tmp",
+        str(scratch),
         "-blas",
         "mkl",
     ]

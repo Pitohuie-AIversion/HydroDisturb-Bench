@@ -328,7 +328,10 @@ def discover_comsol_catalog(
             licenses = list(entry.get("licenses", []))
             clauses = list(entry.get("license_clauses", []))
             lic_reqs = {"ALL": clauses} if clauses else ({"ALL": [[lic] for lic in licenses]} if licenses else {})
-            vis = "deprecated" if is_dep else "active"
+            # A physicsid declaration does not establish wizard visibility.
+            # For example, 6.4 lists VmFormulationTest in XML without flags
+            # while the runtime marks it as a hidden development interface.
+            vis = "deprecated" if is_dep else "unknown"
             phys_list.append(
                 PhysicsInterfaceInfo(
                     id=entry["id"],
@@ -364,6 +367,7 @@ def discover_comsol_catalog(
                     sdims=sdims,
                     sdim_unrestricted=len(sdims) == 0,
                     required_physics=list(entry.get("contained_physics", [])),
+                    visibility_status="unknown",
                     license_requirements=lic_reqs,
                     licensed_sdims=sdims,
                     licensed=True,
@@ -695,6 +699,11 @@ def _build_warnings_from_item(
     item: PhysicsInterfaceInfo | MultiphysicsCouplingInfo,
 ) -> list[str]:
     warnings: list[str] = []
+    if item.visibility_status == "unknown":
+        warnings.append(
+            "Visibility is unverified. Use inspect_interface with use_runtime=True. "
+            "A catalog precondition check does not establish successful creation."
+        )
     if item.is_deprecated:
         warnings.append("Interface is marked deprecated in COMSOL 6.4")
     if item.is_replaced:
@@ -704,6 +713,10 @@ def _build_warnings_from_item(
         )
     if item.is_develop:
         warnings.append("Interface is marked develop")
+        warnings.append(
+            "Catalog and license checks do not verify native creation. "
+            "Confirm the exact interface ID in an isolated model before using this development interface."
+        )
     if item.is_hidden:
         warnings.append("Interface is hidden in Model Wizard")
     if getattr(item, "is_pde", False):

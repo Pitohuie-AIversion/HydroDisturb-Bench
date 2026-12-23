@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from .jobs import cancel_job, get_job_status, list_checkpoints, list_jobs, resume_job, submit_solve
 from .resources import (
     get_api_manifest_resource,
     get_catalog_resource,
@@ -53,6 +54,7 @@ _INSTALL_HINT = (
 )
 
 SERVER_INSTRUCTIONS = (
+    "For long solves use submit_solve, list_jobs, get_job_status, cancel_job and resume_job. "
     "Universal full-physics, full-workflow COMSOL Multiphysics MCP server. "
     "Discover exact installed modules, physics interfaces, multiphysics couplings, and lifecycle "
     "subsystems via inspect_environment / discover_catalog / search_physics / search_couplings / "
@@ -99,6 +101,9 @@ def create_server(*, log_level: str = "INFO") -> Any:
     configure_stderr_logging(log_level)
 
     # 1. Environment & dynamic catalog discovery tools
+    for tool in (submit_solve, get_job_status, list_jobs, list_checkpoints, cancel_job, resume_job):
+        server.add_tool(tool, name=tool.__name__, description=tool.__doc__)
+
     server.add_tool(
         inspect_environment,
         name="inspect_environment",

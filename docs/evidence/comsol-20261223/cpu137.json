@@ -1,0 +1,38 @@
+{
+  "host_window": [
+    "2026-12-23T14:41:55+08:00",
+    "2026-12-23T19:23:31+08:00"
+  ],
+  "host_passed": true,
+  "dense_since": "2026-12-23T14:45:59+08:00",
+  "joint_longest": 42.36199998855591,
+  "joint_window": [
+    "2026-12-23T14:04:23+08:00",
+    "2026-12-23T14:05:06+08:00"
+  ],
+  "start": "2026-12-23T18:53:31+08:00",
+  "end": "2026-12-23T19:23:31+08:00",
+  "duration": 1800.0,
+  "host": {
+    "count": 702,
+    "mean": 99.99487165394167,
+    "peak": 100.0,
+    "qualifies": 702,
+    "max_gap": 6.603109359741211,
+    "monotonic": true
+  },
+  "job": {
+    "count": 565,
+    "mean": 78.17466371681415,
+    "peak": 81.99,
+    "qualifies": 0,
+    "max_gap": 7.468999862670898,
+    "monotonic": true
+  },
+  "host_longest": 16896.38274216652,
+  "job_longest": 42.36199998855591,
+  "combined_since": "2026-12-23T13:51:33+08:00",
+  "scope": "Host counters, registered asynchronous jobs and MCP Java workers with case-specific staging paths. No double counting.",
+  "latest_window_passed": false,
+  "passed": false
+}

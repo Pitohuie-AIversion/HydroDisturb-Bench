@@ -477,10 +477,15 @@ def test_parse_plugin_xml_catalog_and_offline_discovery(synthetic_env):
     cat_active = discover_comsol_catalog(root, use_runtime=False)
     assert isinstance(cat_active, ComsolCatalog)
     assert cat_active.source == "xml_offline"
+    assert all(p.visibility_status == "unknown" for p in cat_active.physics_interfaces)
+    assert all(c.visibility_status == "unknown" for c in cat_active.multiphysics_couplings)
+    report = check_interface_preconditions("HeatTransfer", catalog=cat_active, sdim=3)
+    assert any("use_runtime=True" in note for note in report.warnings)
     ids_active = {p.id for p in cat_active.physics_interfaces}
     assert ids_active == {"HeatTransfer", "SolidMechanics"}
 
     cat_all = discover_comsol_catalog(root, include_deprecated=True, use_runtime=False)
+    assert next(p for p in cat_all.physics_interfaces if p.id == "LegacyHeat").visibility_status == "deprecated"
     assert {p.id for p in cat_all.physics_interfaces} == {
         "HeatTransfer",
         "LegacyHeat",
@@ -1383,6 +1388,9 @@ def test_precondition_engine_and_comsolbatch_enrichment(synthetic_env, tmp_path:
     ):
         rep_ok = check_interface_preconditions(iface_id, catalog=cat, sdim=req_sdim)
         assert rep_ok.instantiable_locally is True
+        assert rep_ok.native_creation_status == "not_tested"
+        if iface_id == "FormulationATest":
+            assert any("native creation" in warning for warning in rep_ok.warnings)
         assert rep_ok.blocking_reasons == []
         if expect_warn:
             assert len(rep_ok.warnings) >= 1
@@ -1432,6 +1440,9 @@ def test_precondition_engine_and_comsolbatch_enrichment(synthetic_env, tmp_path:
                 "axisymmetric": False,
                 "existing_physics_ids": [],
                 "existing_physics_tags": [],
+                "requested_tag": "ht",
+                "tag_preexisting": False,
+                "native_partial_tag": "ht",
                 "comsol_error": "Operation cannot be created in this context",
             },
         }
@@ -1445,6 +1456,11 @@ def test_precondition_engine_and_comsolbatch_enrichment(synthetic_env, tmp_path:
             catalog=cat,
         )
     assert ctx_exc.value.preconditions["blocking_reasons"][0]["code"] == "CONTEXT_RESTRICTED"
+    assert ctx_exc.value.preconditions["native_creation_status"] == "rejected"
+    assert ctx_exc.value.preconditions["native_partial_tag"] == "ht"
+    assert ctx_exc.value.preconditions["tag_preexisting"] is False
+    assert ctx_exc.value.preconditions["existing_physics_tags"] == []
+    assert any("incomplete tag 'ht'" in w for w in ctx_exc.value.preconditions["warnings"])
     assert ctx_exc.value.preconditions["comsol_error"] == "Operation cannot be created in this context"
 
     # 8. get_api_manifest & get_full_catalog offline lowercase license normalization + template crosslink

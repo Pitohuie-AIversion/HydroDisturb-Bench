@@ -1,0 +1,154 @@
+﻿i,kind,id,status,flags,candidates,attempts,title,source,output,proof,physical_validation
+3,p,ElectroQuasistatics,FAILED,is_deprecated,0,7,Homogeneous conductor or neutral dielectric under prescribed voltage,bulkdomain.py,,,PENDING
+10,p,InductionCurrents,SOLVED,,80,1,An RFID System,ACDC_Module/Introductory_Magnetostatics/rfid.mph,010_0_1797840533830779700.mph,"comp1/mf|true|std1/stat=true,|sol1=32070,|4.0968792138748506E-7|int1=0.9900521478061324,",REVIEW
+15,p,FormulationATest,NO_CASE,"is_hidden,is_develop",0,0,,,,,PENDING
+16,p,VmFormulationTest,NATIVE_CREATE_ERROR,"is_hidden,is_develop",0,55,,vmcontext.py,,"12 MCP native create failures: Unknown target argument targ.name_s. See vmcheck.log and ../mcp671_1457/RemoteVm.log Additional field variants: 12 MCP native create failures: Unknown target argument targ.name_s. See vmfield.log and ../mcp671_1457/RemoteVm.log Vacuum and magnetic interface variants: 12 MCP native create failures: Unknown target argument targ.name_s. See vmcontext.log and ../mcp671_1457/RemoteVm.log | Another 12 failures with grouped field names (String[][]), 2D, 3D and axisymmetry. See vmgroup.log. | Direct MCP inspect_interface succeeded, execute_java native create failed in 3D. See vm_native_retest.json. | MCP execute_java standalone namespace test failed in 6 conditions. See vm55.csv and vmstandalone189.json.",PENDING
+26,p,TransientAeroacousticsFlow,FAILED,is_deprecated,0,2,Standing velocity potential with bounded time step and finer spatial mesh,finemode.py,,,PENDING
+34,p,ImportedFluidFlow,FAILED,,1,1,Helmholtz Resonator with Flow: Imported Fluid Flow from CGNS Data,Acoustics_Module/Aeroacoustics_and_Noise/helmholtz_resonator_with_flow_cgns.mph,,,PENDING
+38,p,LinearizedNavierStokesBoundaryMode,SOLVED,,1,1,Generic Nacelle with an Acoustic Liner,Acoustics_Module/Aeroacoustics_and_Noise/generic_nacelle_liner.mph,038_0_1797922133692824600.mph,"comp2/lnsbm|true|std1/stat=false,std1/freq=false,std2/stat=false,std2/freq=false,std3/wdi=false,std3/stat=false,std4/mapp=false,std5/mode=true,std6/freq=false,std7/freq=false,|sol1=615506,sol3=615506,sol5=618716,sol7=1267500,sol8=1267500,sol9=1267500,sol10=1267500,sol2=615506,sol4=615506,sol6=618716,|101325.0115678272|",PENDING
+40,p,LinearizedNavierStokesTransient,FAILED,,0,4,Decay of transverse shear in a periodic water channel,periodshear.py,,,PENDING
+47,p,PressureAcousticsKirchhoffHelmholtz,NO_CASE,is_hidden,0,0,,,,,PENDING
+48,p,PressureAcousticsAsymptoticScattering,FAILED,is_hidden,1,1,Submarine High-Frequency Asymptotic Scattering,Acoustics_Module/Underwater_Acoustics/submarine_asymptotic_scattering.mph,,,PENDING
+58,p,SecondaryCurrentDensityPorous,NO_CASE,is_deprecated,0,0,,,,,PENDING
+61,p,CDEdgesBEM,NO_CASE,is_deprecated,0,0,,,,,PENDING
+64,p,TertiaryCurrentDistributionNernstPlanckPorous,NO_CASE,is_deprecated,0,0,,,,,PENDING
+77,p,WaterElectrolyzer,SOLVED,is_hidden,7,1,Shunt Currents in an Alkaline Electrolyzer Stack,Fuel_Cell_and_Electrolyzer_Module/Electrolyzers/aec_shunt_currents.mph,077_0_1797865095422360000.mph,"comp1/we|true|std1/cdi=true,std1/stat=true,|sol1=293429,sol2=293429,|26534.551115706698|gevs1=1.0, | stackterm77.json + electrostack77.json: six stationary states 1.3 to 1.8 V/cell. 20-cell stack voltage max error 1.1013e-13 V. Peak relative terminal mismatch 9.5714e-05, H2/O2 reaction current imbalance 0.00033805. Saved shunt table comparison remains REVIEW (max scaled error 0.00080641).",REVIEW
+83,p,CathodicProtection,SOLVED,,6,1,Pipeline Corrosion Protection Using Impressed Current Cathodic Protection,Corrosion_Module/Cathodic_Protection/pipeline_corrosion_protection_iccp.mph,083_0_1797840672782206900.mph,"comp1/cp|true|std1/stat=true,|sol1=299283,|357.1497280928588|gev1=2.539554979863828, | pipewall83.json: nine impressed currents total 223.25441968 A, three pipe walls with local perimeter -223.25827890 A. Relative aggregate discrepancy 1.72862e-05. This does not resolve the reference table disagreement (max scaled error 0.02248745), kept for review.",REVIEW
+84,p,SingleParticleBattery,NO_CASE,"is_hidden,is_deprecated",0,0,,,,,PENDING
+87,p,LaminarBubblyFlow,FAILED,,1,1,Two-Phase Flow Modeling of Copper Electrowinning Using Bubbly Flow,Electrodeposition_Module/Tutorials/cu_electrowinning_bubbly_flow.mph,,,PENDING
+96,p,BubblyFlowv2f,FAILED,,0,3,"Uniform bubbly transport on a mapped grid, distinct initial speed",bubblemap.py,,,PENDING
+98,p,ConservativeHighMachNumberFlow,NO_CASE,"is_hidden,is_develop",0,0,,,,,PENDING
+99,p,LaminarEulerEulerModel,SOLVED,,1,1,Alkaline Electrolyzer,Fuel_Cell_and_Electrolyzer_Module/Electrolyzers/alkaline_electrolyzer.mph,099_0_1797908848630577200.mph,"comp1/ee|true|std1/cdi=false,std1/stat=false,std2/cdi=false,std2/stat=true,std2/time=true,|sol1=166436,sol3=232436,sol2=166436,sol5=166436,sol4=166436,|1409.5425397983945|pev1=5.092222213952771E-5,pev2=5.092222213952771E-5, | phasegas189.json: continuous phase fraction reaches 1.0048208 at 420 s, upper bound exceeded. No clipping permitted for acceptance.",REVIEW
+138,p,LevelSet,SOLVED,,14,2,Copper Deposition in a Trench Using the Level Set Method,Electrodeposition_Module/Tutorials_with_Deforming_Geometries/cu_trench_deposition_ls.mph,138_1_1797881698348202100.mph,"comp1/ls|true|std1/cdi=false,std1/time=true,|sol1=82175,sol2=74198,|1.8855613398879044E7| | Level set peak 1.1203124367175754, overshoot beyond 1. Refined solve tracked separately.",REVIEW
+141,p,LevelSetPorousMedia,FAILED,,3,3,Resin Transfer Molding of a Wind Turbine Blade,Porous_Media_Flow_Module/Fluid_Flow/rtm_wind_turbine_blade.mph,,,PENDING
+142,p,TernaryPhaseField,SOLVED,,2,2,Extended timeout rerun,CFD_Module/Verification_Examples/three_phase_bubble.mph,142_0_1797976554652250100.mph,"comp1/terpf|true|std1/time=true,|sol1=165412,|2632820.194446194|int1=0.9997233419086636, | phasevolume150.json + phaseunclipped150.json. 41 frames 0..0.65 s, axisymmetric, 165412 finite DOFs. Raw phase-field drift 3.131e-14. Coupled volume fractions drift 1.10062% (limit 1%), closure 2.966e-05 (limit 1e-6), centroid rise 107.6454 mm. | axisVol137.json. Independent integration with 2*pi*r at 41 times, raw drift 3.153e-14, coupled drift 1.09809% (limit 1%), normalized absolute phase-sum error 2.964e-05 (limit 1e-6). Retain prior review until a new solve passes both checks.",REVIEW
+179,p,NonequilibriumMoistureTransportPorousMedia,FAILED,,0,3,"Humidity reversal and repeatability, 120 elements, tolerance 1e-9, RH bounds and first moment",wetreverse.py,,,PENDING
+182,p,PopulationBalanceSizeBased,FAILED,,3,3,Turbulent Aggregation of Nanoparticles,Chemical_Reaction_Engineering_Module/Mixing_and_Separation/turbulent_aggregation.mph,,,PENDING
+187,p,ConcentratedSpeciesInPackedBeds,FAILED,is_hidden,0,7,Transient counterdiffusion between two reservoirs in a porous pellet bed,bedramp.py,,,PENDING
+188,p,ConcentratedSpeciesInMovingPackedBeds,FAILED,is_hidden,0,7,Transient counterdiffusion between two reservoirs in a porous pellet bed,bedramp.py,,,PENDING
+189,p,ConcentratedSpeciesInVapor,FAILED,is_hidden,2,2,Convective Evaporation of a Water–Acetone Droplet,Chemical_Reaction_Engineering_Module/Thermodynamics/droplet_evaporation_water_acetone.mph,,,PENDING
+192,p,DilutedSpeciesInPorousMedia,SOLVED,,11,2,Liquid Chromatography,Chemical_Reaction_Engineering_Module/Mixing_and_Separation/liquid_chromatography.mph,192_0_1797849278055902500.mph,"comp1/tds|true|std1/time=true,|sol1=4806,|0.4294472094962802| | Normalized negative extrema -0.006287400066737213, -0.006332939308566049. Refined solve tracked separately.",REVIEW
+204,p,Fatigue,SOLVED,,21,1,Standing Contact Fatigue,Fatigue_Module/Stress_Based/standing_contact_fatigue.mph,204_0_1797899842602344500.mph,"comp1/ftg|true|std1/stat=false,std2/ftge=true,|sol1=353543,sol2=353543,|51.0|",PENDING
+205,p,GranularFlow,FAILED,,4,4,Hopper Flow,Granular_Flow_Module/Flow_and_Material_Characterization/hopper_flow.mph,,,PENDING
+217,p,OrbitalThermalLoads,NO_CASE,"is_hidden,is_replaced",0,0,,,,,PENDING
+223,p,HeatTransferInMoistAir,SOLVED,is_hidden,5,1,Drying of a Potato Sample,Heat_Transfer_Module/Phase_Change/potato_drying.mph,223_0_1797882278052617700.mph,"comp1/ht|true|std1/stat=false,std1/time=true,|sol1=170388,sol2=99912,|293.1500053259653|gev1=-3.1943148914174106E-6,",REVIEW
+229,p,HeatTransferInFilmsLM,SOLVED,,1,1,Thermal Stress in a Rotor due to Bearing Heat Loss,Rotordynamics_Module/Tutorials/rotor_thermal_stress.mph,229_0_1797877591729299100.mph,"comp1/htlsh|true|std1/stat=true,|sol1=206347,|2254038.228991729| | shellmatch.json and shellflux.json: viscous heating and film source agree (159.2848/159.2848 W); temperature comparisons htlsh.Tu vs T2 and htlsh.Td vs genext1(T2) differ by up to 8.0449/8.0315 K. Check interface activation and evaluation side before accepting.",REVIEW
+237,p,Joints,FAILED,,1,1,Door Slam Analysis,Multibody_Dynamics_Module/Tutorials/door_slam_analysis.mph,,,PENDING
+241,p,FilmDampingShell,FAILED,is_deprecated,0,2,"Stationary 10 micron oil film at rest, imposed pressure drop 1 kPa, linear profile",dampingplate.java,,Persisted physics ID mismatch: ['ThinFilmFlowShell'],PENDING
+260,p,TransitionalFlow,NO_CASE,,0,0,,,,,PENDING
+289,p,InductionHeating,NO_CASE,is_deprecated,0,0,,,,,PENDING
+290,p,MicrowaveHeating,NO_CASE,is_deprecated,0,0,,,,,PENDING
+291,p,AcousticShell,NO_CASE,is_deprecated,0,0,,,,,PENDING
+292,p,TransientAcousticShell,NO_CASE,is_deprecated,0,0,,,,,PENDING
+296,p,ThermoacousticShell,NO_CASE,is_deprecated,0,0,,,,,PENDING
+297,p,ThermoacousticSolid,NO_CASE,is_deprecated,0,0,,,,,PENDING
+298,p,AcousticPiezo,NO_CASE,is_deprecated,0,0,,,,,PENDING
+299,p,TransientAcousticPiezo,NO_CASE,is_deprecated,0,0,,,,,PENDING
+301,p,PoroelasticWaves,NO_CASE,is_deprecated,0,0,,,,,PENDING
+325,p,IcpReactor,NO_CASE,is_deprecated,0,0,,,,,PENDING
+326,p,MicrowaveReactor,NO_CASE,is_deprecated,0,0,,,,,PENDING
+327,p,Plasma,NO_CASE,is_deprecated,0,0,,,,,PENDING
+328,p,PlasmaTimePeriodic,NO_CASE,is_deprecated,0,0,,,,,PENDING
+329,p,FluidStructureInteraction,NO_CASE,is_deprecated,0,0,,,,,PENDING
+347,p,ReactingFlowPorousCS,NO_CASE,is_deprecated,0,0,,,,,PENDING
+348,p,ReactingFlowPorousDS,NO_CASE,is_deprecated,0,0,,,,,PENDING
+350,p,LaminarTwoPhaseFlowMovingMesh,FAILED,is_deprecated,0,1,"Duct with smooth parabolic inlet, normalized inlet and outlet flow and net balance",ductprofile.py,,,PENDING
+353,p,PiezoResistivityShell,NO_CASE,is_deprecated,0,0,,,,,PENDING
+354,p,PiezoResistivityBoundaryCurrents,NO_CASE,is_deprecated,0,0,,,,,PENDING
+370,p,GeneralOptimization,NO_CASE,,0,0,,,,,PENDING
+374,p,DropletSprays,NO_CASE,,0,0,,,,,PENDING
+390,p,DriftDiffusion,NO_CASE,is_deprecated,0,0,,,,,PENDING
+391,p,Boltzmann,NO_CASE,is_deprecated,0,0,,,,,PENDING
+392,p,TwoTermBoltzmann,NO_CASE,is_deprecated,0,0,,,,,PENDING
+393,p,HeavySpecies,NO_CASE,is_deprecated,0,0,,,,,PENDING
+395,p,ElectronTransport,NO_CASE,,0,0,,,,,PENDING
+396,p,HeavySpeciesTransport,NO_CASE,,0,0,,,,,PENDING
+398,p,ColdPlasma,SOLVED,,28,1,Dielectric Barrier Discharge,Plasma_Module/Direct_Current_Discharges/argon_dbd_1d.mph,398_0_1797841389974694000.mph,"comp1/plas|true|std1/time=true,|sol1=1075,|105.27252753828711|gev1=17.264639528904084,",REVIEW
+399,p,ColdPlasmaQuasiNeutral,NO_CASE,"is_hidden,is_develop",0,0,,,,,PENDING
+401,p,BoltzmannEquation,SOLVED,,5,1,Oxygen Boltzmann Analysis,Plasma_Module/Two-Term_Boltzmann_Equation/boltzmann_oxygen.mph,401_0_1797848730971864200.mph,"comp1/be|true|std1/ebar=true,|sol1=1003,|34.538776394910684| | oxygenref401.json: 40 states, constitutive closure 0. Largest deviation from embedded interpolation curves for drift velocity 15.3671% and diffusion/mobility ratio 9.2169%. Flagged for investigation at 1% comparison threshold. This alone does not imply solver failure.",REVIEW
+404,p,ReactionEngineering,NO_CASE,is_deprecated,0,0,,,,,PENDING
+409,p,ElectromagneticWavesAsymptoticScattering,NO_CASE,,0,0,,,,,PENDING
+410,p,ElectromagneticWavesBoundaryElements,NO_CASE,,0,0,,,,,PENDING
+417,p,RayAcoustics,FAILED,,3,3,Chamber Music Hall,Acoustics_Module/Building_and_Room_Acoustics/chamber_music_hall.mph,,,PENDING
+425,p,_Coded_Shell,NO_CASE,"is_hidden,is_replaced",0,0,,,,,PENDING
+428,p,LayeredBeamCrossSection,FAILED,,0,1,Steel rectangular beam cross section under 2 kN axial force,sectiontest.py,,,PENDING
+441,p,TransportInSolids,SOLVED,,4,2,MEMS Pressure Sensor Drift Due to Hygroscopic Swelling,Structural_Mechanics_Module/Hygroscopic_Swelling/pressure_sensor_hygroscopic_swelling.mph,441_1_1797879679947402400.mph,"comp1/ts|true|std1/time=true,std1/stat=false,|sol1=339992,sol2=339992,|140.0| | sensor441.json: nine selected frames of 57. Mean ends at 139.999702 mol/m^3. Range 31.520955 to 140.591805 mol/m^3 versus 40-140. Largest excursion 8.4790% of concentration span at a sampled time, limit 0.1%. Boundary deviation up to 0.5902 mol/m^3.",REVIEW
+452,p,PhaseTransportFree,SOLVED,,3,3,Two-Phase Flow Modeling of a Dense Suspension,CFD_Module/Verification_Examples/dense_suspension.mph,452_2_1797864692002842100.mph,"comp1/phtr|true|std1/time=true,std2/time=true,|sol1=18273,sol2=68865,|309.0851053514792| | dset1 4 frames. Dispersed fraction [0.2940645,0.495615], drift of mean 0.0002137637, phase sum error 5.5511e-17, pass=True. suspensionbalance.json. | dset2 11 frames. Dispersed fraction [-0.02133646,0.6206484], drift of mean 1.817357e-06, phase sum error 1.1102e-16, pass=False. suspensionbalance.json. | dset1 checks=True. dset2 negative phase fraction unresolved. mixPeek137.json + mixLaw137.json. 55 rpm suspension, 4 times to 1000 s. Mean solids from density 0.35 to 0.350075, worst drift vs 0.35 0.0214%. Krieger-Dougherty viscosity from opposite density extrema, maximum relative difference 1.81e-14.",REVIEW
+469,c,HallEffect,FAILED,,0,5,Three-dimensional Hall strip with explicit electric current and magnetic field hosts,halldomain.java,,direct_halldomain469_1797966851544000000.json. Interface active but domain selection empty. Both host lists contain only none. halllegacy.json and hallhosts.json. No replacement credited.,PENDING
+471,c,NonDeformingBoundary,NO_CASE,,0,0,,,,,PENDING
+472,c,DeformingElectrodeSurface,NO_CASE,,0,0,,,,,PENDING
+475,c,BoundaryElectrolytePotentialCoupling,NO_CASE,,0,0,,,,,PENDING
+476,c,ElectricFieldCoupling,NO_CASE,,0,0,,,,,PENDING
+477,c,TransmissionLineParameters,NO_CASE,,0,0,,,,,PENDING
+481,c,FluidParticleInteraction,NO_CASE,,0,0,,,,,PENDING
+483,c,PlasmaConductivityCoupling,NO_CASE,,0,0,,,,,PENDING
+484,c,CollisionlessHeatingCoupling,NO_CASE,,0,0,,,,,PENDING
+485,c,ElectronHeatSourceFeature,NO_CASE,,0,0,,,,,PENDING
+488,c,CouplingThermoviscousBoundaryLayerImpedance,FAILED,,1,1,Piezoelectric MEMS Speaker,Acoustics_Module/Electroacoustic_Transducers/piezo_mems_speaker.mph,,,PENDING
+489,c,AcousticStructureBoundary,SOLVED,,24,1,Lumped Receiver with Full Vibroacoustic Coupling,Acoustics_Module/Electroacoustic_Transducers/lumped_receiver_vibroacoustic.mph,489_0_1797877379801997800.mph,"comp1/asb1|true|std1/freq=true,|sol1=20318,|12.89230021825849|",PENDING
+492,c,AeroacousticStructureBoundary,NO_CASE,,0,0,,,,,PENDING
+493,c,CouplingImpedance,NO_CASE,,0,0,,,,,PENDING
+497,c,AcousticStructureBoundaryTimeExplicit,FAILED,,1,1,Propagation of Seismic Waves Through Earth,Acoustics_Module/Elastic_Waves/seismic_waves_earth.mph,,,PENDING
+498,c,PairAcousticStructureBoundaryTimeExplicit,NO_CASE,,0,0,,,,,PENDING
+499,c,PairAcousticStructureBoundary,NO_CASE,,0,0,,,,,PENDING
+500,c,PairThermoviscousAcousticStructureBoundary,NO_CASE,,0,0,,,,,PENDING
+502,c,ThermoviscousAcousticThermalPerturbationBoundary,FAILED,,1,1,Thermoacoustic Engine and Heat Pump,Acoustics_Module/Nonlinear_Acoustics/thermoacoustic_engine_heat_pump.mph,,,PENDING
+503,c,ConvectedAcousticStructureBoundaryTimeExplicit,NO_CASE,,0,0,,,,,PENDING
+504,c,PairConvectedAcousticStructureBoundaryTimeExplicit,FAILED,,1,1,Ultrasonic Flowmeter with Piezoelectric Transducers,Acoustics_Module/Ultrasound/flow_meter_piezoelectric_transducers.mph,,,PENDING
+505,c,PairAcousticThermoacousticBoundary,NO_CASE,,0,0,,,,,PENDING
+506,c,ThermoviscousAcousticsSLNSStructureBoundary,NO_CASE,,0,0,,,,,PENDING
+508,c,ElectrochemicalHeatSource,NO_CASE,is_hidden,0,0,,,,,PENDING
+509,c,BoundaryElectrochemicalHeatSource,NO_CASE,is_hidden,0,0,,,,,PENDING
+519,c,InductionCurrentDensityComponent,NO_CASE,"is_hidden,is_deprecated",0,0,,,,,PENDING
+521,c,LorentzForce,NO_CASE,"is_hidden,is_deprecated",0,0,,,,,PENDING
+524,c,AeroacousticFlowSourceCoupling,NO_CASE,,0,0,,,,,PENDING
+525,c,AcousticStreamingDomainCoupling,SOLVED,,2,1,Acoustic Microfluidic Pump,Acoustics_Module/Nonlinear_Acoustics/acoustic_microfluidic_pump.mph,525_0_1797889107806883600.mph,"comp1/asdc1|true|std1/freq=false,std1/stat=true,|sol1=1983581,sol2=1983581,|470116.88373454544|",PENDING
+528,c,Annealing,NO_CASE,,0,0,,,,,PENDING
+531,c,HeatTransferWithRadiationInParticipatingMedia,SOLVED,,1,1,Radiative Cooling of a Glass Plate,Heat_Transfer_Module/Thermal_Radiation/glass_plate.mph,531_0_1797919752868996900.mph,"comp2/htrpm2|true|std1/param=false,std1/time=false,std2/param=false,std2/time=true,std3/param=false,std3/time=false,|sol1=767448,sol2=767448,sol6=767448,sol7=767448,sol11=767448,sol12=767448,sol16=767448,sol17=767448,sol18=767448,sol19=767448,sol20=767448,sol21=767448,sol22=767448,sol23=767448,sol24=767448,|277180.8139796476|",PENDING
+535,c,HighMachNumberReactingFlow,NO_CASE,,0,0,,,,,PENDING
+536,c,HighMachNumberReactingFlowDiultedSpecies,NO_CASE,,0,0,,,,,PENDING
+537,c,MultiphaseFlowMixtureModel,SOLVED,,5,5,Two-Phase Flow Modeling of a Dense Suspension,CFD_Module/Verification_Examples/dense_suspension.mph,537_4_1797946840869807300.mph,"comp1/mfmm1|true|std1/time=true,std2/time=true,|sol1=18273,sol2=68865,|309.0851845181632| | Reopened via inspect_model and execute_java, active domain 1 in both transient studies. Both solutions finite; suspension537.json. | dset1 4 frames. Dispersed fraction [0.2940644,0.495615], drift of mean 0.0002137706, phase sum error 5.5511e-17, pass=True. suspensionbalance.json. | dset2 11 frames. Dispersed fraction [-0.02134852,0.6206569], drift of mean 1.806284e-06, phase sum error 1.1102e-16, pass=False. suspensionbalance.json. | Re-solved with additional numerical diffusion, dset2 at 0-100 s. Range [-0.000394141, 0.622041], mean drift 1.52e-06, closure error 1.11e-16. Undershoot persists, retained original and REVIEW. finished537.json + rerun537.json. | dset1 checks=True. dset2 negative phase fraction unresolved. mixPeek137.json + mixLaw137.json. 55 rpm suspension, 4 times to 1000 s. Mean solids from density 0.35 to 0.350075, worst drift vs 0.35 0.0214%. Krieger-Dougherty viscosity from opposite density extrema, maximum relative difference 1.58e-14.",REVIEW
+540,c,FlowCoupling,NO_CASE,"is_hidden,is_deprecated",0,0,,,,,PENDING
+542,c,MarangoniEffect,NO_CASE,"is_hidden,is_replaced",0,0,,,,,PENDING
+543,c,NonIsothermalMixtureModel,NO_CASE,,0,0,,,,,PENDING
+546,c,PrecipitationInFluidFlowGlobal,FAILED,,2,2,Precipitation of Barium Sulfate,Chemical_Reaction_Engineering_Module/Mixing_and_Separation/barium_sulfate_precipitation.mph,,,PENDING
+547,c,PrecipitationInFluidFlow,FAILED,,2,2,Turbulent Aggregation of Nanoparticles,Chemical_Reaction_Engineering_Module/Mixing_and_Separation/turbulent_aggregation.mph,,,PENDING
+550,c,DispersedTwoPhaseFlowDS,FAILED,,1,1,Liquid–Liquid Extraction,Chemical_Reaction_Engineering_Module/Mixing_and_Separation/liquid_liquid_extraction.mph,,,PENDING
+553,c,SemiconductorElectrostaticsCoupling,NO_CASE,,0,0,,,,,PENDING
+554,c,ThermalConnectionNonlayeredShell,NO_CASE,,0,0,,,,,PENDING
+556,c,ThermalConnectionLayeredShellSurfaces,NO_CASE,,0,0,,,,,PENDING
+557,c,ThermalConnectionLayeredShellPoints,NO_CASE,,0,0,,,,,PENDING
+559,c,BoundaryThermoelectricEffectModel,FAILED,is_hidden,0,9,"Open circuit Seebeck voltage, on/off/on",seebeck.py,,,PENDING
+566,c,InteriorWettedWall,NO_CASE,,0,0,,,,,PENDING
+567,c,TwoPhaseThinFilmFlowPhaseField,NO_CASE,,0,0,,,,,PENDING
+568,c,TwoPhaseThinFilmFlowDomainPhaseField,NO_CASE,,0,0,,,,,PENDING
+571,c,PipeConnectionDilutedSpecies,NO_CASE,,0,0,,,,,PENDING
+575,c,CollisionlessHeatingMultiphysicsCoupling,NO_CASE,,0,0,,,,,PENDING
+577,c,PlasmaCurrentMultiphysicsCoupling,NO_CASE,"is_hidden,is_develop",0,0,,,,,PENDING
+578,c,PlasmaConductivityTimePeriodicMultiphysicsCoupling,FAILED,,2,2,Model of a CF4/O2 Inductively Coupled Plasma Reactor with RF Bias for Silicon Etching,Plasma_Module/Surface_Processing/icp_rf_bias_cf4_o2_si_etching.mph,,,PENDING
+580,c,NonIsothermalPlasmaFlowTimePeriodicMultiphysicsCoupling,FAILED,,2,2,Model of a CF4/O2 Inductively Coupled Plasma Reactor with RF Bias for Silicon Etching,Plasma_Module/Surface_Processing/icp_rf_bias_cf4_o2_si_etching.mph,,,PENDING
+582,c,SolidRotorBearingCoupling,FAILED,,1,1,Rotordynamic Analysis of a Crankshaft,Rotordynamics_Module/Automotive_and_Aerospace/reciprocating_engine_rotor.mph,,,PENDING
+584,c,SolidBearingCoupling,FAILED,,2,2,Reciprocating Engine with Hydrodynamic Bearings,Rotordynamics_Module/Automotive_and_Aerospace/single_cylinder_reciprocating_engine.mph,,,PENDING
+588,c,PiezoresistiveEffectDomain,NO_CASE,,0,0,,,,,PENDING
+589,c,Magnetostriction,NO_CASE,"is_hidden,is_replaced",0,0,,,,,PENDING
+593,c,ElectromechanicalInterface,NO_CASE,,0,0,,,,,PENDING
+595,c,LorentzCoupling,NO_CASE,,0,0,,,,,PENDING
+597,c,MagnetomechanicalForces,NO_CASE,,0,0,,,,,PENDING
+598,c,MagneticForces,NO_CASE,,0,0,,,,,PENDING
+599,c,PiezoelectricEffectTimeExplicit,FAILED,,2,2,Ultrasonic Flowmeter with Piezoelectric Transducers,Acoustics_Module/Ultrasound/flow_meter_piezoelectric_transducers.mph,,,PENDING
+600,c,PiezomagneticEffect,NO_CASE,,0,0,,,,,PENDING
+603,c,MagneticForcesRotatingMachinery,FAILED,,4,4,Electromagnetic and Mechanical Analysis of an Interior Permanent Magnet Motor,Structural_Mechanics_Module/Magnetomechanics/interior_pm_motor_stress_analysis.mph,,,PENDING
+604,c,Magnetomechanics,SOLVED,,8,1,AC Contactor with Shading Coil,ACDC_Module/Electromagnetics_and_Mechanics/contactor_shading_coil.mph,604_0_1797858964117082200.mph,"comp1/mmcpl1|true|std1/time=true,|sol1=44929,sol2=44929,|165.0|pev1=4.150032548604354,pev2=5.95,gev1=0.0,gev2=0.0,gev3=3.185793129390205E-9,gev4=3.6047546359189325E-7,",PENDING
+612,c,PoroelasticCouplingLS,NO_CASE,,0,0,,,,,PENDING
+620,c,SolidShellConnection2DAxis,FAILED,,2,2,Tweeter Dome and Waveguide Shape Optimization,Optimization_Module/Shape_Optimization/tweeter_shape_optimization.mph,,,PENDING
+623,c,SolidBeamConnection,NO_CASE,,0,0,,,,,PENDING
+628,c,EmbeddedReinforcementExplicit,NO_CASE,,0,0,,,,,PENDING
+629,c,StructurePipeConnection,NO_CASE,,0,0,,,,,PENDING
+630,c,BeamBeamCSCoupling,NO_CASE,,0,0,,,,,PENDING
+631,c,BeamCSBeamCoupling3D,NO_CASE,,0,0,,,,,PENDING
+632,c,BeamCSBeamCoupling2D,NO_CASE,,0,0,,,,,PENDING
+634,c,StructureThinFilmFlowInteraction,FAILED,,1,1,Squeeze-Film Gas Damping in an Accelerometer,MEMS_Module/Sensors/squeeze_film_accelerometer.mph,,,PENDING
+635,c,ShellThinFilmFlowInteraction,NO_CASE,,0,0,,,,,PENDING
+636,c,StaticCurrentDensityComponent,NO_CASE,"is_hidden,is_deprecated",0,0,,,,,PENDING
+641,c,Welle,SOLVED,,3,1,Reservoir with Horizontal Wells,Subsurface_Flow_Module/Fluid_Flow/reservoir_horizontal_wells.mph,641_0_1797878530440366100.mph,"comp1/wellmpe2|true|std1/time=true,|sol1=65713,|2.558184749863649E7| | wellrates150.json + oilrates150.json. 0..1500 days. At startup oil 6.3543 kg/s versus total 5.4181 kg/s. Pore volume drift 3.33e-15, pressure rel. error 4.25e-08. Trapezoidal oil rate integral on 50-day outputs vs inventory difference 6.709%. Needs finer initial time resolution.",REVIEW
+642,c,ThinBarrierMPF,NO_CASE,,0,0,,,,,PENDING

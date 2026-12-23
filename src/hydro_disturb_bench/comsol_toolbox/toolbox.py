@@ -979,11 +979,21 @@ def _enrich_and_raise_interface_error(
         "axisymmetric",
         "existing_physics_ids",
         "existing_physics_tags",
+        "requested_tag",
+        "tag_preexisting",
+        "native_partial_tag",
         "comsol_error",
     ):
         if fact_key in facts:
             merged[fact_key] = facts[fact_key]
 
+    if facts.get("comsol_error"):
+        merged["native_creation_status"] = "rejected"
+    if facts.get("native_partial_tag") and facts.get("tag_preexisting") is False:
+        merged["warnings"].append(
+            f"COMSOL left an incomplete tag '{facts['native_partial_tag']}' after rejecting creation. "
+            "Discard this temporary model and retry from a clean source."
+        )
     if not merged.get("blocking_reasons"):
         comsol_err = str(facts.get("comsol_error") or exc.message)
         merged["blocking_reasons"] = [
@@ -2185,6 +2195,7 @@ def _build_standalone_java_cmd(
         str(java_exe),
         heap_flag,
         "-Xss4m",
+        *_bridge._standalone_processor_flags(java_exe),
         *gfx_flags,
         *cp_args,
         "DynamicSnippetExecutor",

@@ -68,7 +68,11 @@ class InterfacePreconditionReport(_StrictModel):
     missing_physics: list[str] = Field(default_factory=list)
     context_requirements: list[str] = Field(default_factory=list)
     allowed_edims: list[int] = Field(default_factory=list)
-    instantiable_locally: bool = False
+    instantiable_locally: bool = Field(
+        default=False,
+        description="Whether the checked catalog and host prerequisites are satisfied.",
+    )
+    native_creation_status: Literal["not_tested", "rejected"] = "not_tested"
     warnings: list[str] = Field(default_factory=list)
     blocking_reasons: list[PreconditionIssue] = Field(default_factory=list)
 

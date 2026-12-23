@@ -1,0 +1,138 @@
+﻿i,kind,id,status,flags,candidates,attempts,title,source,output,proof,physical_validation
+3,p,ElectroQuasistatics,FAILED,is_deprecated,0,7,Homogeneous conductor or neutral dielectric under prescribed voltage,bulkdomain.py,,,PENDING
+15,p,FormulationATest,NO_CASE,"is_hidden,is_develop",0,0,,,,,PENDING
+16,p,VmFormulationTest,NATIVE_CREATE_ERROR,"is_hidden,is_develop",0,55,,vmcontext.py,,"12 MCP native create failures: Unknown target argument targ.name_s. See vmcheck.log and ../mcp671_1457/RemoteVm.log Additional field variants: 12 MCP native create failures: Unknown target argument targ.name_s. See vmfield.log and ../mcp671_1457/RemoteVm.log Vacuum and magnetic interface variants: 12 MCP native create failures: Unknown target argument targ.name_s. See vmcontext.log and ../mcp671_1457/RemoteVm.log | Another 12 failures with grouped field names (String[][]), 2D, 3D and axisymmetry. See vmgroup.log. | Direct MCP inspect_interface succeeded, execute_java native create failed in 3D. See vm_native_retest.json. | MCP execute_java standalone namespace test failed in 6 conditions. See vm55.csv and vmstandalone189.json.",PENDING
+26,p,TransientAeroacousticsFlow,FAILED,is_deprecated,0,2,Standing velocity potential with bounded time step and finer spatial mesh,finemode.py,,,PENDING
+34,p,ImportedFluidFlow,FAILED,,1,1,Helmholtz Resonator with Flow: Imported Fluid Flow from CGNS Data,Acoustics_Module/Aeroacoustics_and_Noise/helmholtz_resonator_with_flow_cgns.mph,,,PENDING
+40,p,LinearizedNavierStokesTransient,FAILED,,0,4,Decay of transverse shear in a periodic water channel,periodshear.py,,,PENDING
+47,p,PressureAcousticsKirchhoffHelmholtz,NO_CASE,is_hidden,0,0,,,,,PENDING
+48,p,PressureAcousticsAsymptoticScattering,FAILED,is_hidden,1,1,Submarine High-Frequency Asymptotic Scattering,Acoustics_Module/Underwater_Acoustics/submarine_asymptotic_scattering.mph,,,PENDING
+56,p,ThermoacousticsSinglePhysicsTransient,SOLVED,,4,7,"Thermoviscous shear mode in a 100 um viscous film at rest, exact velocity and quadratic kinetic energy decay",thermalfilm.java,thermalfilm56_1798005269953000000.mph,"hydro_comsol execute_java DOF=1746 normalized error=9.467436219018355e-07 | direct_thermalfilm56_1798005269953000000.json. Glycerol film, eleven times 0..200 ns. Transverse viscous shear mode, maximum normalized error in mean velocity and kinetic energy 7.783e-07, combined with peak field error 9.467e-07 (<1e-5).",ANALYTIC
+58,p,SecondaryCurrentDensityPorous,NO_CASE,is_deprecated,0,0,,,,,PENDING
+61,p,CDEdgesBEM,NO_CASE,is_deprecated,0,0,,,,,PENDING
+62,p,CDBEM,SOLVED,is_deprecated,0,2,"Symmetric 1 A source and sink, electrolyte sheet with two 1 mm cylindrical electrodes at 6 mm pitch",currentpair.java,currentpair62_1798009473228000000.mph,"hydro_comsol execute_java DOF=1154 normalized error=2.8164117205076167e-06 | pairVerify137.json + direct_currentpair62_1798009473228000000.json. SHA-256 matched. 1 A source/sink, potential difference 0.561101433 V vs acosh(3)/pi 0.561099852 V. Reopened model relative error 2.81641e-06.",LAW_CHECK
+64,p,TertiaryCurrentDistributionNernstPlanckPorous,NO_CASE,is_deprecated,0,0,,,,,PENDING
+84,p,SingleParticleBattery,NO_CASE,"is_hidden,is_deprecated",0,0,,,,,PENDING
+87,p,LaminarBubblyFlow,FAILED,,1,1,Two-Phase Flow Modeling of Copper Electrowinning Using Bubbly Flow,Electrodeposition_Module/Tutorials/cu_electrowinning_bubbly_flow.mph,,,PENDING
+96,p,BubblyFlowv2f,FAILED,,0,3,"Uniform bubbly transport on a mapped grid, distinct initial speed",bubblemap.py,,,PENDING
+98,p,ConservativeHighMachNumberFlow,NO_CASE,"is_hidden,is_develop",0,0,,,,,PENDING
+141,p,LevelSetPorousMedia,FAILED,,3,3,Resin Transfer Molding of a Wind Turbine Blade,Porous_Media_Flow_Module/Fluid_Flow/rtm_wind_turbine_blade.mph,,,PENDING
+160,p,FreePorous,SOLVED,is_deprecated,0,5,Fully developed flow of water between parallel plates with quadratic velocity approximation,quadraticduct.java,quadraticduct160_1798006563182000000.mph,"hydro_comsol execute_java DOF=2323 normalized error=2.5646151868841116e-14 | direct_quadraticduct160_1798006563182000000.json. Planar water flow with 1 Pa drop over 10 mm and gap 1 mm. Inlet and outlet flux per unit depth 8.333333333e-06, 8.333333333e-06 vs 8.333333333e-06 m2/s. Maximum normalized velocity, pressure and flux error 2.565e-14, quadratic velocity elements. Linear trial failed the 1e-5 threshold.",ANALYTIC
+179,p,NonequilibriumMoistureTransportPorousMedia,FAILED,,0,3,"Humidity reversal and repeatability, 120 elements, tolerance 1e-9, RH bounds and first moment",wetreverse.py,,,PENDING
+182,p,PopulationBalanceSizeBased,FAILED,,3,3,Turbulent Aggregation of Nanoparticles,Chemical_Reaction_Engineering_Module/Mixing_and_Separation/turbulent_aggregation.mph,,,PENDING
+187,p,ConcentratedSpeciesInPackedBeds,FAILED,is_hidden,0,7,Transient counterdiffusion between two reservoirs in a porous pellet bed,bedramp.py,,,PENDING
+188,p,ConcentratedSpeciesInMovingPackedBeds,FAILED,is_hidden,0,7,Transient counterdiffusion between two reservoirs in a porous pellet bed,bedramp.py,,,PENDING
+189,p,ConcentratedSpeciesInVapor,FAILED,is_hidden,2,2,Convective Evaporation of a Water–Acetone Droplet,Chemical_Reaction_Engineering_Module/Thermodynamics/droplet_evaporation_water_acetone.mph,,,PENDING
+205,p,GranularFlow,FAILED,,4,4,Hopper Flow,Granular_Flow_Module/Flow_and_Material_Characterization/hopper_flow.mph,,,PENDING
+217,p,OrbitalThermalLoads,NO_CASE,"is_hidden,is_replaced",0,0,,,,,PENDING
+237,p,Joints,FAILED,,1,1,Door Slam Analysis,Multibody_Dynamics_Module/Tutorials/door_slam_analysis.mph,,,PENDING
+241,p,FilmDampingShell,FAILED,is_deprecated,0,2,"Stationary 10 micron oil film at rest, imposed pressure drop 1 kPa, linear profile",dampingplate.java,,Persisted physics ID mismatch: ['ThinFilmFlowShell'],PENDING
+260,p,TransitionalFlow,NO_CASE,,0,0,,,,,PENDING
+289,p,InductionHeating,NO_CASE,is_deprecated,0,0,,,,,PENDING
+290,p,MicrowaveHeating,NO_CASE,is_deprecated,0,0,,,,,PENDING
+291,p,AcousticShell,NO_CASE,is_deprecated,0,0,,,,,PENDING
+292,p,TransientAcousticShell,NO_CASE,is_deprecated,0,0,,,,,PENDING
+296,p,ThermoacousticShell,NO_CASE,is_deprecated,0,0,,,,,PENDING
+297,p,ThermoacousticSolid,NO_CASE,is_deprecated,0,0,,,,,PENDING
+298,p,AcousticPiezo,NO_CASE,is_deprecated,0,0,,,,,PENDING
+299,p,TransientAcousticPiezo,NO_CASE,is_deprecated,0,0,,,,,PENDING
+301,p,PoroelasticWaves,NO_CASE,is_deprecated,0,0,,,,,PENDING
+307,p,NonIsothermalFlowTurbulentSpalartAllmaras,SOLVED,is_deprecated,0,7,"Short transient transport of thermal energy in a heated free stream, 5 states over 0.2 ms",eddyheat.java,eddyheat307_1798008986400000000.mph,"hydro_comsol execute_java DOF=1114 normalized error=3.4141346271068173e-09 | direct_eddyheat307_1798008986400000000.json + saRead137.json. Minimum working variable 0 m2/s, dynamic vs kinematic viscosity conversion error 1.355e-20 Pa s. Short start-up transient, five states over 0.2 ms. Mass and sensible heat per unit depth 20 kg/(m s) and 1.672 MW/m, combined field and flux residual 3.414e-09. Spalart-Allmaras eddy viscosity law residual 2.711e-20 Pa s. Working variable varies spatially, maximum deviation from inlet 100.00%.",ANALYTIC
+322,p,RotatingMachineryNonIsothermalFlowTurbulentSpalartAllmaras,SOLVED,is_deprecated,0,2,"Zero-rpm startup reference for an insulated machinery passage, 320 K water throughflow, 0.2 ms",casingheat.java,casingheat322_1798009108910000000.mph,"hydro_comsol execute_java DOF=1114 normalized error=2.9987183526885455e-09 | direct_casingheat322_1798009108910000000.json + saRead137.json. Minimum working variable 3e-06 m2/s, dynamic vs kinematic viscosity conversion error 2.711e-20 Pa s. Stationary casing at zero rpm. Short start-up transient, five states over 0.2 ms. Mass and sensible heat per unit depth 20 kg/(m s) and 1.672 MW/m, combined field and flux residual 2.999e-09. Spalart-Allmaras eddy viscosity law residual 5.421e-20 Pa s. Working variable varies spatially, maximum deviation from inlet 0.00%.",ANALYTIC
+325,p,IcpReactor,NO_CASE,is_deprecated,0,0,,,,,PENDING
+326,p,MicrowaveReactor,NO_CASE,is_deprecated,0,0,,,,,PENDING
+327,p,Plasma,NO_CASE,is_deprecated,0,0,,,,,PENDING
+328,p,PlasmaTimePeriodic,NO_CASE,is_deprecated,0,0,,,,,PENDING
+329,p,FluidStructureInteraction,NO_CASE,is_deprecated,0,0,,,,,PENDING
+347,p,ReactingFlowPorousCS,NO_CASE,is_deprecated,0,0,,,,,PENDING
+348,p,ReactingFlowPorousDS,NO_CASE,is_deprecated,0,0,,,,,PENDING
+350,p,LaminarTwoPhaseFlowMovingMesh,FAILED,is_deprecated,0,1,"Duct with smooth parabolic inlet, normalized inlet and outlet flow and net balance",ductprofile.py,,,PENDING
+353,p,PiezoResistivityShell,NO_CASE,is_deprecated,0,0,,,,,PENDING
+354,p,PiezoResistivityBoundaryCurrents,NO_CASE,is_deprecated,0,0,,,,,PENDING
+370,p,GeneralOptimization,NO_CASE,,0,0,,,,,PENDING
+374,p,DropletSprays,NO_CASE,,0,0,,,,,PENDING
+390,p,DriftDiffusion,NO_CASE,is_deprecated,0,0,,,,,PENDING
+391,p,Boltzmann,NO_CASE,is_deprecated,0,0,,,,,PENDING
+392,p,TwoTermBoltzmann,NO_CASE,is_deprecated,0,0,,,,,PENDING
+393,p,HeavySpecies,NO_CASE,is_deprecated,0,0,,,,,PENDING
+395,p,ElectronTransport,NO_CASE,,0,0,,,,,PENDING
+396,p,HeavySpeciesTransport,NO_CASE,,0,0,,,,,PENDING
+399,p,ColdPlasmaQuasiNeutral,NO_CASE,"is_hidden,is_develop",0,0,,,,,PENDING
+404,p,ReactionEngineering,NO_CASE,is_deprecated,0,0,,,,,PENDING
+409,p,ElectromagneticWavesAsymptoticScattering,NO_CASE,,0,0,,,,,PENDING
+410,p,ElectromagneticWavesBoundaryElements,NO_CASE,,0,0,,,,,PENDING
+417,p,RayAcoustics,FAILED,,3,3,Chamber Music Hall,Acoustics_Module/Building_and_Room_Acoustics/chamber_music_hall.mph,,,PENDING
+425,p,_Coded_Shell,NO_CASE,"is_hidden,is_replaced",0,0,,,,,PENDING
+428,p,LayeredBeamCrossSection,FAILED,,0,1,Steel rectangular beam cross section under 2 kN axial force,sectiontest.py,,,PENDING
+469,c,HallEffect,FAILED,,0,5,Three-dimensional Hall strip with explicit electric current and magnetic field hosts,halldomain.java,,direct_halldomain469_1797966851544000000.json. Interface active but domain selection empty. Both host lists contain only none. halllegacy.json and hallhosts.json. No replacement credited.,PENDING
+471,c,NonDeformingBoundary,NO_CASE,,0,0,,,,,PENDING
+472,c,DeformingElectrodeSurface,NO_CASE,,0,0,,,,,PENDING
+475,c,BoundaryElectrolytePotentialCoupling,NO_CASE,,0,0,,,,,PENDING
+476,c,ElectricFieldCoupling,NO_CASE,,0,0,,,,,PENDING
+477,c,TransmissionLineParameters,NO_CASE,,0,0,,,,,PENDING
+481,c,FluidParticleInteraction,NO_CASE,,0,0,,,,,PENDING
+483,c,PlasmaConductivityCoupling,NO_CASE,,0,0,,,,,PENDING
+484,c,CollisionlessHeatingCoupling,NO_CASE,,0,0,,,,,PENDING
+485,c,ElectronHeatSourceFeature,NO_CASE,,0,0,,,,,PENDING
+488,c,CouplingThermoviscousBoundaryLayerImpedance,FAILED,,1,1,Piezoelectric MEMS Speaker,Acoustics_Module/Electroacoustic_Transducers/piezo_mems_speaker.mph,,,PENDING
+492,c,AeroacousticStructureBoundary,NO_CASE,,0,0,,,,,PENDING
+493,c,CouplingImpedance,NO_CASE,,0,0,,,,,PENDING
+497,c,AcousticStructureBoundaryTimeExplicit,FAILED,,1,1,Propagation of Seismic Waves Through Earth,Acoustics_Module/Elastic_Waves/seismic_waves_earth.mph,,,PENDING
+498,c,PairAcousticStructureBoundaryTimeExplicit,NO_CASE,,0,0,,,,,PENDING
+499,c,PairAcousticStructureBoundary,NO_CASE,,0,0,,,,,PENDING
+500,c,PairThermoviscousAcousticStructureBoundary,NO_CASE,,0,0,,,,,PENDING
+502,c,ThermoviscousAcousticThermalPerturbationBoundary,FAILED,,1,1,Thermoacoustic Engine and Heat Pump,Acoustics_Module/Nonlinear_Acoustics/thermoacoustic_engine_heat_pump.mph,,,PENDING
+503,c,ConvectedAcousticStructureBoundaryTimeExplicit,NO_CASE,,0,0,,,,,PENDING
+504,c,PairConvectedAcousticStructureBoundaryTimeExplicit,FAILED,,1,1,Ultrasonic Flowmeter with Piezoelectric Transducers,Acoustics_Module/Ultrasound/flow_meter_piezoelectric_transducers.mph,,,PENDING
+505,c,PairAcousticThermoacousticBoundary,NO_CASE,,0,0,,,,,PENDING
+506,c,ThermoviscousAcousticsSLNSStructureBoundary,NO_CASE,,0,0,,,,,PENDING
+508,c,ElectrochemicalHeatSource,NO_CASE,is_hidden,0,0,,,,,PENDING
+509,c,BoundaryElectrochemicalHeatSource,NO_CASE,is_hidden,0,0,,,,,PENDING
+519,c,InductionCurrentDensityComponent,NO_CASE,"is_hidden,is_deprecated",0,0,,,,,PENDING
+521,c,LorentzForce,NO_CASE,"is_hidden,is_deprecated",0,0,,,,,PENDING
+524,c,AeroacousticFlowSourceCoupling,NO_CASE,,0,0,,,,,PENDING
+528,c,Annealing,NO_CASE,,0,0,,,,,PENDING
+535,c,HighMachNumberReactingFlow,NO_CASE,,0,0,,,,,PENDING
+536,c,HighMachNumberReactingFlowDiultedSpecies,NO_CASE,,0,0,,,,,PENDING
+540,c,FlowCoupling,NO_CASE,"is_hidden,is_deprecated",0,0,,,,,PENDING
+542,c,MarangoniEffect,NO_CASE,"is_hidden,is_replaced",0,0,,,,,PENDING
+543,c,NonIsothermalMixtureModel,NO_CASE,,0,0,,,,,PENDING
+546,c,PrecipitationInFluidFlowGlobal,FAILED,,2,2,Precipitation of Barium Sulfate,Chemical_Reaction_Engineering_Module/Mixing_and_Separation/barium_sulfate_precipitation.mph,,,PENDING
+547,c,PrecipitationInFluidFlow,FAILED,,2,2,Turbulent Aggregation of Nanoparticles,Chemical_Reaction_Engineering_Module/Mixing_and_Separation/turbulent_aggregation.mph,,,PENDING
+550,c,DispersedTwoPhaseFlowDS,FAILED,,1,1,Liquid–Liquid Extraction,Chemical_Reaction_Engineering_Module/Mixing_and_Separation/liquid_liquid_extraction.mph,,,PENDING
+553,c,SemiconductorElectrostaticsCoupling,NO_CASE,,0,0,,,,,PENDING
+554,c,ThermalConnectionNonlayeredShell,NO_CASE,,0,0,,,,,PENDING
+556,c,ThermalConnectionLayeredShellSurfaces,NO_CASE,,0,0,,,,,PENDING
+557,c,ThermalConnectionLayeredShellPoints,NO_CASE,,0,0,,,,,PENDING
+559,c,BoundaryThermoelectricEffectModel,FAILED,is_hidden,0,9,"Open circuit Seebeck voltage, on/off/on",seebeck.py,,,PENDING
+566,c,InteriorWettedWall,NO_CASE,,0,0,,,,,PENDING
+567,c,TwoPhaseThinFilmFlowPhaseField,NO_CASE,,0,0,,,,,PENDING
+568,c,TwoPhaseThinFilmFlowDomainPhaseField,NO_CASE,,0,0,,,,,PENDING
+571,c,PipeConnectionDilutedSpecies,NO_CASE,,0,0,,,,,PENDING
+575,c,CollisionlessHeatingMultiphysicsCoupling,NO_CASE,,0,0,,,,,PENDING
+577,c,PlasmaCurrentMultiphysicsCoupling,NO_CASE,"is_hidden,is_develop",0,0,,,,,PENDING
+578,c,PlasmaConductivityTimePeriodicMultiphysicsCoupling,FAILED,,2,2,Model of a CF4/O2 Inductively Coupled Plasma Reactor with RF Bias for Silicon Etching,Plasma_Module/Surface_Processing/icp_rf_bias_cf4_o2_si_etching.mph,,,PENDING
+580,c,NonIsothermalPlasmaFlowTimePeriodicMultiphysicsCoupling,FAILED,,2,2,Model of a CF4/O2 Inductively Coupled Plasma Reactor with RF Bias for Silicon Etching,Plasma_Module/Surface_Processing/icp_rf_bias_cf4_o2_si_etching.mph,,,PENDING
+582,c,SolidRotorBearingCoupling,FAILED,,1,1,Rotordynamic Analysis of a Crankshaft,Rotordynamics_Module/Automotive_and_Aerospace/reciprocating_engine_rotor.mph,,,PENDING
+584,c,SolidBearingCoupling,FAILED,,2,2,Reciprocating Engine with Hydrodynamic Bearings,Rotordynamics_Module/Automotive_and_Aerospace/single_cylinder_reciprocating_engine.mph,,,PENDING
+588,c,PiezoresistiveEffectDomain,NO_CASE,,0,0,,,,,PENDING
+589,c,Magnetostriction,NO_CASE,"is_hidden,is_replaced",0,0,,,,,PENDING
+593,c,ElectromechanicalInterface,NO_CASE,,0,0,,,,,PENDING
+595,c,LorentzCoupling,NO_CASE,,0,0,,,,,PENDING
+597,c,MagnetomechanicalForces,NO_CASE,,0,0,,,,,PENDING
+598,c,MagneticForces,NO_CASE,,0,0,,,,,PENDING
+599,c,PiezoelectricEffectTimeExplicit,FAILED,,2,2,Ultrasonic Flowmeter with Piezoelectric Transducers,Acoustics_Module/Ultrasound/flow_meter_piezoelectric_transducers.mph,,,PENDING
+600,c,PiezomagneticEffect,NO_CASE,,0,0,,,,,PENDING
+603,c,MagneticForcesRotatingMachinery,FAILED,,4,4,Electromagnetic and Mechanical Analysis of an Interior Permanent Magnet Motor,Structural_Mechanics_Module/Magnetomechanics/interior_pm_motor_stress_analysis.mph,,,PENDING
+612,c,PoroelasticCouplingLS,NO_CASE,,0,0,,,,,PENDING
+620,c,SolidShellConnection2DAxis,FAILED,,2,2,Tweeter Dome and Waveguide Shape Optimization,Optimization_Module/Shape_Optimization/tweeter_shape_optimization.mph,,,PENDING
+623,c,SolidBeamConnection,NO_CASE,,0,0,,,,,PENDING
+628,c,EmbeddedReinforcementExplicit,NO_CASE,,0,0,,,,,PENDING
+629,c,StructurePipeConnection,NO_CASE,,0,0,,,,,PENDING
+630,c,BeamBeamCSCoupling,NO_CASE,,0,0,,,,,PENDING
+631,c,BeamCSBeamCoupling3D,NO_CASE,,0,0,,,,,PENDING
+632,c,BeamCSBeamCoupling2D,NO_CASE,,0,0,,,,,PENDING
+634,c,StructureThinFilmFlowInteraction,FAILED,,1,1,Squeeze-Film Gas Damping in an Accelerometer,MEMS_Module/Sensors/squeeze_film_accelerometer.mph,,,PENDING
+635,c,ShellThinFilmFlowInteraction,NO_CASE,,0,0,,,,,PENDING
+636,c,StaticCurrentDensityComponent,NO_CASE,"is_hidden,is_deprecated",0,0,,,,,PENDING
+642,c,ThinBarrierMPF,NO_CASE,,0,0,,,,,PENDING

@@ -409,6 +409,22 @@ def ensure_bridge_compiled(
     return java_class
 
 
+def _standalone_processor_flags(java_exe: Path) -> list[str]:
+    """Let the bundled Windows HotSpot 21 JVM see all permitted CPU groups."""
+    if sys.platform != "win32" or (os.cpu_count() or 0) <= 64:
+        return []
+    try:
+        release = (java_exe.parent.parent / "release").read_text(encoding="utf-8")
+    except (OSError, UnicodeError):
+        return []
+    # Only enable the option on the runtime family verified by the MCP probe.
+    if not re.search(r'^JAVA_VERSION="21(?:\.|")', release, re.MULTILINE):
+        return []
+    if "openj9" in release.lower():
+        return []
+    return ["-XX:+UseAllWindowsProcessorGroups"]
+
+
 def _graphics_preference_seed_dir(root: Path) -> Path:
     """Locate this installation's existing Windows profile without assuming a version."""
     ini = root / "bin" / "win64" / "comsolbatch.ini"
@@ -566,6 +582,7 @@ def _run_standalone(
                 str(java_bin / "java.exe"),
                 heap_flag,
                 "-Xss4m",
+                *_standalone_processor_flags(java_bin / "java.exe"),
                 *graphics_options,
                 *cp_args,
                 "ComsolStandalone",

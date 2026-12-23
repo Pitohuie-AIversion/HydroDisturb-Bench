@@ -3056,13 +3056,28 @@ public final class UniversalWorkflowBridge {
     // Subsystem 15: physics (with 0D 2-arg create, prop/field, feature_path, runtime facts)
     // -----------------------------------------------------------------------
 
+    // A rejected create can leave a named, unusable object in the temporary model.
+    // Preserve genuine duplicate tags and keep incomplete objects out of host detection.
+    private static Boolean interfaceTagPresent(ModelNode comp, String kind, String tag) {
+        try {
+            String[] tags = "physics".equals(kind) ? comp.physics().tags() : comp.multiphysics().tags();
+            return tags == null ? null : Boolean.valueOf(Arrays.asList(tags).contains(tag));
+        } catch (Exception unavailable) {
+            return null;
+        }
+    }
+
     private static String buildInterfaceFailureFactsJson(
         ModelNode comp,
         String interfaceId,
         String kind,
         String geomTag,
+        String tag,
+        Boolean tagPreexisting,
         Throwable error
     ) {
+        boolean partialTag = Boolean.FALSE.equals(tagPreexisting)
+            && Boolean.TRUE.equals(interfaceTagPresent(comp, kind, tag));
         int actualSdim = 0;
         boolean axi = false;
         try {
@@ -3086,6 +3101,7 @@ public final class UniversalWorkflowBridge {
             String[] ptags = comp.physics().tags();
             if (ptags != null) {
                 for (String pt : ptags) {
+                    if (partialTag && "physics".equals(kind) && pt.equals(tag)) continue;
                     existingTags.add(pt);
                     try {
                         existingIds.add(safeStr(comp.physics(pt).getType()));
@@ -3102,6 +3118,9 @@ public final class UniversalWorkflowBridge {
         facts.put("axisymmetric", axi);
         facts.put("existing_physics_ids", existingIds);
         facts.put("existing_physics_tags", existingTags);
+        facts.put("requested_tag", tag);
+        if (tagPreexisting != null) facts.put("tag_preexisting", tagPreexisting);
+        if (partialTag) facts.put("native_partial_tag", tag);
         facts.put("comsol_error", error.getMessage() != null ? error.getMessage() : error.getClass().getName());
         return toJson(facts);
     }
@@ -3191,12 +3210,14 @@ public final class UniversalWorkflowBridge {
                     }
                     boolean isZeroD = (geomTag == null || geomTag.trim().isEmpty() || comp.geom().tags().length == 0);
                     Physics phys;
+                    Boolean tagPreexisting = interfaceTagPresent(comp, "physics", tag);
                     try {
                         phys = isZeroD
                             ? comp.physics().create(tag, physicsId)
                             : comp.physics().create(tag, physicsId, geomTag);
                     } catch (Throwable createErr) {
-                        String factsJson = buildInterfaceFailureFactsJson(comp, physicsId, "physics", geomTag, createErr);
+                        String factsJson = buildInterfaceFailureFactsJson(
+                            comp, physicsId, "physics", geomTag, tag, tagPreexisting, createErr);
                         throw new WorkflowFailure(
                             "INVALID_PARAMETER",
                             "physics",
@@ -3579,12 +3600,14 @@ public final class UniversalWorkflowBridge {
         }
         boolean isZeroD = (comp.geom().tags().length == 0 || effectiveGeom.isEmpty());
         MultiphysicsCoupling mc;
+        Boolean tagPreexisting = interfaceTagPresent(comp, "multiphysics_coupling", tag);
         try {
             mc = isZeroD
                 ? comp.multiphysics().create(tag, couplingId)
                 : comp.multiphysics().create(tag, couplingId, effectiveGeom);
         } catch (Throwable createErr) {
-            String factsJson = buildInterfaceFailureFactsJson(comp, couplingId, "multiphysics_coupling", isZeroD ? null : effectiveGeom, createErr);
+            String factsJson = buildInterfaceFailureFactsJson(
+                comp, couplingId, "multiphysics_coupling", isZeroD ? null : effectiveGeom, tag, tagPreexisting, createErr);
             throw new WorkflowFailure(
                 "INVALID_PARAMETER",
                 stageName,
