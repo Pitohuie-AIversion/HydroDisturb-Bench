@@ -11,10 +11,30 @@ from pathlib import Path
 from typing import Any
 
 from ..comsol_java.bridge import java_temp_roots
-from . import license_probe
+from . import identity, license_probe
 from .license_probe import LicenseMode
 from .memory_estimate import estimate_peak_memory
-from .safety import ERR_INSUFFICIENT_RESOURCES
+from .safety import ERR_INSUFFICIENT_RESOURCES, ERR_MCP_VERSION_MISMATCH, format_error
+
+
+def version_block(preview: bool, **extra: Any) -> dict[str, Any] | None:
+    """Detect stale stdio sessions before license checkout."""
+    server = identity.server_identity()
+    if server["restart_required"] is not True:
+        return None
+    message = "MCP source changed. Reconnect hydro_comsol, refresh tools/list and repeat preflight."
+    data = {
+        "mcp_server": server,
+        "action": "reconnect_mcp",
+        "preflight": {
+            "ready": False, "blockers": [message], "warnings": [],
+            "license": {"outcome": "not_checked"},
+        },
+        **extra,
+    }
+    if preview:
+        return {"preflight_only": True, **data}
+    return format_error(ERR_MCP_VERSION_MISMATCH, message, extra=data)
 
 
 def validate_limits(

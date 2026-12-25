@@ -17,21 +17,28 @@ from typing import Any, Literal
 from ..comsol_java.bridge import compute_file_hash
 from ..comsol_java.errors import ComsolConnectionError, ModelValidationError
 from ..comsol_java.file_transactions import file_publish_lock
-from . import preflight
+from . import adaptive_restart, identity, model_guard, preflight, reference_run
+from .quality import validate_checks
+from .restart_plan import restart_preview
 from .safety import (
     ERR_INSUFFICIENT_RESOURCES,
     ERR_LICENSE_CHECK_FAILED,
     ERR_LICENSE_UNAVAILABLE,
+    ERR_MCP_VERSION_MISMATCH,
+    ERR_RESULT_QUALITY_FAILED,
     exception_to_error_response,
     format_error,
     run_guarded,
     validate_cow_paths,
 )
+from .solve_diagnosis import diagnose as _diagnosis
+from .solve_diagnosis import recovery_action
 
 ACTIVE = {"queued", "running", "cancelling", "publishing"}
 RESUMABLE = {"failed", "cancelled", "interrupted"}
 JOB_ID = re.compile(r"[a-f0-9]{32}")
 Job = dict[str, Any]
+_RESTART_OPTIONS = ("bdf_restart_refinement", "bdf_restart_window_s")
 
 
 def root() -> Path:
@@ -86,45 +93,6 @@ def write(d: Path, job: Job, **changes: Any) -> None:
                 raise
             time.sleep(0.01 * 2**retry)
     job.update(updated)
-
-
-def _diagnosis(code: str, message: str) -> Job | None:
-    """Report explicit solver symptoms, without inferring causes or changing the solver."""
-    if code == "TIMEOUT_EXCEEDED":
-        return {"symptoms": ["timeout"]}
-    if code == ERR_INSUFFICIENT_RESOURCES:
-        return {"symptoms": ["insufficient_resources"]}
-    if code in (ERR_LICENSE_CHECK_FAILED, ERR_LICENSE_UNAVAILABLE):
-        return {"symptoms": [code.lower()]}
-    if "BDF limits require automatic" in message or "Requires free BDF" in message:
-        return {"symptoms": ["bdf_settings_conflict"]}
-    if "java.lang.UnsatisfiedLinkError" in message or "A JNI error has occurred" in message:
-        return {"symptoms": ["jvm_startup_failure"]}
-    if code != "SOLVER_FAILED":
-        return None
-    patterns = {
-        "nonlinear_nonconvergence": (
-            r"非线性求解器不收敛|nonlinear solver (?:did not converge|failed to converge)"
-        ),
-        "ill_conditioned_preconditioner": (
-            r"病态预条件器|ill[- ]conditioned preconditioner"
-        ),
-        "iteration_limit": (
-            r"达到最大(?:中间|分离式|非线性)?迭代次数|maximum number of "
-            r"(?:intermediate |segregated |nonlinear )?iterations (?:was )?reached"
-        ),
-    }
-    symptoms = [k for k, pattern in patterns.items() if re.search(pattern, message, re.I)]
-    if not symptoms:
-        return None
-    result: Job = {"symptoms": symptoms}
-    match = re.search(
-        r"(?im)^\s*(?:时间|Time)\s*[:：]\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)\s*s\b",
-        message,
-    )
-    if match and math.isfinite(t := float(match[1])):
-        result["time_s"] = t
-    return result
 
 
 def failure(exc: Exception) -> Job:
@@ -184,6 +152,12 @@ def _recovery(j: Job) -> Job:
         action = "verify_input_or_checkpoint"
     elif done:
         action = "publish_only"
+    elif code == ERR_MCP_VERSION_MISMATCH:
+        action = "reconnect_mcp"
+    elif code == ERR_RESULT_QUALITY_FAILED:
+        action = "review_result_quality"
+    elif specific := recovery_action(symptoms):
+        action = specific
     elif code == ERR_INSUFFICIENT_RESOURCES:
         action = "free_resources"
     elif code in (ERR_LICENSE_UNAVAILABLE, ERR_LICENSE_CHECK_FAILED):
@@ -229,7 +203,9 @@ def _checkpoint_memory(j: Job) -> Job | None:
 
 
 def summary(d: Path, j: Job, detail: bool = True) -> Job:
-    result = {k: v for k, v in j.items() if k not in ("plan", "checkpoints")}
+    result = {k: v for k, v in j.items() if k not in ("plan", "checkpoints", "quality_checks")}
+    if j.get("quality_checks"):
+        result["quality_check_names"] = [c["name"] for c in j["quality_checks"]]
     result.update(
         completed=len(j["checkpoints"]),
         total=len(j["plan"]),
@@ -244,7 +220,7 @@ def summary(d: Path, j: Job, detail: bool = True) -> Job:
     final = j["plan"][-1]
     if "times" in final:
         result["transient_mode"] = final.get("transient_mode", "restart")
-        for key in ("bdf_steps_per_interval", "initial_step_s", "max_step_s", "bdf_restart_refinement"):
+        for key in ("bdf_steps_per_interval", "initial_step_s", "max_step_s", *_RESTART_OPTIONS):
             if key in final:
                 result[key] = final[key]
     if final.get("transient_mode") == "replay":
@@ -271,6 +247,7 @@ def summary(d: Path, j: Job, detail: bool = True) -> Job:
             "Fixed iteration counts do not certify convergence. Verify residuals and physical outputs."
         )
     if detail:
+        result.update(restart_preview(j["plan"], len(j["checkpoints"])))
         progress = d / j["progress_file"]
         result["progress_tail"] = tail(progress)
         try:
@@ -289,10 +266,16 @@ def launch(d: Path, j: Job) -> Job:
         phase="starting",
         attempt=attempt,
         launched_at=time.time(),
+        mcp_version=identity.SERVER_VERSION,
+        mcp_source_sha256=identity.SOURCE_SHA256,
+        worker_version=None,
+        worker_version_match=None,
         error=None,
         job_error_code=None,
         job_error_details=None,
         job_diagnosis=None,
+        failed_quality=None,
+        failed_restart_trials=None,
         progress_file=f"attempt-{attempt}.log",
         worker_pid=None,
         stage_index=None,
@@ -340,38 +323,31 @@ def _bdf_limits(times: list[float], steps: int) -> Job:
     return dict(bdf_steps_per_interval=steps, initial_step_s=initial, max_step_s=limit)
 
 
-def _refine_restarts(plan: list[Job], factor: int | None) -> None:
-    """Recompute the local window whenever recovery changes the global step cap."""
-    if factor is None:
-        return
-    if type(factor) is not int or factor < 2:
-        raise ValueError("bdf_restart_refinement must be an integer of at least 2")
-    seeded = [s for s in plan if s.get("seed") and "times" in s]
-    if not seeded or any("max_step_s" not in s for s in seeded):
-        raise ValueError(
-            "bdf_restart_refinement requires bdf_steps_per_interval and a pending restart from a checkpoint"
-        )
-    for stage in seeded:
-        start = stage["times"][0]
-        cap = stage["max_step_s"]
-        until = start + cap
-        try:
-            refined = cap / factor
-        except OverflowError as exc:
-            raise ValueError("Restart refinement is too large") from exc
-        if not (0 < refined < cap and start + refined > start and math.isfinite(until)):
-            raise ValueError("Refined BDF step is too small to advance time at this checkpoint")
-        stage.update(
-            bdf_restart_refinement=factor, restart_max_step_s=refined, restart_until_s=until
-        )
-
-
 def _resource_error(report: Job, **extra: Any) -> Job:
     return format_error(
-        preflight.failure_code(report),
+        "MODEL_VALIDATION_FAILED" if report.get("model", {}).get("errors") else preflight.failure_code(report),
         "Solve blocked by preflight",
         extra={"preflight": report, **extra},
     )
+
+
+def load_reference(j: Job) -> Job | None:
+    """Recheck the approved continuous trace before launching or resuming a worker."""
+    job_id = j.get("reference_job_id")
+    checks = j.get("quality_checks", [])
+    reference_run.check_request(j["plan"], checks, job_id)
+    if job_id is None:
+        return None
+    if job_id == j.get("job_id"):
+        raise ModelValidationError("A job cannot be its own continuous reference")
+    d = directory(job_id)
+    with control(d):
+        reference = read(d)
+    verify_accepted_results(reference)
+    result = reference_run.bind_reference(d, reference, j["source_sha256"], j["plan"], checks)
+    if "job_id" in j and result["receipt"] != j.get("reference"):
+        raise ModelValidationError("The pinned continuous reference changed")
+    return result
 
 
 def _submit(
@@ -390,6 +366,11 @@ def _submit(
     resource_limits: Job,
     preflight_only: bool,
     bdf_restart_refinement: int | None = None,
+    bdf_restart_window_s: float | None = None,
+    model_check: str = "off",
+    quality_checks: list[dict] | None = None,
+    reference_job_id: str | None = None,
+    bdf_restart_candidates: list[dict] | None = None,
 ) -> Job:
     err = validate_cow_paths(source, output, allow_overwrite=False)
     if err:
@@ -397,10 +378,16 @@ def _submit(
     src, dst = Path(source).resolve(), Path(output).resolve()
     if any(p.suffix.lower() != ".mph" for p in (src, dst)) or dst.exists():
         raise ValueError("Expected source MPH and a new output MPH")
-    if timeout is not None and (not math.isfinite(timeout) or timeout <= 0):
+    if model_check not in ("off", "structure", "physics"):
+        raise ValueError("model_check must be off, structure or physics")
+    checks = validate_checks(quality_checks)
+    if timeout is not None and (type(timeout) not in (int, float) or not 0 < timeout < math.inf):
         raise ValueError("timeout_sec must be positive")
+    if not isinstance(studies, list) or (solver is not None and not solver):
+        raise ValueError("Require a list of study tags or a nonempty solver tag")
     if not all(
-        re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", t) for t in studies + ([solver] if solver else [])
+        isinstance(t, str) and re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", t)
+        for t in studies + ([solver] if solver else [])
     ):
         raise ValueError("Invalid COMSOL tag")
     plan: list[Job] = [{"study": t} for t in studies]
@@ -417,10 +404,11 @@ def _submit(
     if solver:
         if times is not None:
             if (
-                len(times) < 2
-                or every < 1
-                or not all(map(math.isfinite, times))
+                not isinstance(times, list) or len(times) < 2
+                or type(every) is not int or every < 1
+                or not all(type(t) in (int, float) and -math.inf < t < math.inf for t in times)
                 or any(a >= b for a, b in zip(times, times[1:]))
+                or not math.isfinite(times[-1] - times[0])
             ):
                 raise ValueError(
                     "Provide increasing times in seconds and a positive checkpoint interval"
@@ -440,7 +428,7 @@ def _submit(
                     }
                 )
         elif batches is not None:
-            if not batches or any(n <= 0 for n in batches):
+            if not isinstance(batches, list) or not batches or any(type(n) is not int or n <= 0 for n in batches):
                 raise ValueError("Provide positive segregated iteration counts")
             for i, count in enumerate(batches):
                 plan.append({"solver": solver, "iterations": count, "seed": i > 0})
@@ -450,22 +438,48 @@ def _submit(
         raise ValueError("Segmented runs require solver_tag")
     if not plan:
         raise ValueError("Select at least one existing study or solver")
-    _refine_restarts(plan, bdf_restart_refinement)
-    if expected_source_sha256 is not None and not re.fullmatch(
-        r"[0-9A-Fa-f]{64}", expected_source_sha256
+    reference_run.check_request(plan, checks, reference_job_id)
+    adaptive_restart.configure_candidates(
+        plan, checks, bdf_restart_candidates, factor=bdf_restart_refinement, window=bdf_restart_window_s,
+    )
+    adaptive_restart.refine_restarts(plan, bdf_restart_refinement, bdf_restart_window_s)
+    if any("max_seam_gap" in c for c in checks) and not any(
+        s.get("seed") and "times" in s for s in plan
+    ):
+        raise ValueError("max_seam_gap requires at least one real transient restart")
+    if expected_source_sha256 is not None and (
+        not isinstance(expected_source_sha256, str)
+        or not re.fullmatch(r"[0-9A-Fa-f]{64}", expected_source_sha256)
     ):
         raise ValueError("expected_source_sha256 must contain 64 hexadecimal digits")
     # Do not start a licensing JVM for a replacement file the caller rejected.
-    digest = compute_file_hash(src) if expected_source_sha256 is not None else None
+    digest = compute_file_hash(src) if expected_source_sha256 is not None or model_check != "off" else None
     if expected_source_sha256 is not None and digest != expected_source_sha256.upper():
         raise ModelValidationError("Source model differs from expected_source_sha256")
+    if blocked := preflight.version_block(preflight_only):
+        return blocked
+    reference_info = {}
+    if reference_job_id is not None:
+        digest = digest or compute_file_hash(src)
+        baseline = load_reference(dict(reference_job_id=reference_job_id, plan=plan,
+                                       source_sha256=digest, quality_checks=checks))
+        reference_info = dict(reference_job_id=reference_job_id, reference=baseline["receipt"])
     report = preflight.check_resources(src, dst, root(), **resource_limits)
+    if model_check != "off":
+        model_guard.inspect(report, src, digest, plan, model_check, checks, timeout)
     if not report["ready"] and not preflight_only:
         return _resource_error(report)
     # Pin before creating a ticket. The worker rechecks after waiting for both locks.
     digest = digest or compute_file_hash(src)
     if preflight_only:
-        return dict(preflight=report, source_sha256=digest, total=len(plan), preflight_only=True)
+        preview = dict(preflight=report, source_sha256=digest, total=len(plan), preflight_only=True)
+        preview.update({k: plan[-1][k] for k in _RESTART_OPTIONS if k in plan[-1]})
+        preview.update(restart_preview(plan, 0))
+        preview.update(reference_info)
+        preview["mcp_version"] = identity.SERVER_VERSION
+        if checks:
+            preview["quality_check_names"] = [c["name"] for c in checks]
+        return preview
     d = root() / uuid.uuid4().hex
     d.mkdir(mode=0o700, parents=True)
     with control(d):
@@ -478,6 +492,10 @@ def _submit(
                 output_model=str(dst),
                 created_at=time.time(),
                 plan=plan,
+                model_check=model_check,
+                quality_checks=checks,
+                **reference_info,
+                model_inspection=report.get("model"),
                 checkpoints=[],
                 resource_limits=resource_limits,
                 preflight=report,
@@ -506,12 +524,26 @@ def submit_solve(
     license_check: Literal["off", "entitlement", "checkout"] = "off",
     license_products: list[str] | None = None,
     bdf_restart_refinement: int | None = None,
+    bdf_restart_window_s: float | None = None,
+    model_check: Literal["off", "structure", "physics"] = "off",
+    quality_checks: list[dict[str, Any]] | None = None,
+    reference_job_id: str | None = None,
+    bdf_restart_candidates: list[dict[str, Any]] | None = None,
 ) -> Job:
     """Queue existing studies in order, then optional existing solver. Use a new output MPH.
     The source is hashed before queuing and checked again by the worker. Optionally pass
     expected_source_sha256 from inspect_model to pin the previously inspected version.
     Set preflight_only=True to validate the plan, digest and available disk/RAM without
     creating a job. Check preflight.ready. Byte thresholds are rechecked before each stage.
+    model_check='structure' opens the MPH read-only and checks studies, solver and mesh status.
+    'physics' also checks active inlet, outlet and wall selections. Both start a local JVM.
+    Optional quality_checks evaluate real scalar expressions before accepting each solver checkpoint
+    (last study for study-only jobs). Provide name, expression, optional unit, min, max, max_abs_step,
+    max_seam_gap (real transient restart only). Default method EvalGlobal. Av/Int methods on Line,
+    Surface or Volume require component and named selection, with optional reference_selection to subtract.
+    Compare segmented restarts with a successful continuous job via reference_job_id. Use identical
+    input, solver, full time grid, base step controls and metric definitions. Add max_abs_error and
+    optionally max_first_new_error to the desired metrics. Both limits are in the metric's units.
     Optional memory_profile uses samples of {dofs, peak_bytes}, target_dofs and safety_factor.
     Set memory_profile.calibration='direct_3d' for an advisory fixed-cost plus DOFs^(4/3)
     scenario and repeat scatter on comparable 3D direct solves. Admission is unchanged.
@@ -528,8 +560,15 @@ def submit_solve(
     For free BDF with automatic steps, set bdf_steps_per_interval to bound the adaptive step
     by the smallest output interval divided by this value. Apply it to the continuous control too.
     For segmented restart with that cap H, bdf_restart_refinement=F (integer >=2) limits the
-    maximum step to H/F during the first H seconds after each checkpoint, then restores H.
+    maximum step to H/F for H seconds after each checkpoint, then restores H. Optionally set
+    bdf_restart_window_s to a fixed duration in seconds from H/F through the first output interval.
     This rebuilds history locally from the last saved frame and leaves the first segment unchanged.
+    Instead, bdf_restart_candidates accepts 1-6 ordered {refinement, window_s} settings.
+    Optional first_interval_factor and second_interval_factor cap the remainder of
+    interval one and interval two at H/factor, respectively. Use 1 < factor <= refinement.
+    Each restart tries them independently until all checks pass. Requires a continuous
+    reference_job_id, max_first_new_error, max_abs_error and bdf_steps_per_interval.
+    Only new-frame reference errors permit another solve, each from the same accepted checkpoint.
     Replay reruns cumulative prefixes from the original input, costs extra computation
     and returns the full final series. It accepts the same bdf_steps_per_interval as
     a continuous control. Omit that option to retain the model's own BDF limits.
@@ -541,7 +580,7 @@ def submit_solve(
         _submit,
         source_model,
         output_model,
-        study_tags or [],
+        [] if study_tags is None else study_tags,
         solver_tag,
         time_points_s,
         checkpoint_every,
@@ -558,12 +597,68 @@ def submit_solve(
         ),
         preflight_only,
         bdf_restart_refinement,
+        bdf_restart_window_s,
+        model_check,
+        quality_checks,
+        reference_job_id,
+        bdf_restart_candidates,
     )
+
+
+def verify_accepted_results(j: Job) -> None:
+    """Do not retry or publish if registered acceptance evidence has been lost."""
+    checks = j.get("quality_checks")
+    bound = (
+        j.get("reference_job_id") or j.get("reference")
+        or any("acceptance_sha256" in cp for cp in j["checkpoints"])
+        or any("max_abs_error" in c for c in checks or ())
+    )
+    if bound and (
+        not checks or not j.get("reference_job_id") or not isinstance(j.get("reference"), dict)
+        or j["reference"].get("job_id") != j["reference_job_id"]
+    ):
+        raise ModelValidationError("Missing continuous reference binding or acceptance checks")
+    if not checks:
+        return
+    for index, cp in enumerate(j["checkpoints"]):
+        if "solver" not in j["plan"][index] and index != len(j["plan"]) - 1:
+            continue
+        if j.get("reference_job_id") and (
+            not j.get("reference") or cp.get("acceptance_sha256") != reference_run.acceptance_digest(j, cp)
+        ):
+            raise ModelValidationError(f"Reference evidence changed for stage {index + 1}")
+        report = cp.get("quality")
+        items = report.get("checks") if isinstance(report, dict) else None
+        if (
+            not isinstance(items, list) or report.get("passed") is not True
+            or len(items) != len(checks)
+        ):
+            raise ModelValidationError(f"Missing accepted quality report for stage {index + 1}")
+        by_name = {c["name"]: c for c in checks}
+        for item in items:
+            name = item.get("name") if isinstance(item, dict) else None
+            check = by_name.pop(name, None) if isinstance(name, str) else None
+            if check and "max_abs_error" in check:
+                ref = item.get("reference")
+                if not isinstance(ref, dict) or ref.get("passed") is not True or ref.get("failures") != []:
+                    raise ModelValidationError(f"Invalid reference evidence for stage {index + 1}")
+            if (
+                not check or item.get("passed") is not True or item.get("failures") != []
+                or item.get("unit") != check.get("unit")
+                or type(item.get("last")) not in (int, float)
+                or not -math.inf < item["last"] < math.inf
+                or type(item.get("frames")) is not int or item["frames"] < 1
+                or item.get("finite_frames") != item["frames"]
+                or cp.get("saved_frames", item["frames"]) != item["frames"]
+            ):
+                raise ModelValidationError(f"Invalid quality evidence for stage {index + 1}")
 
 
 def _resume(
     d: Path, j: Job, timeout_sec: float | None, bdf_steps_per_interval: int | None,
     preflight_only: bool, bdf_restart_refinement: int | None = None,
+    bdf_restart_window_s: float | None = None,
+    bdf_restart_candidates: list[dict] | None = None,
 ) -> Job:
     if j["state"] not in RESUMABLE:
         raise ValueError("Only stopped, incomplete jobs can resume")
@@ -578,9 +673,13 @@ def _resume(
     ):
         raise ValueError("timeout_sec must be positive and finite")
     if publish_only and any(
-        x is not None for x in (timeout_sec, bdf_steps_per_interval, bdf_restart_refinement)
+        x is not None for x in (
+            timeout_sec, bdf_steps_per_interval, bdf_restart_refinement, bdf_restart_window_s,
+            bdf_restart_candidates,
+        )
     ):
         raise ValueError("All stages are complete. Resume publication without solver options")
+    verify_accepted_results(j)
     # Reject stale inputs before replacing the previous attempt, then recheck in
     # the worker after queueing. Replay reads a different input from the last checkpoint.
     src = Path(recovery["input_model"])
@@ -603,11 +702,12 @@ def _resume(
         k: j.get(k) for k in (
             "attempt", "state", "stage_index", "timeout_sec", "job_error_code",
             "job_diagnosis", "solver_log",
+            "mcp_version", "mcp_source_sha256", "worker_version", "worker_version_match",
+            "failed_quality", "failed_restart_trials",
         )
     }
     j["previous_attempt"]["bdf_steps_per_interval"] = final.get("bdf_steps_per_interval")
-    if "bdf_restart_refinement" in final:
-        j["previous_attempt"]["bdf_restart_refinement"] = final["bdf_restart_refinement"]
+    j["previous_attempt"].update({k: final[k] for k in _RESTART_OPTIONS if k in final})
     if timeout_sec is not None:
         j["timeout_sec"] = timeout_sec
     if bdf_steps_per_interval is not None:
@@ -625,26 +725,55 @@ def _resume(
         for stage in j["plan"][n:]:
             stage.update(limits)
     if not publish_only:
-        _refine_restarts(
-            j["plan"][n:],
-            final.get("bdf_restart_refinement") if bdf_restart_refinement is None else bdf_restart_refinement,
-        )
+        pending = j["plan"][n:]
+        if bdf_restart_candidates is not None:
+            adaptive_restart.configure_candidates(
+                pending, j.get("quality_checks", []), bdf_restart_candidates,
+                factor=bdf_restart_refinement, window=bdf_restart_window_s,
+            )
+        elif bdf_restart_refinement is not None or bdf_restart_window_s is not None:
+            for stage in pending:
+                stage.pop("restart_choices", None)
+            adaptive_restart.refine_restarts(
+                pending,
+                final.get("bdf_restart_refinement") if bdf_restart_refinement is None else bdf_restart_refinement,
+                final.get("bdf_restart_window_s") if bdf_restart_window_s is None else bdf_restart_window_s,
+            )
+        elif bdf_steps_per_interval is not None:
+            for stage in pending:
+                adaptive_restart.refine_restarts(
+                    [stage], stage.get("bdf_restart_refinement"), stage.get("bdf_restart_window_s")
+                )
+        if blocked := preflight.version_block(preflight_only, job_id=d.name, recovery=recovery):
+            return blocked
 
     if already_published:
         report = {"ready": True, "already_published": True, "blockers": [], "warnings": []}
     else:
+        if not publish_only:
+            load_reference(j)
         report = preflight.check_resources(
             src, dest, d, publish_only=publish_only, **j.get("resource_limits", {})
         )
+        if not publish_only and j.get("model_check", "off") != "off":
+            model_guard.inspect(
+                report, src, recovery["input_sha256"], j["plan"][n:], j["model_check"],
+                j.get("quality_checks", []), j.get("timeout_sec"),
+            )
+            j["model_inspection"] = report.get("model")
     if not report["ready"] and not preflight_only:
         return _resource_error(report, job_id=d.name)
     j["preflight"] = report
     if preflight_only:
         return {
             "preflight_only": True, "job_id": d.name, "recovery": recovery,
+            "mcp_version": identity.SERVER_VERSION,
+            **restart_preview(j["plan"], n),
+            **({"reference": j["reference"]} if "reference" in j else {}),
             "preflight": j["preflight"], "timeout_sec": j["timeout_sec"],
             "bdf_steps_per_interval": final.get("bdf_steps_per_interval"),
             "bdf_restart_refinement": final.get("bdf_restart_refinement"),
+            "bdf_restart_window_s": final.get("bdf_restart_window_s"),
             "max_step_s": final.get("max_step_s"),
         }
     return launch(d, j)
@@ -701,6 +830,8 @@ def resume_job(
     bdf_steps_per_interval: int | None = None,
     preflight_only: bool = False,
     bdf_restart_refinement: int | None = None,
+    bdf_restart_window_s: float | None = None,
+    bdf_restart_candidates: list[dict[str, Any]] | None = None,
 ) -> Job:
     """Resume from the first unfinished stage. Omitted options retain the previous settings.
     Set preflight_only=True to verify hashes and preview recovery without submitting.
@@ -708,10 +839,14 @@ def resume_job(
     restart segments only. No automatic solver changes. Completed stages are never rerun.
     Set bdf_restart_refinement to an integer >=2 to refine just the start of pending
     seeded segments. Requires an existing or newly requested bdf_steps_per_interval.
+    Optional bdf_restart_window_s holds the refinement duration fixed in seconds even when
+    the step cap is tightened. It must span at least H/F and end by the first new output.
+    Supply bdf_restart_candidates to replace the remaining trials of a reference-checked job.
+    Omitting refinement options preserves the pending policy. Fixed refinement replaces trials.
     """
     return run_guarded(
         "resume_job", _action, job_id, "resume", timeout_sec, bdf_steps_per_interval,
-        preflight_only, bdf_restart_refinement,
+        preflight_only, bdf_restart_refinement, bdf_restart_window_s, bdf_restart_candidates,
     )
 
 

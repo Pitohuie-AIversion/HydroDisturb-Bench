@@ -1,0 +1,22 @@
+{
+  "time_step": {
+    "checkpoint": "stage-2 input at 12/512 s",
+    "mesh_elements": 864,
+    "settings": [
+      {"refinement": 16, "first_new_error_mpa": -0.3690282092, "max_abs_error_mpa": 0.3690282092},
+      {"refinement": 32, "first_new_error_mpa": -0.1703610706, "max_abs_error_mpa": 0.1949952919},
+      {"refinement": 64, "first_new_error_mpa": -0.0897341666, "max_abs_error_mpa": 0.1744308617}
+    ],
+    "assessment": "monotone first-frame improvement, F=64 remains above the strict 0.05 mPa first-frame target"
+  },
+  "mesh": {
+    "geometry": "same local duct geometry",
+    "time_points_s": [0.0, 0.001953125, 0.00390625],
+    "meshes": [
+      {"type": "free_tet", "hmax_m": 0.0004, "elements": 933, "pressure_drop_pa": [0.0, 0.04384559131426719, 0.09058338367268993]},
+      {"type": "free_tet", "hmax_m": 0.00015, "elements": 19043, "pressure_drop_pa": [0.0, 0.04510290532442543, 0.09355943548345054]},
+      {"type": "free_tet", "hmax_m": 0.00008, "elements": 131097, "pressure_drop_pa": [0.0, 0.044525916348535165, 0.09273219834010857]}
+    ],
+    "assessment": "successive differences shrink, but the sequence is not strictly monotone, so mesh convergence is diagnostic only and is not marked complete"
+  }
+}

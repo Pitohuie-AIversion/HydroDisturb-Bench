@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import inspect
 from collections.abc import Callable
 from typing import Any, Literal
 
@@ -23,6 +24,7 @@ from ..comsol_toolbox import (
     search_physics as _toolbox_search_physics,
 )
 from .identity import server_identity
+from .jobs import resume_job, submit_solve
 from .safety import measure_json_bytes, run_guarded
 
 _DEFAULT_DISCOVER_CATALOG = discover_comsol_catalog
@@ -205,6 +207,9 @@ def inspect_environment_impl(
         "status": "SUCCESS",
         "operation": "inspect_environment",
         "mcp_server": server_identity(),
+        "solve_parameters": {
+            fn.__name__: list(inspect.signature(fn).parameters) for fn in (submit_solve, resume_job)
+        },
         "comsol_root": str(root),
         "comsol_version": catalog.comsol_version,
         "source": catalog.source,

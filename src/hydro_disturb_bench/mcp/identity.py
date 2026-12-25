@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import hashlib
-import platform
+import socket
 from pathlib import Path
 
 from .. import __version__
@@ -29,13 +29,24 @@ def _source_digest(root: Path) -> str | None:
 
 
 # Compute once at import. A running process must not report later on-disk edits as loaded.
-SOURCE_SHA256 = _source_digest(Path(__file__).resolve().parents[1])
+_ROOT = Path(__file__).resolve().parents[1]
+SOURCE_SHA256 = _source_digest(_ROOT)
 SERVER_VERSION = f"{__version__}+{SOURCE_SHA256[:12]}" if SOURCE_SHA256 else __version__
 
 
-def server_identity() -> dict[str, str | None]:
+def server_identity() -> dict[str, str | bool | None]:
+    """Compare this process with the code a new stdio session or worker would load."""
+    disk = _source_digest(_ROOT)
+    changed = disk != SOURCE_SHA256 if disk and SOURCE_SHA256 else None
+    # platform.node() can spawn cmd.exe on Windows Python 3.11.
+    try:
+        host = socket.gethostname()
+    except OSError:
+        host = ""
     return {
         "version": SERVER_VERSION,
         "source_sha256": SOURCE_SHA256,
-        "host": platform.node(),
+        "host": host,
+        "disk_source_sha256": disk,
+        "restart_required": changed,
     }

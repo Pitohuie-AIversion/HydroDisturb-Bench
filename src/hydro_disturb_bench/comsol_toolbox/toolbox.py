@@ -77,6 +77,15 @@ from .schemas import (
 
 _SYSTEM_EXIT_RE = re.compile(r"\bSystem\s*\.\s*exit\s*\(")
 _RUN_METHOD_RE = re.compile(r"\bpublic\s+static\s+void\s+run\s*\(\s*Model\b")
+_JAVA_NON_CODE = re.compile(r'''"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|//[^\r\n]*|/\*[\s\S]*?\*/''')
+_JAVA_SOLVE_METHOD = r"(?:run(?:[A-Z]\w*)?|continueRun|continueWithoutModelUpdate)"
+_JAVA_SOLVE_CALL = re.compile(rf"(?:\.\s*{_JAVA_SOLVE_METHOD}\s*\(|::\s*{_JAVA_SOLVE_METHOD}\b)")
+
+
+def _java_may_run_solver(snippet: str) -> bool:
+    """Recognize direct Java run/continue calls and method references for admission and locking."""
+    return bool(_JAVA_SOLVE_CALL.search(_JAVA_NON_CODE.sub(" ", snippet)))
+
 
 _RAW_WIRE_LIST_KEYS: tuple[str, ...] = (
     "model",
@@ -2258,7 +2267,7 @@ def execute_java(
         raise ComsolConnectionError(f"Bundled java not found at {java_exe}")
 
     run_process = subprocess.run if process_runner is None else process_runner
-    needs_lock = out_path is not None or ".run" in java_snippet or is_graphics
+    needs_lock = out_path is not None or _java_may_run_solver(java_snippet) or is_graphics
     resolved_lock_dir = _resolve_lock_dir(out_path, lock_dir)
 
     staging_path: Path | None = None

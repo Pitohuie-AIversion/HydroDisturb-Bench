@@ -18,6 +18,28 @@
 
 本机与工作区共用版本时，启动命令应指向工作区虚拟环境的 Python，参数为 `-m hydro_disturb_bench.mcp --transport stdio`，工作目录为项目根目录，`PYTHONPATH` 指向其 `src`。修改启动配置不会替换已连接的进程。新连接还应通过工具列表核对 `submit_solve` 的参数，单看工具数无法确认版本。切换主机不会迁移作业和检查点。
 
+### 识别旧连接和后台进程版本
+
+`inspect_environment(use_runtime=false)` 返回 `solve_parameters.submit_solve` 与 `solve_parameters.resume_job`，列出本进程实际加载的参数。客户端可以与 `tools/list` 对比，识别缓存的旧工具定义。`mcp_server.disk_source_sha256` 每次重新读取磁盘源码，`mcp_server.source_sha256` 保留进程启动时的值。
+
+| `mcp_server.restart_required` | 含义与操作 |
+| --- | --- |
+| `false` | 已加载源码摘要和磁盘一致。 |
+| `true` | 源码已变。重新连接本机 `hydro_comsol`，刷新 `tools/list`，再做预检。 |
+| `null` 或无此字段 | 读取不到摘要或接入了早期版本。此时不能确认版本一致。 |
+
+可用 `python scripts/check_hydro_mcp.py --local` 离线查看当前工作区指纹和求解参数。若有同一连接保存的完整环境回执和工具清单，运行 `python scripts/check_hydro_mcp.py environment.json --tools-list tools.json`，核对主机、源码指纹、求解参数和工具声明。退出码 0 表示本次核对通过，1 表示不一致或证据不足，2 表示输入无效。仅查看工作区不能确认已挂载版本。工具不会重启进程或修改配置。
+
+新版服务在检查许可证之前比对版本。同步求解与 `execute_java` 中可直接识别的 `continueRun()` 和 `continueWithoutModelUpdate()` 也会进行此检查。若确认已过期，求解预检返回 `preflight.ready=false` 和 `action=reconnect_mcp`。实际提交或恢复求解时返回 `MCP_VERSION_MISMATCH`，不会创建作业或消耗恢复次数。查询、取消和只发布已有检查点仍可使用。
+
+每次提交或恢复时，服务记录 `mcp_version`、`mcp_source_sha256`。后台进程记录 `worker_version` 与 `worker_version_match`。进程尚未启动或旧记录缺少摘要时，匹配状态为空。若启动后确认摘要不一致，后台进程在求解前停止。重新连接后从 `get_job_status` 核对 `recovery`，再对原 ID 预检 `resume_job`。上一次尝试的版本可在 `previous_attempt` 中看到，新增检查点也记录了 `worker_version`。旧记录不补填。
+
+### 预览下一处真实断点
+
+`submit_solve`、`resume_job` 的预检和作业详情在存在待完成的瞬态续算段时返回 `next_restart`。其中 `stage_index` 从 1 开始，`remaining_restarts` 包含当前待续算段。预备研究和第一段求解可能排在它前面，实际恢复入口仍以 `recovery.next_stage` 为准。
+
+`start_time_s` 是共享时刻，`first_new_time_s` 是需要与连续解对比的首个新时刻。启用细化时可同时确认 `effective_window_s`、`restart_max_step_s` 及 `restart_until_s`。`check_first_frame=true` 提醒调用方核验压力等输出，不代表数值误差已经通过验收。单段、重放、稳态和仅发布任务不提供该预览。
+
 ## 临时路径和资源预检
 
 Windows 下可以保留中文、空格和表情符号所在的项目目录、模型名及临时目录。MCP 优先使用可验证为同一目录的 ASCII 短路径，必要时在本地用户或系统临时目录下创建独立工作目录。遇到非 ASCII 临时路径时，仅为编译器和 COMSOL 子进程调整 `TMP`、`TEMP`、`TMPDIR`，使 JVM 类加载和 JNA 解压 DLL 使用兼容路径。不会修改系统环境。若找不到可写的兼容路径，检查 MCP 进程的临时目录设置和权限。
@@ -169,7 +191,7 @@ Windows 后台求解成功后，在 `latest_checkpoint` 或 `list_checkpoints` �
 | get_job_status | job_id | 返回状态、阶段序号、最近进度日志、更新时间及最新检查点 |
 | list_checkpoints | job_id、offset、limit | 逐页列出已提交的 MPH、SHA-256 和分段信息 |
 | cancel_job | job_id | 请求停止，轮询至终态 |
-| resume_job | job_id，可选 preflight_only、timeout_sec、bdf_steps_per_interval、bdf_restart_refinement | 预览恢复，或沿用原任务 ID 从首个未完成段开始 |
+| resume_job | job_id，可选 preflight_only、timeout_sec、bdf_steps_per_interval、bdf_restart_refinement、bdf_restart_window_s、bdf_restart_candidates | 预览恢复，或沿用原任务 ID 从首个未完成段开始 |
 
 普通研究执行后，至少一个关联的求解序列须有非空解。指定求解器时检查该求解器自身。空解会使任务进入 `failed`，该段不写检查点。非空检查不能证明数值收敛或物理量正确，仍需根据算例用 `evaluate_results` 校核。旧版本已写出的记录不会批量改写。
 
@@ -179,9 +201,87 @@ Windows 后台求解成功后，在 `latest_checkpoint` 或 `list_checkpoints` �
 
 若任务进入 `failed` 或 `interrupted`，查看 `error` 和 `job_error_code`，需要时再读 `job_error_details` 和求解日志。例如，编译或求解超时返回 `TIMEOUT_EXCEEDED`，输入或检查点哈希不符返回 `MODEL_VALIDATION_FAILED`，工作进程启动失败或失去租约返回 `COMSOL_CONNECTION_FAILED`。启动失败的提交回执包含 `job_id`，可在修复环境后使用。主动取消没有任务错误码。恢复时清空上一次的错误字段，旧版本记录可能仅有 `error`。
 
-`job_diagnosis.symptoms` 可标明超时、非线性不收敛、迭代次数达到上限或病态预条件器。只有匹配已知诊断文本时才会出现相应标签，原始消息明确以秒给出时可同时返回 `time_s`。该值是报错时刻，恢复点以 `latest_checkpoint` 为准。诊断不会修改物理场、调参或自动重试。
+`job_diagnosis.symptoms` 可标明超时、非线性不收敛、迭代次数达到上限或病态预条件器。只有匹配已知诊断文本时才会出现相应标签，原始消息明确以秒给出时可同时返回 `time_s`。该值是报错时刻，恢复点以 `latest_checkpoint` 为准。中英文日志中能明确识别的故障还会给出 `job_diagnosis.suggestions`。诊断不会修改物理场、调参或自动重试。
 
 重复提交会得到独立 ID。`resume_job` 拒绝并行恢复活动任务。工作进程在整个尝试期间持有 `worker.lock`。查询时若发现该锁已丢失，任务转入 `interrupted`，启动宽限期为 30 秒。若发布后进程意外退出，续算会比对已有成品与末检查点哈希，二者一致时直接结束。
+
+## 求解前检查模型和逐段验收
+
+`submit_solve` 的两项可选参数独立生效。默认 `model_check="off"`，省略 `quality_checks` 时沿用原先的非空解和时间网格检查。也可先带 `preflight_only=true` 预览。预览不会计算表达式或求解，启用模型检查会启动本机 JVM 读取 MPH，实际提交和从检查点恢复时会再核对相应输入。
+
+| `model_check` | 检查范围 |
+|---|---|
+| `structure` | 研究及活动步骤、指定求解序列、分段类型、限步所需的 BDF 设置、网格状态和质量指标引用的命名选择。 |
+| `physics` | 在结构检查基础上，检查同一活动物理场的入口、出口和壁面有效选择。入口或出口为空、边界实体重复归属会阻止提交。 |
+
+从 `preflight.model` 读取计数和问题标签。每类问题最多列出前 20 条，完整数量在 `counts` 中。模型错误会使 `preflight.ready=false`，实际提交返回 `MODEL_VALIDATION_FAILED`。资源不足时跳过模型读取。网格未构建、没有组件材料或壁面选择为空等情形会给出提示，部分模型在研究运行时生成网格或使用全局材料。物理检查仅覆盖 `InletBoundary`、`OutletBoundary` 和 `WallBC`，无法据此证明角点处的速度相容性、材料属性完整性或方程适定性。
+
+以下为本地三维直管模型使用的附加参数。给已有的分段求解请求增加这些字段前，请按实际量纲、工况和误差预算设置阈值。
+
+```json
+{
+  "model_check": "physics",
+  "quality_checks": [
+    {
+      "name": "pressure_drop",
+      "method": "AvSurface",
+      "component": "duct",
+      "selection": "upstream",
+      "reference_selection": "downstream",
+      "expression": "p",
+      "unit": "Pa",
+      "min": -0.01,
+      "max": 0.2,
+      "max_abs_step": 0.1,
+      "max_seam_gap": 1e-9
+    }
+  ]
+}
+```
+
+- 每次可配置 1 至 16 个不同名称的指标。每项需要 `name` 和 `expression`，默认用 `EvalGlobal`。线、面、体的平均和积分分别用 `AvLine`、`IntLine`、`AvSurface`、`IntSurface`、`AvVolume`、`IntVolume`，并给出组件和命名选择。指定 `reference_selection` 时逐帧相减。空间指标要求该组件只有一个几何，选择维度须与线、面、体对应。读取时再次核对求解器、数据集组件、几何和命名选择，即使没有启用模型预检也会执行。建议显式给出 `unit`。
+- 每项每帧都必须是有限实数。可设置闭区间端点 `min`、`max`，以及相邻帧绝对变化上限 `max_abs_step`。仅有一帧时无法通过变化量检查。`max_seam_gap` 比较上一段末帧和本段同一时刻的首帧，只适用于有真实重启的瞬态计划。首个新时刻在第 2 帧，其与第 1 帧的绝对差单列为 `first_abs_step`。接缝相等不能证明 BDF 历史已恢复，也不能替代连续解对照。
+- 指定求解器时，每个求解器阶段都验收。仅指定研究时检查最后一个研究，要求恰好一个非空关联求解序列。检查在求解 JVM 内进行，临时结果节点会被移除。查看 `list_checkpoints` 中各段的 `quality` 或 `get_job_status.latest_checkpoint.quality`。
+- 超限时返回作业错误码 `RESULT_QUALITY_FAILED`。`failed_quality` 保留首个违规帧号、测量值和阈值。该段不登记为检查点，最终文件不发布，已通过的段可用于恢复。若指标读取本身失败，应同时查看 `error` 和求解日志。恢复沿用原验收标准，如需调整指标应另建作业。预览、执行恢复以及后台启动时都会校验已登记的验收报告。报告缺失、名称或单位不匹配、末值无效或帧数不一致时返回 `MODEL_VALIDATION_FAILED`。
+
+参见[本地 MCP 验证记录](evidence/comsol-20261225-mcp-acceptance/README.md)。
+
+### 用连续解验收重启后的压力
+
+先在同一个本机 MCP 作业目录中计算连续对照。给 `submit_solve` 传入 `solver_tag` 和完整的 `time_points_s`，将 `checkpoint_every` 设为至少总时刻数减一。用 `transient_mode="restart"`，不加前置研究。连续作业只有一段。用 `quality_checks` 指定要比较的量。下面示例测量直管两端的截面平均压差。
+
+```json
+{
+  "name": "pressure_drop",
+  "method": "AvSurface",
+  "expression": "p",
+  "unit": "Pa",
+  "component": "duct",
+  "selection": "upstream",
+  "reference_selection": "downstream"
+}
+```
+
+等对照作业进入 `succeeded`，并确认 `latest_checkpoint.quality.series_sha256` 已生成。另建分段作业，指定新的输出文件、较小的 `checkpoint_every` 和顶层 `reference_job_id`。使用原始输入 MPH 和相同的求解器、完整时间表与基础步长设置。至少一个同名指标需增加 `max_abs_error`。可另外指定 `max_first_new_error`。两者均为非负绝对容差，单位与该指标相同，等于限值时通过。没有增加误差上限的其他指标仍按原规则独立验收。
+
+| 检查项 | 比较对象 |
+|---|---|
+| `max_seam_gap` | 上一段末帧与当前段第 1 帧在同一时刻的值 |
+| `max_abs_step` | 本段内相邻输出时刻的值 |
+| `max_first_new_error` | 每次真实重启后第 2 帧与连续解在同一时刻的值 |
+| `max_abs_error` | 当前段每一帧与连续解在对应时刻的值，包含共享帧和首段 |
+
+前两项不能替代连续对照。预检只核对配置和已保存的参考数据，不计算新解。比较使用通过时间网格回读的同一组输出索引，不插值。对照必须是带有标量摘要的单段瞬态作业。请保留对照作业的状态文件与求解日志，摘要覆盖时间表、求解器步长设置、指标定义和每一帧实测值。缺日志、摘要变化、选择或单位不同等情况会在启动求解前被拦截。省略 `reference_job_id` 时不做连续解比较。
+
+在检查点的 `quality.checks[i].reference` 或失败时的 `failed_quality.checks[i].reference` 中读取以下字段。
+
+- `first_new_signed_error` 表示续算值减连续解值。首段没有真实重启，该值为空。
+- `max_abs_error`、`max_abs_error_frame`、`max_abs_error_time_s` 分别为本段最大绝对偏差、段内帧号（从 1 开始）和发生时刻。并列最大时取首次出现。另有实测值和对应的参考值。
+- `max_error_fraction_of_peak` 为该段最大绝对偏差除以连续对照全程的最大绝对值。它是比值，换算成百分数时乘以 100。参考峰值为零时留空。
+
+超限会阻止该段登记和最终发布。核对 `recovery` 后，可以用 `resume_job` 在保持基础步长设置和验收标准不变的前提下调整重启细化倍数及持续时间。先用 `preflight_only=true` 检查，确认后再显式恢复。服务会核验已通过段的报告和对照摘要。若要改基础步长，需要相应的连续对照和新作业。
+
+参见[本机运行中恢复与连续解对照](evidence/comsol-20261225-reference-restart/README.md)。本例用首个新时刻 0.00005 Pa、各帧 0.0002 Pa 两项绝对容差，其他模型需独立确定阈值。
 
 ## 失败后恢复
 
@@ -190,6 +290,11 @@ Windows 后台求解成功后，在 `latest_checkpoint` 或 `list_checkpoints` �
 | `recovery.action` | 处理建议 |
 |---|---|
 | `increase_timeout` | 检查编译或求解耗时，按需在恢复时传入正的 `timeout_sec`。 |
+| `review_result_quality` | 核对失败帧、单位和选择。先比较相邻帧与重启接缝，再决定是否恢复。 |
+| `check_constraints` | 检查冲突约束、奇异矩阵涉及的自由度和参考条件。 |
+| `check_materials`、`check_variables`、`check_selections` | 分别检查材料覆盖、表达式作用域和实体选择。 |
+| `review_time_steps` | 出现重复误差测试失败时，检查初始值、载荷变化和重启后的步长。 |
+| `free_disk_space` | 检查临时目录、检查点和输出卷剩余容量，保留已登记检查点。 |
 | `free_resources` | 检查 `preflight.volumes` 与可用物理内存，释放资源后重新预检。 |
 | `check_license` | 查看 `preflight.license`，核对功能码、授权和可用席位后再显式恢复。 |
 | `verify_input_or_checkpoint` | 核对原文件和检查点。恢复要求内容与已登记的摘要一致。 |
@@ -198,7 +303,7 @@ Windows 后台求解成功后，在 `latest_checkpoint` 或 `list_checkpoints` �
 | `publish_only` | 全部段已完成。只检查目标卷能否写出末检查点并重试发布，或核对已存在的成品。无需 JVM，不接受求解器参数。 |
 | `retry_stage` | 检查停止原因，确认条件合适后再恢复。 |
 
-预览不会求解或确认模型的 BDF 设置。首次在恢复时增加限步，若模型明确拒绝自动步长要求，服务会撤回这次未生效的限制，并在 `job_diagnosis.rejected_bdf_steps_per_interval` 记录该值。再次显式恢复可沿用模型原设置。分段变更限步后仍需复核段界和连续对照。
+预览不会求解。启用模型检查时会读取相关 BDF 设置。首次在恢复时增加限步，若模型明确拒绝自动步长要求，服务会撤回这次未生效的限制，并在 `job_diagnosis.rejected_bdf_steps_per_interval` 记录该值。再次显式恢复可沿用模型原设置。分段变更限步后仍需复核段界和连续对照。
 
 ## 瞬态分段
 
@@ -235,11 +340,24 @@ Windows 后台求解成功后，在 `latest_checkpoint` 或 `list_checkpoints` �
 
 对接缝后首帧压力敏感的模型，可在 `submit_solve` 或 `resume_job` 中显式传入 `bdf_restart_refinement=F`。F 为至少 2 的整数。作业须有 `bdf_steps_per_interval` 上限且仍有至少一个从检查点开始的 `restart` 段。单段、`replay`、稳态和仅发布结果的作业不接受此选项。
 
-设 H 为 `max_step_s`，t₀ 为该段起点。服务选取上一段末帧，保留原始的输出时间表和首步请求，用 [COMSOL Time 求解器的最大步长表达式](https://doc.comsol.com/6.4/doc/com.comsol.help.comsol/comsol_api_solver.51.51.html)在 t < t₀ + H 时将最大步长设为 H/F，随后恢复 H。COMSOL 仍会根据误差控制选择实际步长。首段和预备研究不变。此设置用局部积分重新建立多步历史，没有恢复上一个进程的内部 BDF 状态。
+设 H 为 `max_step_s`，t₀ 为该段起点。服务选取上一段末帧，在设置时间表后回读初值来源、解标签和末帧选择。输出时刻和首步请求保持不变。[COMSOL Time 求解器的最大步长表达式](https://doc.comsol.com/6.4/doc/com.comsol.help.comsol/comsol_api_solver.51.51.html)在 t < t₀ + W 时将最大步长设为 H/F，随后恢复 H。COMSOL 仍会根据误差控制选择实际步长。首段和预备研究不变。此设置用局部积分重新建立多步历史，没有恢复上一个进程的内部 BDF 状态。
+
+默认细化时长 W 等于 H。若希望在收紧 H 时保持相同的物理时长，可通过 `bdf_restart_window_s` 指定 W，单位为秒。该参数需要有效的细化倍数，W 至少为 H/F，且不能超过任一待续算段的第一个输出间隔。预检会校验所有待续算段。已设置 W 的作业在恢复时省略该参数会沿用原时长，已完成的检查点不会随新设置改变。
 
 例如，使用 17 个输出时刻 k/512 s，`checkpoint_every=8`，`bdf_steps_per_interval=4`。如作业停在第一段完成后，可先调用 `resume_job(job_id=原作业ID, bdf_restart_refinement=32, preflight_only=True)`，检查 `preflight.ready`、`recovery.next_stage` 和输入摘要后再以相同参数去掉预览标记恢复。第二段最初 488.28125 μs 的上限为 15.2587890625 μs，后续恢复为 488.28125 μs。
 
-恢复时省略细化倍数会保留原值。若同时收紧全段上限，服务据此重新计算未完成段的细化窗口。检查点中的 `bdf_restart_refinement`、`restart_max_step_s` 和 `restart_until_s` 分别给出细化倍数、局部上限（秒）和切换时刻（绝对秒）。该选项会增加步数，建议先核对多处接缝和完整序列。参见[真实取消、续算及三段对照](evidence/comsol-20261225-bdf-history/README.md)。
+恢复时省略细化倍数会保留原值。检查点中的 `bdf_restart_refinement`、`restart_max_step_s` 和 `restart_until_s` 分别给出细化倍数、局部上限（秒）和切换时刻（绝对秒）。显式时长记录为 `bdf_restart_window_s`。该选项会增加步数，建议先核对多处接缝和完整序列。参见[真实取消和续算](evidence/comsol-20261225-bdf-history/README.md)及[固定细化时长对照](evidence/comsol-20261225-bdf-window/README.md)。
+
+### 多处断点的自适应细化
+
+三段或更多段重启可传入 `bdf_restart_candidates`，由服务按列表顺序为每个未完成断点独立试算。每个候选必须包含 `refinement` 和 `window_s`，可选 `first_interval_factor`、`second_interval_factor`。细化倍数为至少 2 的整数，区间因子满足 1 < factor ≤ refinement，候选数限制为 1–6。该模式必须同时具备连续对照、`max_abs_error`、`max_first_new_error`、`bdf_steps_per_interval` 和至少一个待续算的 restart 段，不能与固定的 `bdf_restart_refinement` 或 `bdf_restart_window_s` 混用。
+
+区间因子只收紧对应输出间隔的最大步长。首个间隔默认保持 H，设置 `first_interval_factor=f` 后为 H/f。第二个间隔默认保持 H，设置 `second_interval_factor=f` 后为 H/f。初始重启窗口仍使用 H/F，随后恢复为 H 或这些区间因子的上限。短末段只有一个新输出时，等效候选会合并并保持原顺序。
+
+每个候选从同一个已验收检查点启动，失败 MPH 不登记为检查点，也不会成为下一段的输入。只有失败原因全部属于新帧的 `max_first_new_error` 或 `max_abs_error` 时才会继续下一候选。接缝不连续、守恒量失败、非有限值、输入摘要变化、求解器异常、取消和 MCP 版本变化都会立即停止。检查点的 `restart_trials` 保存每次试算的参数、输入摘要、内部步数、峰值内存和误差，验收摘要同时绑定最终选中的参数。
+
+该策略是局部误差控制，不恢复 COMSOL 进程中已经丢失的原生 BDF 历史，也不能替代连续解或网格收敛性验证。不同断点可能需要不同候选，建议先用轻量模型校准，再在目标模型上保留连续对照。\n\n本地三段算例的收敛性记录见 [自适应恢复与收敛性验证](evidence/comsol-20261225-adaptive-restart/README.md)。时间步细化在固定 864 单元网格上比较 F=16、32、64。网格验证使用 MCP Java API 生成不同规模的自由四面体网格。若相邻网格差值尚未稳定下降，应继续细化或改用目标量的空间误差估计，不应把一次短算例当作网格独立性证明。
+日志包含完整内部步表时，限步续算检查点的 `bdf_restart_diagnostics` 给出首个接受步长 `first_accepted_step_s`、首次达到二阶或更高阶的步号 `first_order_ge_2_step`（从 1 开始，未达到时省略）、最高阶数 `max_order`、累计时间步失败次数 `time_step_failures` 及累计非线性失败次数 `nonlinear_failures`。日志中的步长经过舍入。诊断缺失时不能推定失败次数为零。即使迅速升阶且没有失败，仍需与同设置连续解比较第一张新输出帧。
 
 ### 检查重启接缝
 

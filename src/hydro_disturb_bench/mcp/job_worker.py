@@ -21,9 +21,20 @@ from ..comsol_java.file_transactions import (
     task_staging_session,
 )
 from ..comsol_toolbox.toolbox import execute_java
-from . import preflight
-from .jobs import Job, control, directory, failure, read, root, tail, write
-from .safety import ERR_INSUFFICIENT_RESOURCES
+from . import adaptive_restart, identity, preflight, quality_reader, reference_run
+from .jobs import (
+    Job,
+    control,
+    directory,
+    failure,
+    load_reference,
+    read,
+    root,
+    tail,
+    verify_accepted_results,
+    write,
+)
+from .safety import ERR_INSUFFICIENT_RESOURCES, ERR_MCP_VERSION_MISMATCH, ERR_RESULT_QUALITY_FAILED
 from .windows_peak import java_peak_working_set
 
 
@@ -63,6 +74,21 @@ def queued(d: Path, path: Path):
         yield
     finally:
         lease.__exit__(None, None, None)
+
+
+def _solver_tail(log: Path, size: int = 256 * 1024) -> str:
+    """Keep metric chunks from displacing checkpoint and BDF markers in the bridge."""
+    excerpt = tail(log, size)
+    if "HYDRO_METRIC=" not in excerpt:
+        return excerpt
+    filtered = bytearray()
+    with log.open("rb") as stream:
+        while line := stream.readline(65536):
+            if not line.startswith(b"HYDRO_METRIC="):
+                filtered.extend(line)
+                if len(filtered) > 2 * size:
+                    del filtered[:-size]
+    return filtered[-size:].decode("utf-8", "replace")
 
 
 def runner(d: Path, log: Path, *, measurements: Job | None = None):
@@ -142,7 +168,7 @@ def runner(d: Path, log: Path, *, measurements: Job | None = None):
                         peak_working_set_bytes=peak,
                         peak_working_set_scope="windows_java_process",
                     )
-        return subprocess.CompletedProcess(cmd, child.returncode, tail(log, 256 * 1024), "")
+        return subprocess.CompletedProcess(cmd, child.returncode, _solver_tail(log), "")
 
     return run
 
@@ -238,17 +264,31 @@ def _checkpoint_times(stage: Job, log: str) -> Job:
     )
 
 
-def _logged_steps(log: str) -> int | None:
+def _logged_steps(log: str, *, restart_diagnostics: Job | None = None) -> int | None:
     """Count a contiguous COMSOL time-step table, ignoring interpolated outputs.
 
     The runner may return only a log tail. Omit the diagnostic for truncated
-    tables, other formats and multiple sequences. Never infer steps from frames.
+    tables, other formats and multiple sequences. Only publish BDF diagnostics
+    after the end marker. Rounded log times cannot locate an output precisely.
     """
     header = "Step Time Stepsize Res Jac Sol Order Tfail NLfail".split()
     in_table = False
     count = 0
+    first_dt = 0.0
+    first_higher = None
+    max_order = tfail = nlfail = 0
+    last_time = -math.inf
     for line in log.splitlines():
         if line.startswith("HYDRO_CHECKPOINT_TIMES="):
+            if count and restart_diagnostics is not None:
+                restart_diagnostics.update(
+                    first_accepted_step_s=first_dt,
+                    max_order=max_order,
+                    time_step_failures=tfail,
+                    nonlinear_failures=nlfail,
+                )
+                if first_higher is not None:
+                    restart_diagnostics["first_order_ge_2_step"] = first_higher
             return count or None
         cells = line.split()
         if cells[:3] == header[:3]:
@@ -273,6 +313,21 @@ def _logged_steps(log: str) -> int | None:
         if not math.isfinite(t) or not math.isfinite(dt) or dt <= 0:
             return None
         count += 1
+        if restart_diagnostics is not None:
+            try:
+                order, failures, nonlinear = map(int, cells[start + 3:start + 6])
+            except ValueError:
+                return None
+            if order < 1 or t < last_time or failures < tfail or nonlinear < nlfail:
+                # Keep the step count, but suppress inconsistent BDF statistics.
+                restart_diagnostics = None
+                continue
+            if count == 1:
+                first_dt = dt
+            if order >= 2 and first_higher is None:
+                first_higher = count
+            max_order = max(max_order, order)
+            last_time, tfail, nlfail = t, failures, nonlinear
     return None
 
 
@@ -310,10 +365,7 @@ def _time_settings(stage: Job, points: list[float]) -> str:
         constraint = "const"
         if stage.get("seed") and "bdf_restart_refinement" in stage:
             constraint = "expr"
-            expression = (
-                f"if(t<{stage['restart_until_s']}[s],"
-                f"{stage['restart_max_step_s']}[s],{stage['max_step_s']}[s])"
-            )
+            expression = adaptive_restart.step_expression(stage)
         code += f"""
         node.set("initialstepbdfactive",true);
         node.set("initialstepbdf","{stage['initial_step_s']}");
@@ -364,6 +416,8 @@ def _replay_code(stage: Job) -> str:
 
 def snippet(stage: Job) -> str:
     code = _solve_code(stage)
+    if stage.get("quality_checks"):
+        code += quality_reader.evaluation_code(stage["quality_checks"], study="study" in stage)
     if "solver" in stage:
         # getSize() reads metadata, not the potentially huge solution vector.
         # A study can have multiple sequences and has no single DOF count.
@@ -457,6 +511,16 @@ def _solve_code(stage: Job) -> str:
             code += 'model.sol().remove("' + stage["prior_seed"] + '");\n'
     if transient:
         code += _time_settings(stage, stage["times"])
+        if stage["seed"]:
+            # Changing control or the time list must not switch the seed back to
+            # automatic selection, even when the saved times themselves are valid.
+            code += """
+            if (!"sol".equals(vars.getString("initmethod")) ||
+                    !seed.equals(vars.getString("initsol")) ||
+                    !"current".equals(vars.getString("initsoluse")) ||
+                    !"last".equals(vars.getString("solnum")))
+                throw new IllegalStateException("Checkpoint last-frame selection readback mismatch");
+            """
         if skip_init:
             # Repeating backward Euler initialization changes the algebraic fields
             # (notably pressure) at the shared time even with an exact solution seed.
@@ -524,6 +588,14 @@ def publish(d: Path, j: Job, source: Path, dest: Path) -> None:
 
 def solve(d: Path) -> None:
     j = check(d)
+    verify_accepted_results(j)
+    if len(j["checkpoints"]) < len(j["plan"]) and (
+        j.get("worker_version_match") is False or identity.server_identity()["restart_required"]
+    ):
+        raise ComsolError(
+            ERR_MCP_VERSION_MISMATCH,
+            "MCP changed before solving. Reconnect hydro_comsol and preview resume_job.",
+        )
     dest = Path(j["output_model"])
     if dest.exists() or dest.is_symlink():
         if (
@@ -546,6 +618,7 @@ def solve(d: Path) -> None:
         raise ModelValidationError("Input or checkpoint changed; refusing to resume")
     if not j["checkpoints"]:
         change(d, source_sha256=digest)
+    reference = load_reference(j) if len(j["checkpoints"]) < len(j["plan"]) else None
     replay = j["plan"][-1].get("transient_mode") == "replay"
     if replay:
         # Reconstruct one timeline instead of persisting a copy per checkpoint.
@@ -553,8 +626,24 @@ def solve(d: Path) -> None:
         timeline = [segments[0][0]] + [t for segment in segments for t in segment[1:]]
         first = len(j["plan"]) - len(segments)
         original_digest = j.get("source_sha256") if j["checkpoints"] else digest
-    for i in range(len(j["checkpoints"]), len(j["plan"])):
+    trials: list[Job] = []
+    while len(j["checkpoints"]) < len(j["plan"]):
+        i = len(j["checkpoints"])
         stage = _stage(j["plan"], i)
+        choices = stage.get("restart_choices")
+        if choices:
+            check(d)
+            if not reference or not stage.get("seed") or not j.get("quality_checks"):
+                raise ModelValidationError("BDF trials require a reference-checked restart")
+            if identity.server_identity()["restart_required"]:
+                raise ComsolError(ERR_MCP_VERSION_MISMATCH, "MCP changed during BDF trials")
+            if compute_file_hash(src) != digest:
+                raise ModelValidationError("Checkpoint changed before BDF trial")
+            if trials:
+                reference = load_reference(j)
+            stage.update(choices[len(trials)])
+        if j.get("quality_checks") and ("solver" in stage or i == len(j["plan"]) - 1):
+            stage["quality_checks"] = j["quality_checks"]
         if replay and "times" in stage:
             stage["timeline"] = timeline
             if first:
@@ -571,6 +660,8 @@ def solve(d: Path) -> None:
             stage["prior_seed"] = j["checkpoints"][-1].get("seed_tag")
             stage["seed_tag"] = "hdseed" + uuid.uuid4().hex
         stem = f"attempt-{j['attempt']}-stage-{i + 1}"
+        if choices:
+            stem += f"-trial-{len(trials) + 1}"
         cp = d / (stem + ".mph")
         progress = d / (stem + ".log")
         limits = j.get("resource_limits", {})
@@ -607,8 +698,10 @@ def solve(d: Path) -> None:
         )
         if result["source_sha256"] != digest:
             raise ModelValidationError("Solver input changed")
-        digest = result["output_sha256"]
-        record = dict(index=i + 1, attempt=j["attempt"], path=str(cp), sha256=digest, saved_at=time.time())
+        record = dict(
+            index=i + 1, attempt=j["attempt"], path=str(cp), sha256=result["output_sha256"],
+            saved_at=time.time(), worker_version=identity.SERVER_VERSION,
+        )
         record.update(measurements)
         sizes = re.findall(r"(?m)^HYDRO_SOLVER_DOFS=([1-9][0-9]{0,9})\r?$", result.get("log", ""))
         if "solver" in stage and len(sizes) == 1:
@@ -622,24 +715,60 @@ def solve(d: Path) -> None:
             record["seed_tag"] = stage["seed_tag"]
         if "times" in stage:
             record.update(_checkpoint_times(stage, result.get("log", "")))
-            logged_steps = _logged_steps(result.get("log", ""))
+            diagnostics: Job = {}
+            bounded_restart = stage["seed"] and "max_step_s" in stage
+            logged_steps = _logged_steps(
+                result.get("log", ""), restart_diagnostics=diagnostics if bounded_restart else None
+            )
             if logged_steps is not None:
                 record["logged_steps"] = logged_steps
+            if diagnostics:
+                record["bdf_restart_diagnostics"] = diagnostics
             if "max_step_s" in stage:
                 record.update(initial_step_s=stage["initial_step_s"], max_step_s=stage["max_step_s"])
             if "bdf_restart_refinement" in stage:
-                for key in ("bdf_restart_refinement", "restart_max_step_s", "restart_until_s"):
-                    record[key] = stage[key]
+                for key in adaptive_restart.RESTART_FIELDS:
+                    if key in stage:
+                        record[key] = stage[key]
             if stage["seed"] and "HYDRO_BDF_RESTART=consistent_off" in result.get("log", ""):
                 record["bdf_restart_consistent"] = "off"
         if "iterations" in stage:
             record["iterations"] = stage["iterations"]
+        if stage.get("quality_checks"):
+            previous = None
+            if stage.get("seed") and "times" in stage:
+                previous = j["checkpoints"][-1].get("quality")
+                if not previous:
+                    raise ComsolError(ERR_RESULT_QUALITY_FAILED, "Missing previous quality report")
+            quality = quality_reader.check_result(
+                stage["quality_checks"], progress, result.get("log", ""),
+                record.get("saved_frames"), previous,
+                stage=stage, reference=reference,
+            )
+            if choices:
+                trials.append(adaptive_restart.trial_record(stage, record, quality, digest))
+                record["restart_trials"] = trials
+            if not quality["passed"]:
+                if choices and len(trials) < len(choices) and adaptive_restart.retryable(quality):
+                    change(d, phase="retrying_restart", failed_restart_trials=trials)
+                    # The rejected solution never becomes a seed. Retain the log for diagnosis.
+                    cp.unlink(missing_ok=True)
+                    continue
+                change(d, failed_quality=quality, failed_restart_trials=trials or None)
+                raise ComsolError(
+                    ERR_RESULT_QUALITY_FAILED,
+                    "Result did not satisfy acceptance checks. Inspect failed_quality before resuming.",
+                )
+            record["quality"] = quality
+            if reference:
+                record["acceptance_sha256"] = reference_run.acceptance_digest(j, record)
         # Commit a fully published checkpoint even if cancellation arrived during saving.
         with control(d):
             j = read(d)
             j["checkpoints"].append(record)
-            write(d, j, phase="checkpointed")
-        src = cp
+            write(d, j, phase="checkpointed", failed_restart_trials=None)
+        src, digest = cp, record["sha256"]
+        trials = []
         check(d)
     publish(d, j, src, dest)
 
@@ -651,7 +780,14 @@ def main(job_id: str, attempt: int) -> None:
             j = read(d)
             if j["attempt"] != attempt or j["state"] not in ("queued", "cancelling"):
                 return
-            write(d, j, worker_pid=os.getpid(), phase="waiting_for_solver")
+            expected = j.get("mcp_source_sha256")
+            actual = identity.SOURCE_SHA256
+            # Older launchers did not record a digest. Leave their provenance unknown.
+            match = expected == actual if expected and actual else None
+            write(
+                d, j, worker_pid=os.getpid(), phase="waiting_for_solver",
+                worker_version=identity.SERVER_VERSION, worker_version_match=match,
+            )
         try:
             # Serialize jobs across output directories, then share the synchronous solver lock.
             lock = Path(j["output_model"]).parent / ".locks" / "comsol_solver.lock"
@@ -676,7 +812,8 @@ def main(job_id: str, attempt: int) -> None:
                     for stage in remaining:
                         for key in (
                             "require_auto_steps", "initial_step_s", "max_step_s", "bdf_steps_per_interval",
-                            "bdf_restart_refinement", "restart_max_step_s", "restart_until_s",
+                            "bdf_restart_refinement", "bdf_restart_window_s",
+                            "restart_max_step_s", "restart_until_s",
                         ):
                             stage.pop(key, None)
                 write(

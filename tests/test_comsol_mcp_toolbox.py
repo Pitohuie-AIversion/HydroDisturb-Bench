@@ -499,6 +499,11 @@ def test_fastmcp_server_registration_and_zero_stdout_invocations(
 
         return {
             "env_call": env_call,
+            "solve_parameters": {
+                t.name: list(t.model_dump(by_alias=True)["inputSchema"]["properties"])
+                for t in tools
+                if t.name in ("submit_solve", "resume_job")
+            },
             "cow_call": cow_call,
             "ok_call": ok_call,
             "env_read": env_read,
@@ -521,7 +526,12 @@ def test_fastmcp_server_registration_and_zero_stdout_invocations(
             return call_res.structuredContent
         raise AssertionError(f"Unexpected call_tool response shape: {call_res!r}")
 
-    assert _extract_json(out["env_call"])["status"] == "SUCCESS"
+    env = _extract_json(out["env_call"])
+    assert env["status"] == "SUCCESS"
+    assert env["mcp_server"]["restart_required"] is False
+    assert env["solve_parameters"] == out["solve_parameters"]
+    for name in ("submit_solve", "resume_job"):
+        assert "bdf_restart_window_s" in env["solve_parameters"][name]
     assert _extract_json(out["cow_call"])["error_code"] == "COW_VIOLATION"
     assert _extract_json(out["ok_call"])["status"] == "SUCCESS"
     assert out["env_read"]

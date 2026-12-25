@@ -62,8 +62,11 @@ SERVER_INSTRUCTIONS = (
     "and 'checkout' tests a temporary seat. Both launch a local JVM even on previews. "
     "Inspect recovery and job_diagnosis on failure before explicitly resuming. "
     "For transient BDF accuracy, compare restarted segments with a continuous run at the same "
-    "bdf_steps_per_interval. With that cap, bdf_restart_refinement locally reduces the "
-    "maximum step just after each restart. For short cases transient_mode='replay' recomputes cumulative "
+    "bdf_steps_per_interval. To gate each restart, supply reference_job_id of a continuous "
+    "job and max_abs_error in matching quality_checks, optionally max_first_new_error. "
+    "With that cap, bdf_restart_refinement locally reduces the "
+    "maximum step after restart. Set bdf_restart_window_s to keep its duration fixed in seconds. "
+    "For short cases transient_mode='replay' recomputes cumulative "
     "prefixes on the full time grid at extra cost and accepts the same optional BDF limits. "
     "Universal full-physics, full-workflow COMSOL Multiphysics MCP server. "
     "Discover exact installed modules, physics interfaces, multiphysics couplings, and lifecycle "
@@ -121,8 +124,9 @@ def create_server(*, log_level: str = "INFO") -> Any:
         inspect_environment,
         name="inspect_environment",
         description=(
-            "Inspect MCP build and host, local COMSOL installation, licensed products, plugin JARs, "
-            "and catalog summary counts."
+            "Inspect the loaded MCP build, restart_required, solve parameters, host, local COMSOL "
+            "installation, licensed products, plugin JARs and catalog counts. Use use_runtime=false "
+            "to check the connection without starting COMSOL."
         ),
     )
     server.add_tool(

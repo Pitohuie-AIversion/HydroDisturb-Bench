@@ -1,0 +1,79 @@
+{
+  "execution": {
+    "location": "local",
+    "mcp": "hydro_comsol",
+    "mcp_version": "0.1.0+539a1b5f6530",
+    "mcp_source_sha256": "539a1b5f6530cf7831113e2c907c99d23ec25ef3ba2048bc03f82c959b7f6db4",
+    "model_dofs": 5765,
+    "mesh_elements": 864,
+    "time_points": 17,
+    "checkpoint_frames": [7, 7, 5],
+    "bdf_steps_per_interval": 8,
+    "acceptance": {
+      "max_seam_gap_pa": 1e-9,
+      "max_first_new_error_pa": 0.00005,
+      "max_abs_error_pa": 0.0002,
+      "max_flux_imbalance_m3_s": 1e-16
+    }
+  },
+  "segments": [
+    {
+      "index": 1,
+      "start_time_s": 0.0,
+      "end_time_s": 0.01171875,
+      "saved_frames": 7,
+      "first_new_signed_error_pa": null,
+      "max_abs_error_pa": 1.6653345369377348e-16,
+      "accepted_trials": 1,
+      "peak_working_set_bytes": 1093963776
+    },
+    {
+      "index": 2,
+      "start_time_s": 0.01171875,
+      "end_time_s": 0.0234375,
+      "saved_frames": 7,
+      "candidate": {
+        "refinement": 32,
+        "window_s": 0.000244140625,
+        "first_interval_factor": 1.08,
+        "second_interval_factor": 2.0
+      },
+      "first_new_signed_error_pa": 1.5339623435306482e-05,
+      "max_abs_error_pa": 0.00010475329852849269,
+      "accepted_trials": 1,
+      "peak_working_set_bytes": 1128013824
+    },
+    {
+      "index": 3,
+      "start_time_s": 0.0234375,
+      "end_time_s": 0.03125,
+      "saved_frames": 5,
+      "candidate": {
+        "refinement": 32,
+        "window_s": 0.00048828125,
+        "first_interval_factor": 1.0625
+      },
+      "trials": [
+        {
+          "refinement": 32,
+          "window_s": 0.000244140625,
+          "first_interval_factor": 1.08,
+          "second_interval_factor": 2.0,
+          "passed": false,
+          "first_new_signed_error_pa": -0.0004343767464717596,
+          "max_abs_error_pa": 0.0004343767464717596
+        },
+        {
+          "refinement": 32,
+          "window_s": 0.00048828125,
+          "first_interval_factor": 1.0625,
+          "passed": true,
+          "first_new_signed_error_pa": 2.9505356778647407e-06,
+          "max_abs_error_pa": 0.0001724293015330225
+        }
+      ],
+      "accepted_trials": 2,
+      "peak_working_set_bytes": 1164894208
+    }
+  ]
+}

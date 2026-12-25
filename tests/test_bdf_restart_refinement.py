@@ -11,7 +11,12 @@ from hydro_disturb_bench.mcp import job_worker, jobs
 # The shortest interval is in the middle segment. The final segment has one interval.
 TIMES = [2.0, 2.25, 2.5, 2.625, 2.75, 3.0]
 SEGMENTS = [TIMES[:3], TIMES[2:5], TIMES[4:]]
-REFINEMENT_KEYS = {"bdf_restart_refinement", "restart_until_s", "restart_max_step_s"}
+REFINEMENT_KEYS = {
+    "bdf_restart_refinement",
+    "bdf_restart_window_s",
+    "restart_until_s",
+    "restart_max_step_s",
+}
 
 
 @pytest.fixture
@@ -60,18 +65,63 @@ def test_refinement_requires_bounded_segmented_restart(submit, options):
     job_worker.execute_java.assert_not_called()
 
 
-def assert_refined(code, checkpoint, times, cap, factor):
+@pytest.mark.parametrize(
+    "window", [False, True, "0.02", 0, -1, float("nan"), float("inf"), 0.015624, 0.125001]
+)
+def test_restart_window_bounds_on_every_remaining_segment(submit, window):
+    for preview in (True, False):
+        result = submit(
+            preflight_only=preview, bdf_restart_refinement=2, bdf_restart_window_s=window
+        )
+        assert result["error_code"] == "INVALID_PARAMETER"
+    jobs.subprocess.Popen.assert_not_called()
+
+
+def test_window_requires_active_refinement_and_step_limit(submit):
+    for options in ({}, {"bdf_steps_per_interval": None, "bdf_restart_refinement": 2}):
+        assert submit(bdf_restart_window_s=0.02, **options)["error_code"] == "INVALID_PARAMETER"
+    jobs.subprocess.Popen.assert_not_called()
+
+
+def test_decimal_window_ends_at_first_new_output(submit):
+    opts = dict(
+        time_points_s=[0.0, 0.1, 0.3],
+        checkpoint_every=1,
+        bdf_restart_refinement=4,
+        bdf_restart_window_s=0.2,
+    )
+    preview = submit(preflight_only=True, **opts)
+    assert preview["bdf_restart_window_s"] == 0.2 and preview["preflight"]["ready"]
+    ticket = submit(**opts)
+    segments = iter([[0.0, 0.1], [0.1, 0.3]])
+    job_worker.execute_java.side_effect = lambda code, **kw: fake_solve(next(segments), **kw)
+    job_worker.main(ticket["job_id"], 1)
+    assert jobs.get_job_status(ticket["job_id"])["latest_checkpoint"]["restart_until_s"] == 0.3
+
+
+def assert_refined(code, checkpoint, times, cap, factor, window=None):
     start = times[0]
     h = 0.125 / cap
-    expr = f"if(t<{start + h}[s],{h / factor}[s],{h}[s])"
+    until = start + (h if window is None else window)
+    expr = f"if(t<{until}[s],{h / factor}[s],{h}[s])"
     assert 'set("maxstepconstraintbdf","expr")' in code
     assert f'set("maxstepexpressionbdf","{expr}")' in code
     assert 'getString("maxstepexpressionbdf")' in code.split("sol.runAll();", 1)[0]
     assert 'set("solnum","last")' in code
+    before_solve = code.split('node.set("tlist"', 1)[1].split("sol.runAll();", 1)[0]
+    for key, expected in (
+        ("initmethod", '"sol"'),
+        ("initsol", "seed"),
+        ("initsoluse", '"current"'),
+        ("solnum", '"last"'),
+    ):
+        assert f'!{expected}.equals(vars.getString("{key}"))' in before_solve
     assert checkpoint["bdf_restart_refinement"] == factor
     assert checkpoint["max_step_s"] == h
     assert checkpoint["restart_max_step_s"] == h / factor
-    assert checkpoint["restart_until_s"] == start + h
+    assert checkpoint["restart_until_s"] == until
+    if window is not None:
+        assert checkpoint["bdf_restart_window_s"] == window
 
 
 def test_refinement_changes_only_seeded_steps_on_original_grid(submit):
@@ -97,6 +147,7 @@ def test_refinement_changes_only_seeded_steps_on_original_grid(submit):
         assert cp["saved_frames"] == len(times)
         if i == 0:
             assert REFINEMENT_KEYS.isdisjoint(cp)
+            assert 'vars.getString("solnum")' not in code
             assert 'set("maxstepconstraintbdf","const")' in code
             assert 'set("maxstepexpressionbdf"' not in code
         else:
@@ -104,9 +155,21 @@ def test_refinement_changes_only_seeded_steps_on_original_grid(submit):
             assert_refined(code, cp, times, cap=4, factor=2)
 
 
-@pytest.mark.parametrize("replacement", [None, 3])
-def test_resume_sets_refinement_and_recomputes_window_on_tighter_cap(submit, replacement):
-    job_id = submit()["job_id"]
+@pytest.mark.parametrize(
+    "old_window,changes",
+    [
+        (None, {"bdf_steps_per_interval": 8}),
+        (None, {"bdf_steps_per_interval": 8, "bdf_restart_refinement": 3}),
+        (0.125, {"bdf_steps_per_interval": 8}),
+        (0.0078125, {"bdf_restart_window_s": 0.25}),
+    ],
+)
+def test_resume_refinement_and_window_on_remaining_segments(submit, old_window, changes):
+    ticket = submit(
+        bdf_restart_refinement=4 if old_window else None, bdf_restart_window_s=old_window
+    )
+    job_id = ticket["job_id"]
+    assert ticket.get("bdf_restart_window_s") == old_window
     call = job_worker.execute_java
 
     def step(code, **kwargs):
@@ -123,26 +186,47 @@ def test_resume_sets_refinement_and_recomputes_window_on_tighter_cap(submit, rep
         assert (
             jobs.resume_job(job_id, bdf_restart_refinement=bad)["error_code"] == "INVALID_PARAMETER"
         )
+    for window in (True, 0.001, 0.25, float("nan")):
+        assert (
+            jobs.resume_job(job_id, bdf_restart_refinement=4, bdf_restart_window_s=window)[
+                "error_code"
+            ]
+            == "INVALID_PARAMETER"
+        )
     preview = jobs.resume_job(job_id, bdf_restart_refinement=4, preflight_only=True)
     assert preview["preflight"]["ready"] and preview["bdf_restart_refinement"] == 4
     assert jobs.get_job_status(job_id)["attempt"] == 1
-    assert jobs.get_job_status(job_id).get("bdf_restart_refinement") is None
+    assert preview["bdf_restart_window_s"] == old_window
+    if old_window is None:
+        assert jobs.get_job_status(job_id).get("bdf_restart_refinement") is None
+        missing = jobs.resume_job(job_id, bdf_restart_window_s=0.02)
+        assert missing["error_code"] == "INVALID_PARAMETER"
     assert jobs.resume_job(job_id, bdf_restart_refinement=4)["attempt"] == 2
     job_worker.main(job_id, 2)
     saved = jobs.list_checkpoints(job_id)["checkpoints"]
     assert saved[0] == first["latest_checkpoint"]
-    assert_refined(call.call_args.args[0], saved[1], SEGMENTS[1], cap=4, factor=4)
-    options = {"bdf_restart_refinement": replacement} if replacement else {}
-    resumed = jobs.resume_job(job_id, bdf_steps_per_interval=8, **options)
-    assert resumed["bdf_restart_refinement"] == (replacement or 4)
+    assert_refined(call.call_args.args[0], saved[1], SEGMENTS[1], 4, 4, old_window)
+    factor = changes.get("bdf_restart_refinement", 4)
+    window = changes.get("bdf_restart_window_s", old_window)
+    preview = jobs.resume_job(job_id, preflight_only=True, **changes)
+    assert jobs.get_job_status(job_id)["attempt"] == 2
+    resumed = jobs.resume_job(job_id, **changes)
+    assert resumed["bdf_restart_refinement"] == factor
     assert resumed["previous_attempt"]["bdf_restart_refinement"] == 4
+    assert preview["bdf_restart_window_s"] == resumed.get("bdf_restart_window_s") == window
+    assert resumed["previous_attempt"].get("bdf_restart_window_s") == old_window
     job_worker.main(job_id, 3)
     assert jobs.get_job_status(job_id)["state"] == "succeeded"
     checkpoints = jobs.list_checkpoints(job_id)["checkpoints"]
     assert checkpoints[:-1] == saved and call.call_count == 3
     assert call.call_args.kwargs["source_model"] == Path(saved[1]["path"])
     assert_refined(
-        call.call_args.args[0], checkpoints[2], SEGMENTS[2], cap=8, factor=replacement or 4
+        call.call_args.args[0],
+        checkpoints[2],
+        SEGMENTS[2],
+        changes.get("bdf_steps_per_interval", 4),
+        factor,
+        window,
     )
 
 
@@ -172,13 +256,17 @@ def test_rejected_new_bound_rolls_back_refinement_on_all_pending_stages(submit):
 
     call.side_effect = step
     job_worker.main(job_id, 1)
-    changed = jobs.resume_job(job_id, bdf_steps_per_interval=4, bdf_restart_refinement=2)
+    changed = jobs.resume_job(
+        job_id, bdf_steps_per_interval=4, bdf_restart_refinement=2, bdf_restart_window_s=0.02
+    )
     assert changed["attempt"] == 2 and changed["bdf_restart_refinement"] == 2
+    assert changed["bdf_restart_window_s"] == 0.02
     job_worker.main(job_id, 2)
     stopped = jobs.get_job_status(job_id)
     assert stopped["job_diagnosis"]["rejected_bdf_steps_per_interval"] == 4
     assert stopped["completed"] == 1 and "max_step_s" not in stopped
     assert stopped.get("bdf_restart_refinement") is None
+    assert stopped.get("bdf_restart_window_s") is None
     assert jobs.resume_job(job_id)["attempt"] == 3
     job_worker.main(job_id, 3)
     assert jobs.get_job_status(job_id)["state"] == "succeeded"
@@ -189,8 +277,9 @@ def test_rejected_new_bound_rolls_back_refinement_on_all_pending_stages(submit):
         assert 'set("maxstepexpressionbdf"' not in stage.args[0]
 
 
-def test_publish_only_resume_cannot_add_refinement(submit, monkeypatch):
-    job_id = submit()["job_id"]
+@pytest.mark.parametrize("factor", [None, 2])
+def test_publish_only_resume_cannot_add_refinement(submit, monkeypatch, factor):
+    job_id = submit(bdf_restart_refinement=factor)["job_id"]
     call = job_worker.execute_java
     segments = iter(SEGMENTS)
     call.side_effect = lambda code, **kw: fake_solve(next(segments), **kw)
@@ -199,6 +288,7 @@ def test_publish_only_resume_cannot_add_refinement(submit, monkeypatch):
         job_worker.main(job_id, 1)
     assert jobs.get_job_status(job_id)["recovery"]["publish_only"]
     assert jobs.resume_job(job_id, bdf_restart_refinement=2)["error_code"] == "INVALID_PARAMETER"
+    assert jobs.resume_job(job_id, bdf_restart_window_s=0.02)["error_code"] == "INVALID_PARAMETER"
     assert jobs.resume_job(job_id)["attempt"] == 2
     job_worker.main(job_id, 2)
     assert jobs.get_job_status(job_id)["state"] == "succeeded" and call.call_count == 3
