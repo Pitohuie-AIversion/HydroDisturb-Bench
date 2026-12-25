@@ -1,0 +1,7 @@
+{
+  "source_model": "D:/cases/wall8.mph",
+  "output_model": "D:/cases/autoStart.mph",
+  "standalone": true,
+  "java_snippet": "ModelUtil.showProgress(false);\nvar sol=model.sol(\"sol2\");\nvar node=sol.feature(\"t1\");\nvar vars=sol.feature(\"v1\");\nif(!\"hdSeed\".equals(vars.getString(\"initsol\"))||!\"first\".equals(vars.getString(\"solnum\"))||model.sol(\"hdSeed\").isEmpty())throw new IllegalStateException(\"Initial state\");\nsol.clearSolutionData();\nnode.set(\"control\",\"user\");\nnode.set(\"tlist\",\"range(0,0.0025,0.04)\");\nnode.set(\"tstepsbdf\",\"free\");\nnode.set(\"tout\",\"tlist\");\nnode.set(\"maxorder\",\"2\");\nnode.set(\"initialstepbdfactive\",false);\nnode.set(\"maxstepconstraintbdf\",\"auto\");\nnode.set(\"consistent\",\"off\");\nfor(String id:new String[]{\"tstepsbdf\",\"tout\",\"maxorder\",\"rtol\",\"initialstepbdfactive\",\"maxstepconstraintbdf\",\"consistent\",\"timemethod\",\"tunit\"})System.out.println(id+\"=\"+node.getString(id));\nSystem.out.println(\"seed=\"+java.util.Arrays.toString(model.sol(\"hdSeed\").getPVals()));",
+  "timeout_sec": 420
+}

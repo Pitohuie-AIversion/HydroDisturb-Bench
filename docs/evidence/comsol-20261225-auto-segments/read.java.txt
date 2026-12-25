@@ -1,0 +1,44 @@
+ModelUtil.showProgress(false);
+var sol=model.sol("SOLTAG");
+var activeTime=sol.feature("TMTAG");
+var c=model.component("duct");
+var mesh=c.mesh("grid");
+int expected=NFRAME;
+int first=FIRSTINDEX;
+int[] dims=sol.getSize();
+double[] ts=sol.getPVals();
+if(dims.length!=2||dims[0]!=5765||dims[1]!=expected||ts.length!=expected)throw new IllegalStateException("Wrong dimensions "+Arrays.toString(dims)+" "+ts.length);
+for(int i=0;i<expected;i++){
+    if(!(Math.abs(ts[i]-(first+i)/512.0)<1e-13))throw new IllegalStateException("Unexpected time "+ts[i]);
+}
+System.out.println("HD_DIMS="+Arrays.toString(dims));
+System.out.println("HD_TIMES="+Arrays.toString(ts));
+System.out.println("HD_SETTINGS="+activeTime.getString("timemethod")+","+activeTime.getString("tstepsbdf")+","+activeTime.getString("initialstepbdfactive")+","+activeTime.getString("maxstepconstraintbdf")+","+activeTime.getString("tout")+","+activeTime.getString("rtol")+","+activeTime.getString("consistent"));
+System.out.println("HD_MESH="+mesh.getNumElem("hex")+","+mesh.getNumVertex()+","+mesh.getMinQuality());
+for(String k:activeTime.feature().tags()){
+    var child=activeTime.feature(k);
+    if(child.isActive())System.out.println("HD_NODE="+k+" "+child.getType());
+}
+for (String name:model.sol().tags()){
+    if(!name.equals(sol.tag())&&!model.sol(name).isEmpty()){
+        var seed=model.sol(name);
+        System.out.println("HD_AUX="+name+" "+Arrays.toString(seed.getSize()));
+        System.out.println("HD_AUX_TIMES="+Arrays.toString(seed.getPVals()));
+    }
+}
+for(String face:new String[]{"upstream","downstream"}){
+    model.result().numerical().create(face,"IntSurface");
+    var integral=model.result().numerical(face);
+    integral.selection().set(c.selection(face).entities());
+    integral.set("expr",new String[]{"u","p","1","t"});
+    double[][] a=integral.getReal();
+    if(a[0].length!=expected)throw new IllegalStateException("Unexpected frame count "+a[0].length);
+    double[] pressure=new double[expected];
+    for(int i=0;i<expected;i++){
+        if(!(Math.abs(a[2][i]-1e-6)<1e-14&&Math.abs(a[3][i]/a[2][i]-ts[i])<1e-13))throw new IllegalStateException("Unexpected area or time");
+        pressure[i]=a[1][i]/a[2][i];
+    }
+    System.out.println("HD_P_"+face+"="+Arrays.toString(pressure));
+    System.out.println("HD_Q_"+face+"="+Arrays.toString(a[0]));
+}
+System.out.println("HD_CPUS="+Runtime.getRuntime().availableProcessors());

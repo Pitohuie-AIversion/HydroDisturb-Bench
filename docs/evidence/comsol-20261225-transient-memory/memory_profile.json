@@ -1,0 +1,57 @@
+{
+  "calibration": "transient",
+  "target_dofs": 5765,
+  "target_steps": 16,
+  "target_stored_solutions": 129,
+  "safety_factor": 1.25,
+  "samples": [
+    {
+      "dofs": 5765,
+      "accepted_steps": 8,
+      "stored_solutions": 9,
+      "peak_bytes": 1138487296
+    },
+    {
+      "dofs": 5765,
+      "accepted_steps": 32,
+      "stored_solutions": 257,
+      "peak_bytes": 997965824
+    },
+    {
+      "dofs": 5765,
+      "accepted_steps": 8,
+      "stored_solutions": 257,
+      "peak_bytes": 1179791360
+    },
+    {
+      "dofs": 5765,
+      "accepted_steps": 32,
+      "stored_solutions": 9,
+      "peak_bytes": 1112862720
+    },
+    {
+      "dofs": 5765,
+      "accepted_steps": 8,
+      "stored_solutions": 257,
+      "peak_bytes": 1157693440
+    },
+    {
+      "dofs": 5765,
+      "accepted_steps": 32,
+      "stored_solutions": 9,
+      "peak_bytes": 1024937984
+    },
+    {
+      "dofs": 5765,
+      "accepted_steps": 32,
+      "stored_solutions": 257,
+      "peak_bytes": 1049092096
+    },
+    {
+      "dofs": 5765,
+      "accepted_steps": 8,
+      "stored_solutions": 9,
+      "peak_bytes": 1100238848
+    }
+  ]
+}

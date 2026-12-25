@@ -1,0 +1,42 @@
+{
+  "mcp": "0.1.0+1e0dfff344f9",
+  "bdf_steps_per_interval": 4,
+  "max_step_s": 0.00048828125,
+  "initial_step_s": 3.125e-05,
+  "results": [
+    {
+      "mode": "whole",
+      "steps": 68,
+      "peak_mib": 1034.66015625,
+      "peak_stage": 1,
+      "last_stage_mib": 1034.66015625,
+      "final_frames": 17,
+      "final_dp_pa": 0.12836748912156126,
+      "final_dp_error_pct": 0.0,
+      "max_abs_dp_error_pa": 0.0,
+      "max_dp_error_pct_of_reference_peak": 0.0,
+      "time_of_max_error_s": 0.0,
+      "max_flow_error_pct_of_reference_peak": 0.0,
+      "max_imbalance_pct_of_peak": 9.845137141891982e-14
+    },
+    {
+      "mode": "restart",
+      "steps": 84,
+      "peak_mib": 1096.8203125,
+      "peak_stage": 2,
+      "last_stage_mib": 1096.8203125,
+      "final_frames": 9,
+      "seam_before_pa": 0.2897010840895801,
+      "seam_after_pa": 0.2897010840895801,
+      "seam_change_pa": 0.0,
+      "seam_inlet_change_pa": 0.0,
+      "final_dp_pa": 0.1282643446710122,
+      "final_dp_error_pct": -0.0803509138138506,
+      "max_abs_dp_error_pa": 0.02428350953812436,
+      "max_dp_error_pct_of_reference_peak": 8.089752179846911,
+      "time_of_max_error_s": 0.017578125,
+      "max_flow_error_pct_of_reference_peak": 0.001939350272597112,
+      "max_imbalance_pct_of_peak": 1.7502467296706154e-13
+    }
+  ]
+}

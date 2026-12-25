@@ -1,0 +1,35 @@
+ModelUtil.showProgress(false);
+var sol=model.sol("SOLTAG");
+var activeTime=sol.feature("TMTAG");
+var c=model.component("duct");
+var mesh=c.mesh("grid");
+int expected=NFRAME;
+int steps=NSTEP;
+int[] dims=sol.getSize();
+double[] ts=sol.getPVals();
+if(dims.length!=2||dims[0]!=5765||dims[1]!=expected||ts.length!=expected)throw new IllegalStateException("Wrong output dimensions "+Arrays.toString(dims)+" "+ts.length);
+double maxDev=0;
+for(int i=0;i<expected;i++){
+    maxDev=Math.max(maxDev,Math.abs(ts[i]-0.03125*i/(expected-1)));
+}
+if(!(maxDev<1e-13))throw new IllegalStateException("Wrong time grid "+maxDev);
+if(Math.abs(Double.parseDouble(activeTime.getString("timestepbdf"))-0.03125/steps)>1e-14)throw new IllegalStateException("Unexpected step size");
+System.out.println("HD_DIMS="+Arrays.toString(dims));
+System.out.println("HD_TIME="+ts[0]+","+ts[ts.length-1]+","+maxDev);
+System.out.println("HD_SETTINGS="+activeTime.getString("timemethod")+","+activeTime.getString("tstepsbdf")+","+activeTime.getString("bdforder")+","+activeTime.getString("tout")+","+activeTime.getString("consistent"));
+System.out.println("HD_MESH="+mesh.getNumElem("hex")+","+mesh.getNumVertex()+","+mesh.getMinQuality());
+for(String k:activeTime.feature().tags()){
+    var child=activeTime.feature(k);
+    if(child.isActive())System.out.println("HD_NODE="+k+" "+child.getType());
+}
+for(String face:new String[]{"upstream","downstream"}){
+    model.result().numerical().create(face,"IntSurface");
+    var integral=model.result().numerical(face);
+    integral.selection().set(c.selection(face).entities());
+    integral.set("expr",new String[]{"u","p","1"});
+    double[][] a=integral.getReal();
+    int j=a[0].length-1;
+    if(j!=expected-1)throw new IllegalStateException("Field count "+(j+1));
+    System.out.println("HD_FLUX_"+face+"="+a[0][j]+","+a[1][j]/a[2][j]+","+a[2][j]);
+}
+System.out.println("HD_CPUS="+Runtime.getRuntime().availableProcessors());

@@ -60,7 +60,35 @@ from ..comsol_toolbox import (
 from ..comsol_toolbox import (
     set_parameters as _tb_set_parameters,
 )
-from .safety import ERR_MODEL_NOT_FOUND, format_error, run_guarded, validate_cow_paths
+from . import preflight
+from .license_probe import LicenseMode
+from .safety import (
+    ERR_MODEL_NOT_FOUND,
+    format_error,
+    run_guarded,
+    validate_cow_paths,
+)
+
+
+def _sync_preflight(
+    source: str | None, output: str | None, disk: int | None, memory: int | None,
+    memory_profile: dict[str, Any] | None, license_check: LicenseMode, license_products: list[str] | None,
+) -> dict[str, Any] | None:
+    """Gate synchronous solver tools without depending on the background job store."""
+    report = run_guarded(
+        "solve_preflight", preflight.check_resources,
+        Path(source) if source else None, Path(output) if output else None, None,
+        min_free_disk_bytes=disk, min_available_memory_bytes=memory,
+        memory_profile=memory_profile, license_check=license_check, license_products=license_products,
+    )
+    if report["status"] == "ERROR":
+        return report
+    if not report.get("ready"):
+        return format_error(
+            preflight.failure_code(report), "Solve blocked by preflight",
+            extra={"preflight": report},
+        )
+    return None
 
 
 def inspect_model(model_path: str) -> dict[str, Any]:
@@ -250,9 +278,20 @@ def create_and_run_study(
     allow_overwrite: bool = False,
     timeout_sec: float = 1800.0,
     lock_dir: str | None = None,
+    min_free_disk_bytes: int | None = None,
+    min_available_memory_bytes: int | None = None,
+    memory_profile: dict[str, Any] | None = None,
+    license_check: LicenseMode = "off",
+    license_products: list[str] | None = None,
 ) -> dict[str, Any]:
     """Create a study, configure solver tolerances/timesteps, and solve under license lock."""
     err = validate_cow_paths(source_model, output_model, allow_overwrite=allow_overwrite)
+    if err is not None:
+        return err
+    err = _sync_preflight(
+        source_model, output_model, min_free_disk_bytes, min_available_memory_bytes,
+        memory_profile, license_check, license_products,
+    )
     if err is not None:
         return err
     return run_guarded(
@@ -274,11 +313,27 @@ def run_workflow(
     allow_overwrite: bool = False,
     timeout_sec: float = 1800.0,
     lock_dir: str | None = None,
+    min_free_disk_bytes: int | None = None,
+    min_available_memory_bytes: int | None = None,
+    memory_profile: dict[str, Any] | None = None,
+    license_check: LicenseMode = "off",
+    license_products: list[str] | None = None,
 ) -> dict[str, Any]:
     """Execute a complete declarative multi-stage COMSOL modeling workflow with CoW and staging."""
     err = validate_cow_paths(source_model, output_model, allow_overwrite=allow_overwrite)
     if err is not None:
         return err
+    if (
+        min_free_disk_bytes is not None or min_available_memory_bytes is not None
+        or memory_profile is not None or license_check != "off" or license_products is not None
+        or any(plan.get(key) for key in ("study", "solver_sequences", "batch", "solver_events"))
+    ):
+        err = _sync_preflight(
+            source_model, output_model, min_free_disk_bytes, min_available_memory_bytes,
+            memory_profile, license_check, license_products,
+        )
+        if err is not None:
+            return err
     return run_guarded(
         "run_workflow",
         _tb_run_workflow,
@@ -485,9 +540,20 @@ def manage_study_solver(
     allow_overwrite: bool = False,
     timeout_sec: float = 1800.0,
     lock_dir: str | None = None,
+    min_free_disk_bytes: int | None = None,
+    min_available_memory_bytes: int | None = None,
+    memory_profile: dict[str, Any] | None = None,
+    license_check: LicenseMode = "off",
+    license_products: list[str] | None = None,
 ) -> dict[str, Any]:
     """Manage studies, solver sequences, batch sweeps, and solver events via CoW under solver lock."""
     err = validate_cow_paths(source_model, output_model, allow_overwrite=allow_overwrite)
+    if err is not None:
+        return err
+    err = _sync_preflight(
+        source_model, output_model, min_free_disk_bytes, min_available_memory_bytes,
+        memory_profile, license_check, license_products,
+    )
     if err is not None:
         return err
     return run_guarded(

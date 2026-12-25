@@ -21,6 +21,7 @@ import tempfile
 import threading
 import time
 import uuid
+import zipfile
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -151,6 +152,165 @@ def to_safe_path(p: Path | str) -> str:
     return str(path)
 
 
+def java_temp_roots(base: Path) -> Iterator[Path]:
+    """Read-only selection shared by resource checks and JVM launches."""
+    # The bundled JVM expands "." to a file URL. Its URLClassPath loader
+    # cannot decode surrogate pairs in the cwd, even with ASCII arguments.
+    if sys.platform != "win32" or str(base).isascii():
+        yield base
+        return
+
+    candidates = [base]
+    for key in ("LOCALAPPDATA", "SystemRoot"):
+        if path := os.environ.get(key):
+            candidates.append(Path(path) / "Temp")
+    for parent in candidates:
+        try:
+            if not parent.is_absolute() or not parent.is_dir():
+                continue
+            alias = parent if str(parent).isascii() else Path(to_safe_path(parent))
+            if (
+                str(alias).isascii()
+                and alias.samefile(parent)
+                and os.access(alias, os.W_OK | os.X_OK)
+            ):
+                yield alias
+        except OSError:
+            continue
+
+
+@contextmanager
+def _java_workdir(prefix: str) -> Iterator[Path]:
+    """Keep the Windows JVM, graphics preferences and JNA in a private directory."""
+    base = Path(tempfile.gettempdir())
+    for parent in java_temp_roots(base):
+        try:
+            folder = tempfile.TemporaryDirectory(prefix=prefix, dir=parent)
+        except OSError:
+            if parent == base:
+                raise
+            continue
+        with folder as tmp:
+            yield Path(tmp)
+            return
+    raise ComsolConnectionError(
+        "No writable ASCII temporary directory for the JVM or graphics preferences. "
+        "Set TEMP and TMP for this MCP process to a writable ASCII path."
+    )
+
+
+_TEMP_KEYS = ("TMP", "TEMP", "TMPDIR")
+
+
+@contextmanager
+def launcher_root(configured: Path) -> Iterator[Path]:
+    """Give Windows' bundled JDK an ASCII executable path without copying the installation."""
+    root = configured.absolute()
+    if os.name != "nt" or str(root).isascii():
+        yield root
+        return
+    # Even CreateProcessW cannot fix the bundled launcher's internal java.dll
+    # lookup. Use a private, short-lived directory junction for the whole tree.
+    import _winapi
+
+    with _java_workdir("hd_root_") as work:
+        alias = work / "comsol"
+        try:
+            _winapi.CreateJunction(str(root), str(alias))
+        except (OSError, AttributeError) as exc:
+            for candidate in (Path(to_safe_path(root)), root.resolve()):
+                if str(candidate).isascii() and candidate.samefile(root):
+                    yield candidate
+                    return
+            raise ComsolConnectionError(
+                "Cannot create a temporary ASCII installation path for the Windows JVM",
+                details=str(exc),
+            ) from exc
+        try:
+            if not alias.samefile(root):
+                raise ComsolConnectionError("COMSOL installation path alias verification failed")
+            yield alias
+        finally:
+            # Remove only the directory entry created here. Never traverse the target.
+            alias.rmdir()
+
+
+def record_launcher_root(result: dict[str, Any], configured: Path, used: Path) -> None:
+    if configured.absolute() != used:
+        result["installation_path"] = {
+            "configured": str(configured.absolute()),
+            "launcher": str(used),
+            "verified_same_directory": True,
+        }
+
+
+def _needs_private_temp() -> bool:
+    return sys.platform == "win32" and (
+        not tempfile.gettempdir().isascii() or any(not os.getenv(k, "").isascii() for k in _TEMP_KEYS)
+    )
+
+
+def _java_temp_options(work: Path) -> dict[str, Any]:
+    # JNA extracts a DLL using java.io.tmpdir, independent of the classpath.
+    # Pass a process-local override so Windows can load it without a lossy path.
+    if _needs_private_temp():
+        return {"env": {**os.environ, **dict.fromkeys(_TEMP_KEYS, str(work))}}
+    return {}
+
+
+@contextmanager
+def _native_temp_options() -> Iterator[dict[str, Any]]:
+    """Native compiler and batch tools keep their own cwd for input files."""
+    if _needs_private_temp():
+        with _java_workdir("hydro_native_tmp_") as work:
+            yield _java_temp_options(work)
+    else:
+        yield {}
+
+
+def _java_work_arg(path: Path) -> str:
+    """File in the subprocess cwd. Avoid Windows launcher code-page conversion."""
+    return path.name if sys.platform == "win32" and not str(path).isascii() else str(path)
+
+
+def _jar_classpath(jars: list[Path], work: Path) -> str:
+    """Use percent-encoded file URLs when JDK launcher arguments cannot carry a JAR path."""
+    path = work / "hydro_plugins.jar"
+    urls = " ".join(jar.absolute().as_uri() for jar in jars)
+    # Wrap manifest lines at 72 ASCII bytes with a leading space on continuations.
+    line = "Class-Path: " + urls
+    lines = [line[:72], *(" " + line[i:i + 71] for i in range(72, len(line), 71))]
+    manifest = "\r\n".join(["Manifest-Version: 1.0", *lines, "", ""])
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr("META-INF/MANIFEST.MF", manifest.encode("ascii"))
+    return path.name
+
+
+def _compile_classpath(root: Path, work: Path) -> str:
+    plugins = root / "plugins"
+    if sys.platform == "win32" and not str(plugins).isascii():
+        plugin_path = _jar_classpath(sorted(plugins.glob("*.jar")), work)
+    else:
+        plugin_path = str(plugins / "*")
+    return os.pathsep.join((plugin_path, "."))
+
+
+def _runtime_classpath(root: Path, work: Path, classpath: str) -> list[str]:
+    """Share the same launcher rules for ComsolStandalone and execute_java."""
+    plugins = root / "plugins"
+    if not any(plugins.glob("org.osgi.slf4j.osgi*.jar")):
+        return ["-cp", classpath]
+    # Outside Equinox the OSGi bridge can throw during SLF4J initialization.
+    jars = sorted(p for p in plugins.glob("*.jar") if not p.name.startswith("org.osgi.slf4j.osgi"))
+    cp = os.pathsep.join([*map(str, jars), "."])
+    if sys.platform == "win32" and not cp.isascii():
+        cp = os.pathsep.join((_jar_classpath(jars, work), "."))
+    cp_file = work / "standalone_cp.args"
+    escaped = cp.replace("\\", "\\\\").replace('"', '\\"')
+    cp_file.write_text(f'-cp\n"{escaped}"\n', encoding="utf-8")
+    return [f"@{_java_work_arg(cp_file)}"]
+
+
 PROPELLER_COMMANDS: tuple[str, ...] = (
     "inspect-propeller",
     "run-propeller-baseline",
@@ -249,12 +409,165 @@ def _read_compile_details(proc: subprocess.CompletedProcess, started: float) -> 
 def _native_compile_dependency_failure(proc: subprocess.CompletedProcess, started: float) -> bool:
     """Recognize only the observed Windows csutil dependency startup failure."""
     details = _read_compile_details(proc, started)
+    return sys.platform == "win32" and _missing_csutil_dependency(details)
+
+
+def _missing_csutil_dependency(details: str) -> bool:
     return (
-        sys.platform == "win32"
-        and "UnsatisfiedLinkError" in details
+        "UnsatisfiedLinkError" in details
         and "csutil.dll" in details
-        and "Can't find dependent libraries" in details
+        and any(s in details for s in ("Can't find dependent libraries", "Cannot find dependent libraries"))
     )
+
+
+def _batch_startup_failure(proc: subprocess.CompletedProcess) -> dict[str, Any] | None:
+    """Only a recognized native startup error, before either stream has bridge JSON."""
+    if sys.platform != "win32":
+        return None
+    details = (proc.stdout or "") + "\n" + (proc.stderr or "")
+    if "<<<JSON_START>>>" in details or "Failed to start COMSOL" not in details:
+        return None
+    if "FlNativeException" not in details and not _missing_csutil_dependency(details):
+        return None
+    return {"stdout": proc.stdout, "stderr": proc.stderr, "returncode": proc.returncode}
+
+
+# Remember verified launch choices only within this server process and installation.
+_RECOVERED_ROOTS: set[Path] = set()
+_DLL_DIRECTORY_ROOTS: set[Path] = set()
+_LAUNCH_LOCK = threading.Lock()
+
+
+def _standalone_preference(root: Path, process_runner: Callable[..., Any] | None) -> str | None:
+    if sys.platform != "win32":
+        return None
+    mode = os.environ.get("HYDROBENCH_COMSOL_LAUNCH_MODE", "").strip().lower() or "auto"
+    if mode not in ("auto", "standalone", "native"):
+        raise InvalidParameterError("HYDROBENCH_COMSOL_LAUNCH_MODE must be auto, native or standalone")
+    if mode == "native":
+        return None
+    if mode == "standalone":
+        if _extra_comsolbatch_args():
+            raise InvalidParameterError("Standalone launch cannot apply COMSOL batch flags")
+        return "configured_standalone"
+    if process_runner is not None or _extra_comsolbatch_args():
+        return None
+    key = root.resolve()
+    with _LAUNCH_LOCK:
+        return "previous_native_startup_failure" if key in _RECOVERED_ROOTS else None
+
+
+def _native_required() -> bool:
+    return os.environ.get("HYDROBENCH_COMSOL_LAUNCH_MODE", "").strip().lower() == "native"
+
+
+def _run_batch(
+    root: Path,
+    process_runner: Callable[..., subprocess.CompletedProcess] | None,
+    cmd: list[str],
+    **kwargs: Any,
+) -> subprocess.CompletedProcess:
+    """Configure DLL search inside both batch JVMs, scoped to this one launch."""
+    run_process = subprocess.run if process_runner is None else process_runner
+    if sys.platform != "win32":
+        return run_process(cmd, **kwargs)
+    with _native_temp_options() as options:
+        return _run_windows_batch(root, process_runner, cmd, **kwargs, **options)
+
+
+def _run_windows_batch(
+    root: Path,
+    process_runner: Callable[..., subprocess.CompletedProcess] | None,
+    cmd: list[str],
+    **kwargs: Any,
+) -> subprocess.CompletedProcess:
+    run_process = subprocess.run if process_runner is None else process_runner
+    # Preserve the configured spelling through DLL registration, including
+    # junctions. Only the per-installation cache needs physical identity.
+    root = root.absolute()
+    cacheable = process_runner is None and not _extra_comsolbatch_args()
+    with _LAUNCH_LOCK:
+        cached = cacheable and root.resolve() in _DLL_DIRECTORY_ROOTS
+    required = _native_required()
+    original = None
+    if not required and not cached:
+        original = run_process(cmd, **kwargs)
+        if _batch_startup_failure(original) is None:
+            return original
+
+    # Leave installations without a matching bundled JDK/JNA or with their
+    # own system class loader alone. Never replace a caller's loader.
+    compiler = root / "java" / "win64" / "jre" / "bin" / "javac.exe"
+    jars = sorted((root / "plugins").glob("com.sun.jna_*.jar"))
+    loader_configured = any(
+        "java.system.class.loader" in os.environ.get(key, "")
+        for key in ("JAVA_TOOL_OPTIONS", "_JAVA_OPTIONS", "JDK_JAVA_OPTIONS")
+    )
+    if not compiler.is_file() or len(jars) != 1 or loader_configured:
+        return original if original is not None else run_process(cmd, **kwargs)
+    jna = jars[0]
+    with _java_workdir("hydro_batch_") as work:
+        source = work / "HydroBatchLoader.java"
+        shutil.copyfile(Path(__file__).with_name(source.name), source)
+        compiler_jna = str(jna) if str(jna).isascii() else _jar_classpath([jna], work)
+        compiled = run_process(
+            [str(compiler), "-encoding", "UTF-8", "-proc:none", "-cp", compiler_jna, str(source)],
+            **{**kwargs, "cwd": str(work)},
+        )
+        loader = work / "HydroBatchLoader.class"
+        directories = work / "HydroBatchLoader$Directories.class"
+        if compiled.returncode or not loader.is_file() or not directories.is_file():
+            if original is not None:
+                return original
+            raise ComsolConnectionError("DLL helper compilation failed", details=compiled.stderr)
+        boot = work / "boot"
+        boot.mkdir()
+        loader.rename(boot / loader.name)
+        env = dict(
+            kwargs.get("env", os.environ),
+            HYDRO_BATCH_ROOT=str(root),
+            HYDRO_BATCH_JNA=str(jna),
+            HYDRO_BATCH_HELPER=str(work),
+        )
+        # A class-file job starts a second embedded JVM. Both inherit these
+        # options, unlike changes to the DLL search path of the Python process.
+        env["JAVA_TOOL_OPTIONS"] = (
+            env.get("JAVA_TOOL_OPTIONS", "") + f' "-Xbootclasspath/a:{to_safe_path(boot)}"'
+            " -Djava.system.class.loader=HydroBatchLoader"
+            " -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8"
+        )
+        proc = run_process(cmd, **{**kwargs, "env": env})
+        streams = (proc.stdout or "") + "\n" + (proc.stderr or "")
+        pids = re.findall(r"^HYDRO_BATCH_DLL_DIRS_OK=(\d+)$", streams, re.M)
+        if pids:
+            proc.native_dll_setup = {
+                "jvm_pids": [int(pid) for pid in dict.fromkeys(pids)],
+                "trigger": "native" if required else "cached" if cached else "startup_failure",
+                "launcher_root": str(root),
+            }
+        return proc
+
+
+def _record_batch_setup(
+    data: dict[str, Any],
+    proc: subprocess.CompletedProcess,
+    root: Path,
+    process_runner: Callable[..., Any] | None,
+) -> None:
+    setup = getattr(proc, "native_dll_setup", None)
+    if setup and data["launch_mode"] == "comsolbatch":
+        data["native_dll_setup"] = setup
+        if process_runner is None and not _extra_comsolbatch_args():
+            key = root.resolve()
+            with _LAUNCH_LOCK:
+                _DLL_DIRECTORY_ROOTS.add(key)
+
+
+def _remember_recovery(root: Path, process_runner: Callable[..., Any] | None) -> None:
+    if process_runner is None and not _extra_comsolbatch_args():
+        key = root.resolve()
+        with _LAUNCH_LOCK:
+            _RECOVERED_ROOTS.add(key)
 
 
 def _is_multisource_save_failure(
@@ -285,12 +598,7 @@ def _compile_bundled_java(root, sources, required_classes, run_process):
     compiler = root / "java" / "win64" / "jre" / "bin" / "javac.exe"
     if not compiler.is_file():
         raise ComsolConnectionError("Bundled javac is absent after native compiler startup failure")
-    with tempfile.TemporaryDirectory(prefix="hydrobench_compile_") as temporary:
-        work = Path(temporary)
-        if not str(work).isascii() or not str(root).isascii():
-            raise ComsolConnectionError(
-                "Bundled Java compilation requires ASCII temporary and installation paths"
-            )
+    with _java_workdir("hydrobench_compile_") as work:
         for source in sources:
             shutil.copy2(source, work / source.name)
         proc = run_process(
@@ -300,10 +608,11 @@ def _compile_bundled_java(root, sources, required_classes, run_process):
                 "UTF-8",
                 "-proc:none",
                 "-cp",
-                str(root / "plugins" / "*") + os.pathsep + ".",
+                _compile_classpath(root, work),
                 *(source.name for source in sources),
             ],
             cwd=work,
+            **_java_temp_options(work),
             capture_output=True,
             text=True,
             encoding="utf-8",
@@ -331,7 +640,8 @@ def ensure_bridge_compiled(
     root = root or find_comsol_root()
     bin_dir = get_comsol_bin_dir(root)
     comsolcompile = bin_dir / ("comsolcompile.exe" if sys.platform == "win32" else "comsolcompile")
-    if not comsolcompile.is_file():
+    direct_jdk = _standalone_preference(root, process_runner)
+    if not direct_jdk and not comsolcompile.is_file():
         raise ComsolConnectionError(f"comsolcompile executable not found at {comsolcompile}")
 
     java_dir = Path(__file__).resolve().parent
@@ -376,16 +686,21 @@ def ensure_bridge_compiled(
     if needs_compile:
         cmd = [str(comsolcompile), *(str(source) for source in sources)]
         run_process = subprocess.run if process_runner is None else process_runner
+        if direct_jdk:
+            _compile_bundled_java(root, sources, required_classes, run_process)
+            return java_class
         started = time.time()
-        proc = run_process(
-            cmd,
-            cwd=str(java_dir),
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            check=False,
-        )
+        with _native_temp_options() as options:
+            proc = run_process(
+                cmd,
+                cwd=str(java_dir),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                check=False,
+                **options,
+            )
         if (
             proc.returncode != 0
             or "ERROR: Compilation failed" in proc.stdout
@@ -450,20 +765,16 @@ def _run_standalone(
 ) -> subprocess.CompletedProcess:
     """Use the official single-process Java API after a native batch startup failure.
 
-    DLL search changes affect only this JVM. ASCII temporary class paths and
+    DLL search changes affect only this JVM. Cwd-relative class paths and
     base64 UTF-8 arguments avoid the bundled Java launcher's Windows argv loss.
     No model is copied and no installed file is changed.
     """
     run_process = subprocess.run if process_runner is None else process_runner
     java_bin = root / "java" / "win64" / "jre" / "bin"
-    with tempfile.TemporaryDirectory(prefix="hydrobench_comsol_") as temp:
-        work = Path(temp)
-        if not str(work).isascii() or not str(root).isascii():
-            raise ComsolConnectionError(
-                "Standalone Java launcher requires ASCII temp and installation paths"
-            )
+    graphics = bool(args and args[0] in GRAPHICS_COMMANDS)
+    with _java_workdir("hydrobench_comsol_") as work:
         shutil.copy2(class_file, work / "ComsolBridge.class")
-        # A fresh ASCII runtime directory must contain the complete helper class
+        # A fresh runtime directory must contain the complete helper class
         # family, including nested classes; copying only the dispatcher is unsafe.
         helpers = sorted(
             path
@@ -512,10 +823,11 @@ def _run_standalone(
             shutil.copy2(helper, work / helper.name)
         source = work / "ComsolStandalone.java"
         shutil.copy2(Path(__file__).with_name("ComsolStandalone.java"), source)
-        classpath = str(root / "plugins" / "*") + os.pathsep + str(work)
+        classpath = _compile_classpath(root, work)
         compiled = run_process(
-            [str(java_bin / "javac.exe"), "-cp", classpath, str(source)],
+            [str(java_bin / "javac.exe"), "-cp", classpath, _java_work_arg(source)],
             cwd=work,
+            **_java_temp_options(work),
             capture_output=True,
             text=True,
             encoding="utf-8",
@@ -527,12 +839,12 @@ def _run_standalone(
             )
         encoded = [
             base64.b64encode(value.encode("utf-8")).decode("ascii")
-            for value in [str(root.resolve()), *args]
+            for value in [str(root.absolute()), *args]
         ]
         graphics_options = []
         isolated_preferences = None
         preference_seed_hashes = {}
-        if args and args[0] in GRAPHICS_COMMANDS:
+        if graphics:
             isolated_preferences = work / "preferences"
             isolated_preferences.mkdir()
             # A blank profile lacks resource paths needed by model loading. Copy the
@@ -553,23 +865,10 @@ def _run_standalone(
         heap_flag = (
             f"-Xmx{heap_env}" if re.fullmatch(r"[0-9]+[kmgKMG]?", heap_env) else "-Xmx2g"
         )
-        cp_args: list[str] = ["-cp", classpath]
-        plugins_dir = root / "plugins"
-        if plugins_dir.is_dir() and any(plugins_dir.glob("org.osgi.slf4j.osgi*.jar")):
-            # OSGi SLF4J bridge throws NPE outside Equinox when physics modules (e.g. HeatTransfer)
-            # initialize SLF4J/SQLite; exclude it so SLF4J cleanly falls back to NOPLogger.
-            filtered_jars = [
-                str(jar)
-                for jar in sorted(plugins_dir.glob("*.jar"))
-                if not jar.name.startswith("org.osgi.slf4j.osgi")
-            ]
-            filtered_cp = os.pathsep.join([*filtered_jars, str(work)])
-            cp_file = work / "standalone_cp.args"
-            escaped_cp = filtered_cp.replace("\\", "\\\\").replace('"', '\\"')
-            cp_file.write_text(f'-cp\n"{escaped_cp}"\n', encoding="utf-8")
-            cp_args = [f"@{cp_file}"]
+        cp_args = _runtime_classpath(root, work, classpath)
         run_kwargs: dict[str, Any] = {
             "cwd": work,
+            **_java_temp_options(work),
             "capture_output": True,
             "text": True,
             "encoding": "utf-8",
@@ -652,9 +951,23 @@ def _run_bridge(
 ) -> dict[str, Any]:
     """Execute ComsolBridge with given arguments and parse JSON result."""
     root = root or find_comsol_root()
+    with launcher_root(root) as launch:
+        data = _run_bridge_at_root(args, launch, process_runner=process_runner, timeout_sec=timeout_sec)
+        record_launcher_root(data, root, launch)
+        return data
+
+
+def _run_bridge_at_root(
+    args: list[str],
+    root: Path,
+    *,
+    process_runner: Callable[..., subprocess.CompletedProcess] | None,
+    timeout_sec: float | None,
+) -> dict[str, Any]:
     bin_dir = get_comsol_bin_dir(root)
     comsolbatch = bin_dir / ("comsolbatch.exe" if sys.platform == "win32" else "comsolbatch")
-    if not comsolbatch.is_file():
+    launch_reason = _standalone_preference(root, process_runner)
+    if not launch_reason and not comsolbatch.is_file():
         raise ComsolConnectionError(f"comsolbatch executable not found at {comsolbatch}")
 
     # Omit the optional keyword on the default path to retain existing adapters.
@@ -662,16 +975,14 @@ def _run_bridge(
     standalone_options = dict(process_options)
     if timeout_sec is not None:
         standalone_options["timeout_sec"] = timeout_sec
-    run_process = subprocess.run if process_runner is None else process_runner
     class_file = ensure_bridge_compiled(root, **process_options)
 
     # On Windows:
     # - GRAPHICS_COMMANDS require headless software rendering + isolated preferences.
     # - discover-catalog & inspect-interface require full plugins/* classpath (ApplModeCreatorManager is not exposed in comsolbatch).
-    if sys.platform == "win32" and args and (
-        # The batch JVM denies Files.readAllLines on the freshly exported source.
-        args[0] in GRAPHICS_COMMANDS or args[0] in ("discover-catalog", "inspect-interface", "export-to-java")
-    ):
+    # The batch JVM denies Files.readAllLines on the freshly exported source.
+    standalone_commands = (*GRAPHICS_COMMANDS, "discover-catalog", "inspect-interface", "export-to-java")
+    if launch_reason or (sys.platform == "win32" and args and args[0] in standalone_commands):
         try:
             proc = _run_standalone(root, class_file, args, **standalone_options)
         except subprocess.TimeoutExpired as exc:
@@ -717,25 +1028,15 @@ def _run_bridge(
             batch_kwargs["timeout"] = timeout_sec
 
         try:
-            proc = run_process(cmd, **batch_kwargs)
+            proc = _run_batch(root, process_runner, cmd, **batch_kwargs)
         except subprocess.TimeoutExpired as exc:
             _raise_timeout_error(args, timeout_sec, exc)
 
         # Retry only an identified startup failure, before any bridge command ran.
         # Never retry solver/model errors or a process that emitted bridge JSON.
         launch_mode = "comsolbatch"
-        startup_failure = None
-        if (
-            sys.platform == "win32"
-            and "<<<JSON_START>>>" not in (proc.stdout or "")
-            and "Failed to start COMSOL" in (proc.stdout or "")
-            and "FlNativeException" in (proc.stdout or "")
-        ):
-            startup_failure = {
-                "stdout": proc.stdout,
-                "stderr": proc.stderr,
-                "returncode": proc.returncode,
-            }
+        startup_failure = _batch_startup_failure(proc)
+        if startup_failure is not None and not _native_required():
             try:
                 proc = _run_standalone(root, class_file, args, **standalone_options)
             except subprocess.TimeoutExpired as exc:
@@ -903,6 +1204,7 @@ def _run_bridge(
 
     data.setdefault("log", stdout)
     data["launch_mode"] = launch_mode
+    _record_batch_setup(data, proc, root, process_runner)
     if launch_mode == "standalone_java_api" and args and args[0] in GRAPHICS_COMMANDS:
         renderer_values = re.findall(
             r"^COMSOL_GRAPHICS_RENDERER_READBACK=([^\r\n]+)\r?$", stdout, re.MULTILINE
@@ -937,6 +1239,9 @@ def _run_bridge(
         }
     if startup_failure is not None:
         data["batch_startup_failure"] = startup_failure
+        _remember_recovery(root, process_runner)
+    if launch_reason:
+        data["launch_reason"] = launch_reason
     return data
 
 
@@ -3263,6 +3568,7 @@ def run_workflow_command(
     *,
     source_model: Path | str | None = None,
     output_model: Path | str | None = None,
+    staged_exports: tuple[tuple[Path, Path, str], ...] = (),
     allow_overwrite: bool = False,
     lock_dir: Path | str | None = None,
     root: Path | None = None,
@@ -3280,6 +3586,10 @@ def run_workflow_command(
     if src_p is not None:
         if not src_p.is_file():
             raise ModelNotFoundError(f"Source model file does not exist: {src_p}")
+        source_path = src_p.resolve()
+        for stage, target, _ in staged_exports:
+            if source_path in (stage.resolve(), target.resolve()):
+                raise ModelValidationError("Refusing to overwrite source model via workflow export")
         hash_before = compute_file_hash(src_p)
 
     if out_p is not None:
@@ -3307,6 +3617,27 @@ def run_workflow_command(
                 return _run_bridge(args, root=root, **opts)
         return _run_bridge(args, root=root, **opts)
 
+    def _publish(
+        result: dict[str, Any], model: tuple[Path, Path, str] | None = None
+    ) -> None:
+        from .file_transactions import publish_staging_group
+
+        if not staged_exports:
+            if model is not None:
+                publish_staging_file(*model, allow_overwrite=allow_overwrite)
+                result["output_sha256"] = compute_file_hash(model[1])
+            return
+        files = staged_exports + ((model,) if model is not None else ())
+        # The model is promoted last. Keep the complete group locked until all
+        # checksums are available, including for workflows that only export data.
+        with publish_staging_group(files, allow_overwrite=allow_overwrite):
+            result["exported_files"] = [
+                {"output_path": str(final.resolve()), "sha256": compute_file_hash(final)}
+                for _, final, _ in staged_exports
+            ]
+            if model is not None:
+                result["output_sha256"] = compute_file_hash(model[1])
+
     if out_p is not None:
         out_p.parent.mkdir(parents=True, exist_ok=True)
         staging_dir = out_p.parent / ".staging"
@@ -3331,18 +3662,11 @@ def run_workflow_command(
                     )
 
             try:
-                publish_staging_file(
-                    staging_path=staging_path,
-                    output_path=out_p,
-                    stage_id=stage_id,
-                    allow_overwrite=allow_overwrite,
-                )
+                res["output_model"] = str(out_p.resolve())
+                _publish(res, (staging_path, out_p, stage_id))
             except Exception:
                 quarantine_staging_file(staging_path, out_p, stage_id, reason="failed")
                 raise
-
-        res["output_model"] = str(out_p.resolve())
-        res["output_sha256"] = compute_file_hash(out_p)
     else:
         res = _invoke("-")
         if src_p is not None and hash_before is not None:
@@ -3352,6 +3676,7 @@ def run_workflow_command(
                     f"Safety violation: source model was modified during read-only run_workflow! "
                     f"Before: {hash_before}, After: {hash_after}"
                 )
+        _publish(res)
         res["output_model"] = None
         res["output_sha256"] = None
 

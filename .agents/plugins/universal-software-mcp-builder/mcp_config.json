@@ -4,7 +4,7 @@
       "command": "python",
       "args": [
         "-m",
-        "hydro_disturb_bench.mcp.server"
+        "hydro_disturb_bench.mcp"
       ],
       "env": {
         "PYTHONUNBUFFERED": "1"

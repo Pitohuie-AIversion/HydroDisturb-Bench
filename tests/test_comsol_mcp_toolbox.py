@@ -71,6 +71,7 @@ def test_format_error_includes_both_error_code_and_code():
         (ComsolConnectionError("no comsol"), "COMSOL_CONNECTION_FAILED"),
         (ModelValidationError("invalid geometry"), "MODEL_VALIDATION_FAILED"),
         (SolverFailedError("diverged"), "SOLVER_FAILED"),
+        (PermissionError("output file in use"), "FILE_ACCESS_DENIED"),
         (ComsolError("CUSTOM_ERR", "custom"), "CUSTOM_ERR"),
         (SolverFailedError("[TIMEOUT_EXCEEDED] solver timed out"), "TIMEOUT_EXCEEDED"),
         (subprocess.TimeoutExpired(["comsolbatch"], 5.0), "TIMEOUT_EXCEEDED"),
@@ -160,6 +161,29 @@ def test_downsample_payload_and_run_guarded_zero_stdout(capsys):
     assert captured.out == ""
     assert out_ok["status"] == "SUCCESS" and out_ok["value"] == 42
     assert out_err["status"] == "ERROR" and out_err["error_code"] == "SOLVER_FAILED"
+
+
+@pytest.mark.parametrize("level", ["DEBUG", "WARNING", "ERROR"])
+def test_run_guarded_preserves_server_log_level(level, capsys, monkeypatch):
+    logger = logging.getLogger("hydro_disturb_bench.mcp")
+    original_level = logger.level
+    monkeypatch.setattr(logger, "handlers", [])
+    monkeypatch.setattr(logger, "propagate", False)
+
+    def fail():
+        raise ValueError("bad request")
+
+    try:
+        mcp_safety.configure_stderr_logging(level)
+        assert mcp_safety.run_guarded("ok", dict)["status"] == "SUCCESS"
+        assert mcp_safety.run_guarded("failed", fail)["status"] == "ERROR"
+        captured = capsys.readouterr()
+        assert captured.out == ""
+        assert logger.level == getattr(logging, level)
+        assert ("tool=ok " in captured.err) == (level == "DEBUG")
+        assert ("tool=failed " in captured.err) == (level != "ERROR")
+    finally:
+        logger.setLevel(original_level)
 
 
 def test_downsample_payload_strict_50kb_boundaries_and_protected_pvals():
@@ -265,6 +289,56 @@ def test_catalog_tools_and_resources_offline(tmp_path: Path, monkeypatch: pytest
 
     sop = mcp_resources.multiphysics_workflow_sop("heat transfer", "steady plate")
     assert "HeatTransfer" in sop and "Copy-on-Write" in sop
+
+
+@pytest.mark.parametrize("use_runtime", [False, True])
+def test_unchecked_catalog_licenses(monkeypatch: pytest.MonkeyPatch, use_runtime: bool):
+    cat = _sample_catalog()
+    if not use_runtime:
+        cat.source = "xml_offline"
+    cat.counts.update(licensed_physics=1, licensed_couplings=1, unlicensed_products=54)
+    cat.physics_interfaces[0].preconditions = {"licensed": True, "licensed_sdims": ["TwoD"]}
+    monkeypatch.setattr(tools_catalog, "discover_comsol_catalog", lambda **kw: cat)
+    options = {"use_runtime": use_runtime, "check_licenses": not use_runtime}
+    page = tools_catalog.discover_catalog(**options, fields="full")
+    assert page["licenses_checked"] is False and page["license_warning"]
+    assert page["licensed_products"] == []
+    assert page["counts"]["unlicensed_products"] == page["counts"]["licensed_physics"] == 0
+    assert page["counts"]["matched_couplings"] == 1
+    assert page["multiphysics_couplings"][0]["licensed"] is False
+    assert page["physics_interfaces"][0]["preconditions"]["licensed"] is False
+    detail = tools_catalog.inspect_interface("HeatTransfer", **options)
+    assert detail["licenses_checked"] is False and detail["licensed"] is False
+    assert detail["preconditions"]["licensed_sdims"] == []
+    assert detail["preconditions"]["blocking_reasons"] == []
+    assert cat.physics_interfaces[0].licensed and cat.counts["licensed_physics"] == 1
+    if use_runtime:
+        live = tools_catalog.discover_catalog()
+        assert live["licenses_checked"] is True and live["physics_interfaces"][0]["licensed"]
+
+
+def test_xml_license_warning_on_search_and_resource_fallback(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    cat = _sample_catalog()
+    cat.source = "xml_offline"
+
+    def offline_only(**kwargs):
+        if kwargs["use_runtime"]:
+            raise ComsolConnectionError("Runtime unavailable")
+        return cat
+
+    monkeypatch.setattr(tools_catalog._bridge, "find_comsol_root", lambda: tmp_path)
+    monkeypatch.setattr(tools_catalog, "discover_comsol_catalog", offline_only)
+    for search in (tools_catalog.search_physics, tools_catalog.search_couplings):
+        result = search(use_runtime=False, fields="minimal")
+        assert result["licenses_checked"] is False and result["license_warning"]
+        assert result["matches"][0]["licensed"] is False
+    env = json.loads(mcp_resources.get_environment_resource())
+    assert env["licenses_checked"] is False and env["licensed_product_count"] == 0
+    full = json.loads(mcp_resources.get_full_catalog_resource())
+    assert full["licenses_checked"] is False and full["license_warning"]
+    assert full["physics_interfaces"][0][1] == full["multiphysics_couplings"][0][1] == 0
+    detail = json.loads(mcp_resources.get_interface_resource("HeatTransfer"))
+    assert detail["licenses_checked"] is False and detail["preconditions"]["licensed"] is False
 
 
 def test_workflow_tools_enforce_cow_and_delegate_to_toolbox(
@@ -455,7 +529,7 @@ def test_fastmcp_server_registration_and_zero_stdout_invocations(
 
 
 # ---------------------------------------------------------------------------
-# 4. M4 Extensions: Precondition Protection, Pagination (463+180), 24 Tools, 6 Resources
+# 4. Precondition protection, pagination (463+180), tool and resource registration
 # ---------------------------------------------------------------------------
 
 
@@ -502,6 +576,29 @@ def _make_full_scale_catalog(n_phys: int = 463, n_mp: int = 180) -> ComsolCatalo
         multiphysics_couplings=couplings,
         counts={"physics_interfaces": n_phys, "multiphysics_couplings": n_mp},
     )
+
+
+def test_catalog_resource_fits_wire_budget_without_losing_page_items(monkeypatch):
+    cat = _make_full_scale_catalog()
+    monkeypatch.setattr(tools_catalog, "discover_comsol_catalog", lambda **kw: cat)
+    page = tools_catalog.discover_catalog(use_runtime=False, limit=100)
+    raw = mcp_resources.get_catalog_resource()
+    assert len(raw.encode("utf-8")) <= mcp_safety.MAX_MCP_PAYLOAD_BYTES
+    assert json.loads(raw) == page
+
+
+@pytest.mark.parametrize("nested", [False, True])
+def test_resource_budget_includes_multibyte_truncation_metadata(monkeypatch, nested):
+    # A malformed preconditions list must not bypass the budget for a protected dict.
+    oversized = {"剪切" * 10000: "x" * 120}
+    extra = {"preconditions": [oversized]} if nested else oversized
+    payload = {"status": "SUCCESS", "model_tag": "模型", **extra}
+    monkeypatch.setattr(mcp_resources, "inspect_environment", lambda **kw: payload)
+    raw = mcp_resources.get_environment_resource()
+    assert len(raw.encode("utf-8")) <= mcp_safety.MAX_MCP_PAYLOAD_BYTES
+    data = json.loads(raw)
+    assert data["model_tag"] == "模型"
+    assert data["_truncated"] is True
 
 
 def test_mcp_safety_precondition_propagation_and_protection_under_50kb():
@@ -729,7 +826,7 @@ def test_new_workflow_tools_and_resources_offline(
     assert empty_iface["error_code"] == "INVALID_PARAMETER"
 
 
-def test_fastmcp_all_24_tools_and_6_resources(
+def test_fastmcp_tool_and_resource_registration(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys
 ):
     pytest.importorskip("mcp")
@@ -766,8 +863,7 @@ def test_fastmcp_all_24_tools_and_6_resources(
         templates = await server.list_resource_templates()
 
         tool_names = {t.name for t in tools}
-        expected_24 = {
-            # 18 existing
+        expected_tools = {
             "inspect_environment",
             "discover_catalog",
             "search_physics",
@@ -786,7 +882,6 @@ def test_fastmcp_all_24_tools_and_6_resources(
             "export_to_java",
             "export_image",
             "execute_java",
-            # 7 new
             "get_api_manifest",
             "inspect_interface",
             "apply_definitions",
@@ -794,9 +889,14 @@ def test_fastmcp_all_24_tools_and_6_resources(
             "apply_postprocess",
             "manage_nodes",
             "apply_advanced_apis",
+            "submit_solve",
+            "get_job_status",
+            "list_jobs",
+            "list_checkpoints",
+            "cancel_job",
+            "resume_job",
         }
-        assert len(tool_names) >= 25
-        assert expected_24.issubset(tool_names)
+        assert expected_tools.issubset(tool_names)
 
         res_uris = {str(r.uri) for r in resources}
         tmpl_strs = {

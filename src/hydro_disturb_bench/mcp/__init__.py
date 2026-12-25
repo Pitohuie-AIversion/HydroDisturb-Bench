@@ -14,6 +14,10 @@ from typing import Any
 from .safety import (
     ALL_ERROR_CODES,
     ERR_COW_VIOLATION,
+    ERR_FILE_ACCESS_DENIED,
+    ERR_INSUFFICIENT_RESOURCES,
+    ERR_LICENSE_CHECK_FAILED,
+    ERR_LICENSE_UNAVAILABLE,
     ERR_TIMEOUT_EXCEEDED,
     MAX_MCP_PAYLOAD_BYTES,
     compute_sha256,
@@ -41,6 +45,10 @@ def main(argv: list[str] | None = None) -> int:
 __all__ = [
     "ALL_ERROR_CODES",
     "ERR_COW_VIOLATION",
+    "ERR_FILE_ACCESS_DENIED",
+    "ERR_INSUFFICIENT_RESOURCES",
+    "ERR_LICENSE_UNAVAILABLE",
+    "ERR_LICENSE_CHECK_FAILED",
     "ERR_TIMEOUT_EXCEEDED",
     "MAX_MCP_PAYLOAD_BYTES",
     "compute_sha256",

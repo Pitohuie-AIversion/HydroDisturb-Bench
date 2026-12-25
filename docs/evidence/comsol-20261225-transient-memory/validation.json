@@ -1,0 +1,56 @@
+{
+  "estimate": {
+    "method": "observed_envelope",
+    "sample_count": 8,
+    "distinct_dof_count": 1,
+    "reference_peak_dofs": 5765,
+    "fixed_cost_fit": null,
+    "target_dofs": 5765,
+    "reference_dofs": 5765,
+    "reference_peak_bytes": 1179791360,
+    "exponent": null,
+    "exponent_source": null,
+    "safety_factor": 1.25,
+    "estimated_peak_bytes": 1179791360,
+    "recommended_available_bytes": 1474739200,
+    "warnings": [
+      "Vary only accepted steps and stored solutions on the same transient model. Use comparable solver settings and parallelism. Interpolation is advisory. Admission uses the largest measured peak with the configured safety factor.",
+      "The storage effect is within observed repeat scatter."
+    ],
+    "transient_fit": {
+      "method": "bilinear",
+      "advisory_only": true,
+      "target_steps": 16,
+      "target_stored_solutions": 129,
+      "step_range": [
+        8,
+        32
+      ],
+      "stored_solution_range": [
+        9,
+        257
+      ],
+      "estimated_peak_bytes": 1132984078,
+      "mean_peak_bytes": 1111153015,
+      "step_effect_bytes": -97838080.0,
+      "storage_effect_bytes": 2003968.0,
+      "interaction_bytes": -94750720.0,
+      "repeated_group_count": 4,
+      "max_repeat_range_bytes": 87924736
+    }
+  },
+  "actual_bytes": [
+    1111941120,
+    1104191488
+  ],
+  "guard_bytes": 2147483648,
+  "peak_error_pct": 1.8924525428108963,
+  "mean_error_pct": 0.2785673554783985,
+  "controls_bytes": {
+    "control": 1474739200,
+    "scenario8": 1474739200,
+    "scenario16": 1474739200,
+    "scenario32": 1474739200
+  },
+  "over_range_preflight": "INVALID_PARAMETER"
+}

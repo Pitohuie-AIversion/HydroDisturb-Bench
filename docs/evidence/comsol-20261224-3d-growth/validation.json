@@ -1,0 +1,200 @@
+{
+  "mape_pct": {
+    "affine": 2.8547832731656344,
+    "power": 3.6247331273456918,
+    "adjusted": 6.898080217911451,
+    "typical_vs_mean": 7.7189663343117605
+  },
+  "forecasts": [
+    {
+      "n": 9,
+      "hex_cells": 2916,
+      "profile": {
+        "samples": [
+          {
+            "peak_bytes": 886472704,
+            "dofs": 1701
+          },
+          {
+            "peak_bytes": 939786240,
+            "dofs": 4901
+          },
+          {
+            "peak_bytes": 953905152,
+            "dofs": 10693
+          },
+          {
+            "peak_bytes": 1193226240,
+            "dofs": 10693
+          },
+          {
+            "peak_bytes": 945266688,
+            "dofs": 10693
+          }
+        ],
+        "target_dofs": 14801,
+        "calibration": "direct_3d"
+      },
+      "preflight_estimate": {
+        "method": "power_law",
+        "sample_count": 5,
+        "distinct_dof_count": 3,
+        "reference_peak_dofs": 10693,
+        "fixed_cost_fit": {
+          "method": "affine",
+          "advisory_only": true,
+          "estimated_peak_bytes": 1325244471,
+          "intercept_bytes": 803131810,
+          "bytes_per_dof": 35275.498989500666,
+          "max_fit_error_pct": 3.8552160762009837
+        },
+        "target_dofs": 14801,
+        "reference_dofs": 10693,
+        "reference_peak_bytes": 1193226240,
+        "exponent": 1.0,
+        "exponent_source": "linear_floor",
+        "safety_factor": 1.25,
+        "estimated_peak_bytes": 1651635798,
+        "recommended_available_bytes": 2064544748,
+        "warnings": [
+          "Use comparable measured peaks with the same solver, physics, parallelism and stored outputs. The estimate cannot guarantee that a solve fits in RAM.",
+          "Measured growth is sublinear. Assuming at least linear growth.",
+          "The fixed-cost fit is advisory. Admission still uses the conservative estimate.",
+          "Target DOFs exceed the measured range. This is an extrapolation.",
+          "The 4/3 growth scenario is empirical and advisory only."
+        ],
+        "direct_3d_fit": {
+          "method": "fixed_plus_power",
+          "advisory_only": true,
+          "estimated_peak_bytes": 1374321242,
+          "intercept_bytes": 840411739,
+          "max_fit_error_pct": 2.440418059594091,
+          "growth_exponent": 1.3333333333333333,
+          "growth_coefficient": 1469.1954402321662,
+          "repeated_dof_count": 1,
+          "max_repeat_spread_pct": 26.23170319527858,
+          "max_peak_over_mean_pct": 15.75737105618692,
+          "typical_peak_bytes": 1116819929,
+          "repeat_adjusted_peak_bytes": 1374321242
+        }
+      },
+      "required_memory_bytes": 2147483648,
+      "measured_bytes": [
+        1363382272,
+        1265438720
+      ],
+      "errors_pct": {
+        "affine": -2.7972933038108327,
+        "power": 0.8023406365665231,
+        "adjusted": 0.8023406365665231,
+        "typical_vs_mean": -15.03263764260142
+      },
+      "readback": {
+        "quality": 1.0,
+        "upstream_m3_s": 9.754610577655834e-10,
+        "downstream_m3_s": 9.754610577655854e-10,
+        "imbalance_pct": 2.1199734370939145e-13,
+        "pressure_drop_pa": 0.10664395130852711
+      }
+    },
+    {
+      "n": 11,
+      "hex_cells": 5324,
+      "profile": {
+        "samples": [
+          {
+            "peak_bytes": 886472704,
+            "dofs": 1701
+          },
+          {
+            "peak_bytes": 939786240,
+            "dofs": 4901
+          },
+          {
+            "peak_bytes": 953905152,
+            "dofs": 10693
+          },
+          {
+            "peak_bytes": 1220681728,
+            "dofs": 19845
+          },
+          {
+            "peak_bytes": 1341853696,
+            "dofs": 19845
+          },
+          {
+            "peak_bytes": 1193226240,
+            "dofs": 10693
+          },
+          {
+            "peak_bytes": 945266688,
+            "dofs": 10693
+          }
+        ],
+        "target_dofs": 25921,
+        "calibration": "direct_3d"
+      },
+      "preflight_estimate": {
+        "method": "power_law",
+        "sample_count": 7,
+        "distinct_dof_count": 4,
+        "reference_peak_dofs": 19845,
+        "fixed_cost_fit": {
+          "method": "affine",
+          "advisory_only": true,
+          "estimated_peak_bytes": 1528201614,
+          "intercept_bytes": 845949405,
+          "bytes_per_dof": 26320.443205184794,
+          "max_fit_error_pct": 5.517171325959092
+        },
+        "target_dofs": 25921,
+        "reference_dofs": 19845,
+        "reference_peak_bytes": 1341853696,
+        "exponent": 1.0,
+        "exponent_source": "linear_floor",
+        "safety_factor": 1.25,
+        "estimated_peak_bytes": 1752692853,
+        "recommended_available_bytes": 2190866067,
+        "warnings": [
+          "Use comparable measured peaks with the same solver, physics, parallelism and stored outputs. The estimate cannot guarantee that a solve fits in RAM.",
+          "Measured growth is sublinear. Assuming at least linear growth.",
+          "The fixed-cost fit is advisory. Admission still uses the conservative estimate.",
+          "Target DOFs exceed the measured range. This is an extrapolation.",
+          "The 4/3 growth scenario is empirical and advisory only."
+        ],
+        "direct_3d_fit": {
+          "method": "fixed_plus_power",
+          "advisory_only": true,
+          "estimated_peak_bytes": 1580692604,
+          "intercept_bytes": 894287997,
+          "max_fit_error_pct": 7.387633786950152,
+          "growth_exponent": 1.3333333333333333,
+          "growth_coefficient": 894.7695293855712,
+          "repeated_dof_count": 2,
+          "max_repeat_spread_pct": 26.23170319527858,
+          "max_peak_over_mean_pct": 15.75737105618692,
+          "typical_peak_bytes": 1449504332,
+          "repeat_adjusted_peak_bytes": 1677908109
+        }
+      },
+      "required_memory_bytes": 2190866067,
+      "measured_bytes": [
+        1484955648,
+        1425850368
+      ],
+      "errors_pct": {
+        "affine": 2.9122732425204356,
+        "power": 6.44712561812486,
+        "adjusted": 12.993819799256379,
+        "typical_vs_mean": -0.4052950260221011
+      },
+      "readback": {
+        "quality": 1.0,
+        "upstream_m3_s": 9.835393757257001e-10,
+        "downstream_m3_s": 9.835393757257e-10,
+        "imbalance_pct": 2.1025609979841838e-14,
+        "pressure_drop_pa": 0.10781066102793531
+      }
+    }
+  ]
+}

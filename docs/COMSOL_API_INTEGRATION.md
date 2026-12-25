@@ -51,12 +51,47 @@ The project standardizes both the local development workstation and future remot
 
 ### 2.2 Windows Native Startup Recovery
 
-Most bridge commands first use `comsolbatch`. Windows `export-s1-diagnostics` goes directly through the standalone launcher because PNG export needs software rendering and isolated preferences. For the other commands, if batch output contains both
-`Failed to start COMSOL` and `FlNativeException`, and contains no `<<<JSON_START>>>`
-marker, it invokes the same bridge command through the standalone COMSOL Java API.
-This addresses the observed `csutil.dll` dependent-library lookup failure before the
-bridge command begins. Unknown startup failures, partial JSON output, and structured
-model or solver errors do not trigger this launcher retry.
+The Windows MCP service supports three values of `HYDROBENCH_COMSOL_LAUNCH_MODE`.
+
+* `auto` is the default. Batch-capable commands first try the installed launcher.
+  On a recognized DLL startup failure the MCP retries native batch with the
+  process-local DLL setup below. After a successful response the service remembers
+  that setup for this installation. If native startup still fails with a recognized
+  error, a successful standalone recovery is cached instead. Subsequent standalone
+  calls report `launch_reason=previous_native_startup_failure`. Restarting the
+  service clears both choices. Custom runners and batch flags bypass the caches.
+* `native` requests native batch with DLL setup on the first call and disables
+  standalone fallback for batch-capable operations. For verification check
+  `launch_mode=comsolbatch` on `inspect_model` or non-graphics `execute_java`.
+  Commands specifically requiring standalone execution, including asynchronous
+  solve workers, remain on their dedicated path.
+* `standalone` selects the bundled JDK and standalone Java API on the first call.
+  Set it in the local MCP server environment if the native launcher consistently
+  fails to load its libraries. Do not combine it with batch-only flags such as
+  `HYDROBENCH_COMSOL_NP`. The service rejects that combination.
+
+The recovery check reads stdout and stderr, including when the exit code is zero.
+It requires `Failed to start COMSOL` together with either `FlNativeException` or an
+`UnsatisfiedLinkError` identifying missing dependencies of `csutil.dll`.
+A `<<<JSON_START>>>` marker on either stream prevents a retry. Graphics exports,
+runtime catalog discovery, interface inspection and Java export already use the
+standalone launcher on Windows.
+
+The MCP uses the installation's JDK and single bundled `com.sun.jna_*.jar` to compile
+[HydroBatchLoader.java](../src/hydro_disturb_bench/comsol_java/HydroBatchLoader.java)
+in a temporary directory. Only the native child receives the extra JVM options.
+The batch launcher and its class-file worker each initialize the Windows DLL
+search directories before loading COMSOL. Only the delegating loader is on the
+boot path. Its setup code uses a separate class loader for JNA. The helper is
+skipped if the bundled compiler or unambiguous JNA jar is missing, or if the
+caller already specifies a system class loader in the Java environment options.
+No installation files, registry entries or parent environment variables change.
+
+On successful native calls, `native_dll_setup.jvm_pids` reports the distinct JVMs
+that confirmed setup. Its `trigger` identifies a cold recovery (`startup_failure`),
+reuse (`cached`) or an explicit `native` launch. Workflow responses include this
+record under `extra`. An ordinary healthy launch needs no helper. These settings
+apply to launches through the MCP only.
 
 The fallback uses the installed `java/win64/jre/bin/java.exe` and `javac.exe`, with the
 installed `plugins/*` classpath (including COMSOL APIs and bundled JNA). It compiles
@@ -78,12 +113,23 @@ original model paths remain in use; models are not copied to ASCII aliases. The
 temporary launcher directory is removed after the JVM exits.
 
 Successful responses record `launch_mode` as `comsolbatch` or `standalone_java_api`.
-When recovery was used, `batch_startup_failure` retains the original batch stdout,
+When standalone recovery was used, `batch_startup_failure` retains the last batch stdout,
 stderr, and exit code. The normal JSON validation, model hash checks, staging, and
 publication rules still apply. This recovery does not retry a solver command that has
 already returned bridge output. Focused contract tests cover the retry boundary and
-Unicode argument preservation; actual simulation and regression results are recorded
+Unicode argument preservation. Actual simulation and regression results are recorded
 separately in the corresponding run reports.
+
+### 2.3 Publishing a workflow with multiple outputs
+
+The MCP service stages each file on its destination volume. It acquires destination
+locks in path order, verifies the complete set, backs up any destinations approved
+for replacement and publishes the model last. It holds the locks through SHA-256
+readback. If publication or readback raises an exception, the service restores the
+original files in reverse order and quarantines the failed outputs. If restoration
+would overwrite a changed file, the error identifies the retained backup.
+Readers outside the lock protocol can observe intermediate states. Power loss or
+forced termination can interrupt rollback.
 
 ## 3. Strict Safety Contracts
 

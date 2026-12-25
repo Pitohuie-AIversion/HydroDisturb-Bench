@@ -5,7 +5,7 @@
       "command": "python",
       "args": [
         "-m",
-        "hydro_disturb_bench.mcp.server"
+        "hydro_disturb_bench.mcp"
       ],
       "cwd": ".",
       "enabled": true,
@@ -17,14 +17,14 @@
         "inspect_model": {
           "approval_mode": "auto"
         },
-        "update_parameter": {
+        "set_parameters": {
           "approval_mode": "prompt"
         },
-        "solve_study": {
+        "submit_solve": {
           "approval_mode": "prompt"
         },
-        "export_diagnostics": {
-          "approval_mode": "auto"
+        "export_image": {
+          "approval_mode": "prompt"
         }
       },
       "env_vars": [

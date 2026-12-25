@@ -1,0 +1,10 @@
+{
+  "job": "5ecd8fcbb7454d37aa0b010550bfe0cb",
+  "before": "cancelled",
+  "preview_ready": true,
+  "checkpoint_sha256": "74C246C18F6596219BD8FCCFFEB0117FF819E2C2326CA48B363EB2D87740F882",
+  "identical_checkpoint_record": true,
+  "next_stage": 2,
+  "after": "succeeded",
+  "attempts": 2
+}

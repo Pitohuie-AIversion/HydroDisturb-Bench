@@ -1,0 +1,50 @@
+{
+  "whole": {
+    "memory_profile": {
+      "samples": [
+        {
+          "peak_bytes": 1034461184,
+          "dofs": 5765
+        },
+        {
+          "peak_bytes": 1088663552,
+          "dofs": 5765
+        }
+      ],
+      "safety_factor": 1.25
+    },
+    "required_memory_bytes": 1360829440
+  },
+  "restart": {
+    "memory_profile": {
+      "samples": [
+        {
+          "peak_bytes": 1246617600,
+          "dofs": 5765
+        },
+        {
+          "peak_bytes": 1193033728,
+          "dofs": 5765
+        }
+      ],
+      "safety_factor": 1.25
+    },
+    "required_memory_bytes": 1558272000
+  },
+  "replay": {
+    "memory_profile": {
+      "samples": [
+        {
+          "peak_bytes": 1086279680,
+          "dofs": 5765
+        },
+        {
+          "peak_bytes": 1175740416,
+          "dofs": 5765
+        }
+      ],
+      "safety_factor": 1.25
+    },
+    "required_memory_bytes": 1469675520
+  }
+}

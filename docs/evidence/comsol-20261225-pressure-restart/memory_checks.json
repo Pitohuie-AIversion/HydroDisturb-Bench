@@ -1,0 +1,40 @@
+{
+  "continuous_repeat": {
+    "sample_job": "6c7573b6b574475ab6306bca06294532",
+    "validation_job": "16fcc38ffa4a4608b4b5d246efd1a1f2",
+    "memory_profile": {
+      "samples": [
+        {
+          "peak_bytes": 1084919808,
+          "dofs": 5765
+        }
+      ],
+      "safety_factor": 1.25
+    },
+    "observed_peak_bytes": 1160212480,
+    "required_memory_bytes": 1356149760,
+    "margin_bytes": 195937280,
+    "unpadded_error_pct": -6.4895588780427556,
+    "mcp_version": "0.1.0+ffe1a06097f4",
+    "preflight_only": true
+  },
+  "replay_more_prefixes": {
+    "sample_job": "55918f366e6e49cb98edefeb30d918d7",
+    "validation_job": "f43359446e9543c0a941a03d6be4acb7",
+    "memory_profile": {
+      "samples": [
+        {
+          "peak_bytes": 1095983104,
+          "dofs": 5765
+        }
+      ],
+      "safety_factor": 1.25
+    },
+    "observed_peak_bytes": 1138814976,
+    "required_memory_bytes": 1369978880,
+    "margin_bytes": 231163904,
+    "unpadded_error_pct": -3.76109138908971,
+    "mcp_version": "0.1.0+ffe1a06097f4",
+    "preflight_only": true
+  }
+}

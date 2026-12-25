@@ -8,6 +8,7 @@ safety invariants even when ``mcp`` is not installed.
 from __future__ import annotations
 
 import copy
+import errno
 import json
 import logging
 import math
@@ -41,11 +42,19 @@ from ..comsol_java.errors import (
 
 # Additional MCP-level error codes (SPEC.md §5.1)
 ERR_COW_VIOLATION = "COW_VIOLATION"
+ERR_FILE_ACCESS_DENIED = "FILE_ACCESS_DENIED"
 ERR_TIMEOUT_EXCEEDED = "TIMEOUT_EXCEEDED"
+ERR_INSUFFICIENT_RESOURCES = "INSUFFICIENT_RESOURCES"
+ERR_LICENSE_UNAVAILABLE = "LICENSE_UNAVAILABLE"
+ERR_LICENSE_CHECK_FAILED = "LICENSE_CHECK_FAILED"
 
 ALL_ERROR_CODES: tuple[str, ...] = (
     ERR_COW_VIOLATION,
+    ERR_FILE_ACCESS_DENIED,
     ERR_TIMEOUT_EXCEEDED,
+    ERR_INSUFFICIENT_RESOURCES,
+    ERR_LICENSE_UNAVAILABLE,
+    ERR_LICENSE_CHECK_FAILED,
     ERR_MODEL_NOT_FOUND,
     ERR_API_UNSUPPORTED,
     ERR_NODE_NOT_FOUND,
@@ -77,6 +86,12 @@ _CORE_SCALAR_KEYS: frozenset[str] = frozenset(
         "output_java_path",
         "output_image_path",
         "launch_mode",
+        "launch_reason",
+        "licenses_checked",
+        "license_warning",
+        "job_id",
+        "state",
+        "job_error_code",
         "elapsed_ms",
         "model_tag",
     }
@@ -111,11 +126,13 @@ def _is_compact_scalar(value: Any, *, max_str_bytes: int = 512) -> bool:
     return False
 
 
-def configure_stderr_logging(level: str = "INFO") -> logging.Logger:
-    """Configure MCP logging strictly on ``sys.stderr`` (never ``sys.stdout``)."""
-    numeric_level = getattr(logging, level.upper(), logging.INFO)
+def configure_stderr_logging(level: str | None = None) -> logging.Logger:
+    """Route MCP logs to stderr, preserving the server's level on subsequent calls."""
     mcp_logger = logging.getLogger("hydro_disturb_bench.mcp")
-    mcp_logger.setLevel(numeric_level)
+    if level is not None:
+        mcp_logger.setLevel(getattr(logging, level.upper(), logging.INFO))
+    elif mcp_logger.level == logging.NOTSET:
+        mcp_logger.setLevel(logging.INFO)
     mcp_logger.propagate = False
 
     has_stderr_handler = any(
@@ -270,6 +287,11 @@ def exception_to_error_response(exc: BaseException) -> dict[str, Any]:
         else None
     )
 
+    if isinstance(exc, MemoryError) or (
+        isinstance(exc, OSError)
+        and (exc.errno in (errno.ENOSPC, errno.ENOMEM) or getattr(exc, "winerror", 0) in (112, 1455))
+    ):
+        return format_error(ERR_INSUFFICIENT_RESOURCES, str(exc) or "Insufficient memory")
     if _is_timeout_exception(exc):
         details = getattr(exc, "details", "") or str(exc)
         msg = getattr(exc, "message", "") or str(exc)
@@ -301,6 +323,8 @@ def exception_to_error_response(exc: BaseException) -> dict[str, Any]:
 
     if isinstance(exc, FileNotFoundError):
         return format_error(ERR_MODEL_NOT_FOUND, str(exc))
+    if isinstance(exc, PermissionError):
+        return format_error(ERR_FILE_ACCESS_DENIED, str(exc))
 
     # Pydantic ValidationError or ValueError/TypeError
     if exc.__class__.__name__ == "ValidationError" or isinstance(exc, (ValueError, TypeError)):
@@ -571,7 +595,7 @@ def downsample_payload(
         k
         for k in list(data.keys())
         if k not in _TRUNCATION_META_KEYS
-        and k != "preconditions"
+        and not (k == "preconditions" and isinstance(data[k], dict))
         and not (k in _CORE_SCALAR_KEYS and _is_compact_scalar(data[k], max_str_bytes=256))
     ]
     droppable.sort(key=lambda key: measure_json_bytes(data[key]), reverse=True)
@@ -610,6 +634,9 @@ def downsample_payload(
     if measure_json_bytes(data) > max_bytes:
         data["_truncated_fields"] = data.get("_truncated_fields", [])[:5]
         data["_context_warning"] = f"Truncated <= {max_bytes}B"
+        # A single original key can be larger than the entire byte budget.
+        if measure_json_bytes(data) > max_bytes:
+            data["_truncated_fields"] = ["..."]
 
     return data
 
@@ -666,6 +693,10 @@ __all__ = [
     "ERR_API_UNSUPPORTED",
     "ERR_COMSOL_CONNECTION_FAILED",
     "ERR_COW_VIOLATION",
+    "ERR_FILE_ACCESS_DENIED",
+    "ERR_INSUFFICIENT_RESOURCES",
+    "ERR_LICENSE_UNAVAILABLE",
+    "ERR_LICENSE_CHECK_FAILED",
     "ERR_INVALID_PARAMETER",
     "ERR_INVALID_UNIT",
     "ERR_MODEL_NOT_FOUND",

@@ -1,0 +1,7 @@
+{
+  "source_model": "D:/cases/i4f.mph",
+  "output_model": "D:/cases/i4f_start.mph",
+  "standalone": true,
+  "java_snippet": "ModelUtil.showProgress(false);\nvar sol=model.sol(\"sol2\");\nvar node=sol.feature(\"t1\");\nvar vars=sol.feature(\"v1\");\nif(!\"hdSeed\".equals(vars.getString(\"initsol\"))||!\"first\".equals(vars.getString(\"solnum\"))||model.sol(\"hdSeed\").isEmpty())throw new IllegalStateException(\"Initial state\");\nString inlet=model.component(\"comp1\").physics(\"spf\").feature(\"inl1\").getString(\"U0in\");\nif(!inlet.contains(\"0.0006830403176182921[m]\"))throw new IllegalStateException(\"profile mismatch\");\nSystem.out.println(\"INLET \"+inlet);\nSystem.out.println(\"CELLS \"+model.component(\"comp1\").mesh(\"mesh1\").getNumElem());\nsol.clearSolutionData();\nnode.set(\"control\",\"user\");\nnode.set(\"tlist\",\"range(0,0.00025,0.04)\");\nnode.set(\"tstepsbdf\",\"free\");\nnode.set(\"tout\",\"tlist\");\nnode.set(\"maxorder\",\"2\");\nnode.set(\"initialstepbdfactive\",false);\nnode.set(\"maxstepconstraintbdf\",\"auto\");\nnode.set(\"consistent\",\"off\");\nfor(String id:new String[]{\"tstepsbdf\",\"tout\",\"maxorder\",\"rtol\",\"initialstepbdfactive\",\"maxstepconstraintbdf\",\"consistent\",\"timemethod\",\"tunit\"})System.out.println(id+\"=\"+node.getString(id));\nSystem.out.println(\"seed=\"+java.util.Arrays.toString(model.sol(\"hdSeed\").getPVals()));",
+  "timeout_sec": 420
+}

@@ -25,7 +25,9 @@ Start with the [development status and evidence index](docs/DEVELOPMENT.md), [ch
 
 The latest offline regression for the complete repository is **1140 passed, 45 deselected**. The real COMSOL physical solves and exported datasets have separate artifact verification tests. These are recorded execution results, not a claim that every fresh clone or platform has rerun them.
 
-The **COMSOL MCP server and Universal Software MCP Builder plugin are maintained on `feat/comsol-mcp`**, synced with `main` with prototype solver parameters, execution watchdogs, and tool registry alignment. Their implementation boundaries are listed in the [development index](docs/DEVELOPMENT.md#未合入的开发).
+The [COMSOL MCP server](docs/DEVELOPMENT.md#comsol-mcp) on `main` registers 31 tools, including six for [background solves and checkpoints](docs/hydro_comsol_jobs.md). The [validation snapshot](docs/evidence/comsol-20261223/README.md) tracks interface creation, completed solves and physical checks separately.
+
+For a dedicated MCP environment, install `python -m pip install -e ".[mcp]"` from the repository root. Configure the `hydro_comsol` client entry to launch `python -m hydro_disturb_bench.mcp` in that environment over stdio.
 
 ## Stack and supported environment
 
@@ -59,10 +61,10 @@ This checks committed evidence and provenance records; it does not recompute ful
 
 The [developer guide](docs/DEVELOPMENT.md) maps scripts to their effects and required data. The [Java API guide](docs/COMSOL_API_INTEGRATION.md) provides CLI syntax and execution contracts. Install `.[analysis]` when plotting; install `.[comsol]` only for the MPh adapter.
 
-The GitHub Actions workflow uses uv with a committed lockfile, explicit development/analysis dependencies, and separate test categories. To run the same data-free checks locally:
+GitHub Actions installs the locked development, analysis and MCP dependencies. The following commands run the same offline checks locally, including MCP tool registration.
 
 ```bash
-uv sync --locked --extra dev --extra analysis
+uv sync --locked --extra dev --extra analysis --extra mcp
 uv run --no-sync ruff check .
 uv run --no-sync pytest -q --strict-markers -m "not integration and not artifact"
 uv run --no-sync python scripts/check_repo.py

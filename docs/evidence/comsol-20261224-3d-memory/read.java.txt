@@ -1,0 +1,29 @@
+ModelUtil.showProgress(false);
+var c=model.component("duct");
+var mesh=c.mesh("grid");
+var sol=model.sol("SOLTAG");
+System.out.println("HD_SOLUTION="+Arrays.toString(sol.getSize()));
+System.out.println("HD_MESH="+mesh.getNumElem("hex")+","+mesh.getNumVertex()+","+mesh.getMinQuality());
+System.out.println("HD_THREADS="+Runtime.getRuntime().availableProcessors());
+for(String face:new String[]{"upstream","downstream"}){
+    model.result().numerical().create(face,"IntSurface");
+    var integral=model.result().numerical(face);
+    integral.selection().set(c.selection(face).entities());
+    integral.set("expr",new String[]{"u","p","1"});
+    double[][] a=integral.getReal();
+    System.out.println("HD_FLUX_"+face+"="+a[0][0]+","+a[1][0]/a[2][0]+","+a[2][0]);
+}
+System.out.println("HD_FEATURES="+Arrays.toString(sol.feature().tags()));
+for (String st:model.study().tags()){
+    var study=model.study(st);
+    System.out.println("HD_STUDY="+st+" ALL="+Arrays.toString(study.getSolverSequences("All"))+" DIRECT="+Arrays.toString(study.getSolverSequences("SolverSequence")));
+}
+for (String f:sol.feature().tags()) {
+    var seq=sol.feature(f);
+    if ("Stationary".equals(seq.getType())) {
+        for(String k:seq.feature().tags()){
+            var child=seq.feature(k);
+            System.out.println("HD_NODE="+k+" "+child.getType()+" "+child.isActive());
+        }
+    }
+}

@@ -748,7 +748,7 @@ def _compile_workflow_payload(plan: WorkflowPlan | dict[str, Any]) -> dict[str, 
 
 
 def _extract_export_targets(payload: dict[str, Any]) -> list[dict[str, Any]]:
-    """Find all export_data, table save, report run/generate, and reduced_models export entries."""
+    """Collect workflow actions that write files so they share the same staging guards."""
     targets: list[dict[str, Any]] = []
     pp = payload.get("postprocess")
     if isinstance(pp, list):
@@ -773,15 +773,12 @@ def _extract_export_targets(payload: dict[str, Any]) -> list[dict[str, Any]]:
         for item in pp.get("export_data", []):
             if isinstance(item, dict):
                 targets.append(item)
-    rms = payload.get("reduced_models")
-    if isinstance(rms, list):
-        for item in rms:
-            if (
-                isinstance(item, dict)
-                and item.get("action") == "export"
-                and item.get("output_path")
-            ):
-                targets.append(item)
+    for stage in ("geometry", "mesh", "reduced_models"):
+        actions = payload.get(stage)
+        if isinstance(actions, list):
+            targets.extend(
+                item for item in actions if isinstance(item, dict) and item.get("action") == "export"
+            )
     return targets
 
 
@@ -1107,22 +1104,22 @@ def run_workflow(
             )
         raw_out = entry.get("output_path")
         if not raw_out or not str(raw_out).strip():
-            raise InvalidParameterError("export_data entry requires a non-empty 'output_path'")
+            raise InvalidParameterError("Workflow export requires a non-empty 'output_path'")
         final_path = Path(str(raw_out))
         if final_path.is_symlink():
-            raise ModelValidationError(f"Refusing to write export_data to symlink: {final_path}")
+            raise ModelValidationError(f"Refusing to write workflow export to symlink: {final_path}")
         final_resolved = final_path.resolve()
         if src_resolved is not None and final_resolved == src_resolved:
             raise ModelValidationError(
-                f"Refusing to overwrite source model via export_data: {final_path}"
+                f"Refusing to overwrite source model via workflow export: {final_path}"
             )
         if out_resolved is not None and final_resolved == out_resolved:
             raise ModelValidationError(
-                f"Refusing to collide export_data target with output_model: {final_path}"
+                f"Refusing to collide workflow export target with output_model: {final_path}"
             )
         if final_resolved in seen_export_targets:
             raise ModelValidationError(
-                f"Duplicate export_data output_path in workflow: {final_path}"
+                f"Duplicate export output_path in workflow: {final_path}"
             )
         seen_export_targets.add(final_resolved)
         if final_path.exists() and not allow_overwrite:
@@ -1148,6 +1145,7 @@ def run_workflow(
                 payload,
                 source_model=source_model,
                 output_model=output_model,
+                staged_exports=tuple((path, dest, sid) for _, path, dest, sid in staged_exports),
                 allow_overwrite=allow_overwrite,
                 lock_dir=resolved_lock_dir,
                 root=root,
@@ -1170,19 +1168,12 @@ def run_workflow(
                 quarantine_staging_file(staging_path, final_path, stage_id, reason="failed")
             raise
 
-        for entry, staging_path, final_path, stage_id in staged_exports:
-            publish_staging_file(
-                staging_path,
-                final_path,
-                stage_id,
-                allow_overwrite=allow_overwrite,
-            )
+        for index, (entry, _, _, _) in enumerate(staged_exports):
             exported_files.append(
                 {
                     "tag": entry.get("tag", ""),
                     "type": entry.get("type", entry.get("action", "")),
-                    "output_path": str(final_path.resolve()),
-                    "sha256": _bridge.compute_file_hash(final_path),
+                    **raw_res["exported_files"][index],
                 }
             )
 
@@ -1204,6 +1195,19 @@ def run_workflow(
 
     raw_stages = raw_res.get("stage_results", {})
     raw_numerical = raw_res.get("numerical_results", {})
+    if staged_exports and isinstance(raw_stages, dict):
+        # The Java stage summaries echo the temporary filenames that were just promoted.
+        published = {
+            entry["output_path"]: exported_files[index]["output_path"]
+            for index, (entry, _, _, _) in enumerate(staged_exports)
+        }
+        for actions in raw_stages.values():
+            if not isinstance(actions, list):
+                continue
+            for item in actions:
+                path = item.get("output_path") if isinstance(item, dict) else None
+                if isinstance(path, str) and path in published:
+                    item["output_path"] = published[path]
 
     return WorkflowResult(
         status=str(raw_res.get("status", "SUCCESS")),
@@ -2170,26 +2174,12 @@ def _build_standalone_java_cmd(
 
     encoded = [
         base64.b64encode(val.encode("utf-8")).decode("ascii")
-        for val in (src_arg, out_arg, "standalone", str(root.resolve()))
+        for val in (src_arg, out_arg, "standalone", str(root.absolute()))
     ]
     heap_env = os.environ.get("HYDROBENCH_COMSOL_JAVA_HEAP", "").strip()
     heap_flag = f"-Xmx{heap_env}" if re.fullmatch(r"[0-9]+[kmgKMG]?", heap_env) else "-Xmx2g"
 
-    cp_args: list[str] = ["-cp", classpath]
-    plugins_dir = root / "plugins"
-    if plugins_dir.is_dir() and any(plugins_dir.glob("org.osgi.slf4j.osgi*.jar")):
-        # OSGi SLF4J bridge throws NPE outside Equinox when physics modules (e.g. HeatTransfer)
-        # initialize SLF4J/SQLite; exclude it so SLF4J cleanly falls back to NOPLogger.
-        filtered_jars = [
-            str(jar)
-            for jar in sorted(plugins_dir.glob("*.jar"))
-            if not jar.name.startswith("org.osgi.slf4j.osgi")
-        ]
-        filtered_cp = os.pathsep.join([*filtered_jars, str(work)])
-        cp_file = work / "standalone_cp.args"
-        escaped_cp = filtered_cp.replace("\\", "\\\\").replace('"', '\\"')
-        cp_file.write_text(f'-cp\n"{escaped_cp}"\n', encoding="utf-8")
-        cp_args = [f"@{cp_file}"]
+    cp_args = _bridge._runtime_classpath(root, work, classpath)
 
     exec_cmd = [
         str(java_exe),
@@ -2258,7 +2248,8 @@ def execute_java(
     comsolbatch = _bridge.get_comsol_bin_dir(root) / (
         "comsolbatch.exe" if sys.platform == "win32" else "comsolbatch"
     )
-    use_standalone = bool(is_graphics or standalone)
+    launch_reason = None if (is_graphics or standalone) else _bridge._standalone_preference(root, process_runner)
+    use_standalone = bool(is_graphics or standalone or launch_reason)
     if not javac_exe.is_file():
         raise ComsolConnectionError(f"Bundled javac not found at {javac_exe}")
     if not use_standalone and not comsolbatch.is_file():
@@ -2279,21 +2270,24 @@ def execute_java(
         stage_id = uuid.uuid4().hex[:12]
         staging_path = staging_dir / f"stage_{stage_id}_{out_path.name}"
 
-    with tempfile.TemporaryDirectory(prefix="hydrobench_execjava_") as tmpdir:
-        work = Path(tmpdir)
-        if not str(work).isascii() or not str(root).isascii():
-            raise ComsolConnectionError(
-                "execute_java requires ASCII temporary and COMSOL installation paths"
-            )
-
+    configured_root = root
+    with (
+        _bridge.launcher_root(configured_root) as root,
+        _bridge._java_workdir("hydrobench_execjava_") as work,
+    ):
+        if root != configured_root:
+            javac_exe = root / javac_exe.relative_to(configured_root)
+            java_exe = root / java_exe.relative_to(configured_root)
+            comsolbatch = root / comsolbatch.relative_to(configured_root)
         java_file = work / "DynamicSnippetExecutor.java"
         java_file.write_text(
             _render_dynamic_executor_java(java_snippet, is_graphics=is_graphics),
             encoding="utf-8",
         )
-        classpath = str(root / "plugins" / "*") + os.pathsep + str(work)
+        classpath = _bridge._compile_classpath(root, work)
         compile_kwargs: dict[str, Any] = {
             "cwd": str(work),
+            **_bridge._java_temp_options(work),
             "capture_output": True,
             "text": True,
             "encoding": "utf-8",
@@ -2311,7 +2305,7 @@ def execute_java(
                     "-proc:none",
                     "-cp",
                     classpath,
-                    str(java_file),
+                    _bridge._java_work_arg(java_file),
                 ],
                 **compile_kwargs,
             )
@@ -2380,7 +2374,11 @@ def execute_java(
                 run_kwargs["timeout"] = timeout_sec
 
             try:
-                proc = run_process(exec_cmd, **run_kwargs)
+                if use_standalone:
+                    run_kwargs.update(_bridge._java_temp_options(work))
+                    proc = run_process(exec_cmd, **run_kwargs)
+                else:
+                    proc = _bridge._run_batch(root, process_runner, exec_cmd, **run_kwargs)
             except subprocess.TimeoutExpired as exc:
                 if staging_path is not None and out_path is not None and stage_id is not None:
                     quarantine_staging_file(staging_path, out_path, stage_id, reason="failed")
@@ -2393,15 +2391,8 @@ def execute_java(
                     quarantine_staging_file(staging_path, out_path, stage_id, reason="failed")
                 raise
 
-            # Windows comsolbatch startup failure fallback when standalone=False, is_graphics=False
-            if (
-                not use_standalone
-                and sys.platform == "win32"
-                and "<<<JSON_START>>>" not in (proc.stdout or "")
-                and "Failed to start COMSOL" in (proc.stdout or "")
-                and "FlNativeException" in (proc.stdout or "")
-                and java_exe.is_file()
-            ):
+            startup_failure = None if use_standalone else _bridge._batch_startup_failure(proc)
+            if startup_failure is not None and not _bridge._native_required() and java_exe.is_file():
                 fallback_cmd, _, _ = _build_standalone_java_cmd(
                     root,
                     work,
@@ -2412,7 +2403,7 @@ def execute_java(
                     is_graphics=False,
                 )
                 try:
-                    proc = run_process(fallback_cmd, **run_kwargs)
+                    proc = run_process(fallback_cmd, **run_kwargs, **_bridge._java_temp_options(work))
                     launch_mode = "standalone_java_api"
                 except subprocess.TimeoutExpired as exc:
                     if staging_path is not None and out_path is not None and stage_id is not None:
@@ -2512,10 +2503,17 @@ def execute_java(
                 data["output_model"] = str(out_path.resolve())
                 data["output_sha256"] = _bridge.compute_file_hash(out_path)
 
+    _bridge.record_launcher_root(data, configured_root, root)
     if src_path is not None and hash_before is not None:
         data["source_model"] = str(src_path.resolve())
         data["source_sha256"] = hash_before
     data["launch_mode"] = launch_mode
+    _bridge._record_batch_setup(data, proc, configured_root, process_runner)
+    if launch_reason:
+        data["launch_reason"] = launch_reason
+    if startup_failure is not None:
+        data["batch_startup_failure"] = startup_failure
+        _bridge._remember_recovery(configured_root, process_runner)
     data.setdefault("log", stdout)
     return data
 

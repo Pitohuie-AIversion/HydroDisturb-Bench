@@ -1,0 +1,29 @@
+{
+  "samples": [
+    {
+      "peak_bytes": 886472704,
+      "dofs": 1701
+    },
+    {
+      "peak_bytes": 939786240,
+      "dofs": 4901
+    },
+    {
+      "peak_bytes": 953905152,
+      "dofs": 10693
+    },
+    {
+      "peak_bytes": 1220681728,
+      "dofs": 19845
+    },
+    {
+      "peak_bytes": 1564590080,
+      "dofs": 33125
+    },
+    {
+      "peak_bytes": 1341853696,
+      "dofs": 19845
+    }
+  ],
+  "safety_factor": 1.25
+}

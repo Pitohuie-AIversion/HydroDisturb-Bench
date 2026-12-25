@@ -13,32 +13,37 @@ from .safety import (
     ERR_INVALID_PARAMETER,
     ERR_MODEL_NOT_FOUND,
     ERR_MODEL_VALIDATION_FAILED,
-    MAX_MCP_PAYLOAD_BYTES,
     downsample_payload,
     exception_to_error_response,
     format_error,
-    measure_json_bytes,
 )
 from .tools_catalog import discover_catalog, inspect_environment
 from .tools_workflow import inspect_model
 
 
+def _resource_json(payload: dict[str, object]) -> str:
+    """Compact JSON cannot add whitespace beyond what downsample_payload measured."""
+    return json.dumps(
+        downsample_payload(payload), ensure_ascii=False, separators=(",", ":"), default=str
+    )
+
+
 def get_environment_resource() -> str:
     """Read local COMSOL installation, plugin JARs, and safety contract status."""
     info = inspect_environment(use_runtime=False)
-    return json.dumps(downsample_payload(info), indent=2, ensure_ascii=False)
+    return _resource_json(info)
 
 
 def get_catalog_resource() -> str:
     """Read a context-bounded summary of installed COMSOL physics and coupling IDs."""
     catalog = discover_catalog(use_runtime=False, limit=100)
-    return json.dumps(downsample_payload(catalog), indent=2, ensure_ascii=False)
+    return _resource_json(catalog)
 
 
 def get_api_manifest_resource() -> str:
     """Read the canonical COMSOL Model API subsystem manifest (< 50 KB)."""
     manifest = _tools_catalog.get_api_manifest(include_catalog_ids=False, use_runtime=False)
-    return json.dumps(downsample_payload(manifest), indent=2, ensure_ascii=False)
+    return _resource_json(manifest)
 
 
 def get_full_catalog_resource() -> str:
@@ -50,7 +55,9 @@ def get_full_catalog_resource() -> str:
             check_licenses=True,
             use_runtime=True,
         )
+        checked = catalog.source != "xml_offline"
     except ComsolConnectionError:
+        checked = False
         try:
             catalog = _tools_catalog.discover_comsol_catalog(
                 include_hidden=True,
@@ -59,18 +66,14 @@ def get_full_catalog_resource() -> str:
                 use_runtime=False,
             )
         except Exception as exc:
-            return json.dumps(
-                exception_to_error_response(exc), separators=(",", ":"), ensure_ascii=False
-            )
+            return _resource_json(exception_to_error_response(exc))
     except Exception as exc:
-        return json.dumps(
-            exception_to_error_response(exc), separators=(",", ":"), ensure_ascii=False
-        )
+        return _resource_json(exception_to_error_response(exc))
 
     phys_tuples = [
         [
             p.id,
-            int(bool(p.licensed)),
+            int(checked and p.licensed),
             int(bool(p.is_hidden)),
             int(bool(p.is_deprecated)),
             int(bool(p.is_replaced)),
@@ -80,7 +83,7 @@ def get_full_catalog_resource() -> str:
     mp_tuples = [
         [
             c.id,
-            int(bool(c.licensed)),
+            int(checked and c.licensed),
             int(bool(c.is_hidden)),
             int(bool(c.is_deprecated)),
             int(bool(c.is_replaced)),
@@ -90,6 +93,7 @@ def get_full_catalog_resource() -> str:
     payload: dict[str, object] = {
         "status": "SUCCESS",
         "operation": "full_catalog_resource",
+        **_tools_catalog._license_metadata(checked),
         "comsol_version": catalog.comsol_version,
         "source": catalog.source,
         "fields": ["id", "licensed", "is_hidden", "is_deprecated", "is_replaced"],
@@ -100,9 +104,7 @@ def get_full_catalog_resource() -> str:
         "physics_interfaces": phys_tuples,
         "multiphysics_couplings": mp_tuples,
     }
-    if measure_json_bytes(payload) > MAX_MCP_PAYLOAD_BYTES:
-        payload = downsample_payload(payload)
-    return json.dumps(payload, separators=(",", ":"), ensure_ascii=False)
+    return _resource_json(payload)
 
 
 def get_interface_resource(interface_id: str) -> str:
@@ -110,14 +112,14 @@ def get_interface_resource(interface_id: str) -> str:
     decoded = unquote(str(interface_id or "")).strip()
     if not decoded or "\x00" in decoded:
         err = format_error(ERR_INVALID_PARAMETER, "interface_id cannot be empty")
-        return json.dumps(err, indent=2, ensure_ascii=False)
+        return _resource_json(err)
     info = _tools_catalog.inspect_interface(decoded, use_runtime=True)
     if (
         info.get("status") == "ERROR"
         and info.get("error_code") == ERR_COMSOL_CONNECTION_FAILED
     ):
         info = _tools_catalog.inspect_interface(decoded, use_runtime=False)
-    return json.dumps(downsample_payload(info), indent=2, ensure_ascii=False)
+    return _resource_json(info)
 
 
 def get_model_resource(path: str) -> str:
@@ -125,7 +127,7 @@ def get_model_resource(path: str) -> str:
     decoded = unquote(str(path or "")).strip()
     if not decoded or "\x00" in decoded:
         err = format_error(ERR_MODEL_VALIDATION_FAILED, "Invalid model resource path")
-        return json.dumps(err, indent=2, ensure_ascii=False)
+        return _resource_json(err)
 
     win_parts = PureWindowsPath(decoded).parts
     posix_parts = PurePosixPath(decoded).parts
@@ -144,7 +146,7 @@ def get_model_resource(path: str) -> str:
             ERR_MODEL_VALIDATION_FAILED,
             f"Path traversal ('..') is forbidden in model resource URI: {decoded}",
         )
-        return json.dumps(err, indent=2, ensure_ascii=False)
+        return _resource_json(err)
 
     p = Path(decoded)
     if p.suffix.lower() != ".mph":
@@ -152,13 +154,13 @@ def get_model_resource(path: str) -> str:
             ERR_MODEL_VALIDATION_FAILED,
             f"Model resource path must target a .mph file: {decoded}",
         )
-        return json.dumps(err, indent=2, ensure_ascii=False)
+        return _resource_json(err)
     if not p.is_file():
         err = format_error(ERR_MODEL_NOT_FOUND, f"Model file not found: {p}")
-        return json.dumps(err, indent=2, ensure_ascii=False)
+        return _resource_json(err)
 
     info = inspect_model(str(p))
-    return json.dumps(downsample_payload(info), indent=2, ensure_ascii=False)
+    return _resource_json(info)
 
 
 SOP_MULTIPHYSICS_WORKFLOW = """You are an expert multiphysics simulation agent operating COMSOL Multiphysics via MCP.

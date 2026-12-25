@@ -1,0 +1,112 @@
+{
+  "version": "0.1.0+d7a9c2c345bf",
+  "peak_reference_pa": 0.30017618584929134,
+  "cases": [
+    {
+      "case": "whole3",
+      "total_steps": 68,
+      "peak_mib": 1034.66015625,
+      "seams": [],
+      "max_at_s": 0.0,
+      "max_abs_dp_pa": 0.0,
+      "max_pct_peak": 0.0,
+      "final_error_mpa": 0.0,
+      "max_inlet_error_m3s": 0.0,
+      "max_flow_imbalance_m3s": 9.305781891221561e-25
+    },
+    {
+      "case": "restart3",
+      "total_steps": 84,
+      "peak_mib": 1096.8203125,
+      "seams": [
+        {
+          "time_s": 0.015625,
+          "jump_pa": 0.0,
+          "first_s": 0.017578125,
+          "first_error_mpa": -24.28350953812436,
+          "first_pct_peak": 8.089752179846911
+        }
+      ],
+      "max_at_s": 0.017578125,
+      "max_abs_dp_pa": 0.02428350953812436,
+      "max_pct_peak": 8.089752179846911,
+      "final_error_mpa": -0.10314445054906973,
+      "max_inlet_error_m3s": 1.8331050535271264e-14,
+      "max_flow_imbalance_m3s": 1.6543612251060553e-24
+    },
+    {
+      "case": "resume8",
+      "total_steps": 113,
+      "peak_mib": 1051.015625,
+      "seams": [
+        {
+          "time_s": 0.015625,
+          "jump_pa": 0.0,
+          "first_s": 0.017578125,
+          "first_error_mpa": -0.2237544464737118,
+          "first_pct_peak": 0.07454103857061185
+        }
+      ],
+      "max_at_s": 0.017578125,
+      "max_abs_dp_pa": 0.0002237544464737118,
+      "max_pct_peak": 0.07454103857061185,
+      "final_error_mpa": -0.0215920211864562,
+      "max_inlet_error_m3s": 2.0637369437980107e-16,
+      "max_flow_imbalance_m3s": 1.0339757656912846e-24
+    },
+    {
+      "case": "standard6",
+      "total_steps": 101,
+      "peak_mib": 1193.80078125,
+      "seams": [
+        {
+          "time_s": 0.01171875,
+          "jump_pa": 0.0,
+          "first_s": 0.013671875,
+          "first_error_mpa": -20.22837147602147,
+          "first_pct_peak": 6.738832868699808
+        },
+        {
+          "time_s": 0.0234375,
+          "jump_pa": -5.551115123125783e-17,
+          "first_s": 0.025390625,
+          "first_error_mpa": -29.740918513035286,
+          "first_pct_peak": 9.9078207782836
+        }
+      ],
+      "max_at_s": 0.025390625,
+      "max_abs_dp_pa": 0.029740918513035286,
+      "max_pct_peak": 9.9078207782836,
+      "final_error_mpa": -0.4173678446245388,
+      "max_inlet_error_m3s": 7.275788792073178e-14,
+      "max_flow_imbalance_m3s": 1.2407709188295415e-24
+    },
+    {
+      "case": "check6",
+      "total_steps": 155,
+      "peak_mib": 1133.64453125,
+      "seams": [
+        {
+          "time_s": 0.01171875,
+          "jump_pa": 0.0,
+          "first_s": 0.013671875,
+          "first_error_mpa": -0.24938233112931085,
+          "first_pct_peak": 0.08307865276645149
+        },
+        {
+          "time_s": 0.0234375,
+          "jump_pa": 1.1102230246251565e-16,
+          "first_s": 0.025390625,
+          "first_error_mpa": 0.2600192575600291,
+          "first_pct_peak": 0.08662221382564181
+        }
+      ],
+      "max_at_s": 0.025390625,
+      "max_abs_dp_pa": 0.0002600192575600291,
+      "max_pct_peak": 0.08662221382564181,
+      "final_error_mpa": -0.08237538863392624,
+      "max_inlet_error_m3s": 2.4779791096528494e-15,
+      "max_flow_imbalance_m3s": 1.4475660719677984e-24
+    }
+  ]
+}

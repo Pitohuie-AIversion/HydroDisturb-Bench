@@ -22,10 +22,49 @@ from ..comsol_toolbox import (
 from ..comsol_toolbox import (
     search_physics as _toolbox_search_physics,
 )
+from .identity import server_identity
 from .safety import measure_json_bytes, run_guarded
 
 _DEFAULT_DISCOVER_CATALOG = discover_comsol_catalog
 _SAFE_PAGE_BYTES = 44_000
+
+
+def _license_metadata(checked: bool) -> dict[str, Any]:
+    if checked:
+        return {"licenses_checked": True}
+    return {
+        "licenses_checked": False,
+        "license_warning": (
+            "License availability is unknown. False license flags and zero license counts are placeholders. "
+            "Use runtime discovery with license checks enabled to verify availability."
+        ),
+    }
+
+
+def _license_response(data: dict[str, Any], checked: bool) -> dict[str, Any]:
+    """Clear optimistic license defaults only in serialized MCP results."""
+    data.update(_license_metadata(checked))
+    if checked:
+        return data
+    if "licensed_products" in data:
+        data["licensed_products"] = []
+    for key in ("licensed_product_count", "unlicensed_product_count"):
+        if key in data:
+            data[key] = 0
+    counts = data.get("counts", {})
+    for key in ("licensed_products", "unlicensed_products", "licensed_physics", "licensed_couplings"):
+        if key in counts:
+            counts[key] = 0
+    items = [data]
+    for key in ("physics_interfaces", "multiphysics_couplings", "matches"):
+        items.extend(data.get(key, []))
+    for item in items:
+        for row in (item, item.get("preconditions")):
+            if row and "licensed" in row:
+                row["licensed"] = False
+                if "licensed_sdims" in row:
+                    row["licensed_sdims"] = []
+    return data
 
 
 def _fit_page_count(
@@ -162,9 +201,10 @@ def inspect_environment_impl(
             if str(area.get("descr") or area.get("tag") or "").strip()
         }
     )
-    return {
+    response = {
         "status": "SUCCESS",
         "operation": "inspect_environment",
+        "mcp_server": server_identity(),
         "comsol_root": str(root),
         "comsol_version": catalog.comsol_version,
         "source": catalog.source,
@@ -191,6 +231,7 @@ def inspect_environment_impl(
             "offscreen_graphics_isolation": True,
         },
     }
+    return _license_response(response, catalog.source != "xml_offline")
 
 
 def inspect_environment(
@@ -242,7 +283,8 @@ def _discover_catalog_impl(
         check_licenses=check_licenses and use_runtime,
         use_runtime=use_runtime,
     )
-    effective_licensed_only = bool(licensed_only and use_runtime and check_licenses)
+    checked = check_licenses and catalog.source != "xml_offline"
+    effective_licensed_only = bool(licensed_only and use_runtime and checked)
 
     if module or sdim is not None or effective_licensed_only:
         phys_matches = _toolbox_search_physics(
@@ -334,7 +376,7 @@ def _discover_catalog_impl(
                 "Catalog output was paginated for context-window efficiency; "
                 "pass offset=next_offset or use search_physics / search_couplings."
             )
-        return resp
+        return _license_response(resp, checked)
 
     _, final_resp = _fit_page_count(max_k, _build_discover_resp)
     return final_resp
@@ -393,7 +435,8 @@ def _search_physics_impl(
         check_licenses=use_runtime,
         use_runtime=use_runtime,
     )
-    effective_licensed_only = bool(licensed_only and use_runtime)
+    checked = catalog.source != "xml_offline"
+    effective_licensed_only = bool(licensed_only and use_runtime and checked)
     matches = _toolbox_search_physics(
         catalog,
         query=query,
@@ -414,7 +457,7 @@ def _search_physics_impl(
         items = [_get_item(i) for i in range(bounded_offset, bounded_offset + k)]
         next_off = bounded_offset + len(items)
         has_more = next_off < len(matches)
-        return {
+        response = {
             "status": "SUCCESS",
             "operation": "search_physics",
             "source": catalog.source,
@@ -431,6 +474,7 @@ def _search_physics_impl(
             "truncated": has_more,
             "matches": items,
         }
+        return _license_response(response, checked)
 
     _, final_resp = _fit_page_count(max_k, _build_search_resp)
     return final_resp
@@ -488,7 +532,8 @@ def _search_couplings_impl(
         check_licenses=use_runtime,
         use_runtime=use_runtime,
     )
-    effective_licensed_only = bool(licensed_only and use_runtime)
+    checked = catalog.source != "xml_offline"
+    effective_licensed_only = bool(licensed_only and use_runtime and checked)
     matches = _toolbox_search_couplings(
         catalog,
         query=query,
@@ -510,7 +555,7 @@ def _search_couplings_impl(
         items = [_get_item(i) for i in range(bounded_offset, bounded_offset + k)]
         next_off = bounded_offset + len(items)
         has_more = next_off < len(matches)
-        return {
+        response = {
             "status": "SUCCESS",
             "operation": "search_couplings",
             "source": catalog.source,
@@ -528,6 +573,7 @@ def _search_couplings_impl(
             "truncated": has_more,
             "matches": items,
         }
+        return _license_response(response, checked)
 
     _, final_resp = _fit_page_count(max_k, _build_search_resp)
     return final_resp
@@ -610,6 +656,7 @@ def _get_api_manifest_impl(
     data["limit"] = bounded_limit
     data["has_more"] = has_more
     data["next_offset"] = (bounded_offset + bounded_limit) if has_more else None
+    data.update(_license_metadata(catalog.source != "xml_offline"))
     return data
 
 
@@ -650,7 +697,7 @@ def _inspect_interface_impl(
             check_licenses=check_licenses and use_runtime,
             use_runtime=use_runtime,
         )
-    return _toolbox_inspect_interface(
+    response = _toolbox_inspect_interface(
         interface_id,
         kind=kind,
         sdim=sdim,
@@ -660,6 +707,8 @@ def _inspect_interface_impl(
         use_runtime=use_runtime,
         catalog=catalog,
     )
+    checked = check_licenses and (catalog.source != "xml_offline" if catalog else use_runtime)
+    return _license_response(response, checked)
 
 
 def inspect_interface(

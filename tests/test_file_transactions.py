@@ -211,3 +211,157 @@ print(json.dumps({"recovered": [str(path) for path in recovered], "skipped": ski
     assert len(result["recovered"]) == 1
     assert Path(result["recovered"][0]).read_bytes() == b"active model bytes"
     assert not stage.exists()
+
+
+def _group_member(directory, name, old=None):
+    target = directory / name
+    stage = directory / ".staging" / f"stage_test_{name}"
+    stage.parent.mkdir(parents=True, exist_ok=True)
+    stage.write_bytes(b"NEW " + name.encode())
+    if old is not None:
+        target.write_bytes(old)
+    return stage, target, name
+
+
+def test_group_preflights_all_files_with_sorted_locks(tmp_path, monkeypatch):
+    files = (_group_member(tmp_path, "z.csv"), _group_member(tmp_path, "a.csv", b"existing"))
+    locks = []
+    original = file_transactions.file_publish_lock
+
+    def record(path, **kwargs):
+        locks.append(path.name)
+        return original(path, **kwargs)
+
+    monkeypatch.setattr(file_transactions, "file_publish_lock", record)
+    with pytest.raises(FileExistsError), file_transactions.publish_staging_group(files):
+        pytest.fail("Unexpected commit")
+    assert locks == ["a.csv.lock", "z.csv.lock"]
+    assert all(stage.exists() for stage, _, _ in files)
+    assert not files[0][1].exists()
+    assert files[1][1].read_bytes() == b"existing"
+
+
+@pytest.mark.parametrize("fail_after_move", [False, True])
+def test_group_rollback_mid_publish_in_separate_directories(tmp_path, monkeypatch, fail_after_move):
+    files = (
+        _group_member(tmp_path / "one", "a.csv", b"old"),
+        _group_member(tmp_path / "two", "b.csv"),
+        _group_member(tmp_path / "three", "out.mph"),
+    )
+    original = file_transactions._atomic_publish_new_file
+
+    def fail_last(stage, target, stage_id):
+        if target == files[-1][1]:
+            if fail_after_move:
+                original(stage, target, stage_id)
+            raise PermissionError("injected failure")
+        original(stage, target, stage_id)
+
+    monkeypatch.setattr(file_transactions, "_atomic_publish_new_file", fail_last)
+    with pytest.raises(PermissionError, match="injected failure"):
+        with file_transactions.publish_staging_group(files, allow_overwrite=True):
+            pytest.fail("Unexpected commit")
+    assert files[0][1].read_bytes() == b"old"
+    assert all(not target.exists() for _, target, _ in files[1:])
+    assert all(stage.read_bytes() == b"NEW " + name.encode() for stage, _, name in files)
+    assert not list(tmp_path.rglob(".rollback_*"))
+
+
+def test_group_readback_failure_without_hardlink_support(tmp_path, monkeypatch):
+    files = (_group_member(tmp_path, "a.csv", b"old"), _group_member(tmp_path, "b.csv"))
+    original = os.link
+
+    def refuse_backup_link(src, dst):
+        if dst.name.startswith(".rollback_"):
+            raise OSError("hard links unavailable")
+        return original(src, dst)
+
+    monkeypatch.setattr(os, "link", refuse_backup_link)
+    with pytest.raises(OSError, match="readback"):
+        with file_transactions.publish_staging_group(files, allow_overwrite=True):
+            assert files[0][1].read_bytes() == b"NEW a.csv"
+            raise OSError("readback error")
+    assert files[0][1].read_bytes() == b"old"
+    assert not files[1][1].exists()
+    assert not list(tmp_path.rglob(".rollback_*"))
+
+
+def test_group_rollback_preserves_replaced_output_and_prior_backup(tmp_path):
+    files = (_group_member(tmp_path, "a.csv", b"original"), _group_member(tmp_path, "b.csv"))
+    other = tmp_path / "other.csv"
+    other.write_bytes(b"external writer")
+    with pytest.raises(bridge.ModelValidationError, match="Rollback incomplete") as caught:
+        with file_transactions.publish_staging_group(files, allow_overwrite=True):
+            other.replace(files[0][1])
+    assert files[0][1].read_bytes() == b"external writer"
+    assert not files[1][1].exists()
+    (backup,) = tmp_path.rglob(".rollback_*")
+    assert str(backup) in str(caught.value)
+    assert backup.read_bytes() == b"original"
+
+
+def test_group_rollback_keeps_original_if_restoration_is_blocked(tmp_path, monkeypatch):
+    files = (_group_member(tmp_path, "a.csv", b"old"), _group_member(tmp_path, "b.csv"))
+    original = file_transactions._atomic_publish_new_file
+
+    def fail_restore(stage, target, stage_id):
+        if stage.name.startswith(".rollback_"):
+            raise PermissionError("restore blocked")
+        original(stage, target, stage_id)
+
+    monkeypatch.setattr(file_transactions, "_atomic_publish_new_file", fail_restore)
+    with pytest.raises(bridge.ModelValidationError, match="restore blocked") as caught:
+        with file_transactions.publish_staging_group(files, allow_overwrite=True):
+            raise OSError("readback failed")
+    (backup,) = tmp_path.rglob(".rollback_*")
+    assert str(backup) in str(caught.value)
+    assert backup.read_bytes() == b"old"
+    assert all(stage.exists() and not target.exists() for stage, target, _ in files)
+
+
+def test_group_rejects_stage_across_volumes_before_publish(tmp_path, monkeypatch):
+    files = (_group_member(tmp_path, "a.csv"), _group_member(tmp_path, "b.csv"))
+    original = file_transactions._file_revision
+
+    def other_volume(path):
+        info = original(path)
+        if path == files[-1][0]:
+            return (info[0] + 1, *info[1:])
+        return info
+
+    monkeypatch.setattr(file_transactions, "_file_revision", other_volume)
+    with pytest.raises(bridge.ModelValidationError, match="volume differs"):
+        with file_transactions.publish_staging_group(files):
+            pytest.fail("Unexpected commit")
+    assert all(stage.exists() and not target.exists() for stage, target, _ in files)
+
+
+def test_group_no_overwrite_race_rolls_back_earlier_output(tmp_path, monkeypatch):
+    files = (_group_member(tmp_path, "a.csv"), _group_member(tmp_path, "b.csv"))
+    original = file_transactions._atomic_publish_new_file
+
+    def competing_writer(stage, target, stage_id):
+        if target == files[-1][1]:
+            target.write_bytes(b"other writer")
+        original(stage, target, stage_id)
+
+    monkeypatch.setattr(file_transactions, "_atomic_publish_new_file", competing_writer)
+    with pytest.raises(FileExistsError), file_transactions.publish_staging_group(files):
+        pytest.fail("Unexpected commit")
+    assert not files[0][1].exists()
+    assert files[-1][1].read_bytes() == b"other writer"
+    assert all(stage.exists() for stage, _, _ in files)
+
+
+def test_group_rolls_back_partially_completed_link(tmp_path, monkeypatch):
+    files = (_group_member(tmp_path, "a.csv"),)
+
+    def link_only(stage, target, stage_id):
+        os.link(stage, target)
+        raise PermissionError("could not remove stage")
+
+    monkeypatch.setattr(file_transactions, "_atomic_publish_new_file", link_only)
+    with pytest.raises(PermissionError), file_transactions.publish_staging_group(files):
+        pytest.fail("Unexpected commit")
+    assert not files[0][1].exists()
+    assert files[0][0].read_bytes() == b"NEW a.csv"

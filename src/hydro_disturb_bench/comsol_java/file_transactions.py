@@ -10,8 +10,10 @@ import errno
 import json
 import os
 import shutil
+import stat
 import sys
 import time
+import uuid
 from pathlib import Path
 from typing import Any
 
@@ -519,6 +521,125 @@ def publish_staging_file(
                         f"Staging artifact preserved in quarantine at {conflict_target}"
                     )
                 staging_path.replace(output_path)
+
+
+def _file_revision(path: Path) -> tuple[int, int, int, int] | None:
+    """Identify an unchanged regular file, including across a same-volume rename."""
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return None
+    if not stat.S_ISREG(info.st_mode):
+        raise ModelValidationError(f"Expected a regular file, not a link or directory: {path}")
+    return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns
+
+
+def _backup_destination(target: Path, stage_dir: Path) -> Path:
+    """Keep the previous file on its own volume without removing the live path."""
+    backup = stage_dir / f".rollback_{uuid.uuid4().hex}_{target.name}"
+    try:
+        os.link(target, backup)
+    except FileExistsError:
+        raise
+    except OSError:
+        # Some filesystems do not support hard links.
+        dst = backup.open("xb")
+        try:
+            with dst, target.open("rb") as src:
+                shutil.copyfileobj(src, dst)
+            shutil.copystat(target, backup)
+        except BaseException:
+            backup.unlink(missing_ok=True)
+            raise
+    return backup
+
+
+@contextlib.contextmanager
+def publish_staging_group(
+    files: tuple[tuple[Path, Path, str], ...],
+    *,
+    allow_overwrite: bool = False,
+    lock_timeout_sec: float = 30.0,
+):
+    """Publish (stage, target, stage ID) tuples, rolling back on a caught failure.
+
+    Each stage lives on its own target volume. Hold the same locks as individual
+    publishers through the caller's readback. This is not crash-atomic across files.
+    """
+    targets = [target.parent.resolve() / target.name for _, target, _ in files]
+    stages = {stage.parent.resolve() / stage.name for stage, _, _ in files}
+    if len(stages.union(targets)) != 2 * len(files):
+        raise ModelValidationError("Duplicate stage or destination in workflow publication")
+
+    with contextlib.ExitStack() as locks:
+        for target in sorted(targets):
+            lock = target.parent / ".locks" / f"{target.name}.lock"
+            locks.enter_context(file_publish_lock(lock, timeout_sec=lock_timeout_sec))
+
+        staged = {}
+        previous = {}
+        for stage, target, _ in files:
+            revision = _file_revision(stage)
+            if revision is None or revision[2] == 0:
+                raise ModelValidationError(f"Staged workflow export is missing or empty: {stage}")
+            if revision[0] != target.parent.stat().st_dev:
+                raise ModelValidationError(f"Staging volume differs from destination: {target}")
+            staged[target] = revision
+            previous[target] = _file_revision(target)
+            if previous[target] == revision:
+                raise ModelValidationError(f"Staged output aliases its destination: {target}")
+            if previous[target] is not None and not allow_overwrite:
+                raise FileExistsError(f"Destination already exists and overwrite is forbidden: {target}")
+
+        backups: dict[Path, Path] = {}
+        attempted = []
+        try:
+            for stage, target, stage_id in files:
+                if previous[target] is not None:
+                    backups[target] = _backup_destination(target, stage.parent)
+                attempted.append((stage, target, stage_id))
+                if _file_revision(target) != previous[target] or _file_revision(stage) != staged[target]:
+                    raise FileExistsError(f"Workflow publication input changed: {target}")
+                if target in backups:
+                    stage.replace(target)
+                else:
+                    _atomic_publish_new_file(stage, target, stage_id)
+            yield
+            for _, target, _ in files:
+                if _file_revision(target) != staged[target]:
+                    raise ModelValidationError(f"Workflow output changed during readback: {target}")
+        except BaseException as original:
+            failures = []
+            for stage, target, stage_id in reversed(attempted):
+                try:
+                    current = _file_revision(target)
+                    if current == staged[target]:
+                        # Never remove a different writer's file. Return our own to its
+                        # leased stage for the caller's normal failure quarantine.
+                        if _file_revision(stage) == current and stage.samefile(target):
+                            # A POSIX link succeeded but removal of the stage failed.
+                            target.unlink()
+                        else:
+                            _atomic_publish_new_file(target, stage, stage_id)
+                        current = None
+                    if target in backups and current != previous[target]:
+                        if current is not None:
+                            raise FileExistsError("Destination changed during rollback")
+                        _atomic_publish_new_file(backups[target], target, stage_id)
+                except Exception as error:
+                    backup = backups.pop(target, None)
+                    failures.append(f"{target}: {error}" + (f" (backup: {backup})" if backup else ""))
+            if failures:
+                raise ModelValidationError(
+                    f"Workflow failed ({original}). Rollback incomplete: " + "; ".join(failures)
+                ) from original
+            raise
+        finally:
+            for backup in backups.values():
+                try:
+                    backup.unlink(missing_ok=True)
+                except OSError as error:
+                    sys.stderr.write(f"[RECOVER_WARNING] Retained backup {backup}: {error}\n")
 
 
 def list_quarantine_records(directory: Path | str) -> list[dict[str, Any]]:

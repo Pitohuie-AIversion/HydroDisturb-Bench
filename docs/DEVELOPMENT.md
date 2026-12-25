@@ -1,6 +1,6 @@
 # 开发状态与证据索引
 
-更新：**2026-11-09**。本页汇总 `main` 的开发历史、功能分支、正式 Python/Java 入口、测试、阶段报告和归档日志。数值实验与后续软件维护分别列示；软件回归不增加一次 CFD 求解或科学精度验证。
+实验记录更新至 **2026-11-09**，另附 [COMSOL MCP](#comsol-mcp) 的服务入口与 2026-12-23 验收快照。本页汇总 `main` 的开发历史、功能分支、正式 Python/Java 入口、测试、阶段报告和归档日志。软件回归与数值实验分别统计。
 
 数值成果以 [`195d613decee0f960b86f2dd588592f60fc01856`](https://github.com/Pitohuie-AIversion/HydroDisturb-Bench/commit/195d613decee0f960b86f2dd588592f60fc01856) 为实验基线；局部体力参数与真实续算入口已在 [`a91a2e2`](https://github.com/Pitohuie-AIversion/HydroDisturb-Bench/commit/a91a2e241246d60f994018e1eb4439a32322086f) 补齐。后续软件维护不改变历史证据身份。开发变更按日期见 [CHANGELOG](../CHANGELOG.md)，科学验收边界见 [VALIDATION](VALIDATION.md)。
 
@@ -11,7 +11,7 @@
 | 开发线 | 本次核实的提交 | 处理状态 |
 | --- | --- | --- |
 | `main` | 实验基线 `195d613`；局部体力入口 `a91a2e2`；C04 3D 基准与观测算子体系已合入 | 数值结果保留；包含 C04 窗口索引、时空基线、观测算子、移动扰动源与概率评测 |
-| `feat/comsol-mcp` | 已与 `main` 同步并解决原型缺陷 | 补齐 maxstep/timeout 传递，对齐 26 个工具名，CI 引入 `--extra mcp` |
+| [COMSOL MCP](#comsol-mcp) | 服务和插件模板已进入 `main` | 注册 31 个工具，其中 6 个用于后台求解和检查点管理 |
 | `codex/m3-pulse-amplitudes` | 本次核查时与实验提交 `195d613` 相同 | 已完成工作的工作分支，不是另一套实验结果 |
 | `codex/m3-pulse-full-local` | `6ab889cc160d74cf779dee85fcfee442bdb2f5d7` | 保留的历史大型归档方案，不属于 `main` 当前交付 |
 
@@ -139,7 +139,7 @@ python -X utf8 docs/evidence/m3_pulse_amplitude_series_20261106/audit_delivery.p
 | --- | --- |
 | 干净克隆的规划示例 | `python -m pytest -q tests/test_planning.py`，不要求 COMSOL 或历史模型 |
 | 采样、序列与分支修改 | 按变更选择 `tests/test_full_field_sampling.py`、`tests/test_field_sequence.py`、`tests/test_branch_pulse.py`、`tests/test_branch_pulse_runner.py`、`tests/test_pulse_amplitude_series.py` |
-| 干净环境 CI | `uv sync --locked --extra dev --extra analysis`，随后 `uv run --no-sync pytest -q --strict-markers -m "not integration and not artifact"`；无需 COMSOL 或本地历史数据 |
+| 干净环境 CI | `uv sync --locked --extra dev --extra analysis --extra mcp`，随后 `uv run --no-sync pytest -q --strict-markers -m "not integration and not artifact"`。包含 MCP 工具注册检查，无需 COMSOL 或本地历史数据 |
 | 配有历史夹具的离线回归 | `python -m pytest -q -m "not integration"`，包含 `artifact` 历史验收；缺文件时仍失败 |
 | 真实接口验证 | `tests/test_comsol_integration.py` 及对应阶段运行证据；需要真实环境，部分测试会求解，不与离线通过数混算 |
 
@@ -153,20 +153,15 @@ python -X utf8 docs/evidence/m3_pulse_amplitude_series_20261106/audit_delivery.p
 - **科学边界**：未完成计算域扫描、独立求解器验证、完整动量收支、全域真解误差估计或 ML 泛化评估；施加源项积分不等于流体净动量变化。
 - **存储边界**：Git 保存必要证据，完整 MPH/向量/TXT/NPZ 在本地；清单中独立备份为 `not_configured`，不宣称已备份，也不作为本轮数值通过的门禁。见 [交付规则](PUBLISHING.md)。
 
-## 未合入的开发
+## COMSOL MCP
 
-本次远端核查：`feat/comsol-mcp` 指向 [`d1ba0af`](https://github.com/Pitohuie-AIversion/HydroDisturb-Bench/commit/d1ba0af0041f029db5124414d8f72bf2f8f45206)，与最新实验提交的共同祖先为 `f043239`。功能分支独有 4 个提交，实验分支独有 `195d613`；功能分支合入旧 `main` 不等于其功能已进入当前 `main`。
+在服务端安装 `python -m pip install -e ".[mcp]"`，将客户端的 `hydro_comsol` 服务配置为通过同一环境的 `python -m hydro_disturb_bench.mcp` 启动。默认传输方式为 stdio。[服务源码](../src/hydro_disturb_bench/mcp/server.py)和 [Universal Software MCP Builder 模板](../.agents/plugins/universal-software-mcp-builder/)均在当前仓库。
 
-| 提交 | 已存在的开发内容 |
-| --- | --- |
-| `08c0a58` | [COMSOL MCP 服务](https://github.com/Pitohuie-AIversion/HydroDisturb-Bench/tree/d1ba0af0041f029db5124414d8f72bf2f8f45206/src/hydro_disturb_bench/mcp)：源码注册 26 个工具、2 个资源、1 个提示词，stdio 入口、动态 Java 执行与辅助模块 |
-| `5dcb715` | 将已合入的 IO/掩码优化同步到功能分支 |
-| `689cd4a` | 通用 CAE 插件初版、ZIP 与 HTML/PPT 汇报产物 |
-| `d1ba0af` | [Universal Software MCP Builder](https://github.com/Pitohuie-AIversion/HydroDisturb-Bench/tree/d1ba0af0041f029db5124414d8f72bf2f8f45206/.agents/plugins/universal-software-mcp-builder)：通用开发规范、模板与 COMSOL 案例 |
+已有模型先通过 `inspect_model` 查明节点标签，修改和求解使用新的输出路径。长任务使用 `submit_solve` 提交，通过 `get_job_status` 查看 `state`。返回中的 `status` 仅表示工具调用结果。任务列表、检查点、取消和恢复见[长任务指南](hydro_comsol_jobs.md)。
 
-分支中的 [MCP 指南](https://github.com/Pitohuie-AIversion/HydroDisturb-Bench/blob/d1ba0af0041f029db5124414d8f72bf2f8f45206/docs/COMSOL_MCP_SERVER_GUIDE.md) 和 [测试](https://github.com/Pitohuie-AIversion/HydroDisturb-Bench/blob/d1ba0af0041f029db5124414d8f72bf2f8f45206/tests/test_mcp_server.py) 可供实现审查，但本次未找到该分支提交的原始测试日志/退出码，不能借用 `main` 的 514 项通过记录。26 是注册数，不是 26 项真实 COMSOL 验收。
+运行[离线注册测试](../tests/test_comsol_mcp_toolbox.py)需要安装 `mcp` 可选依赖。缺少该依赖时，pytest 会跳过服务注册检查。
 
-该原型仍有具体待核验项：服务工具为同步函数；`configure_solver.maxstep` 与 `solve_study.timeout_sec` 未在相应实现中使用；插件审批配置有与当前工具名不匹配的条目；CI 未显式安装该分支新增的 `mcp` extra。插件配置实际仍指向 COMSOL 服务，不代表已提供其他软件后端或完成客户端安装验收。异步/HPC/OAuth/全面 API 覆盖属于规划或模板，不能记为已验证能力。本次仅如实记录，不合并或修复该分支。
+[2026-12-23 实机验收快照](evidence/comsol-20261223/README.md)记录了最初 25 个工具的验收范围。接口创建或调用通过 670/671 项。643 个物理场及耦合算例中，511 个已求解，490 个已通过物理量校核。
 
 ## 后续开发约定
 

@@ -1,0 +1,184 @@
+[
+  {
+    "n": 12,
+    "preflight_only": true,
+    "target_dofs": 33125,
+    "preflight_estimate": {
+      "method": "observed_envelope",
+      "sample_count": 13,
+      "distinct_dof_count": 7,
+      "reference_peak_dofs": 33125,
+      "fixed_cost_fit": null,
+      "target_dofs": 33125,
+      "reference_dofs": 33125,
+      "reference_peak_bytes": 1708470272,
+      "exponent": null,
+      "exponent_source": null,
+      "safety_factor": 1.25,
+      "estimated_peak_bytes": 1708470272,
+      "recommended_available_bytes": 2135587840,
+      "warnings": [
+        "Use comparable measured peaks with the same solver, physics, parallelism and stored outputs. The estimate cannot guarantee that a solve fits in RAM.",
+        "Peak memory decreased at a larger size. Repeat measurements to check noise.",
+        "Direct 3D fit needs extrapolation from multiple sizes, no exponent override and a positive intercept and growth rate within range."
+      ],
+      "direct_3d_fit": null
+    },
+    "required_memory_bytes": 2147483648,
+    "control_required_memory_bytes": 2147483648
+  },
+  {
+    "n": 13,
+    "preflight_only": true,
+    "target_dofs": 41553,
+    "preflight_estimate": {
+      "method": "power_law",
+      "sample_count": 13,
+      "distinct_dof_count": 7,
+      "reference_peak_dofs": 33125,
+      "fixed_cost_fit": {
+        "method": "affine",
+        "advisory_only": true,
+        "estimated_peak_bytes": 1925779118,
+        "intercept_bytes": 871891432,
+        "bytes_per_dof": 25362.49332437807,
+        "max_fit_error_pct": 8.515628997766834
+      },
+      "target_dofs": 41553,
+      "reference_dofs": 33125,
+      "reference_peak_bytes": 1708470272,
+      "exponent": 1.0,
+      "exponent_source": "linear_floor",
+      "safety_factor": 1.25,
+      "estimated_peak_bytes": 2143156686,
+      "recommended_available_bytes": 2678945858,
+      "warnings": [
+        "Use comparable measured peaks with the same solver, physics, parallelism and stored outputs. The estimate cannot guarantee that a solve fits in RAM.",
+        "Peak memory decreased at a larger size. Repeat measurements to check noise.",
+        "Measured growth is sublinear. Assuming at least linear growth.",
+        "The fixed-cost fit is advisory. Admission still uses the conservative estimate.",
+        "Target DOFs exceed the measured range. This is an extrapolation.",
+        "The 4/3 growth scenario is empirical and advisory only."
+      ],
+      "direct_3d_fit": {
+        "method": "fixed_plus_power",
+        "advisory_only": true,
+        "estimated_peak_bytes": 2019376341,
+        "intercept_bytes": 947231968,
+        "max_fit_error_pct": 10.667585430267176,
+        "growth_exponent": 1.3333333333333333,
+        "growth_coefficient": 744.9322193045498,
+        "repeated_dof_count": 5,
+        "max_repeat_spread_pct": 26.23170319527858,
+        "max_peak_over_mean_pct": 15.75737105618692,
+        "typical_peak_bytes": 1938018909,
+        "repeat_adjusted_peak_bytes": 2243399740
+      }
+    },
+    "required_memory_bytes": 2678945858,
+    "control_required_memory_bytes": 2678945858
+  },
+  {
+    "n": 14,
+    "preflight_only": true,
+    "target_dofs": 51301,
+    "preflight_estimate": {
+      "method": "power_law",
+      "sample_count": 13,
+      "distinct_dof_count": 7,
+      "reference_peak_dofs": 33125,
+      "fixed_cost_fit": {
+        "method": "affine",
+        "advisory_only": true,
+        "estimated_peak_bytes": 2173012703,
+        "intercept_bytes": 871891432,
+        "bytes_per_dof": 25362.49332437807,
+        "max_fit_error_pct": 8.515628997766834
+      },
+      "target_dofs": 51301,
+      "reference_dofs": 33125,
+      "reference_peak_bytes": 1708470272,
+      "exponent": 1.0,
+      "exponent_source": "linear_floor",
+      "safety_factor": 1.25,
+      "estimated_peak_bytes": 2645924028,
+      "recommended_available_bytes": 3307405035,
+      "warnings": [
+        "Use comparable measured peaks with the same solver, physics, parallelism and stored outputs. The estimate cannot guarantee that a solve fits in RAM.",
+        "Peak memory decreased at a larger size. Repeat measurements to check noise.",
+        "Measured growth is sublinear. Assuming at least linear growth.",
+        "The fixed-cost fit is advisory. Admission still uses the conservative estimate.",
+        "Target DOFs exceed the measured range. This is an extrapolation.",
+        "The 4/3 growth scenario is empirical and advisory only."
+      ],
+      "direct_3d_fit": {
+        "method": "fixed_plus_power",
+        "advisory_only": true,
+        "estimated_peak_bytes": 2367219506,
+        "intercept_bytes": 947231968,
+        "max_fit_error_pct": 10.667585430267176,
+        "growth_exponent": 1.3333333333333333,
+        "growth_coefficient": 744.9322193045498,
+        "repeated_dof_count": 5,
+        "max_repeat_spread_pct": 26.23170319527858,
+        "max_peak_over_mean_pct": 15.75737105618692,
+        "typical_peak_bytes": 2272793363,
+        "repeat_adjusted_peak_bytes": 2630925847
+      }
+    },
+    "required_memory_bytes": 3307405035,
+    "control_required_memory_bytes": 3307405035
+  },
+  {
+    "n": 16,
+    "preflight_only": true,
+    "target_dofs": 75141,
+    "preflight_estimate": {
+      "method": "power_law",
+      "sample_count": 13,
+      "distinct_dof_count": 7,
+      "reference_peak_dofs": 33125,
+      "fixed_cost_fit": {
+        "method": "affine",
+        "advisory_only": true,
+        "estimated_peak_bytes": 2777654544,
+        "intercept_bytes": 871891432,
+        "bytes_per_dof": 25362.49332437807,
+        "max_fit_error_pct": 8.515628997766834
+      },
+      "target_dofs": 75141,
+      "reference_dofs": 33125,
+      "reference_peak_bytes": 1708470272,
+      "exponent": 1.0,
+      "exponent_source": "linear_floor",
+      "safety_factor": 1.25,
+      "estimated_peak_bytes": 3875506860,
+      "recommended_available_bytes": 4844383575,
+      "warnings": [
+        "Use comparable measured peaks with the same solver, physics, parallelism and stored outputs. The estimate cannot guarantee that a solve fits in RAM.",
+        "Peak memory decreased at a larger size. Repeat measurements to check noise.",
+        "Measured growth is sublinear. Assuming at least linear growth.",
+        "The fixed-cost fit is advisory. Admission still uses the conservative estimate.",
+        "Target DOFs exceed the measured range. This is an extrapolation.",
+        "Target exceeds twice the largest sample. Measure a closer size before sizing RAM.",
+        "The 4/3 growth scenario is empirical and advisory only."
+      ],
+      "direct_3d_fit": {
+        "method": "fixed_plus_power",
+        "advisory_only": true,
+        "estimated_peak_bytes": 3309265467,
+        "intercept_bytes": 947231968,
+        "max_fit_error_pct": 10.667585430267176,
+        "growth_exponent": 1.3333333333333333,
+        "growth_coefficient": 744.9322193045498,
+        "repeated_dof_count": 5,
+        "max_repeat_spread_pct": 26.23170319527858,
+        "max_peak_over_mean_pct": 15.75737105618692,
+        "typical_peak_bytes": 3179445998,
+        "repeat_adjusted_peak_bytes": 3680443102
+      }
+    },
+    "required_memory_bytes": 4844383575,
+    "control_required_memory_bytes": 4844383575
+  }
+]

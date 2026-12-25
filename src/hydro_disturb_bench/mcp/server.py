@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import argparse
+import inspect
 import sys
 from pathlib import Path
 from typing import Any
 
+from .identity import SERVER_VERSION
 from .jobs import cancel_job, get_job_status, list_checkpoints, list_jobs, resume_job, submit_solve
 from .resources import (
     get_api_manifest_resource,
@@ -55,6 +57,14 @@ _INSTALL_HINT = (
 
 SERVER_INSTRUCTIONS = (
     "For long solves use submit_solve, list_jobs, get_job_status, cancel_job and resume_job. "
+    "Preview submit_solve or resume_job with preflight_only=True and check preflight.ready. "
+    "Use memory_profile for comparable measured peaks. license_check='entitlement' checks coverage "
+    "and 'checkout' tests a temporary seat. Both launch a local JVM even on previews. "
+    "Inspect recovery and job_diagnosis on failure before explicitly resuming. "
+    "For transient BDF accuracy, compare restarted segments with a continuous run at the same "
+    "bdf_steps_per_interval. With that cap, bdf_restart_refinement locally reduces the "
+    "maximum step just after each restart. For short cases transient_mode='replay' recomputes cumulative "
+    "prefixes on the full time grid at extra cost and accepts the same optional BDF limits. "
     "Universal full-physics, full-workflow COMSOL Multiphysics MCP server. "
     "Discover exact installed modules, physics interfaces, multiphysics couplings, and lifecycle "
     "subsystems via inspect_environment / discover_catalog / search_physics / search_couplings / "
@@ -92,10 +102,13 @@ def create_server(*, log_level: str = "INFO") -> Any:
     server_cls, resource_security_cls = _load_mcp_server_class()
     configure_stderr_logging(log_level)
 
+    # The legacy FastMCP constructor does not accept a version argument.
+    options = {"version": SERVER_VERSION} if "version" in inspect.signature(server_cls).parameters else {}
     server = server_cls(
         "comsol-multiphysics",
         instructions=SERVER_INSTRUCTIONS,
         log_level=log_level.upper(),
+        **options,
     )
     # Re-verify zero stdout logging handlers after MCPServer initializes its logger
     configure_stderr_logging(log_level)
@@ -108,7 +121,7 @@ def create_server(*, log_level: str = "INFO") -> Any:
         inspect_environment,
         name="inspect_environment",
         description=(
-            "Inspect local COMSOL installation, licensed products, plugin JARs, "
+            "Inspect MCP build and host, local COMSOL installation, licensed products, plugin JARs, "
             "and catalog summary counts."
         ),
     )

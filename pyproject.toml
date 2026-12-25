@@ -23,7 +23,7 @@ dev = [
 ]
 analysis = ["matplotlib>=3.7", "numpy>=2.0", "scipy>=1.10"]
 comsol = ["MPh>=1.2"]
-mcp = ["mcp>=2.0.0"]
+mcp = ["mcp>=2.0.0", "numpy>=2.0"]
 
 [project.scripts]
 hydrobench = "hydro_disturb_bench.cli:main"

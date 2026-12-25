@@ -9,8 +9,10 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import os
 import subprocess
 import sys
+import tempfile
 import zipfile
 from pathlib import Path
 from typing import Any
@@ -261,8 +263,11 @@ class UniversalProcessDouble:
         exe = Path(command[0]).name
         self.calls.append((exe, list(command), dict(kwargs)))
         for tok in command:
-            if isinstance(tok, str) and tok.startswith("@") and Path(tok[1:]).is_file():
-                self.seen_argfiles.append(Path(tok[1:]).read_text(encoding="utf-8"))
+            if isinstance(tok, str) and tok.startswith("@"):
+                # The Java launcher opens relative argument files in its own cwd.
+                argfile = Path(kwargs.get("cwd", ".")) / tok[1:]
+                if argfile.is_file():
+                    self.seen_argfiles.append(argfile.read_text(encoding="utf-8"))
 
         if exe == "javac.exe":
             if self.timeout_on_cmd == "javac":
@@ -721,6 +726,148 @@ def test_allow_overwrite_and_export_data_staging(synthetic_env, tmp_path: Path):
             root=root,
             process_runner=runner,
         )
+
+
+@pytest.mark.parametrize("stage", ["geometry", "mesh"])
+def test_workflow_export_collision_guards(stage, tmp_path, monkeypatch):
+    src = tmp_path / "base.mph"
+    src.write_bytes(b"BASE")
+    out = tmp_path / "out.mph"
+    existing = tmp_path / "previous.mphtxt"
+    existing.write_bytes(b"ORIGINAL")
+    monkeypatch.setattr(bridge, "_run_bridge", lambda *a, **kw: pytest.fail("unexpected launch"))
+
+    def attempt(path, *, overwrite=True):
+        run_workflow(
+            {stage: [{"action": "export", "output_path": str(path)}]},
+            source_model=src,
+            output_model=out,
+            allow_overwrite=overwrite,
+        )
+
+    with pytest.raises(ModelValidationError, match="source model"):
+        attempt(src)
+    with pytest.raises(ModelValidationError, match="output_model"):
+        attempt(out)
+    with pytest.raises(FileExistsError):
+        attempt(existing, overwrite=False)
+    with pytest.raises(ModelValidationError, match="Duplicate"):
+        item = {"action": "export", "output_path": str(existing)}
+        run_workflow(
+            {stage: [item], "postprocess": [{**item, "action": "export_data"}]},
+            allow_overwrite=True,
+        )
+    assert existing.read_bytes() == b"ORIGINAL"
+    assert src.read_bytes() == b"BASE"
+    assert not out.exists()
+
+
+@pytest.mark.parametrize("state", ["ok", "missing", "empty"])
+@pytest.mark.parametrize("save_model", [True, False])
+def test_geometry_mesh_exports_checked_before_any_publish(state, save_model, tmp_path, monkeypatch):
+    out = tmp_path / "out.mph" if save_model else None
+    if out:
+        out.write_bytes(b"PREVIOUS MODEL")
+    geom = tmp_path / "geom.mphtxt"
+    mesh = tmp_path / "mesh.mphtxt"
+    geom.write_bytes(b"PREVIOUS GEOMETRY")
+    plan = WorkflowPlan(
+        geometry=[GeometryOpSpec(action="export", output_path=str(geom))],
+        mesh=MeshSpec(action="export", output_path=str(mesh)),
+    )
+
+    def fake_bridge(args, **kwargs):
+        assert args[0] == "run-workflow"
+        wire = json.loads(base64.b64decode(args[3].removeprefix("base64:")))
+        if args[2] != "-":
+            Path(args[2]).write_bytes(b"NEW MODEL")
+        for key in ("geometry", "mesh"):
+            path = Path(wire[key][0]["output_path"])
+            assert path.parent == tmp_path / ".staging"
+            if key == "mesh" and state == "missing":
+                continue
+            path.write_bytes(b"" if key == "mesh" and state == "empty" else key.encode())
+        return {"status": "SUCCESS", "stage_results": wire}
+
+    monkeypatch.setattr(bridge, "_run_bridge", fake_bridge)
+    if state != "ok":
+        with pytest.raises(ModelValidationError, match="Staged workflow export"):
+            run_workflow(plan, output_model=out, allow_overwrite=True)
+        if out:
+            assert out.read_bytes() == b"PREVIOUS MODEL"
+        assert geom.read_bytes() == b"PREVIOUS GEOMETRY"
+        assert not mesh.exists()
+        assert list((tmp_path / "quarantine").glob("*geom.mphtxt"))
+        assert not list((tmp_path / ".staging").glob("stage_*"))
+        return
+
+    result = run_workflow(plan, output_model=out, allow_overwrite=True)
+    if out:
+        assert out.read_bytes() == b"NEW MODEL"
+    exported = {e["output_path"]: e["sha256"] for e in result.exported_files}
+    for stage, final in (("geometry", geom), ("mesh", mesh)):
+        assert final.read_bytes() == stage.encode()
+        assert result.stage_results[stage][0]["output_path"] == str(final.resolve())
+        assert exported[str(final.resolve())] == bridge.compute_file_hash(final)
+
+
+@pytest.mark.parametrize("source_is_stage", [True, False])
+def test_workflow_bridge_rejects_export_alias_of_source(tmp_path, monkeypatch, source_is_stage):
+    src = tmp_path / "base.mph"
+    src.write_bytes(b"BASE")
+    stage = src if source_is_stage else tmp_path / "stage.csv"
+    target = tmp_path / "export.csv" if source_is_stage else src
+    monkeypatch.setattr(bridge, "_run_bridge", lambda *a, **kw: pytest.fail("unexpected launch"))
+    with pytest.raises(ModelValidationError, match="source model"):
+        bridge.run_workflow_command(
+            {}, source_model=src, staged_exports=((stage, target, "test"),), allow_overwrite=True
+        )
+    assert src.read_bytes() == b"BASE"
+
+
+@pytest.mark.parametrize("save_model", [True, False])
+def test_workflow_readback_failure_restores_entire_group(synthetic_env, tmp_path, monkeypatch, save_model):
+    root, _, _ = synthetic_env
+    out = tmp_path / "out.mph" if save_model else None
+    if out:
+        out.write_bytes(b"previous model")
+    old = tmp_path / "old.csv"
+    old.write_bytes(b"previous data")
+    new = tmp_path / "data" / "new.csv"
+    plan = WorkflowPlan(
+        postprocess=PostprocessSpec(
+            export_data=[
+                {"tag": "exp1", "type": "Data", "output_path": str(old)},
+                {"tag": "exp2", "type": "Data", "output_path": str(new)},
+            ]
+        )
+    )
+    digest = bridge.compute_file_hash
+
+    def fail_last_readback(path):
+        if path == (out or new):
+            assert b"300" in old.read_bytes() and new.is_file()
+            if out:
+                assert out.read_bytes() == b"WORKFLOW_MPH"
+            raise OSError("checksum readback failed")
+        return digest(path)
+
+    monkeypatch.setattr(bridge, "compute_file_hash", fail_last_readback)
+    with pytest.raises(OSError, match="checksum readback failed"):
+        run_workflow(
+            plan,
+            output_model=out,
+            allow_overwrite=True,
+            root=root,
+            process_runner=UniversalProcessDouble(),
+        )
+    if out:
+        assert out.read_bytes() == b"previous model"
+    assert old.read_bytes() == b"previous data"
+    assert not new.exists()
+    assert not list(tmp_path.rglob(".rollback_*"))
+    assert not list(tmp_path.rglob("stage_*"))
+    assert len(list(tmp_path.rglob("failed_*"))) == (3 if save_model else 2)
 
 
 def test_run_workflow_four_source_output_modes_and_stage_helpers(synthetic_env, tmp_path: Path):
@@ -1587,7 +1734,82 @@ def test_lifecycle_helpers_create_model_0d_axi_and_standalone_execute_java(
         process_runner=_fallback_runner,
     )
     assert res_fb["launch_mode"] == "standalone_java_api"
+    assert "FlNativeException" in res_fb["batch_startup_failure"]["stdout"]
     assert calls_seen == ["javac.exe", "comsolbatch.exe", "java.exe"]
+    # A temporary launcher junction is gone by the time the recovery is cached.
+    # The key must still name the configured physical installation.
+    monkeypatch.setattr(bridge, "_RECOVERED_ROOTS", set())
+    monkeypatch.setattr(bridge.subprocess, "run", _fallback_runner)
+    calls_seen.clear()
+    recovered = execute_java('model.param().set("k", "2");', root=root)
+    assert recovered["launch_mode"] == "standalone_java_api"
+    assert calls_seen == ["javac.exe", "comsolbatch.exe", "java.exe"]
+    assert bridge._RECOVERED_ROOTS == {root.resolve()}
+    calls_seen.clear()
+    cached = execute_java('model.param().set("k", "3");', root=root)
+    assert cached["launch_reason"] == "previous_native_startup_failure"
+    assert calls_seen == ["javac.exe", "java.exe"]
+
+
+@pytest.mark.parametrize("mode", ["native", "auto"])
+@pytest.mark.parametrize("unicode_temp", [True, False])
+def test_execute_java_scopes_batch_dll_repair_to_native_process(
+    synthetic_env, monkeypatch, mode, unicode_temp
+):
+    root, java_dir, _ = synthetic_env
+    (root / "plugins" / "com.sun.jna_5.jar").touch()
+    (java_dir / "HydroBatchLoader.java").touch()
+    monkeypatch.setenv("HYDROBENCH_COMSOL_LAUNCH_MODE", mode)
+    loader_keys = {"JAVA_TOOL_OPTIONS", "HYDRO_BATCH_ROOT", "HYDRO_BATCH_JNA", "HYDRO_BATCH_HELPER"}
+    for key in loader_keys | {"_JAVA_OPTIONS", "JDK_JAVA_OPTIONS"}:
+        monkeypatch.delenv(key, raising=False)
+    # Python may have cached the outer pytest run's Unicode temporary directory.
+    temp_root = next(bridge.java_temp_roots(Path(tempfile.gettempdir())))
+    monkeypatch.setattr(tempfile, "tempdir", str(temp_root))
+    temp_keys = {"TEMP", "TMP", "TMPDIR"}
+    for key in temp_keys:
+        monkeypatch.setenv(key, str(temp_root / "临时 🧪" if unicode_temp else temp_root))
+    parent = os.environ.copy()
+    calls = []
+    private_dirs = set()
+
+    def runner(command, **opts):
+        exe = Path(command[0]).name
+        calls.append(exe)
+        repaired = exe == "comsolbatch.exe" and (mode == "native" or calls.count(exe) > 1)
+        env = opts.get("env", parent)
+        expected = (temp_keys if unicode_temp else set()) | (loader_keys if repaired else set())
+        changed = {key for key in parent.keys() | env.keys() if env.get(key) != parent.get(key)}
+        assert changed == expected
+        assert ("env" in opts) == bool(expected)
+        if unicode_temp:
+            temp = Path(env["TEMP"])
+            assert str(temp).isascii() and temp.is_absolute() and temp.is_dir()
+            assert {env[key] for key in temp_keys} == {str(temp)}
+            private_dirs.add(temp)
+        if exe == "javac.exe":
+            if command[-1].endswith("HydroBatchLoader.java"):
+                for name in ("HydroBatchLoader.class", "HydroBatchLoader$Directories.class"):
+                    (Path(opts["cwd"]) / name).touch()
+            return subprocess.CompletedProcess(command, 0, "", "")
+        if exe == "comsolbatch.exe":
+            if repaired:
+                assert "HydroBatchLoader" in opts["env"]["JAVA_TOOL_OPTIONS"]
+            return subprocess.CompletedProcess(command, 0, "Failed to start COMSOL: FlNativeException", "")
+        assert exe == "java.exe"
+        return subprocess.CompletedProcess(command, 0, _json_stdout({"status": "SUCCESS"}), "")
+
+    if mode == "native":
+        with pytest.raises(SolverFailedError, match="DynamicSnippetExecutor"):
+            execute_java("model.tag();", root=root, process_runner=runner)
+        assert calls == ["javac.exe", "javac.exe", "comsolbatch.exe"]
+    else:
+        result = execute_java("model.tag();", root=root, process_runner=runner)
+        assert result["launch_mode"] == "standalone_java_api"
+        assert "native_dll_setup" not in result
+        assert calls == ["javac.exe", "comsolbatch.exe", "javac.exe", "comsolbatch.exe", "java.exe"]
+    assert all(not directory.exists() for directory in private_dirs)
+    assert not {k for k in os.environ.keys() | parent.keys() if os.getenv(k) != parent.get(k)}
 
 
 def test_cli_m2_subcommands_and_mcp_absent_isolation(
