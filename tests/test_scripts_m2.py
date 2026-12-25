@@ -478,6 +478,10 @@ class TestFeatureF9PowerShellPortability:
             "[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false); "
             f"if (Test-Path -LiteralPath '{target_drive}\\') "
             "{ throw 'Test drive unexpectedly mounted; refusing setup' }; "
+            # A missing target must stop setup before any Windows-only diagnostics.
+            "function Get-PSDrive { throw 'Unexpected disk probe' }; "
+            "function powercfg { throw 'Unexpected power probe' }; "
+            "function Get-CimInstance { throw 'Unexpected CIM probe' }; "
             f"& '{script_path}' -TargetDrive '{target_drive}'"
         )
         res = subprocess.run(
@@ -493,3 +497,4 @@ class TestFeatureF9PowerShellPortability:
         assert "[SKIPPED] comsolbatch_perf.ini generation skipped" in res.stdout
         assert "[CREATED]" not in res.stdout
         assert "[READY]" not in res.stdout
+        assert "HYDROBENCH_COMSOL_INIFILE" not in res.stdout

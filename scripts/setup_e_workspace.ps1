@@ -4,6 +4,7 @@
 
 .DESCRIPTION
     默认安全运行（仅创建缺失目录与高性能 .ini 配置，不删除或移动现存文件）。
+    在非 Windows 系统或目标盘未挂载时跳过初始化和系统设置。
     传入显式开关可执行系统级优化（电源计划、TEMP/TMP 重定向 E 盘、Defender 排除、COMSOL 偏好更新或历史文件归档）。
 
 .EXAMPLE
@@ -53,9 +54,13 @@ if ([string]::IsNullOrWhiteSpace($ComsolRoot)) {
 
 $driveLetter = $TargetDrive.TrimEnd(':\')
 $driveRoot = "$($driveLetter):\"
-$driveAvailable = Test-Path -LiteralPath $driveRoot
+$windowsHost = [Environment]::OSVersion.Platform -eq [PlatformID]::Win32NT
+$driveAvailable = $windowsHost -and (Test-Path -LiteralPath $driveRoot -PathType Container)
 if (-not $driveAvailable) {
-    Write-Warning "Target drive '$driveRoot' is not mounted on this system. Operations on $TargetDrive will be skipped or simulated."
+    Write-Warning "Target drive '$driveRoot' is not mounted on this system. Windows workspace setup skipped."
+    Write-Host "  [SKIPPED] Directory creation skipped because drive $driveRoot is not mounted."
+    Write-Host "  [SKIPPED] comsolbatch_perf.ini generation skipped because drive $driveRoot is not mounted."
+    return
 }
 
 $scratchDir = "$($driveLetter):\comsol_scratch"
@@ -88,15 +93,11 @@ $dirs = @(
     "$cfdDir\99_archive"
 )
 1..9 | ForEach-Object { $dirs += ("$cfdDir\02_cases_mph\C{0:D2}" -f $_) }
-if ($driveAvailable) {
-    foreach ($d in $dirs) {
-        if (-not (Test-Path -LiteralPath $d)) {
-            New-Item -ItemType Directory -Path $d -Force | Out-Null
-            Write-Host "  [CREATED] $d"
-        }
+foreach ($d in $dirs) {
+    if (-not (Test-Path -LiteralPath $d)) {
+        New-Item -ItemType Directory -Path $d -Force | Out-Null
+        Write-Host "  [CREATED] $d"
     }
-} else {
-    Write-Host "  [SKIPPED] Directory creation skipped because drive $driveRoot is not mounted."
 }
 
 # 2. 生成/校验 COMSOL 高性能启动配置 comsolbatch_perf.ini
@@ -135,23 +136,22 @@ $ComsolRoot\java\win64\jre\bin\server\jvm.dll
 -Dlog4j2.formatMsgNoLookups=true
 -Djavax.net.ssl.trustStoreType=Windows-ROOT
 "@
-if ($driveAvailable) {
-    Set-Content -LiteralPath $iniPath -Value $iniContent -Encoding ASCII
-    Write-Host "  [READY] $iniPath"
-} else {
-    Write-Host "  [SKIPPED] comsolbatch_perf.ini generation skipped because drive $driveRoot is not mounted."
-}
+Set-Content -LiteralPath $iniPath -Value $iniContent -Encoding ASCII
+Write-Host "  [READY] $iniPath"
 
 # 3. 硬件与盘符健康诊断
 Write-Section "3. 硬件与磁盘实时状态"
 Get-PSDrive -PSProvider FileSystem | Where-Object { $_.Name -in @('C', 'D', $driveLetter) } | Select-Object Name,
     @{N = "FreeGB"; E = { [math]::Round($_.Free / 1GB, 2) } },
     @{N = "UsedGB"; E = { [math]::Round($_.Used / 1GB, 2) } } | Format-Table -AutoSize
-$activeScheme = (powercfg /getactivescheme)
-Write-Host "  当前电源计划: $activeScheme"
-$pf = Get-CimInstance Win32_PageFileUsage -ErrorAction SilentlyContinue
-if ($pf) {
-    $pf | ForEach-Object { Write-Host ("  页面文件: {0} ({1} MB)" -f $_.Name, $_.AllocatedBaseSize) }
+$powerConfig = Get-Command powercfg.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+if ($powerConfig) {
+    $activeScheme = & $powerConfig.Source /getactivescheme
+    Write-Host "  当前电源计划: $activeScheme"
+}
+if (Get-Command Get-CimInstance -ErrorAction SilentlyContinue) {
+    Get-CimInstance Win32_PageFileUsage -ErrorAction SilentlyContinue |
+        ForEach-Object { Write-Host ("  页面文件: {0} ({1} MB)" -f $_.Name, $_.AllocatedBaseSize) }
 }
 $cDrive = Get-PSDrive C -ErrorAction SilentlyContinue
 if ($cDrive) {
@@ -163,10 +163,13 @@ if ($cDrive) {
 
 # 4. 可选系统优化步骤
 if ($ApplyPowerPlan) {
+    if (-not $powerConfig) {
+        throw "ApplyPowerPlan requires powercfg.exe."
+    }
     Write-Section "4A. 切换 Windows 电源计划至 [高性能]"
     $highPerf = "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c"
-    powercfg /setactive $highPerf
-    Write-Host "  已切换: $(powercfg /getactivescheme)" -ForegroundColor Green
+    & $powerConfig.Source /setactive $highPerf
+    Write-Host "  已切换: $(& $powerConfig.Source /getactivescheme)" -ForegroundColor Green
 }
 
 if ($RedirectTempEnv) {

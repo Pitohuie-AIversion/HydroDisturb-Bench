@@ -11,6 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
+from propeller_fixtures import fake_comsol_root, fake_propeller_bridge
 
 from hydro_disturb_bench.cli import main as cli_main
 from hydro_disturb_bench.comsol_java import (
@@ -35,19 +36,6 @@ from hydro_disturb_bench.propeller.baseline import (
 
 def _wrap_json(payload: dict) -> str:
     return "<<<JSON_START>>>\n" + json.dumps(payload) + "\n<<<JSON_END>>>"
-
-
-def _make_fake_comsol_root(tmp_path: Path) -> Path:
-    root = tmp_path / "COMSOL"
-    bin_dir = root / "bin" / "win64"
-    bin_dir.mkdir(parents=True)
-    for exe in ("comsolcompile.exe", "comsolbatch.exe"):
-        (bin_dir / exe).write_bytes(b"fake")
-    jre_dir = root / "java" / "win64" / "jre" / "bin"
-    jre_dir.mkdir(parents=True)
-    for exe in ("javac.exe", "java.exe"):
-        (jre_dir / exe).write_bytes(b"fake")
-    return root
 
 
 def _make_inspect_payload(model_path: str, rpm: float = 1400.0) -> dict:
@@ -213,7 +201,11 @@ def _decode_b64_props(arg: str) -> dict[str, str]:
 
 
 def test_ensure_bridge_compiled_includes_propeller_bridge(tmp_path, monkeypatch):
-    root = _make_fake_comsol_root(tmp_path)
+    root = fake_comsol_root(tmp_path, monkeypatch)
+    jre_dir = root / "java" / "win64" / "jre" / "bin"
+    jre_dir.mkdir(parents=True)
+    for exe in ("javac.exe", "java.exe"):
+        (jre_dir / exe).write_bytes(b"fake")
     java_dir = tmp_path / "bridge"
     java_dir.mkdir()
     for name in (
@@ -224,7 +216,6 @@ def test_ensure_bridge_compiled_includes_propeller_bridge(tmp_path, monkeypatch)
     ):
         (java_dir / name).write_text(f"synthetic {name}", encoding="utf-8")
     monkeypatch.setattr(bridge, "__file__", str(java_dir / "bridge.py"))
-    monkeypatch.setattr(bridge.sys, "platform", "win32")
 
     compile_calls = []
 
@@ -275,10 +266,7 @@ def test_ensure_bridge_compiled_includes_propeller_bridge(tmp_path, monkeypatch)
 
 
 def test_inspect_propeller_validates_schema_and_immutability(tmp_path, monkeypatch):
-    root = _make_fake_comsol_root(tmp_path)
-    class_file = tmp_path / "ComsolBridge.class"
-    class_file.write_bytes(b"class")
-    monkeypatch.setattr(bridge, "ensure_bridge_compiled", lambda r, **kw: class_file)
+    root = fake_propeller_bridge(tmp_path, monkeypatch)
 
     base = tmp_path / "cw.mph"
     base.write_bytes(b"CW_BASELINE_BYTES")
@@ -319,10 +307,7 @@ def test_inspect_propeller_validates_schema_and_immutability(tmp_path, monkeypat
 
 
 def test_eval_propeller_cow_refuses_overwrite_symlink_and_tamper(tmp_path, monkeypatch):
-    root = _make_fake_comsol_root(tmp_path)
-    class_file = tmp_path / "ComsolBridge.class"
-    class_file.write_bytes(b"class")
-    monkeypatch.setattr(bridge, "ensure_bridge_compiled", lambda r, **kw: class_file)
+    root = fake_propeller_bridge(tmp_path, monkeypatch)
 
     base = tmp_path / "base.mph"
     base.write_bytes(b"ORIGINAL_MODEL")
@@ -407,10 +392,7 @@ def test_eval_propeller_cow_refuses_overwrite_symlink_and_tamper(tmp_path, monke
 
 
 def test_eval_propeller_ascii_staging_path_enforcement(tmp_path, monkeypatch):
-    root = _make_fake_comsol_root(tmp_path)
-    class_file = tmp_path / "ComsolBridge.class"
-    class_file.write_bytes(b"class")
-    monkeypatch.setattr(bridge, "ensure_bridge_compiled", lambda r, **kw: class_file)
+    root = fake_propeller_bridge(tmp_path, monkeypatch)
 
     base = tmp_path / "base.mph"
     base.write_bytes(b"MODEL")
@@ -450,10 +432,7 @@ def test_eval_propeller_ascii_staging_path_enforcement(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("rpm,expected_dir", [(1400.0, "cw"), (-1400.0, "ccw")])
 def test_bc_swapping_payload_by_speed_rpm_sign(tmp_path, monkeypatch, rpm, expected_dir):
-    root = _make_fake_comsol_root(tmp_path)
-    class_file = tmp_path / "ComsolBridge.class"
-    class_file.write_bytes(b"class")
-    monkeypatch.setattr(bridge, "ensure_bridge_compiled", lambda r, **kw: class_file)
+    root = fake_propeller_bridge(tmp_path, monkeypatch)
 
     base = tmp_path / "base.mph"
     base.write_bytes(b"MODEL")
@@ -536,10 +515,7 @@ def test_verify_baseline_kpis_exact_cw_ccw_and_gates():
 
 
 def test_reproduce_propeller_baselines_mocked_and_no_overwrite(tmp_path, monkeypatch):
-    root = _make_fake_comsol_root(tmp_path)
-    class_file = tmp_path / "ComsolBridge.class"
-    class_file.write_bytes(b"class")
-    monkeypatch.setattr(bridge, "ensure_bridge_compiled", lambda r, **kw: class_file)
+    root = fake_propeller_bridge(tmp_path, monkeypatch)
 
     cw_mph = tmp_path / "cw.mph"
     ccw_mph = tmp_path / "ccw.mph"

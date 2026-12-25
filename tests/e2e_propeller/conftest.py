@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from propeller_fixtures import fake_propeller_bridge
 
 from hydro_disturb_bench.comsol_java.bridge import (
     ComsolConnectionError,
@@ -445,8 +446,9 @@ def calibrated_rov_oracle() -> CalibratedROVOracle:
 
 
 @pytest.fixture
-def mock_comsol_propeller_subprocess(tmp_path: Path):
+def mock_comsol_propeller_subprocess(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     """Factory returning a deterministic subprocess.run mock for PropellerBridge IPC."""
+    fake_propeller_bridge(tmp_path, monkeypatch)
 
     def _factory(
         *,

@@ -24,12 +24,17 @@ from __future__ import annotations
 
 import json
 import math
+import re
+import shutil
+import subprocess
 from pathlib import Path
 from typing import Any
 
 import pytest
+from propeller_fixtures import fake_comsol_root
 from pydantic import ValidationError
 
+from hydro_disturb_bench.comsol_java import ComsolConnectionError, bridge
 from hydro_disturb_bench.comsol_java.bridge import (
     PROPELLER_OPT_CLASS_NAMES,
     ensure_bridge_compiled,
@@ -224,16 +229,46 @@ class TestM2ConfiguredModelOfflineInspection:
 class TestM2PropellerOptModelJavaClass:
     """Verifies PropellerOptModel implementation, bytecode compilation, and structure."""
 
-    def test_ensure_bridge_compilation_succeeds(self) -> None:
-        """Verify that ensure_bridge_compiled() compiles cleanly with zero errors."""
+    @pytest.mark.integration
+    def test_real_bridge_compilation_produces_opt_model_classes(self) -> None:
+        """Check the complete bytecode family in an installed COMSOL environment."""
         bridge_class = ensure_bridge_compiled()
         assert bridge_class.is_file(), f"ComsolBridge.class not found at {bridge_class}"
-
-    def test_propeller_opt_model_bytecode_artifacts_exist(self) -> None:
-        """Verify that all required PropellerOptModel bytecode classes are generated."""
         for name in PROPELLER_OPT_CLASS_NAMES:
-            class_path = JAVA_SRC_DIR / name
+            class_path = bridge_class.with_name(name)
             assert class_path.is_file(), f"Required bytecode class missing: {name}"
+
+    def test_ensure_bridge_compilation_succeeds(self, tmp_path, monkeypatch) -> None:
+        """Check the compile request and missing-helper guard with an isolated runner."""
+        root = fake_comsol_root(tmp_path, monkeypatch)
+        src = tmp_path / "bridge"
+        src.mkdir()
+        names = ["ComsolBridge.java", "PropellerOptModel.java"]
+        for name in names:
+            shutil.copyfile(JAVA_SRC_DIR / name, src / name)
+        monkeypatch.setattr(bridge, "__file__", str(src / "bridge.py"))
+
+        def compile_stub(command, **kwargs):
+            assert [Path(item).name for item in command[1:]] == names
+            for output in ("ComsolBridge.class", *PROPELLER_OPT_CLASS_NAMES):
+                (src / output).write_bytes(b"mock bytecode")
+            return subprocess.CompletedProcess(command, 0, "", "")
+
+        assert ensure_bridge_compiled(root, process_runner=compile_stub) == src / "ComsolBridge.class"
+        (src / "PropellerOptModel$OptConfig.class").unlink()
+        with pytest.raises(ComsolConnectionError, match="did not produce all required"):
+            ensure_bridge_compiled(
+                root, process_runner=lambda cmd, **kw: subprocess.CompletedProcess(cmd, 0, "", "")
+            )
+
+    def test_propeller_opt_model_bytecode_manifest_matches_source(self) -> None:
+        """Compare the required bytecode manifest with the Java classes shipped in Git."""
+        source = (JAVA_SRC_DIR / "PropellerOptModel.java").read_text(encoding="utf-8")
+        nested = re.findall(r"^\s*public static final class (\w+)", source, re.MULTILINE)
+        assert set(PROPELLER_OPT_CLASS_NAMES) == {
+            "PropellerOptModel.class",
+            *(f"PropellerOptModel${name}.class" for name in nested),
+        }
 
     def test_propeller_opt_model_java_source_integrity(self) -> None:
         """Verify that PropellerOptModel.java uses named static nested classes and zero lambdas."""

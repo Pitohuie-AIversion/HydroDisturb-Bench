@@ -15,6 +15,7 @@ import sys
 import tempfile
 import zipfile
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -114,6 +115,7 @@ from hydro_disturb_bench.comsol_toolbox import (
     search_couplings,
     search_physics,
     set_parameters,
+    toolbox,
     verify_layer_manifest_parity,
 )
 from hydro_disturb_bench.comsol_toolbox.toolbox import (
@@ -127,16 +129,16 @@ from hydro_disturb_bench.comsol_toolbox.toolbox import (
 
 
 def _make_fake_comsol_root(tmp_path: Path) -> tuple[Path, Path]:
-    """Create a synthetic COMSOL installation tree + isolated bridge directory."""
+    """Build the Windows layout used by the launcher doubles, on either host."""
     root = tmp_path / "COMSOL64"
-    bin_dir = root / "bin" / ("win64" if sys.platform == "win32" else "glnxa64")
+    bin_dir = root / "bin" / "win64"
     bin_dir.mkdir(parents=True)
-    for name in ("comsolcompile.exe", "comsolbatch.exe", "comsolcompile", "comsolbatch"):
+    for name in ("comsolcompile.exe", "comsolbatch.exe"):
         (bin_dir / name).write_bytes(b"fake binary")
 
-    java_bin = root / "java" / ("win64" if sys.platform == "win32" else "glnxa64") / "jre" / "bin"
+    java_bin = root / "java" / "win64" / "jre" / "bin"
     java_bin.mkdir(parents=True)
-    for name in ("java.exe", "javac.exe", "java", "javac"):
+    for name in ("java.exe", "javac.exe"):
         (java_bin / name).write_bytes(b"fake jdk")
 
     plugins_dir = root / "plugins"
@@ -217,8 +219,15 @@ def synthetic_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
 
     monkeypatch.setattr(bridge, "__file__", str(java_dir / "bridge.py"))
     monkeypatch.setattr(bridge, "_graphics_preference_seed_dir", lambda _root: seed_dir)
-    monkeypatch.setattr(bridge.sys, "platform", "win32")
-    monkeypatch.setattr(sys, "platform", "win32")
+    # Simulate the launcher only. File locks and atomic publication still run
+    # on the host OS and must see its real sys.platform.
+    windows = SimpleNamespace(platform="win32")
+    monkeypatch.setattr(bridge, "sys", windows)
+    monkeypatch.setattr(toolbox, "sys", windows)
+    monkeypatch.setenv("COMSOL_ROOT", str(root))
+    for key in tuple(os.environ):
+        if key.startswith("HYDROBENCH_COMSOL_"):
+            monkeypatch.delenv(key)
     return root, java_dir, seed_dir
 
 
@@ -462,6 +471,12 @@ class UniversalProcessDouble:
 # ---------------------------------------------------------------------------
 # 1. Catalog Parsing & Search
 # ---------------------------------------------------------------------------
+
+
+def test_synthetic_windows_launcher_preserves_host_platform(synthetic_env):
+    root, _, _ = synthetic_env
+    assert bridge.get_comsol_bin_dir() == root / "bin" / "win64"
+    assert (sys.platform == "win32") == (os.name == "nt")
 
 
 def test_parse_plugin_xml_catalog_and_offline_discovery(synthetic_env):
