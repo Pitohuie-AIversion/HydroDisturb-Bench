@@ -259,3 +259,18 @@ def test_short_trajectory_unknown_window_and_non_id_lookup_rejected(sequence_fac
     for invalid in ("one:00000099", index["windows"][0]):
         with pytest.raises(bridge.InvalidParameterError):
             windows.read_window(index, invalid)
+
+
+def test_streamed_index_keeps_exact_file_identity(sequence_factory, tmp_path):
+    records = [sequence_factory("a", frames=10), sequence_factory("b", start=180, frames=13)]
+    index = windows.build_window_index(
+        records, {"a": "train", "b": "test"}, windows.WindowSpec(3, 2, 3))
+    assert index["counts"]["by_split"]["train"]["windows"] == 2
+    assert index["counts"]["by_split"]["test"]["windows"] == 3
+    path = tmp_path / "windows.json"
+    expected = (json.dumps(index, ensure_ascii=True, sort_keys=True, indent=2,
+                           allow_nan=False) + "\n").encode()
+    windows.save_window_index(index, path)
+    assert path.read_bytes() == expected
+    digest = hashlib.sha256(expected).hexdigest()
+    assert windows.load_window_index(path, expected_sha256=digest) == index

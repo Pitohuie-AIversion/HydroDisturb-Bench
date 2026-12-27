@@ -158,11 +158,14 @@ def _json_bytes(value):
 
 def _assemble(catalog, assignments, spec):
     windows = []
+    window_counts = dict.fromkeys(SPLITS, 0)
     length = spec.history_frames + spec.forecast_frames
     for item in catalog:
         _input(item["frame_count"] >= length,
                f"Trajectory {item['trajectory_id']} is shorter than one complete window")
-        for start in range(0, item["frame_count"] - length + 1, spec.stride):
+        starts = range(0, item["frame_count"] - length + 1, spec.stride)
+        window_counts[item["split"]] += len(starts)
+        for start in starts:
             middle = start + spec.history_frames
             windows.append({
                 "window_id": f"{item['trajectory_id']}:{start:08d}",
@@ -178,7 +181,7 @@ def _assemble(catalog, assignments, spec):
         "trajectories": catalog, "splits": splits,
         "counts": {"trajectories": len(catalog), "windows": len(windows),
                    "by_split": {split: {"trajectories": len(splits[split]),
-                                        "windows": sum(w["split"] == split for w in windows)}
+                                        "windows": window_counts[split]}
                                 for split in SPLITS}},
         "windows": windows,
     }
@@ -249,9 +252,9 @@ def save_window_index(index, path):
     checked = validate_window_index(index)
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    content = json.dumps(checked, ensure_ascii=True, sort_keys=True, indent=2, allow_nan=False) + "\n"
     with path.open("x", encoding="utf-8", newline="\n") as stream:
-        stream.write(content)
+        json.dump(checked, stream, ensure_ascii=True, sort_keys=True, indent=2, allow_nan=False)
+        stream.write("\n")
 
 
 def load_window_index(path, *, expected_sha256=None):
