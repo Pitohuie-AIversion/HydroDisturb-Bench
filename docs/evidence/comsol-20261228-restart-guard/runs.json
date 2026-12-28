@@ -1,0 +1,849 @@
+{
+  "service": {
+    "version": "0.1.0+e308d9069976",
+    "tools": 40,
+    "source": "e308d906997607c0cbf398f372f00bdac5998cde4e16ba248c02be0a1006d1d2",
+    "restart_required": false
+  },
+  "preflight": {
+    "bool": {
+      "error_code": "INVALID_PARAMETER",
+      "message": "restart_field_limits requires finite nonnegative max_abs_jump or rms_jump limits"
+    },
+    "below": {
+      "error_code": "INVALID_PARAMETER",
+      "message": "restart_field_limits requires finite nonnegative max_abs_jump or rms_jump limits"
+    },
+    "missing": {
+      "error_code": "INVALID_PARAMETER",
+      "message": "restart_field_limits requires a nonempty subset of restart_probe_fields"
+    },
+    "mode": {
+      "error_code": "INVALID_PARAMETER",
+      "message": "restart_probe_fields requires a seeded transient restart"
+    }
+  },
+  "isolated": {
+    "job_id": "d8990f3004fb4315a5dbf5fb8e3b7e6a",
+    "source_sha256": "A62AC86530C806F797792F3917E92E94604DE378358E549778342549FB1DA26A",
+    "mcp_version": "0.1.0+e308d9069976",
+    "attempt": 1,
+    "state": "failed",
+    "completed": 1,
+    "job_error_code": "RESULT_QUALITY_FAILED",
+    "solver_backend": "cpu",
+    "solver_cores": 1,
+    "restart_probe_fields": [
+      "duct.p",
+      "duct.spf.dt2Inv_u",
+      "duct.spf.isFluidHasBeenSolved"
+    ],
+    "restart_field_limits": {
+      "duct.p": {
+        "value": {
+          "max_abs_jump": 1e-09
+        }
+      },
+      "duct.spf.dt2Inv_u": {
+        "value": {
+          "max_abs_jump": 0,
+          "rms_jump": 0
+        }
+      },
+      "duct.spf.isFluidHasBeenSolved": {
+        "value": {
+          "max_abs_jump": 0
+        }
+      }
+    },
+    "plan": {
+      "time_points_s": [
+        0,
+        0.001953125,
+        0.0019683837890625,
+        0.001983642578125
+      ],
+      "checkpoint_times_s": [
+        0.001953125
+      ],
+      "transient_mode": "restart",
+      "bdf_fixed_step_s": 1.52587890625e-05,
+      "bdf_fixed_order": 1,
+      "bdf_relative_tolerance": 1e-05,
+      "bdf_segregated_tolerance_factor": 0.0001,
+      "bdf_segregated_jacobian_update": "once"
+    },
+    "verified_pages": 1,
+    "checkpoints": [
+      {
+        "index": 1,
+        "sha256": "AED71BF99387B07356118F7E6E4E449CEF6C15B4B7A9D05E7A18FF490B3A70C1",
+        "start_time_s": 0.0,
+        "time_s": 0.001953125,
+        "solver_dofs": 3525,
+        "logged_steps": 128,
+        "bdf1_steps": 128,
+        "bdf1_startup_steps": 0,
+        "bdf2_steps": 0,
+        "fixed_step_verified": true,
+        "saved_frames": 2,
+        "restart_field_limits_sha256": "c80d3218bf658051ffd9d806a1460397fa70c185b2e63de7ef8ae8d65dc36992"
+      }
+    ],
+    "recovery": {
+      "action": "review_restart_fields",
+      "next_stage": 2,
+      "input_sha256": "AED71BF99387B07356118F7E6E4E449CEF6C15B4B7A9D05E7A18FF490B3A70C1"
+    },
+    "violations": [
+      {
+        "field": "duct.spf.dt2Inv_u",
+        "quantity": "value",
+        "metric": "max_abs_jump",
+        "value": 2791460048.9466596,
+        "limit": 0
+      },
+      {
+        "field": "duct.spf.dt2Inv_u",
+        "quantity": "value",
+        "metric": "rms_jump",
+        "value": 2790894842.9001064,
+        "limit": 0
+      }
+    ],
+    "measurements": {
+      "vector_length": 3525,
+      "fields": {
+        "duct.p": {
+          "dofs": 756,
+          "value": {
+            "changed": 633,
+            "seed_max_abs": 0.039260138014245924,
+            "start_max_abs": 0.0392601380142459,
+            "max_abs_jump": 2.7755575615628914e-17,
+            "rms_jump": 9.447000508353785e-18
+          },
+          "derivative": {
+            "changed": 629,
+            "seed_max_abs": 21.876785448006814,
+            "start_max_abs": 21.876785448006792,
+            "max_abs_jump": 2.1316282072803006e-14,
+            "rms_jump": 5.58283192878401e-15
+          }
+        },
+        "duct.spf.dt2Inv_u": {
+          "dofs": 500,
+          "value": {
+            "changed": 500,
+            "seed_max_abs": 24092762.58073733,
+            "start_max_abs": 2807894098.3930135,
+            "max_abs_jump": 2791460048.9466596,
+            "rms_jump": 2790894842.9001064
+          },
+          "derivative": {
+            "changed": 0,
+            "seed_max_abs": 0.0,
+            "start_max_abs": 0.0,
+            "max_abs_jump": 0.0,
+            "rms_jump": 0.0
+          }
+        },
+        "duct.spf.isFluidHasBeenSolved": {
+          "dofs": 1,
+          "value": {
+            "changed": 0,
+            "seed_max_abs": 1.0,
+            "start_max_abs": 1.0,
+            "max_abs_jump": 0.0,
+            "rms_jump": 0.0
+          },
+          "derivative": {
+            "changed": 0,
+            "seed_max_abs": 0.0,
+            "start_max_abs": 0.0,
+            "max_abs_jump": 0.0,
+            "rms_jump": 0.0
+          }
+        }
+      }
+    },
+    "resume_expected_steps": 2
+  },
+  "retry": {
+    "job_id": "d8990f3004fb4315a5dbf5fb8e3b7e6a",
+    "source_sha256": "A62AC86530C806F797792F3917E92E94604DE378358E549778342549FB1DA26A",
+    "mcp_version": "0.1.0+e308d9069976",
+    "attempt": 2,
+    "state": "failed",
+    "completed": 1,
+    "job_error_code": "RESULT_QUALITY_FAILED",
+    "solver_backend": "cpu",
+    "solver_cores": 1,
+    "restart_probe_fields": [
+      "duct.p",
+      "duct.spf.dt2Inv_u",
+      "duct.spf.isFluidHasBeenSolved"
+    ],
+    "restart_field_limits": {
+      "duct.p": {
+        "value": {
+          "max_abs_jump": 1e-09
+        }
+      },
+      "duct.spf.dt2Inv_u": {
+        "value": {
+          "max_abs_jump": 0,
+          "rms_jump": 0
+        }
+      },
+      "duct.spf.isFluidHasBeenSolved": {
+        "value": {
+          "max_abs_jump": 0
+        }
+      }
+    },
+    "plan": {
+      "time_points_s": [
+        0,
+        0.001953125,
+        0.0019683837890625,
+        0.001983642578125
+      ],
+      "checkpoint_times_s": [
+        0.001953125
+      ],
+      "transient_mode": "restart",
+      "bdf_fixed_step_s": 1.52587890625e-05,
+      "bdf_fixed_order": 1,
+      "bdf_relative_tolerance": 1e-05,
+      "bdf_segregated_tolerance_factor": 0.0001,
+      "bdf_segregated_jacobian_update": "once"
+    },
+    "verified_pages": 1,
+    "checkpoints": [
+      {
+        "index": 1,
+        "sha256": "AED71BF99387B07356118F7E6E4E449CEF6C15B4B7A9D05E7A18FF490B3A70C1",
+        "start_time_s": 0.0,
+        "time_s": 0.001953125,
+        "solver_dofs": 3525,
+        "logged_steps": 128,
+        "bdf1_steps": 128,
+        "bdf1_startup_steps": 0,
+        "bdf2_steps": 0,
+        "fixed_step_verified": true,
+        "saved_frames": 2,
+        "restart_field_limits_sha256": "c80d3218bf658051ffd9d806a1460397fa70c185b2e63de7ef8ae8d65dc36992"
+      }
+    ],
+    "recovery": {
+      "action": "review_restart_fields",
+      "next_stage": 2,
+      "input_sha256": "AED71BF99387B07356118F7E6E4E449CEF6C15B4B7A9D05E7A18FF490B3A70C1"
+    },
+    "violations": [
+      {
+        "field": "duct.spf.dt2Inv_u",
+        "quantity": "value",
+        "metric": "max_abs_jump",
+        "value": 2791460048.9466596,
+        "limit": 0
+      },
+      {
+        "field": "duct.spf.dt2Inv_u",
+        "quantity": "value",
+        "metric": "rms_jump",
+        "value": 2790894842.9001064,
+        "limit": 0
+      }
+    ],
+    "measurements": {
+      "vector_length": 3525,
+      "fields": {
+        "duct.p": {
+          "dofs": 756,
+          "value": {
+            "changed": 633,
+            "seed_max_abs": 0.039260138014245924,
+            "start_max_abs": 0.0392601380142459,
+            "max_abs_jump": 2.7755575615628914e-17,
+            "rms_jump": 9.447000508353785e-18
+          },
+          "derivative": {
+            "changed": 629,
+            "seed_max_abs": 21.876785448006814,
+            "start_max_abs": 21.876785448006792,
+            "max_abs_jump": 2.1316282072803006e-14,
+            "rms_jump": 5.58283192878401e-15
+          }
+        },
+        "duct.spf.dt2Inv_u": {
+          "dofs": 500,
+          "value": {
+            "changed": 500,
+            "seed_max_abs": 24092762.58073733,
+            "start_max_abs": 2807894098.3930135,
+            "max_abs_jump": 2791460048.9466596,
+            "rms_jump": 2790894842.9001064
+          },
+          "derivative": {
+            "changed": 0,
+            "seed_max_abs": 0.0,
+            "start_max_abs": 0.0,
+            "max_abs_jump": 0.0,
+            "rms_jump": 0.0
+          }
+        },
+        "duct.spf.isFluidHasBeenSolved": {
+          "dofs": 1,
+          "value": {
+            "changed": 0,
+            "seed_max_abs": 1.0,
+            "start_max_abs": 1.0,
+            "max_abs_jump": 0.0,
+            "rms_jump": 0.0
+          },
+          "derivative": {
+            "changed": 0,
+            "seed_max_abs": 0.0,
+            "start_max_abs": 0.0,
+            "max_abs_jump": 0.0,
+            "rms_jump": 0.0
+          }
+        }
+      }
+    }
+  },
+  "combined": {
+    "job_id": "3a1033c55cc742c5ba33a963d3076ba4",
+    "source_sha256": "A62AC86530C806F797792F3917E92E94604DE378358E549778342549FB1DA26A",
+    "reference_job_id": "486068d01eee4b49936be96802d2e0f9",
+    "mcp_version": "0.1.0+e308d9069976",
+    "attempt": 1,
+    "state": "failed",
+    "completed": 1,
+    "job_error_code": "RESULT_QUALITY_FAILED",
+    "solver_backend": "cpu",
+    "solver_cores": 1,
+    "restart_probe_fields": [
+      "duct.p",
+      "duct.u",
+      "duct.v",
+      "duct.w",
+      "duct.spf.dt2Inv_u"
+    ],
+    "restart_field_limits": {
+      "duct.spf.dt2Inv_u": {
+        "value": {
+          "max_abs_jump": 0
+        }
+      }
+    },
+    "restart_trial_evidence_sha256": "a23ea8083c05c0037134ca559842976867b567b6f167d6659329c0b60008035e",
+    "plan": {
+      "time_points_s": [
+        0.0,
+        0.001953125,
+        0.00390625,
+        0.005859375,
+        0.0078125,
+        0.009765625,
+        0.01171875
+      ],
+      "checkpoint_times_s": [
+        0.00390625,
+        0.009765625
+      ],
+      "transient_mode": "restart",
+      "bdf_fixed_step_s": 1.52587890625e-05,
+      "bdf_relative_tolerance": 1e-05,
+      "bdf_restart_candidates": [
+        {
+          "by_restart": [
+            [
+              {
+                "restart_variables_timestep_s": 0.0015380859375
+              }
+            ],
+            [
+              {
+                "restart_variables_timestep_s": 0.005499909271395056
+              }
+            ]
+          ]
+        }
+      ],
+      "quality_checks": [
+        {
+          "name": "pressure_drop",
+          "method": "AvSurface",
+          "expression": "p",
+          "unit": "Pa",
+          "component": "duct",
+          "selection": "upstream",
+          "reference_selection": "downstream",
+          "min": -0.01,
+          "max": 0.35,
+          "max_seam_gap": 1e-09,
+          "max_abs_error": 9.5e-07,
+          "max_first_new_error": 5e-07
+        }
+      ]
+    },
+    "verified_pages": 1,
+    "checkpoints": [
+      {
+        "index": 1,
+        "sha256": "3ECF0F962FD13ACA5178802CA2AA35E955E0EAF6E97980CD021BCB8DB587D7A6",
+        "start_time_s": 0.0,
+        "time_s": 0.00390625,
+        "solver_dofs": 3525,
+        "logged_steps": 256,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 254,
+        "fixed_step_verified": true,
+        "saved_frames": 3,
+        "restart_field_limits_sha256": "c6c1aa0b8991f3e8022101406ea6a04f3ba43f90ccf2562debe0fc4d986e8d92"
+      }
+    ],
+    "recovery": {
+      "action": "review_restart_fields",
+      "next_stage": 2,
+      "input_sha256": "3ECF0F962FD13ACA5178802CA2AA35E955E0EAF6E97980CD021BCB8DB587D7A6"
+    },
+    "violations": [
+      {
+        "field": "duct.spf.dt2Inv_u",
+        "quantity": "value",
+        "metric": "max_abs_jump",
+        "value": 23549944.364376493,
+        "limit": 0
+      }
+    ],
+    "measurements": {
+      "vector_length": 3525,
+      "fields": {
+        "duct.p": {
+          "dofs": 756,
+          "value": {
+            "changed": 634,
+            "seed_max_abs": 0.08287942426766415,
+            "start_max_abs": 0.08287942426766422,
+            "max_abs_jump": 6.938893903907228e-17,
+            "rms_jump": 2.120722198231351e-17
+          },
+          "derivative": {
+            "changed": 636,
+            "seed_max_abs": 23.176394652928344,
+            "start_max_abs": 23.176394652928355,
+            "max_abs_jump": 2.1316282072803006e-14,
+            "rms_jump": 5.742806265358136e-15
+          }
+        },
+        "duct.u": {
+          "dofs": 756,
+          "value": {
+            "changed": 273,
+            "seed_max_abs": 7.892170069229791e-05,
+            "start_max_abs": 7.892170069229794e-05,
+            "max_abs_jump": 6.776263578034403e-20,
+            "rms_jump": 1.2991929826769977e-20
+          },
+          "derivative": {
+            "changed": 291,
+            "seed_max_abs": 0.03988731838931476,
+            "start_max_abs": 0.039887318389314766,
+            "max_abs_jump": 3.469446951953614e-17,
+            "rms_jump": 6.985774992435072e-18
+          }
+        },
+        "duct.v": {
+          "dofs": 756,
+          "value": {
+            "changed": 277,
+            "seed_max_abs": 1.2625073486656663e-05,
+            "start_max_abs": 1.2625073486656657e-05,
+            "max_abs_jump": 6.776263578034403e-21,
+            "rms_jump": 7.109370204196416e-22
+          },
+          "derivative": {
+            "changed": 264,
+            "seed_max_abs": 0.005507446476084004,
+            "start_max_abs": 0.005507446476084004,
+            "max_abs_jump": 3.469446951953614e-18,
+            "rms_jump": 3.025655163420191e-19
+          }
+        },
+        "duct.w": {
+          "dofs": 756,
+          "value": {
+            "changed": 277,
+            "seed_max_abs": 1.2625073486656685e-05,
+            "start_max_abs": 1.2625073486656693e-05,
+            "max_abs_jump": 8.470329472543003e-21,
+            "rms_jump": 7.684518560168697e-22
+          },
+          "derivative": {
+            "changed": 272,
+            "seed_max_abs": 0.0055074464760835554,
+            "start_max_abs": 0.005507446476083558,
+            "max_abs_jump": 3.469446951953614e-18,
+            "rms_jump": 3.055040517618461e-19
+          }
+        },
+        "duct.spf.dt2Inv_u": {
+          "dofs": 500,
+          "value": {
+            "changed": 500,
+            "seed_max_abs": 37589040.1450654,
+            "start_max_abs": 14039095.780688906,
+            "max_abs_jump": 23549944.364376493,
+            "rms_jump": 1870769.2392020288
+          },
+          "derivative": {
+            "changed": 0,
+            "seed_max_abs": 0.0,
+            "start_max_abs": 0.0,
+            "max_abs_jump": 0.0,
+            "rms_jump": 0.0
+          }
+        }
+      }
+    },
+    "resume_expected_steps": 512,
+    "pressure_drop": {
+      "passed": true,
+      "reference": {
+        "passed": true,
+        "failures": [],
+        "max_abs_error": 3.2250894942131847e-07,
+        "max_abs_error_frame": 2,
+        "max_abs_error_time_s": 0.005859375,
+        "worst_value": 0.12171633312279552,
+        "worst_reference_value": 0.12171665563174494,
+        "first_new_signed_error": -3.2250894942131847e-07,
+        "first_new_time_s": 0.005859375,
+        "first_new_value": 0.12171633312279552,
+        "first_new_reference_value": 0.12171665563174494,
+        "peak_reference": 0.23523808338695928,
+        "max_error_fraction_of_peak": 1.370989530172295e-06
+      }
+    },
+    "refusals": {
+      "continue": {
+        "error_code": "MODEL_VALIDATION_FAILED",
+        "message": "Cannot verify interrupted restart trials: [MODEL_VALIDATION_FAILED] Only retryable reference errors may be carried across attempts"
+      },
+      "extend": {
+        "error_code": "MODEL_VALIDATION_FAILED",
+        "message": "Cannot verify interrupted restart trials: [MODEL_VALIDATION_FAILED] Only retryable reference errors may be carried across attempts"
+      }
+    },
+    "rejection": {
+      "passed": false,
+      "input_sha256": "3ECF0F962FD13ACA5178802CA2AA35E955E0EAF6E97980CD021BCB8DB587D7A6",
+      "fixed_step_verified": true,
+      "logged_steps": 384,
+      "bdf1_startup_steps": 2,
+      "bdf2_steps": 382,
+      "restart_variables_timestep_s": 0.0015380859375
+    }
+  },
+  "accepted": {
+    "job_id": "191b6db5c66e4046ba83077fdc937aa5",
+    "source_sha256": "5839BEAA81409A3EC3D6DDDA7EC64F9AF82433A1D702E155BC7BC6E786C61705",
+    "reference_job_id": "3806659fc56e408fb2c50f3397d7328a",
+    "mcp_version": "0.1.0+e308d9069976",
+    "attempt": 1,
+    "state": "succeeded",
+    "completed": 3,
+    "job_error_code": null,
+    "output_sha256": "BF667EC6A0FB831780347D8451038E9B35550E5EC7D627B55BAB6C70968D46AA",
+    "solver_backend": "cpu",
+    "solver_cores": 1,
+    "restart_probe_fields": [
+      "duct.p",
+      "duct.u",
+      "duct.v",
+      "duct.w"
+    ],
+    "restart_field_limits": {
+      "duct.p": {
+        "value": {
+          "max_abs_jump": 1e-09
+        },
+        "derivative": {
+          "rms_jump": 1e-08
+        }
+      },
+      "duct.u": {
+        "value": {
+          "rms_jump": 1e-10
+        }
+      }
+    },
+    "plan": {
+      "time_points_s": [
+        0.0,
+        0.001953125,
+        0.00390625,
+        0.005859375,
+        0.0078125,
+        0.009765625,
+        0.01171875
+      ],
+      "checkpoint_times_s": [
+        0.001953125,
+        0.0078125
+      ],
+      "transient_mode": "restart",
+      "bdf_fixed_step_s": 1.52587890625e-05,
+      "bdf_fixed_order": 1,
+      "bdf_relative_tolerance": 1e-05,
+      "bdf_segregated_tolerance_factor": 0.0001,
+      "bdf_segregated_jacobian_update": "once",
+      "bdf_restart_candidates": [
+        {
+          "by_restart": [
+            [
+              {
+                "restart_variables_timestep_s": 0.0009774244377924498
+              }
+            ],
+            [
+              {
+                "restart_variables_timestep_s": 0.004120258496711324
+              }
+            ]
+          ]
+        }
+      ],
+      "bdf_startup_sampling": {
+        "steps": 128
+      },
+      "quality_checks": [
+        {
+          "name": "pressure_drop",
+          "method": "AvSurface",
+          "expression": "p",
+          "unit": "Pa",
+          "component": "duct",
+          "selection": "upstream",
+          "reference_selection": "downstream",
+          "min": -0.01,
+          "max": 0.35,
+          "max_abs_error": 9.5e-07,
+          "max_first_new_error": 5e-07,
+          "max_seam_gap": 1e-09
+        }
+      ]
+    },
+    "verified_pages": 3,
+    "checkpoints": [
+      {
+        "index": 1,
+        "sha256": "1A04C63723887F54363242034AC26F324C026D216854B4B50067187DEDA18EF4",
+        "start_time_s": 0.0,
+        "time_s": 0.001953125,
+        "solver_dofs": 3025,
+        "logged_steps": 128,
+        "bdf1_steps": 128,
+        "bdf1_startup_steps": 0,
+        "bdf2_steps": 0,
+        "fixed_step_verified": true,
+        "saved_frames": 2,
+        "restart_field_limits_sha256": "726bcbfdde3a4444f8a90c0c830e20a22f283fadd81c6dc4369455a2089171bc"
+      },
+      {
+        "index": 2,
+        "sha256": "5E7E08C1F5C4A2B62C8A6F439DC788311C93B0EE32F94FBD98659705887A9D6A",
+        "start_time_s": 0.001953125,
+        "time_s": 0.0078125,
+        "solver_dofs": 3025,
+        "logged_steps": 384,
+        "bdf1_steps": 384,
+        "bdf1_startup_steps": 0,
+        "bdf2_steps": 0,
+        "fixed_step_verified": true,
+        "saved_frames": 131,
+        "restart_field_limits_sha256": "726bcbfdde3a4444f8a90c0c830e20a22f283fadd81c6dc4369455a2089171bc",
+        "restart_field_diagnostics": {
+          "vector_length": 3025,
+          "fields": {
+            "duct.p": {
+              "dofs": 756,
+              "value": {
+                "changed": 637,
+                "seed_max_abs": 0.0505301498325151,
+                "start_max_abs": 0.05053014983251508,
+                "max_abs_jump": 3.469446951953614e-17,
+                "rms_jump": 1.1750500089746481e-17
+              },
+              "derivative": {
+                "changed": 653,
+                "seed_max_abs": 26.68825741007054,
+                "start_max_abs": 26.688257410070523,
+                "max_abs_jump": 2.1316282072803006e-14,
+                "rms_jump": 6.381142796279443e-15
+              }
+            },
+            "duct.u": {
+              "dofs": 756,
+              "value": {
+                "changed": 286,
+                "seed_max_abs": 1.9921821277930694e-05,
+                "start_max_abs": 1.9921821277930687e-05,
+                "max_abs_jump": 1.3552527156068805e-20,
+                "rms_jump": 4.1358520556054705e-21
+              },
+              "derivative": {
+                "changed": 282,
+                "seed_max_abs": 0.02025594701449202,
+                "start_max_abs": 0.02025594701449203,
+                "max_abs_jump": 1.734723475976807e-17,
+                "rms_jump": 4.141979958326167e-18
+              }
+            },
+            "duct.v": {
+              "dofs": 756,
+              "value": {
+                "changed": 277,
+                "seed_max_abs": 3.3636199399056246e-06,
+                "start_max_abs": 3.3636199399056225e-06,
+                "max_abs_jump": 2.117582368135751e-21,
+                "rms_jump": 1.8092148854831979e-22
+              },
+              "derivative": {
+                "changed": 279,
+                "seed_max_abs": 0.003299051335268272,
+                "start_max_abs": 0.0032990513352682696,
+                "max_abs_jump": 2.168404344971009e-18,
+                "rms_jump": 1.958401442339237e-19
+              }
+            },
+            "duct.w": {
+              "dofs": 756,
+              "value": {
+                "changed": 282,
+                "seed_max_abs": 3.3636199399057314e-06,
+                "start_max_abs": 3.36361993990573e-06,
+                "max_abs_jump": 2.541098841762901e-21,
+                "rms_jump": 1.7367891076206356e-22
+              },
+              "derivative": {
+                "changed": 281,
+                "seed_max_abs": 0.0032990513352684795,
+                "start_max_abs": 0.003299051335268478,
+                "max_abs_jump": 2.6020852139652106e-18,
+                "rms_jump": 1.934092866197675e-19
+              }
+            }
+          }
+        }
+      },
+      {
+        "index": 3,
+        "sha256": "BF667EC6A0FB831780347D8451038E9B35550E5EC7D627B55BAB6C70968D46AA",
+        "start_time_s": 0.0078125,
+        "time_s": 0.01171875,
+        "solver_dofs": 3025,
+        "logged_steps": 256,
+        "bdf1_steps": 256,
+        "bdf1_startup_steps": 0,
+        "bdf2_steps": 0,
+        "fixed_step_verified": true,
+        "saved_frames": 130,
+        "restart_field_limits_sha256": "726bcbfdde3a4444f8a90c0c830e20a22f283fadd81c6dc4369455a2089171bc",
+        "restart_field_diagnostics": {
+          "vector_length": 3025,
+          "fields": {
+            "duct.p": {
+              "dofs": 756,
+              "value": {
+                "changed": 626,
+                "seed_max_abs": 0.203789898479715,
+                "start_max_abs": 0.20378989847971504,
+                "max_abs_jump": 1.3877787807814457e-16,
+                "rms_jump": 4.714286853273637e-17
+              },
+              "derivative": {
+                "changed": 650,
+                "seed_max_abs": 23.923785945666502,
+                "start_max_abs": 23.923785945666506,
+                "max_abs_jump": 1.7763568394002505e-14,
+                "rms_jump": 6.024154848813156e-15
+              }
+            },
+            "duct.u": {
+              "dofs": 756,
+              "value": {
+                "changed": 312,
+                "seed_max_abs": 0.0003036716892657875,
+                "start_max_abs": 0.0003036716892657875,
+                "max_abs_jump": 2.439454888092385e-19,
+                "rms_jump": 6.802743242993258e-20
+              },
+              "derivative": {
+                "changed": 303,
+                "seed_max_abs": 0.07364553879090012,
+                "start_max_abs": 0.07364553879090012,
+                "max_abs_jump": 4.85722573273506e-17,
+                "rms_jump": 1.6592887442419005e-17
+              }
+            },
+            "duct.v": {
+              "dofs": 756,
+              "value": {
+                "changed": 276,
+                "seed_max_abs": 3.980683701152446e-05,
+                "start_max_abs": 3.980683701152443e-05,
+                "max_abs_jump": 2.710505431213761e-20,
+                "rms_jump": 2.143721527138839e-21
+              },
+              "derivative": {
+                "changed": 267,
+                "seed_max_abs": 0.007974600714222464,
+                "start_max_abs": 0.007974600714222459,
+                "max_abs_jump": 5.204170427930421e-18,
+                "rms_jump": 4.390589912543076e-19
+              }
+            },
+            "duct.w": {
+              "dofs": 756,
+              "value": {
+                "changed": 279,
+                "seed_max_abs": 3.9806837011525084e-05,
+                "start_max_abs": 3.980683701152507e-05,
+                "max_abs_jump": 3.3881317890172014e-20,
+                "rms_jump": 2.0779101723968128e-21
+              },
+              "derivative": {
+                "changed": 285,
+                "seed_max_abs": 0.007974600714222681,
+                "start_max_abs": 0.007974600714222681,
+                "max_abs_jump": 4.336808689942018e-18,
+                "rms_jump": 3.9772597319918816e-19
+              }
+            }
+          }
+        }
+      }
+    ],
+    "against_reference": {
+      "max_abs_error": 3.219646771412954e-15,
+      "max_first_new_error": 7.771561172376096e-16,
+      "max_seam_gap": 2.7755575615628914e-17
+    },
+    "against_unguarded": {
+      "job_id": "12956a7064804da4b85ebda084125356",
+      "raw_max_abs_difference": 0.0,
+      "status": "SUCCESS",
+      "max_abs_error": 0.0,
+      "max_first_new_error": 0.0,
+      "within_tolerance": true,
+      "compared_frames": 263,
+      "unique_times": 261,
+      "different_frames": 0
+    }
+  }
+}

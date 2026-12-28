@@ -1,0 +1,128 @@
+{
+  "metric_name": "pressure_drop",
+  "unit": "Pa",
+  "source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+  "solver_backend": "cpu",
+  "solver_tag": "sol1",
+  "transient_mode": "restart",
+  "step_control": "adaptive_max",
+  "bdf_relative_tolerance": 1e-05,
+  "checkpoints_per_job": 3,
+  "unique_times": 7,
+  "compared_frames_per_pair": 9,
+  "max_abs_change": 0.0002,
+  "max_first_new_change": 5e-05,
+  "levels": [
+    {
+      "job_id": "09ad561a22014e38b0e7b2ffbe93c7bf",
+      "output_sha256": "241FCAC40CC587731E819BBFB3CF14BF1F991F88A3424EDB66A1D546FD9258DD",
+      "step_s": 1.52587890625e-05,
+      "initial_step_s": 3.90625e-06,
+      "logged_steps": null,
+      "step_log_issue": {
+        "checkpoint_index": 2,
+        "reason": "unexpected_step",
+        "contiguous_rows": 56,
+        "step": 58,
+        "columns": 11
+      },
+      "bdf_steps_per_interval": 128
+    },
+    {
+      "job_id": "b9c9f45746ec474d9a83ad2dfda7ff25",
+      "output_sha256": "77D1AF57BBBD4BC12B097FE50ACF34C8AC4D4AB3F417C7525638DE770A3DA236",
+      "step_s": 7.62939453125e-06,
+      "initial_step_s": 3.90625e-06,
+      "logged_steps": 1539,
+      "bdf_steps_per_interval": 256
+    },
+    {
+      "job_id": "28db0233f52e43cf81473af4091cd76a",
+      "output_sha256": "7838ED7AEBC9C70E93F0AEDD5F451B1F9B3D8A83109F85E39326C50C0F0890D4",
+      "step_s": 3.90625e-06,
+      "initial_step_s": 3.90625e-06,
+      "logged_steps": 3002,
+      "bdf_steps_per_interval": 500
+    }
+  ],
+  "comparisons": [
+    {
+      "coarse_job_id": "09ad561a22014e38b0e7b2ffbe93c7bf",
+      "fine_job_id": "b9c9f45746ec474d9a83ad2dfda7ff25",
+      "max_abs_change": 3.293759972620297e-05,
+      "max_first_new_change": 3.293759972620297e-05,
+      "finer_abs_peak": 0.21748023678835904,
+      "final_signed_change": -1.6704678710566245e-06,
+      "worst": {
+        "checkpoint_index": 1,
+        "frame": 2,
+        "global_frame": 2,
+        "time_s": 0.001953125,
+        "coarse_value": 0.03467282576983044,
+        "fine_value": 0.03463988817010424,
+        "signed_change": -3.293759972620297e-05
+      },
+      "first_new": {
+        "checkpoint_index": 1,
+        "frame": 2,
+        "global_frame": 2,
+        "time_s": 0.001953125,
+        "coarse_value": 0.03467282576983044,
+        "fine_value": 0.03463988817010424,
+        "signed_change": -3.293759972620297e-05
+      },
+      "first_after_start": {
+        "checkpoint_index": 1,
+        "frame": 2,
+        "global_frame": 2,
+        "time_s": 0.001953125,
+        "coarse_value": 0.03467282576983044,
+        "fine_value": 0.03463988817010424,
+        "signed_change": -3.293759972620297e-05
+      },
+      "change_fraction_of_peak": 0.00015145100176737535,
+      "within_tolerance": true
+    },
+    {
+      "coarse_job_id": "b9c9f45746ec474d9a83ad2dfda7ff25",
+      "fine_job_id": "28db0233f52e43cf81473af4091cd76a",
+      "max_abs_change": 1.8442161154048897e-05,
+      "max_first_new_change": 1.8442161154048897e-05,
+      "finer_abs_peak": 0.2174837383261215,
+      "final_signed_change": 3.5015377624625366e-06,
+      "worst": {
+        "checkpoint_index": 1,
+        "frame": 2,
+        "global_frame": 2,
+        "time_s": 0.001953125,
+        "coarse_value": 0.03463988817010424,
+        "fine_value": 0.03462144600895019,
+        "signed_change": -1.8442161154048897e-05
+      },
+      "first_new": {
+        "checkpoint_index": 1,
+        "frame": 2,
+        "global_frame": 2,
+        "time_s": 0.001953125,
+        "coarse_value": 0.03463988817010424,
+        "fine_value": 0.03462144600895019,
+        "signed_change": -1.8442161154048897e-05
+      },
+      "first_after_start": {
+        "checkpoint_index": 1,
+        "frame": 2,
+        "global_frame": 2,
+        "time_s": 0.001953125,
+        "coarse_value": 0.03463988817010424,
+        "fine_value": 0.03462144600895019,
+        "signed_change": -1.8442161154048897e-05
+      },
+      "change_fraction_of_peak": 8.47978855614229e-05,
+      "within_tolerance": true
+    }
+  ],
+  "required_final_pairs": 2,
+  "within_tolerance": true,
+  "last_change_decreased": true,
+  "status": "SUCCESS"
+}

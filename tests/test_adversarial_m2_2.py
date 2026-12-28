@@ -272,12 +272,18 @@ class TestAdversarialF9RecaptureScript:
         assert res.returncode == 0
         assert "CASCADE_PATTERNS_VERIFIED" in res.stdout
 
-    def test_script_non_git_repo_commit_fallback(self, tmp_path: Path):
+    def test_script_non_git_repo_commit_fallback(self, tmp_path: Path, monkeypatch):
         """When RepoRoot is not a git repository, commit should safely default to UNKNOWN_COMMIT."""
-        ps_test = f"""
-        $RepoRoot = '{tmp_path}'
-        $commit = try {{ (git -C $RepoRoot rev-parse HEAD 2>$null) }} catch {{ 'UNKNOWN_COMMIT' }}
-        if (-not $commit) {{ $commit = 'UNKNOWN_COMMIT' }}
+        # A local --basetemp may itself be inside a checkout. Keep discovery
+        # inside the empty fixture and pass its Unicode path without quoting it.
+        monkeypatch.delenv("GIT_DIR", raising=False)
+        monkeypatch.delenv("GIT_WORK_TREE", raising=False)
+        monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path.resolve().parent))
+        monkeypatch.setenv("TEST_EMPTY_REPO_ROOT", str(tmp_path))
+        ps_test = """
+        $RepoRoot = $env:TEST_EMPTY_REPO_ROOT
+        $commit = try { (git -C $RepoRoot rev-parse HEAD 2>$null) } catch { 'UNKNOWN_COMMIT' }
+        if (-not $commit) { $commit = 'UNKNOWN_COMMIT' }
         Write-Host "RESOLVED_COMMIT:$commit"
         """
         res = _run_powershell(ps_test)

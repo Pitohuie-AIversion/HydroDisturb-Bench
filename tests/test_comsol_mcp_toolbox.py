@@ -530,6 +530,9 @@ def test_fastmcp_server_registration_and_zero_stdout_invocations(
     assert env["status"] == "SUCCESS"
     assert env["mcp_server"]["restart_required"] is False
     assert env["solve_parameters"] == out["solve_parameters"]
+    for key in ("checkpoint_times_s", "bdf_segregated_tolerance_factor", "bdf_segregated_jacobian_update"):
+        assert key in env["solve_parameters"]["submit_solve"]
+        assert key not in env["solve_parameters"]["resume_job"]
     for name in ("submit_solve", "resume_job"):
         assert "bdf_restart_window_s" in env["solve_parameters"][name]
     assert _extract_json(out["cow_call"])["error_code"] == "COW_VIOLATION"
@@ -903,6 +906,14 @@ def test_fastmcp_tool_and_resource_registration(
             "get_job_status",
             "list_jobs",
             "list_checkpoints",
+            "read_checkpoint_series",
+            "estimate_restart_timescale",
+            "assess_mesh_convergence",
+            "assess_restart_accuracy",
+            "assess_solver_repeatability",
+            "assess_time_step_convergence",
+            "compare_solver_runs",
+            "read_response_chunk",
             "cancel_job",
             "resume_job",
         }

@@ -1,0 +1,423 @@
+{
+  "input_sha256": "034619853B11225973533431C5B03E684F2ABD4354E19CE60CE2EE7127E0BD9D",
+  "comsol": "COMSOL Multiphysics 6.4 (开发版本: 429)",
+  "tools": 32,
+  "host_probe": {
+    "gpus": [
+      {
+        "name": "NVIDIA GeForce RTX 5060",
+        "driver_version": "621.47",
+        "memory_mib": "8151"
+      }
+    ],
+    "gpu_count": 1,
+    "visible_device_count": 1,
+    "driver_version": "621.47",
+    "runtime_probe": "cudaGetDeviceCount",
+    "ready": true,
+    "runtime_version": 12090,
+    "driver_api_version": 13050
+  },
+  "segmented": {
+    "cpu": {
+      "job_id": "6e66a92e7f584bb2b64bb4daefffa85f",
+      "state": "succeeded",
+      "source_sha256": "034619853B11225973533431C5B03E684F2ABD4354E19CE60CE2EE7127E0BD9D",
+      "output_sha256": "C8EE01D78710207D6E083C51254E8DE2E7D47D519D2F06A80FAF04A978DD9B3E",
+      "solver_backend_requested": "cpu",
+      "solver_backend": "cpu",
+      "solver_backend_reason": null,
+      "completed": 2,
+      "total": 2,
+      "worker_version": "0.1.0+6d1c8dea0922",
+      "checkpoints": [
+        {
+          "index": 1,
+          "attempt": 1,
+          "sha256": "91189DB949CAA089C4C7053F2652352340FC65E4E299CCC3D2B85E830BCB609B",
+          "solver_backend": "cpu",
+          "solver_backend_direct_nodes": 1,
+          "solver_dofs": 5765,
+          "logged_steps": 11,
+          "time_s": 0.001953125,
+          "pressure_drop_Pa": {
+            "frames": 2,
+            "first": 0.0,
+            "last": 0.04647316470674269,
+            "min": 0.0,
+            "max": 0.04647316470674269,
+            "seam_gap": null,
+            "passed": true
+          }
+        },
+        {
+          "index": 2,
+          "attempt": 1,
+          "sha256": "C8EE01D78710207D6E083C51254E8DE2E7D47D519D2F06A80FAF04A978DD9B3E",
+          "solver_backend": "cpu",
+          "solver_backend_direct_nodes": 1,
+          "solver_dofs": 5765,
+          "logged_steps": 14,
+          "time_s": 0.00390625,
+          "pressure_drop_Pa": {
+            "frames": 2,
+            "first": 0.046473164706742696,
+            "last": 0.09416405097558594,
+            "min": 0.046473164706742696,
+            "max": 0.09416405097558594,
+            "seam_gap": 6.938893903907228e-18,
+            "passed": true
+          }
+        }
+      ],
+      "native_progress_excerpt": [
+        "HYDRO_SOLVER_BACKEND=cpu direct_nodes=1"
+      ],
+      "max_absolute_difference_from_cpu_Pa": 0.0
+    },
+    "cudss": {
+      "job_id": "9759cbc346754fa5ad960eb753bf944b",
+      "state": "succeeded",
+      "source_sha256": "034619853B11225973533431C5B03E684F2ABD4354E19CE60CE2EE7127E0BD9D",
+      "output_sha256": "70068682680FA970AF3F6A20CE687C470CC3FDEE4B15AD3F42BB5C5A9EB8C85F",
+      "solver_backend_requested": "cudss",
+      "solver_backend": "cudss",
+      "solver_backend_reason": null,
+      "completed": 2,
+      "total": 2,
+      "worker_version": "0.1.0+6d1c8dea0922",
+      "checkpoints": [
+        {
+          "index": 1,
+          "attempt": 1,
+          "sha256": "0E5E4C19ED6E915028D2A4EB27E8CCA08A0FC0565A1E312137FD5BBB9B8E3BA9",
+          "solver_backend": "cudss",
+          "solver_backend_direct_nodes": 1,
+          "solver_dofs": 5765,
+          "logged_steps": 11,
+          "time_s": 0.001953125,
+          "pressure_drop_Pa": {
+            "frames": 2,
+            "first": 0.0,
+            "last": 0.04647316470674268,
+            "min": 0.0,
+            "max": 0.04647316470674268,
+            "seam_gap": null,
+            "passed": true
+          }
+        },
+        {
+          "index": 2,
+          "attempt": 1,
+          "sha256": "70068682680FA970AF3F6A20CE687C470CC3FDEE4B15AD3F42BB5C5A9EB8C85F",
+          "solver_backend": "cudss",
+          "solver_backend_direct_nodes": 1,
+          "solver_dofs": 5765,
+          "logged_steps": 14,
+          "time_s": 0.00390625,
+          "pressure_drop_Pa": {
+            "frames": 2,
+            "first": 0.04647316470674268,
+            "last": 0.09416405097558596,
+            "min": 0.04647316470674268,
+            "max": 0.09416405097558596,
+            "seam_gap": 0.0,
+            "passed": true
+          }
+        }
+      ],
+      "native_progress_excerpt": [
+        "GPU 设备“0”：NVIDIA GeForce RTX 5060 (7.93 GB)",
+        "正在使用 cuDSS。",
+        "HYDRO_SOLVER_BACKEND=cudss direct_nodes=1"
+      ],
+      "max_absolute_difference_from_cpu_Pa": 1.3877787807814457e-17
+    },
+    "masked": {
+      "job_id": "049964c191d8449e941de4c9c0353436",
+      "state": "succeeded",
+      "source_sha256": "034619853B11225973533431C5B03E684F2ABD4354E19CE60CE2EE7127E0BD9D",
+      "output_sha256": "329CD4A89300628C88F928A3398EF5DCFC66FF72985C2B84D1A084B10B78367E",
+      "solver_backend_requested": "auto",
+      "solver_backend": "cpu",
+      "solver_backend_reason": "CUDA/cuDSS host prerequisites are unavailable",
+      "completed": 2,
+      "total": 2,
+      "worker_version": "0.1.0+6d1c8dea0922",
+      "checkpoints": [
+        {
+          "index": 1,
+          "attempt": 1,
+          "sha256": "6ACD1EA558C47729BB9C0BA58BEB467C4DCC9C4AF1F6E1C68F340994CFD6B23A",
+          "solver_backend": "cpu",
+          "solver_backend_direct_nodes": 1,
+          "solver_dofs": 5765,
+          "logged_steps": 11,
+          "time_s": 0.001953125,
+          "pressure_drop_Pa": {
+            "frames": 2,
+            "first": 0.0,
+            "last": 0.04647316470674269,
+            "min": 0.0,
+            "max": 0.04647316470674269,
+            "seam_gap": null,
+            "passed": true
+          }
+        },
+        {
+          "index": 2,
+          "attempt": 1,
+          "sha256": "329CD4A89300628C88F928A3398EF5DCFC66FF72985C2B84D1A084B10B78367E",
+          "solver_backend": "cpu",
+          "solver_backend_direct_nodes": 1,
+          "solver_dofs": 5765,
+          "logged_steps": 14,
+          "time_s": 0.00390625,
+          "pressure_drop_Pa": {
+            "frames": 2,
+            "first": 0.04647316470674268,
+            "last": 0.09416405097558597,
+            "min": 0.04647316470674268,
+            "max": 0.09416405097558597,
+            "seam_gap": 6.938893903907228e-18,
+            "passed": true
+          }
+        }
+      ],
+      "native_progress_excerpt": [
+        "HYDRO_SOLVER_BACKEND=cpu direct_nodes=1"
+      ],
+      "max_absolute_difference_from_cpu_Pa": 2.7755575615628914e-17
+    },
+    "auto": {
+      "job_id": "a33a2c52a2034952b0e08b3aff977d90",
+      "state": "succeeded",
+      "source_sha256": "034619853B11225973533431C5B03E684F2ABD4354E19CE60CE2EE7127E0BD9D",
+      "output_sha256": "67AC699C991C755CDD73555E3C242074E0CF8ED4D7437B010E813772791B08F7",
+      "solver_backend_requested": "auto",
+      "solver_backend": "cudss",
+      "solver_backend_reason": null,
+      "completed": 2,
+      "total": 2,
+      "worker_version": "0.1.0+6d1c8dea0922",
+      "checkpoints": [
+        {
+          "index": 1,
+          "attempt": 1,
+          "sha256": "2765464ACAE393A9B90B857D474037927EE094E13C292106E14659A006579CC6",
+          "solver_backend": "cudss",
+          "solver_backend_direct_nodes": 1,
+          "solver_dofs": 5765,
+          "logged_steps": 11,
+          "time_s": 0.001953125,
+          "pressure_drop_Pa": {
+            "frames": 2,
+            "first": 0.0,
+            "last": 0.046473164706742676,
+            "min": 0.0,
+            "max": 0.046473164706742676,
+            "seam_gap": null,
+            "passed": true
+          }
+        },
+        {
+          "index": 2,
+          "attempt": 1,
+          "sha256": "67AC699C991C755CDD73555E3C242074E0CF8ED4D7437B010E813772791B08F7",
+          "solver_backend": "cudss",
+          "solver_backend_direct_nodes": 1,
+          "solver_dofs": 5765,
+          "logged_steps": 14,
+          "time_s": 0.00390625,
+          "pressure_drop_Pa": {
+            "frames": 2,
+            "first": 0.04647316470674268,
+            "last": 0.09416405097558594,
+            "min": 0.04647316470674268,
+            "max": 0.09416405097558594,
+            "seam_gap": 6.938893903907228e-18,
+            "passed": true
+          }
+        }
+      ],
+      "native_progress_excerpt": [
+        "GPU 设备“0”：NVIDIA GeForce RTX 5060 (7.93 GB)",
+        "正在使用 cuDSS。",
+        "HYDRO_SOLVER_BACKEND=cudss direct_nodes=1"
+      ],
+      "max_absolute_difference_from_cpu_Pa": 1.3877787807814457e-17
+    }
+  },
+  "masked_explicit": {
+    "status": "ERROR",
+    "error_code": "INSUFFICIENT_RESOURCES"
+  },
+  "study": {
+    "job_id": "dc31554706fc426f8c50311e83f0dc71",
+    "state": "succeeded",
+    "source_sha256": "034619853B11225973533431C5B03E684F2ABD4354E19CE60CE2EE7127E0BD9D",
+    "output_sha256": "BED3354433D10ED9216E364944F42CD479CF65F6A667973762BFB342F6C590B7",
+    "solver_backend_requested": "cudss",
+    "solver_backend": "cudss",
+    "solver_backend_reason": null,
+    "completed": 1,
+    "total": 1,
+    "worker_version": "0.1.0+6d1c8dea0922",
+    "checkpoints": [
+      {
+        "index": 1,
+        "attempt": 1,
+        "sha256": "BED3354433D10ED9216E364944F42CD479CF65F6A667973762BFB342F6C590B7",
+        "solver_backend": "cudss",
+        "solver_backend_direct_nodes": 1,
+        "pressure_drop_Pa": {
+          "frames": 17,
+          "first": 0.0,
+          "last": 0.12361198426556251,
+          "min": 0.0,
+          "max": 0.306125490603272,
+          "seam_gap": null,
+          "passed": true
+        }
+      }
+    ],
+    "native_progress_excerpt": [
+      "HYDRO_SOLVER_BACKEND=cudss direct_nodes=1"
+    ]
+  },
+  "controls": {
+    "time_points_s": [
+      0,
+      0.001953125,
+      0.00390625
+    ],
+    "solver_tag": "sol1",
+    "checkpoint_every": 1,
+    "bdf_steps_per_interval": 4,
+    "metric": {
+      "expression": "p",
+      "unit": "Pa",
+      "method": "AvSurface",
+      "component": "duct",
+      "selection": "upstream",
+      "reference_selection": "downstream",
+      "min": -0.01,
+      "max": 0.35
+    }
+  },
+  "masked_recovery_probe": {
+    "gpu_count": 1,
+    "visible_device_count": 0,
+    "warnings": [
+      "cuda_runtime_error:cudaErrorNoDevice",
+      "cuda_no_visible_device",
+      "cuda_cudss_host_prerequisites_missing"
+    ],
+    "ready": false,
+    "error": "cudaErrorNoDevice",
+    "error_code": 100,
+    "failed_call": "cudaGetDeviceCount"
+  },
+  "masked_recovery_preview": {
+    "ready": false,
+    "blockers": [
+      "CUDA/cuDSS host prerequisites are unavailable"
+    ],
+    "solver_backend": "cudss",
+    "solver_backend_selected": null
+  },
+  "interrupted": {
+    "job_id": "c2136e28e2a744d99621853b7a51920d",
+    "state": "cancelled",
+    "completed": 1,
+    "total": 2,
+    "attempt": 1,
+    "solver_backend": "cudss",
+    "retained_sha256": "A81CDA71C5B21041A3859204B912E68ADD1FB49E354CE5DCB10D5605E0045622"
+  },
+  "resumed": {
+    "job_id": "c2136e28e2a744d99621853b7a51920d",
+    "state": "succeeded",
+    "source_sha256": "034619853B11225973533431C5B03E684F2ABD4354E19CE60CE2EE7127E0BD9D",
+    "output_sha256": "2DC8F0BC7393899A2D0CE8A0DDB02162877EB77FB27A0F30AFC6927D2637777F",
+    "solver_backend_requested": "auto",
+    "solver_backend": "cudss",
+    "solver_backend_reason": null,
+    "completed": 2,
+    "total": 2,
+    "worker_version": "0.1.0+4f4ab2724126",
+    "checkpoints": [
+      {
+        "index": 1,
+        "attempt": 1,
+        "sha256": "A81CDA71C5B21041A3859204B912E68ADD1FB49E354CE5DCB10D5605E0045622",
+        "solver_backend": "cudss",
+        "solver_backend_evidence": "cudss_log_and_settings",
+        "solver_backend_direct_nodes": 1,
+        "solver_dofs": 5765,
+        "logged_steps": 11,
+        "time_s": 0.001953125,
+        "pressure_drop_Pa": {
+          "frames": 2,
+          "first": 0.0,
+          "last": 0.046473164706742676,
+          "min": 0.0,
+          "max": 0.046473164706742676,
+          "seam_gap": null,
+          "passed": true
+        }
+      },
+      {
+        "index": 2,
+        "attempt": 2,
+        "sha256": "2DC8F0BC7393899A2D0CE8A0DDB02162877EB77FB27A0F30AFC6927D2637777F",
+        "solver_backend": "cudss",
+        "solver_backend_evidence": "cudss_log_and_settings",
+        "solver_backend_direct_nodes": 1,
+        "solver_dofs": 5765,
+        "logged_steps": 14,
+        "time_s": 0.00390625,
+        "pressure_drop_Pa": {
+          "frames": 2,
+          "first": 0.046473164706742676,
+          "last": 0.09416405097558596,
+          "min": 0.046473164706742676,
+          "max": 0.09416405097558596,
+          "seam_gap": 0.0,
+          "passed": true
+        }
+      }
+    ],
+    "native_progress_excerpt": [
+      "GPU 设备“0”：NVIDIA GeForce RTX 5060 (7.93 GB)",
+      "正在使用 cuDSS。",
+      "HYDRO_SOLVER_BACKEND=cudss direct_nodes=1"
+    ],
+    "max_absolute_difference_from_cpu_Pa": 2.0816681711721685e-17
+  },
+  "iterative_preview": {
+    "mcp_version": "0.1.0+c4398e239c04",
+    "cudss": {
+      "source_sha256": "338B13EBFA823F15739ED8A85D82DCAC10C9226DB8E13EF03EA922B3EC1020A7",
+      "solver_backend": "cudss",
+      "solver_backend_selected": null,
+      "solver_backend_reason": "no_selected_direct_solver",
+      "ready": false,
+      "warnings": [],
+      "blockers": [
+        "no_selected_direct_solver"
+      ]
+    },
+    "auto": {
+      "source_sha256": "338B13EBFA823F15739ED8A85D82DCAC10C9226DB8E13EF03EA922B3EC1020A7",
+      "solver_backend": "auto",
+      "solver_backend_selected": "cpu",
+      "solver_backend_reason": "no_selected_direct_solver",
+      "ready": true,
+      "warnings": [
+        "solver_backend_auto_fallback:no_selected_direct_solver"
+      ],
+      "blockers": []
+    }
+  }
+}

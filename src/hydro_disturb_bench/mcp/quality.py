@@ -2,13 +2,22 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import math
 import re
 from typing import Any
 
-_METHODS = {"EvalGlobal", "AvSurface", "IntSurface", "AvLine", "IntLine", "AvVolume", "IntVolume"}
+from ..comsol_java.errors import ModelValidationError
+
+_DIMENSIONS = {
+    prefix + entity: dim
+    for prefix in ("Av", "Int", "Max", "Min")
+    for dim, entity in enumerate(("Line", "Surface", "Volume"), start=1)
+}
+_METHODS = {"EvalGlobal", *_DIMENSIONS}
 _SELECTIONS = ("component", "selection", "reference_selection")
-_LIMITS = ("min", "max", "max_abs_step", "max_seam_gap", "max_abs_error", "max_first_new_error")
+_LIMITS = ("min", "max", "max_abs_step", "max_seam_gap", "max_abs_error", "max_first_new_error", "max_batch_change")
 _FIELDS = {"name", "expression", "unit", "method", *_SELECTIONS, *_LIMITS}
 _TAG = re.compile(r"[A-Za-z][A-Za-z0-9_]{0,63}")
 _MAX_CHECKS = 16
@@ -23,6 +32,54 @@ def _number(value: Any) -> float | None:
     except OverflowError:
         return None
     return number if math.isfinite(number) else None
+
+
+def checks_digest(checks: list[dict]) -> str:
+    """Pin the normalized metric definitions and limits before the worker starts."""
+    try:
+        data = json.dumps(checks, sort_keys=True, allow_nan=False, separators=(",", ":"))
+    except (TypeError, ValueError) as exc:
+        raise ModelValidationError("Malformed quality checks") from exc
+    return hashlib.sha256(data.encode()).hexdigest()
+
+
+def consistent_summary(check: dict, item: dict, previous: dict | None) -> bool:
+    """Recheck persisted scalar limits, including checkpoints predating report digests."""
+    lo, hi, first, last = (_number(item.get(k)) for k in ("min", "max", "first", "last"))
+    if None in (lo, hi, first, last):
+        return False
+    if not (
+        check.get("min", -math.inf) <= lo <= first <= hi <= check.get("max", math.inf)
+        and lo <= last <= hi
+    ):
+        return False
+    if item["frames"] == 1:
+        if lo != hi or "max_abs_step" in check or any(
+            item.get(k) is not None for k in ("max_abs_step", "first_abs_step", "max_abs_step_frame")
+        ):
+            return False
+    else:
+        step = _number(item.get("max_abs_step"))
+        if step is None or not 0 <= step <= check.get("max_abs_step", math.inf):
+            return False
+        if "max_abs_step_frame" in item:
+            frame = item["max_abs_step_frame"]
+            if type(frame) is not int or not 2 <= frame <= item["frames"]:
+                return False
+        if item["frames"] == 2 and (step != abs(last - first) or step != hi - lo):
+            return False
+        if "first_abs_step" in item:
+            first_step = _number(item["first_abs_step"])
+            if first_step is None or not 0 <= first_step <= step or (item["frames"] == 2 and first_step != step):
+                return False
+    if previous is None:
+        return item.get("seam_gap") is None
+    prior = _number(previous.get("last"))
+    gap = _number(item.get("seam_gap"))
+    return (
+        prior is not None and gap is not None
+        and gap == abs(first - prior) and gap <= check.get("max_seam_gap", math.inf)
+    )
 
 
 def _text(item: dict, key: str, limit: int) -> str:
@@ -44,7 +101,7 @@ def spatial_dimension(method: str) -> int:
     """Geometric entity dimension for a validated evaluation method."""
     if method == "EvalGlobal":
         return -1
-    return {"Line": 1, "Surface": 2, "Volume": 3}[method.removeprefix("Av").removeprefix("Int")]
+    return _DIMENSIONS[method]
 
 
 def validate_checks(checks: list[dict] | None) -> list[dict]:

@@ -23,7 +23,8 @@ public final class HydroBatchLoader extends ClassLoader {
             com.sun.jna.NativeLibrary kernel = com.sun.jna.NativeLibrary.getInstance("kernel32");
             com.sun.jna.Function add = kernel.getFunction("AddDllDirectory");
             for (String sub : new String[]{"bin/win64", "lib/win64", "java/win64/jre/bin",
-                    "ext/cadimport/win64", "ext/dcm/win64", "ext/dnn/win64"}) {
+                    "ext/cadimport/win64", "ext/dcm/win64", "ext/dnn/win64",
+                    "ext/cuda/win64", "ext/cudss/win64"}) {
                 File dir = new File(root, sub);
                 if (sub.startsWith("ext/") && !dir.isDirectory()) continue;
                 if (add.invoke(com.sun.jna.Pointer.class, new Object[]{new com.sun.jna.WString(dir.getAbsolutePath())}) == null)

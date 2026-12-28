@@ -8,6 +8,7 @@ from pathlib import Path
 
 from ..comsol_java.errors import ModelValidationError
 from ..comsol_toolbox.toolbox import execute_java
+from . import bdf_tolerance, fixed_bdf, restart_variables, solver_backend
 from .quality import spatial_dimension
 
 _INSPECT = """
@@ -17,6 +18,7 @@ _INSPECT = """
     String targetSolver=HD_SOLVER;
     String stepKind=HD_KIND;
     boolean inspectPhysics=HD_PHYSICS;
+    HD_DIRECTCHECK
     for (String s:requestedStudies) {
         if (!Arrays.asList(model.study().tags()).contains(s)) {
             faults.add("missing_study/"+s);
@@ -38,21 +40,47 @@ _INSPECT = """
                 if (!node.isActive()) continue;
                 active++;
                 String kind=node.getType();
-                if (kind.equals("Variables")) vars++;
+                if (kind.equals("Variables")) {
+                    vars++;
+                    HD_VARCHECK
+                }
                 if (stepKind.isEmpty()) continue;
                 if (kind.equals("Parametric")) faults.add("segmented_sweep/"+t);
                 if (kind.equals("Time") || kind.equals("Stationary")) {
                     steps++;
                     if (!kind.equals(stepKind)) faults.add("unexpected_solver_step/"+t);
+                    if (kind.equals(stepKind) && kind.equals("Stationary")) {
+                        int groups=0, activeSteps=0;
+                        for (String child:node.feature().tags()) {
+                            var group=node.feature(child);
+                            if (!group.isActive() || !"Segregated".equals(group.getType())) continue;
+                            groups++;
+                            for (String part:group.feature().tags()) {
+                                var sub=group.feature(part);
+                                if (sub.isActive() && "SegregatedStep".equals(sub.getType())) activeSteps++;
+                            }
+                        }
+                        if (groups!=1) faults.add("expected_one_active_segregated/"+t+"/"+groups);
+                        else if (activeSteps==0) faults.add("no_active_segregated_step/"+t);
+                    }
+                    if (HD_REPLAYSTOP && kind.equals("Time")) {
+                        for (String child:node.feature().tags()) {
+                            var feature=node.feature(child);
+                            if (feature.isActive() && "StopCondition".equals(feature.getType()))
+                                faults.add("replay_stop_condition/"+t+"/"+child);
+                        }
+                    }
                     if (kind.equals("Time") && HD_FREE) {
                         if (!"implicit".equals(node.getString("odesolvertype")) ||
                             !"bdf".equals(node.getString("timemethod")) ||
-                            !"free".equals(node.getString("tstepsbdf")) ||
+                            !HD_MODE.equals(node.getString("tstepsbdf")) ||
                             !"tlist".equals(node.getString("tout")) ||
                             !"s".equals(node.getString("tunit"))) faults.add("incompatible_time_solver/"+t);
                         if (HD_AUTO && (!"off".equals(node.getString("initialstepbdfactive")) ||
                             !"auto".equals(node.getString("maxstepconstraintbdf"))))
                             faults.add("manual_bdf_limits/"+t);
+                        HD_FIXEDCHECK
+                        HD_TOLCHECK
                     }
                 }
             }
@@ -80,6 +108,14 @@ _INSPECT = """
             var ph=c.physics(pt);
             if (!ph.isActive()) continue;
             physics++;
+            if (HD_RESTART && "LaminarFlow".equals(ph.getType())) {
+                try {
+                    var stabilization=ph.prop("ConsistentStabilization");
+                    String dynamic=stabilization.getString("useDynamicSubgridTimescale");
+                    if ("1".equals(dynamic) || "on".equals(dynamic) || "true".equals(dynamic))
+                        notes.add("dynamic_subgrid_restart_risk/"+tag+"/"+pt);
+                } catch (RuntimeException ex) {notes.add("subgrid_setting_unknown/"+tag+"/"+pt);}
+            }
             Map<Integer,String> owners=new HashMap<>();
             for (String ft:ph.feature().tags()) {
                 var z=ph.feature(ft);
@@ -133,14 +169,31 @@ def _tag(value: str) -> str:
     return json.dumps(value)
 
 
-def snippet(plan: list[dict], mode: str, checks: list[dict]) -> str:
+def snippet(plan: list[dict], mode: str, checks: list[dict], *, require_direct: bool = False) -> str:
     final = plan[-1]
     studies = ",".join(_tag(s["study"]) for s in plan if "study" in s)
     solver = _tag(final["solver"]) if "solver" in final else '""'
     kind = "Time" if "times" in final else "Stationary" if "iterations" in final else ""
     first = next((s for s in plan if "times" in s), {})
-    auto = "max_step_s" in first and (not first.get("seed") or first.get("require_auto_steps"))
-    free = "max_step_s" in first or first.get("transient_mode") == "replay"
+    fixed = "bdf_fixed_step_s" in first
+    manual_variables = any(
+        restart_variables.KEY in choice for stage in plan for choice in stage.get("restart_choices", [])
+    )
+    # Free replay adds its own stop only to non-final prefixes. A resume may
+    # have just the full-length solve left, even in a multi-stage job.
+    replay_stop = not fixed and any(s.get("transient_mode") == "replay" for s in plan[:-1])
+    auto = (fixed or "max_step_s" in first) and (not first.get("seed") or first.get("require_auto_steps"))
+    free = fixed or "max_step_s" in first or first.get("transient_mode") == "replay" or any(
+        k in first for k in bdf_tolerance.KEYS
+    )
+    tolerance = ""
+    if bdf_tolerance.KEY in first:
+        tolerance = 'if (!node.hasProperty("rtol")) faults.add("missing_bdf_rtol/"+t);'
+        if first.get("seed"):
+            tolerance += (
+                "try {" + bdf_tolerance.check(first)
+                + '} catch (RuntimeException ex) {faults.add("bdf_rtol_mismatch/"+t);}'
+            )
     selections = sorted(
         {
             (_tag(item["component"]), _tag(item[field]), str(spatial_dimension(item["method"])))
@@ -154,8 +207,21 @@ def snippet(plan: list[dict], mode: str, checks: list[dict]) -> str:
         "HD_SOLVER": solver,
         "HD_KIND": json.dumps(kind),
         "HD_PHYSICS": str(mode == "physics").lower(),
+        "HD_DIRECTCHECK": (
+            solver_backend.MODEL_CHECK if require_direct or final.get("solver_backend") == "cudss" else ""
+        ),
         "HD_FREE": str(free).lower(),
+        "HD_VARCHECK": restart_variables.MODEL_CHECK if manual_variables else "",
+        "HD_TOLCHECK": tolerance + bdf_tolerance.segregated(first, inspect=True),
+        "HD_REPLAYSTOP": str(replay_stop).lower(),
+        "HD_MODE": json.dumps("manual" if fixed and first.get("seed") else "free"),
         "HD_AUTO": str(bool(auto)).lower(),
+        "HD_RESTART": str(any(s.get("seed") and "times" in s for s in plan)).lower(),
+        "HD_FIXEDCHECK": (
+            "try {" + fixed_bdf.settings(first, check_only=True)
+            + '} catch (RuntimeException ex) {faults.add("fixed_bdf_mismatch/"+t);}'
+            if fixed and first.get("seed") else ""
+        ),
         "HD_SELECTIONS": "{" + ",".join(f'{{{c},{s},"{dim}"}}' for c, s, dim in selections) + "}",
     }
     return re.sub(r"HD_[A-Z]+", lambda m: replacements[m[0]], _INSPECT)
@@ -169,6 +235,8 @@ def inspect(
     mode: str,
     checks: list[dict],
     timeout: float | None,
+    *,
+    require_direct: bool = False,
 ) -> None:
     """Run only after resource admission. Check the same bytes the worker will load."""
     if mode == "off":
@@ -177,7 +245,7 @@ def inspect(
         report["model"] = {"mode": mode, "outcome": "not_checked"}
         return
     result = execute_java(
-        snippet(plan, mode, checks),
+        snippet(plan, mode, checks, require_direct=require_direct),
         source_model=source,
         standalone=True,
         timeout_sec=timeout if timeout is not None else 120,
@@ -209,6 +277,26 @@ def inspect(
         raise ModelValidationError("Incomplete COMSOL model check readback")
     if mode != "physics":
         del counts["active_physics"], counts["boundary_selections"]
+    if require_direct or plan[-1].get("solver_backend") == "cudss":
+        routes = solver_backend.route_report(result.get("log", ""))
+        report["solver_backend_routes"] = routes
+        direct = [s for s in lines if s.startswith("HYDRO_DIRECT=")]
+        if direct not in (["HYDRO_DIRECT=true"], ["HYDRO_DIRECT=false"]):
+            raise ModelValidationError("Missing or ambiguous Direct solver check")
+        if routes["unresolved"] or not routes["direct"] or direct == ["HYDRO_DIRECT=false"]:
+            reason = "unresolved_linear_solver" if routes["unresolved"] else "no_selected_direct_solver"
+            report["solver_backend_reason"] = reason
+            if report["solver_backend"] == "auto":
+                report["solver_backend_selected"] = "cpu"
+                notes.append("solver_backend_auto_fallback:" + reason)
+                counts["warnings"] += 1
+            else:
+                report["solver_backend_selected"] = None
+                faults.append(reason)
+                counts["errors"] += 1
+        elif routes["iterative"] and plan[-1].get("solver_backend") == "cudss":
+            notes.append("mixed_linear_solvers:cudss_direct_only")
+            counts["warnings"] += 1
     report["model"] = dict(
         mode=mode,
         outcome="rejected" if faults else "checked",

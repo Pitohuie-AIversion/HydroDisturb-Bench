@@ -1,0 +1,587 @@
+{
+  "mcp": {
+    "version": "0.1.0+2eb4dd4ad3d3",
+    "source_sha256": "2eb4dd4ad3d3ff148502c64e1443e9d18bd7c270d944398edf275150827376ae",
+    "tool_count": 38
+  },
+  "previews": {
+    "valid": {
+      "options": [
+        {
+          "by_restart": [
+            [
+              {
+                "restart_variables_interval_factor": 0.7875
+              }
+            ],
+            [
+              {
+                "restart_variables_interval_factor": 2.125
+              },
+              {
+                "restart_variables_interval_factor": 4.25
+              },
+              {
+                "interpolate_first_new_error": "pressure_drop",
+                "max_trials": 4
+              }
+            ]
+          ]
+        }
+      ],
+      "status": "SUCCESS",
+      "expected_steps": 768,
+      "max_steps_with_retries": 1408,
+      "next_restart": {
+        "stage_index": 2,
+        "start_time_s": 0.00390625,
+        "first_new_time_s": 0.005859375,
+        "remaining_restarts": 2,
+        "check_first_frame": true,
+        "solver_backend": "cpu",
+        "solver_cores": 1,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf_relative_tolerance": 1e-05,
+        "initial_step_s": 1.52587890625e-05,
+        "candidates": [
+          {
+            "restart_variables_timestep_s": 0.0015380859375
+          }
+        ],
+        "max_trials": 1
+      }
+    },
+    "flipped": {
+      "options": [
+        {
+          "by_restart": [
+            [
+              {
+                "restart_variables_interval_factor": 0.75
+              },
+              {
+                "restart_variables_interval_factor": 0.8
+              },
+              {
+                "interpolate_first_new_error": "pressure_drop",
+                "max_trials": 4
+              }
+            ],
+            [
+              {
+                "restart_variables_interval_factor": 2.0
+              }
+            ]
+          ]
+        }
+      ],
+      "status": "SUCCESS",
+      "expected_steps": 768,
+      "max_steps_with_retries": 2688,
+      "next_restart": {
+        "stage_index": 2,
+        "start_time_s": 0.00390625,
+        "first_new_time_s": 0.005859375,
+        "remaining_restarts": 2,
+        "check_first_frame": true,
+        "solver_backend": "cpu",
+        "solver_cores": 1,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf_relative_tolerance": 1e-05,
+        "initial_step_s": 1.52587890625e-05,
+        "candidates": [
+          {
+            "restart_variables_timestep_s": 0.00146484375
+          },
+          {
+            "restart_variables_timestep_s": 0.0015625
+          }
+        ],
+        "max_trials": 6,
+        "restart_interpolation": {
+          "interpolate_first_new_error": "pressure_drop",
+          "max_trials": 4
+        }
+      }
+    },
+    "short": {
+      "options": [
+        {
+          "by_restart": [
+            [
+              {
+                "restart_variables_interval_factor": 1.0
+              }
+            ]
+          ]
+        }
+      ],
+      "status": "ERROR",
+      "message": "by_restart must be the only item and contain 2 pending trial lists",
+      "error_code": "INVALID_PARAMETER"
+    },
+    "extra": {
+      "options": [
+        {
+          "by_restart": [
+            [
+              {
+                "restart_variables_interval_factor": 1.0
+              }
+            ],
+            [
+              {
+                "restart_variables_interval_factor": 2.0
+              }
+            ],
+            [
+              {
+                "restart_variables_interval_factor": 1.0
+              }
+            ]
+          ]
+        }
+      ],
+      "status": "ERROR",
+      "message": "by_restart must be the only item and contain 2 pending trial lists",
+      "error_code": "INVALID_PARAMETER"
+    },
+    "nested": {
+      "options": [
+        {
+          "by_restart": [
+            [
+              {
+                "restart_variables_interval_factor": 1.0
+              }
+            ],
+            [
+              {
+                "by_restart": [
+                  [
+                    {
+                      "restart_variables_interval_factor": 2.0
+                    }
+                  ]
+                ]
+              }
+            ]
+          ]
+        }
+      ],
+      "status": "ERROR",
+      "message": "Use a single interval factor per trial inside by_restart",
+      "error_code": "INVALID_PARAMETER"
+    },
+    "factor_list": {
+      "options": [
+        {
+          "by_restart": [
+            [
+              {
+                "restart_variables_interval_factor": 1.0
+              }
+            ],
+            [
+              {
+                "restart_variables_interval_factors": [
+                  1
+                ]
+              }
+            ]
+          ]
+        }
+      ],
+      "status": "ERROR",
+      "message": "Use a single interval factor per trial inside by_restart",
+      "error_code": "INVALID_PARAMETER"
+    },
+    "unknown_metric": {
+      "options": [
+        {
+          "by_restart": [
+            [
+              {
+                "restart_variables_interval_factor": 1.0
+              }
+            ],
+            [
+              {
+                "restart_variables_interval_factor": 1.0
+              },
+              {
+                "restart_variables_interval_factor": 2.0
+              },
+              {
+                "interpolate_first_new_error": "missing",
+                "max_trials": 3
+              }
+            ]
+          ]
+        }
+      ],
+      "status": "ERROR",
+      "message": "interpolate_first_new_error requires a reference metric with both error limits, at least two distinct Variables-only trials and integer max_trials within the six-trial total",
+      "error_code": "INVALID_PARAMETER"
+    },
+    "too_many": {
+      "options": [
+        {
+          "by_restart": [
+            [
+              {
+                "restart_variables_interval_factor": 1.0
+              }
+            ],
+            [
+              {
+                "restart_variables_interval_factor": 1.0
+              },
+              {
+                "restart_variables_interval_factor": 2.0
+              },
+              {
+                "interpolate_first_new_error": "pressure_drop",
+                "max_trials": 5
+              }
+            ]
+          ]
+        }
+      ],
+      "status": "ERROR",
+      "message": "interpolate_first_new_error requires a reference metric with both error limits, at least two distinct Variables-only trials and integer max_trials within the six-trial total",
+      "error_code": "INVALID_PARAMETER"
+    },
+    "negative": {
+      "options": [
+        {
+          "by_restart": [
+            [
+              {
+                "restart_variables_interval_factor": 1.0
+              }
+            ],
+            [
+              {
+                "restart_variables_interval_factor": 1.0
+              },
+              {
+                "restart_variables_interval_factor": 2.0
+              },
+              {
+                "interpolate_first_new_error": "pressure_drop",
+                "max_trials": -1
+              }
+            ]
+          ]
+        }
+      ],
+      "status": "ERROR",
+      "message": "interpolate_first_new_error requires a reference metric with both error limits, at least two distinct Variables-only trials and integer max_trials within the six-trial total",
+      "error_code": "INVALID_PARAMETER"
+    },
+    "zero": {
+      "options": [
+        {
+          "by_restart": [
+            [
+              {
+                "restart_variables_interval_factor": 1.0
+              }
+            ],
+            [
+              {
+                "restart_variables_interval_factor": 1.0
+              },
+              {
+                "restart_variables_interval_factor": 2.0
+              },
+              {
+                "interpolate_first_new_error": "pressure_drop",
+                "max_trials": 0
+              }
+            ]
+          ]
+        }
+      ],
+      "status": "ERROR",
+      "message": "interpolate_first_new_error requires a reference metric with both error limits, at least two distinct Variables-only trials and integer max_trials within the six-trial total",
+      "error_code": "INVALID_PARAMETER"
+    },
+    "bool": {
+      "options": [
+        {
+          "by_restart": [
+            [
+              {
+                "restart_variables_interval_factor": 1.0
+              }
+            ],
+            [
+              {
+                "restart_variables_interval_factor": 1.0
+              },
+              {
+                "restart_variables_interval_factor": 2.0
+              },
+              {
+                "interpolate_first_new_error": "pressure_drop",
+                "max_trials": true
+              }
+            ]
+          ]
+        }
+      ],
+      "status": "ERROR",
+      "message": "interpolate_first_new_error requires a reference metric with both error limits, at least two distinct Variables-only trials and integer max_trials within the six-trial total",
+      "error_code": "INVALID_PARAMETER"
+    },
+    "mixed": {
+      "options": [
+        {
+          "by_restart": [
+            [
+              {
+                "restart_variables_interval_factor": 1.0
+              }
+            ],
+            [
+              {
+                "restart_variables_interval_factor": 1.0
+              },
+              {
+                "restart_variables_interval_factor": 2.0
+              },
+              {
+                "interpolate_first_new_error": "pressure_drop",
+                "max_trials": 3,
+                "bisect_first_new_error": "pressure_drop"
+              }
+            ]
+          ]
+        }
+      ],
+      "status": "ERROR",
+      "message": "bisect_first_new_error requires a reference metric with both error limits, at least two distinct Variables-only trials and integer max_trials within the six-trial total",
+      "error_code": "INVALID_PARAMETER"
+    },
+    "duplicate": {
+      "options": [
+        {
+          "by_restart": [
+            [
+              {
+                "restart_variables_interval_factor": 1.0
+              }
+            ],
+            [
+              {
+                "restart_variables_interval_factor": 1.0
+              },
+              {
+                "restart_variables_timestep_s": 0.001953125
+              },
+              {
+                "interpolate_first_new_error": "pressure_drop",
+                "max_trials": 3
+              }
+            ]
+          ]
+        }
+      ],
+      "status": "ERROR",
+      "message": "Duplicate BDF restart candidate",
+      "error_code": "INVALID_PARAMETER"
+    },
+    "no_start": {
+      "options": [
+        {
+          "by_restart": [
+            [
+              {
+                "restart_variables_interval_factor": 1.0
+              }
+            ],
+            [
+              {
+                "restart_variables_interval_factor": 1.0
+              },
+              {
+                "interpolate_first_new_error": "pressure_drop",
+                "max_trials": 3
+              }
+            ]
+          ]
+        }
+      ],
+      "status": "ERROR",
+      "message": "interpolate_first_new_error requires a reference metric with both error limits, at least two distinct Variables-only trials and integer max_trials within the six-trial total",
+      "error_code": "INVALID_PARAMETER"
+    },
+    "empty": {
+      "options": [
+        {
+          "by_restart": [
+            [
+              {
+                "restart_variables_interval_factor": 1.0
+              }
+            ],
+            []
+          ]
+        }
+      ],
+      "status": "ERROR",
+      "message": "Each restart requires 1 to 6 trials and an optional search policy",
+      "error_code": "INVALID_PARAMETER"
+    },
+    "two_policies": {
+      "options": [
+        {
+          "by_restart": [
+            [
+              {
+                "restart_variables_interval_factor": 1.0
+              }
+            ],
+            [
+              {
+                "restart_variables_interval_factor": 1.0
+              },
+              {
+                "restart_variables_interval_factor": 2.0
+              },
+              {
+                "interpolate_first_new_error": "pressure_drop",
+                "max_trials": 3
+              },
+              {
+                "minimize_restart_error": "pressure_drop",
+                "max_trials": 0
+              }
+            ]
+          ]
+        }
+      ],
+      "status": "ERROR",
+      "message": "Each trial needs refinement and window_s, or restart_variables_timestep_s alone",
+      "error_code": "INVALID_PARAMETER"
+    },
+    "nonterminal": {
+      "options": [
+        {
+          "by_restart": [
+            [
+              {
+                "restart_variables_interval_factor": 1.0
+              }
+            ],
+            [
+              {
+                "restart_variables_interval_factor": 1.0
+              },
+              {
+                "interpolate_first_new_error": "pressure_drop",
+                "max_trials": 3
+              },
+              {
+                "restart_variables_interval_factor": 2.0
+              }
+            ]
+          ]
+        }
+      ],
+      "status": "ERROR",
+      "message": "Each trial needs refinement and window_s, or restart_variables_timestep_s alone",
+      "error_code": "INVALID_PARAMETER"
+    },
+    "flat_shared": {
+      "options": [
+        {
+          "restart_variables_interval_factor": 1.0
+        },
+        {
+          "restart_variables_interval_factor": 2.0
+        },
+        {
+          "interpolate_first_new_error": "pressure_drop",
+          "max_trials": 3
+        }
+      ],
+      "status": "SUCCESS",
+      "expected_steps": 768,
+      "max_steps_with_retries": 2816,
+      "next_restart": {
+        "stage_index": 2,
+        "start_time_s": 0.00390625,
+        "first_new_time_s": 0.005859375,
+        "remaining_restarts": 2,
+        "check_first_frame": true,
+        "solver_backend": "cpu",
+        "solver_cores": 1,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf_relative_tolerance": 1e-05,
+        "initial_step_s": 1.52587890625e-05,
+        "candidates": [
+          {
+            "restart_variables_timestep_s": 0.001953125
+          },
+          {
+            "restart_variables_timestep_s": 0.00390625
+          }
+        ],
+        "max_trials": 5,
+        "restart_interpolation": {
+          "interpolate_first_new_error": "pressure_drop",
+          "max_trials": 3
+        }
+      }
+    },
+    "flat_extra": {
+      "options": [
+        {
+          "by_restart": [
+            [
+              {
+                "restart_variables_interval_factor": 1.0
+              }
+            ],
+            [
+              {
+                "restart_variables_interval_factor": 2.0
+              }
+            ]
+          ],
+          "restart_variables_interval_factor": 1.0
+        }
+      ],
+      "status": "ERROR",
+      "message": "by_restart must be the only item and contain 2 pending trial lists",
+      "error_code": "INVALID_PARAMETER"
+    },
+    "flat_mixed_wrapper": {
+      "options": [
+        {
+          "by_restart": [
+            [
+              {
+                "restart_variables_interval_factor": 1.0
+              }
+            ],
+            [
+              {
+                "restart_variables_interval_factor": 2.0
+              }
+            ]
+          ]
+        },
+        {
+          "restart_variables_interval_factor": 1.0
+        }
+      ],
+      "status": "ERROR",
+      "message": "by_restart must be the only item and contain 2 pending trial lists",
+      "error_code": "INVALID_PARAMETER"
+    }
+  }
+}

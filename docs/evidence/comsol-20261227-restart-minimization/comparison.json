@@ -1,0 +1,94 @@
+{
+  "same": {
+    "request": {
+      "left_job_id": "cecdaba83ec844da9a91339ead5aff1a",
+      "right_job_id": "7e721141b6644972b376c8b600771ea7",
+      "metric_name": "pressure_drop",
+      "max_abs_error": 0.0,
+      "max_first_new_error": 0.0
+    },
+    "result": {
+      "metric_name": "pressure_drop",
+      "unit": "Pa",
+      "source_sha256": "A62AC86530C806F797792F3917E92E94604DE378358E549778342549FB1DA26A",
+      "solver_tag": "sol1",
+      "transient_mode": "restart",
+      "step_control": "fixed",
+      "fixed_order_matched": true,
+      "solver_dofs_verified": true,
+      "bdf_relative_tolerance": 1e-05,
+      "solver_cores": 1,
+      "checkpoints_per_job": 3,
+      "unique_times": 7,
+      "limits": {
+        "max_abs_error": 0.0,
+        "max_first_new_error": 0.0
+      },
+      "different_frames": 0,
+      "violating_frames": 0,
+      "max_abs_error": 0.0,
+      "max_first_new_error": 0.0,
+      "first_difference": null,
+      "first_violation": null,
+      "worst": {
+        "checkpoint_index": 1,
+        "frame": 1,
+        "global_frame": 1,
+        "time_s": 0.0,
+        "left_value": 0.0,
+        "right_value": 0.0,
+        "signed_error": 0.0
+      },
+      "first_new": {
+        "checkpoint_index": 1,
+        "frame": 2,
+        "global_frame": 2,
+        "time_s": 0.001953125,
+        "left_value": 0.03723240618907117,
+        "right_value": 0.03723240618907117,
+        "signed_error": 0.0
+      },
+      "within_tolerance": true,
+      "compared_frames": 9,
+      "left": {
+        "job_id": "cecdaba83ec844da9a91339ead5aff1a",
+        "output_sha256": "FB0061D03F2D05ACE766A671391546F37E0AE2C65B5D19A375A1740C2E4E75F1",
+        "step_s": 1.52587890625e-05,
+        "initial_step_s": 1.52587890625e-05,
+        "logged_steps": 768,
+        "bdf_steps_per_interval": null,
+        "solver_backend": "cpu",
+        "reference_job_id": "486068d01eee4b49936be96802d2e0f9",
+        "mcp_version": "0.1.0+27c118ed9d2c"
+      },
+      "right": {
+        "job_id": "7e721141b6644972b376c8b600771ea7",
+        "output_sha256": "6DD3631899D93DFFB4CED23A1CE4A89DBC89215EB860F94B008EF271B7B26F45",
+        "step_s": 1.52587890625e-05,
+        "initial_step_s": 1.52587890625e-05,
+        "logged_steps": 768,
+        "bdf_steps_per_interval": null,
+        "solver_backend": "cpu",
+        "reference_job_id": "486068d01eee4b49936be96802d2e0f9",
+        "mcp_version": "0.1.0+27c118ed9d2c"
+      },
+      "cross_backend": false,
+      "status": "SUCCESS"
+    }
+  },
+  "different": {
+    "request": {
+      "left_job_id": "7603bc64c3704459a33988e5beee6826",
+      "right_job_id": "7e721141b6644972b376c8b600771ea7",
+      "metric_name": "pressure_drop",
+      "max_abs_error": 0.0,
+      "max_first_new_error": 0.0
+    },
+    "result": {
+      "status": "ERROR",
+      "error_code": "MODEL_VALIDATION_FAILED",
+      "code": "MODEL_VALIDATION_FAILED",
+      "message": "Solver, saved frames or restart settings differ at stage 2"
+    }
+  }
+}

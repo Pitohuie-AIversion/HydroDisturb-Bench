@@ -1,0 +1,27 @@
+var s=model.sol("sol1");
+var t=s.feature("t1");
+if(!"1".equals(t.getString("bdforder")) || s.getPVals().length!=2 || s.getPVals()[1]!=1.0/512)
+  throw new IllegalStateException("Unexpected seed");
+var v=s.feature("v1");
+var ph=model.component("duct").physics("spf");
+java.util.TreeSet<String> hits=new java.util.TreeSet<>();
+int rows=0;
+for(String tag:ph.feature().tags()){
+  var ft=ph.feature(tag);
+  var inf=ft.featureInfo("info");
+  for(String table:new String[]{"Expression","Shape","Weak","Constraint"}){
+    String[][] data=inf.getInfoTable(table);
+    for(String[] r:data){
+      rows++;
+      String row=java.util.Arrays.toString(r);
+      if(row.toLowerCase(java.util.Locale.ROOT).contains("dt2inv"))
+        hits.add(tag+" "+table+" "+row.substring(0,Math.min(420,row.length())));
+    }
+  }
+}
+for(String tag:v.feature().tags()){
+   var child=v.feature(tag);
+   System.out.println("PROBE VAR "+tag+" "+child.getType()+" "+child.label());
+}
+System.out.println("PROBE count "+rows+" hits "+hits.size());
+for(String q:hits)System.out.println("PROBE "+q);

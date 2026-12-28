@@ -1,0 +1,62 @@
+double[][] saved={{},src.getU(1),src.getU(2)}, rates={{},src.getUDot(1),src.getUDot(2)};
+System.out.println("PROBE seednames "+java.util.Arrays.toString(src.getPNames())+" "+java.util.Arrays.toString(src.getPVals())+" "+src.getType());
+int solved=java.util.Arrays.asList(names).indexOf("duct.spf.isFluidHasBeenSolved");
+java.util.function.IntConsumer construct=(which)->{
+ double[] y=saved[2].clone(), yd=rates[2].clone();
+ for(int i=0;i<fi.length;i++){
+  if(which==1 && fi[i]==aux)y[ix[i]]+=100000;
+  if(which==2 && fi[i]==solved)y[ix[i]]=0;
+  if(which==3 && fi[i]==aux)y[ix[i]]=0;
+  if(which==4 && (names[fi[i]].equals("duct.u")||names[fi[i]].equals("duct.v")||names[fi[i]].equals("duct.w")))yd[ix[i]]*=0.5;
+ }
+ s.setPNames(new String[]{"t"});
+ for(int j=1;j<=2;j++){
+   s.setU(j,j==1?saved[1]:y);
+   s.setUDot(j,j==1?rates[1]:yd);
+   s.setPVals(j,new double[]{j==1?0:H});
+ }
+ s.createSolution();
+ if(!java.util.Arrays.equals(s.getU(2),y) || !java.util.Arrays.equals(s.getUDot(2),yd) || !java.util.Arrays.equals(s.getPVals(),new double[]{0,H}))throw new IllegalStateException("write failed");
+ model.sol().remove(seed);
+ s.copySolution(seed);
+ if(!java.util.Arrays.equals(model.sol(seed).getU(2),y)||!java.util.Arrays.equals(model.sol(seed).getUDot(2),yd))throw new IllegalStateException("copy failed");
+ System.out.println("PROBE constructed "+which+" "+java.util.Arrays.toString(model.sol(seed).getPVals()));
+};
+java.util.function.Supplier<double[]> pressure=()->{
+ String dg=model.result().dataset().uniquetag("dsrestart");
+ model.result().dataset().create(dg,"Solution");
+ model.result().dataset(dg).set("solution","sol1");
+ double[] val=new double[s.getPVals().length];
+ int sign=1;
+ for(String side:new String[]{"upstream","downstream"}){
+  String num=model.result().numerical().uniquetag("hdavg");
+  model.result().numerical().create(num,"AvSurface");
+  var av=model.result().numerical(num);
+  av.set("data",dg); av.selection().named(side); av.set("expr",new String[]{"p"});
+  double[] points=av.getReal()[0];
+  if(points.length!=val.length)throw new IllegalStateException("Missing output");
+  for(int j=0;j<val.length;j++)val[j]+=sign*points[j];
+  sign=-1;
+  model.result().numerical().remove(num);
+ }
+ model.result().dataset().remove(dg);
+ return val;
+};
+double[] base=null;
+for(int k:new int[]{-1,5,0,1,2,3,4}){
+ try{
+  if(k>=0&&k!=5)construct.accept(k);
+  setup.accept(0.5004413121497343);
+  if(k==5){
+   t.set("tout","tsteps");t.set("tstepsstore",1);t.set("endtimeinterpolation",false);
+  }
+  s.runAll();
+  if(!java.util.Arrays.equals(s.getPVals(),new double[]{H,H+dt,H+2*dt}))throw new IllegalStateException("frame mismatch");
+  double[] a=current.get();
+  report.accept("case"+k,a);
+  if(k<0)base=a;
+  double mn=Double.POSITIVE_INFINITY, mx=-mn;
+  for(int j=0;j<a.length;j++){mn=Math.min(mn,a[j]-base[j]);mx=Math.max(mx,a[j]-base[j]);}
+  System.out.println("PROBE delta "+k+" "+mn+" "+mx+" "+java.util.Arrays.toString(pressure.get()));
+ }catch(Exception ex){System.out.println("PROBE error "+k+" "+ex.toString());break;}
+}

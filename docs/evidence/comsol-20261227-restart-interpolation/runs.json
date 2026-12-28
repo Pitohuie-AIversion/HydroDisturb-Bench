@@ -1,0 +1,1696 @@
+{
+  "cpu11": {
+    "job_id": "486068d01eee4b49936be96802d2e0f9",
+    "source_sha256": "A62AC86530C806F797792F3917E92E94604DE378358E549778342549FB1DA26A",
+    "checkpoint": {
+      "index": 1,
+      "attempt": 1,
+      "sha256": "60A3F9B1CC73DA047206764F22FF178A699DA34C72DE26FC8D1C666C1D588805",
+      "saved_frames": 7,
+      "time_s": 0.01171875,
+      "start_time_s": 0.0,
+      "solver_backend": "cpu",
+      "solver_dofs": 3525,
+      "solver_cores": 1,
+      "solver_cores_evidence": "jvm_and_comsol_log",
+      "bdf_relative_tolerance": 1e-05,
+      "bdf_fixed_step_s": 1.52587890625e-05,
+      "bdf1_startup_steps": 2,
+      "bdf2_steps": 766,
+      "fixed_step_verified": true,
+      "logged_steps": 768,
+      "worker_version": "0.1.0+4499dd00efb4",
+      "series_sha256": "bc44da9f3bba718473daeba8c9abec8615c997036e7f8f11bc88fa37ad481ccc"
+    },
+    "rows": [
+      {
+        "checkpoint_index": 1,
+        "frame": 1,
+        "global_frame": 1,
+        "time_s": 0.0,
+        "value": 0.0
+      },
+      {
+        "checkpoint_index": 1,
+        "frame": 2,
+        "global_frame": 2,
+        "time_s": 0.001953125,
+        "value": 0.03723240618907117
+      },
+      {
+        "checkpoint_index": 1,
+        "frame": 3,
+        "global_frame": 3,
+        "time_s": 0.00390625,
+        "value": 0.07860311692462825
+      },
+      {
+        "checkpoint_index": 1,
+        "frame": 4,
+        "global_frame": 4,
+        "time_s": 0.005859375,
+        "value": 0.12171665563174494
+      },
+      {
+        "checkpoint_index": 1,
+        "frame": 5,
+        "global_frame": 5,
+        "time_s": 0.0078125,
+        "value": 0.16361169620102425
+      },
+      {
+        "checkpoint_index": 1,
+        "frame": 6,
+        "global_frame": 6,
+        "time_s": 0.009765625,
+        "value": 0.202036895899975
+      },
+      {
+        "checkpoint_index": 1,
+        "frame": 7,
+        "global_frame": 7,
+        "time_s": 0.01171875,
+        "value": 0.23523808338695928
+      }
+    ]
+  },
+  "early": {
+    "job_id": "aa2dc160fa1644eb8c0f160cc221efc0",
+    "worker_version": "0.1.0+0bc36dcab02d",
+    "state": "failed",
+    "job_error_code": "RESULT_QUALITY_FAILED",
+    "attempt": 3,
+    "source_sha256": "A62AC86530C806F797792F3917E92E94604DE378358E549778342549FB1DA26A",
+    "completed": 1,
+    "total": 3,
+    "reference": {
+      "job_id": "486068d01eee4b49936be96802d2e0f9",
+      "checkpoint_sha256": "60A3F9B1CC73DA047206764F22FF178A699DA34C72DE26FC8D1C666C1D588805",
+      "series_sha256": "bc44da9f3bba718473daeba8c9abec8615c997036e7f8f11bc88fa37ad481ccc",
+      "frames": 7,
+      "metrics": [
+        "pressure_drop"
+      ],
+      "bdf_relative_tolerance": 1e-05,
+      "solver_cores": 1
+    },
+    "base_settings": {
+      "solver_tag": "sol1",
+      "bdf_relative_tolerance": 1e-05,
+      "bdf_fixed_step_s": 1.52587890625e-05,
+      "time_points_s": [
+        0.0,
+        0.001953125,
+        0.00390625,
+        0.005859375,
+        0.0078125,
+        0.009765625,
+        0.01171875
+      ],
+      "checkpoint_times_s": [
+        0.001953125,
+        0.0078125
+      ],
+      "solver_cores": 1,
+      "solver_backend": "cpu",
+      "quality_checks": [
+        {
+          "name": "pressure_drop",
+          "method": "AvSurface",
+          "expression": "p",
+          "unit": "Pa",
+          "component": "duct",
+          "selection": "upstream",
+          "reference_selection": "downstream",
+          "min": -0.01,
+          "max": 0.35,
+          "max_seam_gap": 1e-09,
+          "max_abs_error": 9.5e-07,
+          "max_first_new_error": 5e-07
+        }
+      ]
+    },
+    "candidates": [
+      {
+        "by_restart": [
+          [
+            {
+              "restart_variables_interval_factor": 1.125
+            },
+            {
+              "restart_variables_interval_factor": 1.25
+            },
+            {
+              "interpolate_first_new_error": "pressure_drop",
+              "max_trials": 4
+            }
+          ],
+          [
+            {
+              "restart_variables_interval_factor": 2.125
+            }
+          ]
+        ]
+      }
+    ],
+    "preview": {
+      "next_restart": {
+        "stage_index": 2,
+        "start_time_s": 0.001953125,
+        "first_new_time_s": 0.00390625,
+        "remaining_restarts": 2,
+        "check_first_frame": true,
+        "solver_backend": "cpu",
+        "solver_cores": 1,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf_relative_tolerance": 1e-05,
+        "initial_step_s": 1.52587890625e-05,
+        "candidates": [
+          {
+            "restart_variables_timestep_s": 0.002197265625
+          },
+          {
+            "restart_variables_timestep_s": 0.00244140625
+          }
+        ],
+        "max_trials": 6,
+        "restart_interpolation": {
+          "interpolate_first_new_error": "pressure_drop",
+          "max_trials": 4
+        }
+      },
+      "expected_steps": 640,
+      "max_steps_with_retries": 2560
+    },
+    "checkpoints": [
+      {
+        "index": 1,
+        "attempt": 1,
+        "sha256": "2BAFAFBD0B206085674CB5F298762F3113024D7FFADEB2E96A86ADCF47B47E03",
+        "saved_frames": 2,
+        "time_s": 0.001953125,
+        "start_time_s": 0.0,
+        "solver_backend": "cpu",
+        "solver_dofs": 3525,
+        "solver_cores": 1,
+        "solver_cores_evidence": "jvm_and_comsol_log",
+        "bdf_relative_tolerance": 1e-05,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 126,
+        "fixed_step_verified": true,
+        "logged_steps": 128,
+        "worker_version": "0.1.0+4703db272df3",
+        "acceptance_sha256": "ecdf184482647668016c6d470ed0d61890577ca4377b91354c6031aae1a7a649",
+        "series_sha256": "801ac636ebbe8c596171009396a06e2f274ebddc256041c336bc158e4cbc3fa9"
+      }
+    ],
+    "failed_trials": [
+      {
+        "input_sha256": "2BAFAFBD0B206085674CB5F298762F3113024D7FFADEB2E96A86ADCF47B47E03",
+        "passed": false,
+        "logged_steps": 384,
+        "peak_working_set_bytes": 873570304,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "fixed_step_verified": true,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 382,
+        "restart_variables_timestep_s": 0.002197265625,
+        "errors": [
+          {
+            "name": "pressure_drop",
+            "first_new_signed_error": 4.833897297037981e-06,
+            "max_abs_error": 4.833897297037981e-06,
+            "max_abs_error_time_s": 0.00390625
+          }
+        ]
+      },
+      {
+        "input_sha256": "2BAFAFBD0B206085674CB5F298762F3113024D7FFADEB2E96A86ADCF47B47E03",
+        "passed": false,
+        "logged_steps": 384,
+        "peak_working_set_bytes": 996261888,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "fixed_step_verified": true,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 382,
+        "restart_variables_timestep_s": 0.00244140625,
+        "errors": [
+          {
+            "name": "pressure_drop",
+            "first_new_signed_error": -2.2027998028556484e-06,
+            "max_abs_error": 2.2027998028556484e-06,
+            "max_abs_error_time_s": 0.00390625
+          }
+        ]
+      },
+      {
+        "input_sha256": "2BAFAFBD0B206085674CB5F298762F3113024D7FFADEB2E96A86ADCF47B47E03",
+        "passed": false,
+        "logged_steps": 384,
+        "peak_working_set_bytes": 1001779200,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "fixed_step_verified": true,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 382,
+        "restart_variables_timestep_s": 0.002364979353547802,
+        "errors": [
+          {
+            "name": "pressure_drop",
+            "first_new_signed_error": 2.507242044522129e-06,
+            "max_abs_error": 2.507242044522129e-06,
+            "max_abs_error_time_s": 0.00390625
+          }
+        ]
+      },
+      {
+        "input_sha256": "2BAFAFBD0B206085674CB5F298762F3113024D7FFADEB2E96A86ADCF47B47E03",
+        "passed": false,
+        "logged_steps": 384,
+        "peak_working_set_bytes": 873930752,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "fixed_step_verified": true,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 382,
+        "restart_variables_timestep_s": 0.0024056627984781207,
+        "errors": [
+          {
+            "name": "pressure_drop",
+            "first_new_signed_error": -9.34727143277192e-06,
+            "max_abs_error": 9.34727143277192e-06,
+            "max_abs_error_time_s": 0.00390625
+          }
+        ]
+      },
+      {
+        "input_sha256": "2BAFAFBD0B206085674CB5F298762F3113024D7FFADEB2E96A86ADCF47B47E03",
+        "passed": false,
+        "logged_steps": 384,
+        "peak_working_set_bytes": 880762880,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "fixed_step_verified": true,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 382,
+        "restart_variables_timestep_s": 0.0023735839448573203,
+        "errors": [
+          {
+            "name": "pressure_drop",
+            "first_new_signed_error": 1.1488696880224136e-05,
+            "max_abs_error": 1.1488696880224136e-05,
+            "max_abs_error_time_s": 0.00390625
+          }
+        ]
+      },
+      {
+        "input_sha256": "2BAFAFBD0B206085674CB5F298762F3113024D7FFADEB2E96A86ADCF47B47E03",
+        "passed": false,
+        "logged_steps": 384,
+        "peak_working_set_bytes": 871645184,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "fixed_step_verified": true,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 382,
+        "restart_variables_timestep_s": 0.0023912718305355,
+        "errors": [
+          {
+            "name": "pressure_drop",
+            "first_new_signed_error": 7.393874219857599e-06,
+            "max_abs_error": 7.393874219857599e-06,
+            "max_abs_error_time_s": 0.00390625
+          }
+        ]
+      }
+    ],
+    "recovery": {
+      "action": "review_result_quality",
+      "input_sha256": "2BAFAFBD0B206085674CB5F298762F3113024D7FFADEB2E96A86ADCF47B47E03",
+      "reference_failure_scope": "restarted_segment",
+      "next_stage": 2
+    },
+    "remaining": {
+      "expected_steps": 640,
+      "max_steps_with_retries": 2560,
+      "next_restart": {
+        "stage_index": 2,
+        "start_time_s": 0.001953125,
+        "first_new_time_s": 0.00390625,
+        "remaining_restarts": 2,
+        "check_first_frame": true,
+        "solver_backend": "cpu",
+        "solver_cores": 1,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf_relative_tolerance": 1e-05,
+        "initial_step_s": 1.52587890625e-05,
+        "candidates": [
+          {
+            "restart_variables_timestep_s": 0.002197265625
+          },
+          {
+            "restart_variables_timestep_s": 0.00244140625
+          }
+        ],
+        "max_trials": 6,
+        "restart_interpolation": {
+          "interpolate_first_new_error": "pressure_drop",
+          "max_trials": 4
+        }
+      }
+    },
+    "excluded": {
+      "status": "ERROR",
+      "error_code": "MODEL_VALIDATION_FAILED",
+      "code": "MODEL_VALIDATION_FAILED",
+      "message": "Use successful transient restarts with a pinned reference for the metric"
+    }
+  },
+  "late": {
+    "job_id": "6e3285f521794346b59aea982a356329",
+    "worker_version": "0.1.0+0bc36dcab02d",
+    "state": "succeeded",
+    "job_error_code": null,
+    "attempt": 1,
+    "source_sha256": "A62AC86530C806F797792F3917E92E94604DE378358E549778342549FB1DA26A",
+    "output_sha256": "F904BE30290EA0F8F96654018D26CC520E337576343F9201E9B186BA0EF2BA31",
+    "completed": 3,
+    "total": 3,
+    "reference": {
+      "job_id": "486068d01eee4b49936be96802d2e0f9",
+      "checkpoint_sha256": "60A3F9B1CC73DA047206764F22FF178A699DA34C72DE26FC8D1C666C1D588805",
+      "series_sha256": "bc44da9f3bba718473daeba8c9abec8615c997036e7f8f11bc88fa37ad481ccc",
+      "frames": 7,
+      "metrics": [
+        "pressure_drop"
+      ],
+      "bdf_relative_tolerance": 1e-05,
+      "solver_cores": 1
+    },
+    "base_settings": {
+      "solver_tag": "sol1",
+      "bdf_relative_tolerance": 1e-05,
+      "bdf_fixed_step_s": 1.52587890625e-05,
+      "time_points_s": [
+        0.0,
+        0.001953125,
+        0.00390625,
+        0.005859375,
+        0.0078125,
+        0.009765625,
+        0.01171875
+      ],
+      "checkpoint_times_s": [
+        0.00390625,
+        0.009765625
+      ],
+      "solver_cores": 1,
+      "solver_backend": "cpu",
+      "quality_checks": [
+        {
+          "name": "pressure_drop",
+          "method": "AvSurface",
+          "expression": "p",
+          "unit": "Pa",
+          "component": "duct",
+          "selection": "upstream",
+          "reference_selection": "downstream",
+          "min": -0.01,
+          "max": 0.35,
+          "max_seam_gap": 1e-09,
+          "max_abs_error": 9.5e-07,
+          "max_first_new_error": 5e-07
+        }
+      ]
+    },
+    "candidates": [
+      {
+        "by_restart": [
+          [
+            {
+              "restart_variables_interval_factor": 0.7875
+            }
+          ],
+          [
+            {
+              "restart_variables_interval_factor": 2.125
+            },
+            {
+              "restart_variables_interval_factor": 4.25
+            },
+            {
+              "interpolate_first_new_error": "pressure_drop",
+              "max_trials": 4
+            }
+          ]
+        ]
+      }
+    ],
+    "preview": {
+      "next_restart": {
+        "stage_index": 2,
+        "start_time_s": 0.00390625,
+        "first_new_time_s": 0.005859375,
+        "remaining_restarts": 2,
+        "check_first_frame": true,
+        "solver_backend": "cpu",
+        "solver_cores": 1,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf_relative_tolerance": 1e-05,
+        "initial_step_s": 1.52587890625e-05,
+        "candidates": [
+          {
+            "restart_variables_timestep_s": 0.0015380859375
+          }
+        ],
+        "max_trials": 1
+      },
+      "expected_steps": 768,
+      "max_steps_with_retries": 1408
+    },
+    "checkpoints": [
+      {
+        "index": 1,
+        "attempt": 1,
+        "sha256": "25296EDA5925DF82F877813BCF1B9A3D943A41AF85459B12CB4BF7BBA0061EDA",
+        "saved_frames": 3,
+        "time_s": 0.00390625,
+        "start_time_s": 0.0,
+        "solver_backend": "cpu",
+        "solver_dofs": 3525,
+        "solver_cores": 1,
+        "solver_cores_evidence": "jvm_and_comsol_log",
+        "bdf_relative_tolerance": 1e-05,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 254,
+        "fixed_step_verified": true,
+        "logged_steps": 256,
+        "worker_version": "0.1.0+0bc36dcab02d",
+        "acceptance_sha256": "2a167b299c58c4960bf5f3dfe7d3036b439a8f8b7cb8df6f63398899cbff6db2",
+        "series_sha256": "083d0fed6064f88d5d396fed8aa9306dafbd20bcf0b0789f3898343b27a6ccac"
+      },
+      {
+        "index": 2,
+        "attempt": 1,
+        "sha256": "D48AB1B081F6437C24D02C7EAF699B19EA0F02416160FF974DA356B7C7278353",
+        "saved_frames": 4,
+        "time_s": 0.009765625,
+        "start_time_s": 0.00390625,
+        "solver_backend": "cpu",
+        "solver_dofs": 3525,
+        "solver_cores": 1,
+        "solver_cores_evidence": "jvm_and_comsol_log",
+        "seed_verified": true,
+        "bdf_relative_tolerance": 1e-05,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 382,
+        "fixed_step_verified": true,
+        "logged_steps": 384,
+        "worker_version": "0.1.0+0bc36dcab02d",
+        "restart_variables_timestep_s": 0.0015380859375,
+        "restart_trials": [
+          {
+            "input_sha256": "25296EDA5925DF82F877813BCF1B9A3D943A41AF85459B12CB4BF7BBA0061EDA",
+            "passed": true,
+            "logged_steps": 384,
+            "peak_working_set_bytes": 737296384,
+            "bdf_fixed_step_s": 1.52587890625e-05,
+            "fixed_step_verified": true,
+            "bdf1_startup_steps": 2,
+            "bdf2_steps": 382,
+            "restart_variables_timestep_s": 0.0015380859375,
+            "errors": [
+              {
+                "name": "pressure_drop",
+                "first_new_signed_error": -3.2250894942131847e-07,
+                "max_abs_error": 3.2250894942131847e-07,
+                "max_abs_error_time_s": 0.005859375
+              }
+            ]
+          }
+        ],
+        "acceptance_sha256": "58ddedf52fc7dcac4064ce7240f6ae3252b9c8956bfac0560e2f97f7dc400ccd",
+        "series_sha256": "e32b10052596afeb5393371ca83a9590a0390586097bbaf4f207fd3632fd3e3a"
+      },
+      {
+        "index": 3,
+        "attempt": 1,
+        "sha256": "F904BE30290EA0F8F96654018D26CC520E337576343F9201E9B186BA0EF2BA31",
+        "saved_frames": 2,
+        "time_s": 0.01171875,
+        "start_time_s": 0.009765625,
+        "solver_backend": "cpu",
+        "solver_dofs": 3525,
+        "solver_cores": 1,
+        "solver_cores_evidence": "jvm_and_comsol_log",
+        "seed_verified": true,
+        "bdf_relative_tolerance": 1e-05,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 126,
+        "fixed_step_verified": true,
+        "logged_steps": 128,
+        "worker_version": "0.1.0+0bc36dcab02d",
+        "restart_variables_timestep_s": 0.005499909271395056,
+        "restart_trials": [
+          {
+            "input_sha256": "D48AB1B081F6437C24D02C7EAF699B19EA0F02416160FF974DA356B7C7278353",
+            "passed": false,
+            "logged_steps": 128,
+            "peak_working_set_bytes": 750653440,
+            "bdf_fixed_step_s": 1.52587890625e-05,
+            "fixed_step_verified": true,
+            "bdf1_startup_steps": 2,
+            "bdf2_steps": 126,
+            "restart_variables_timestep_s": 0.004150390625,
+            "errors": [
+              {
+                "name": "pressure_drop",
+                "first_new_signed_error": -5.974643472517194e-06,
+                "max_abs_error": 5.974643472517194e-06,
+                "max_abs_error_time_s": 0.01171875
+              }
+            ]
+          },
+          {
+            "input_sha256": "D48AB1B081F6437C24D02C7EAF699B19EA0F02416160FF974DA356B7C7278353",
+            "passed": false,
+            "logged_steps": 128,
+            "peak_working_set_bytes": 1003319296,
+            "bdf_fixed_step_s": 1.52587890625e-05,
+            "fixed_step_verified": true,
+            "bdf1_startup_steps": 2,
+            "bdf2_steps": 126,
+            "restart_variables_timestep_s": 0.00830078125,
+            "errors": [
+              {
+                "name": "pressure_drop",
+                "first_new_signed_error": 5.100079302072791e-06,
+                "max_abs_error": 5.100079302072791e-06,
+                "max_abs_error_time_s": 0.01171875
+              }
+            ]
+          },
+          {
+            "input_sha256": "D48AB1B081F6437C24D02C7EAF699B19EA0F02416160FF974DA356B7C7278353",
+            "passed": false,
+            "logged_steps": 128,
+            "peak_working_set_bytes": 877264896,
+            "bdf_fixed_step_s": 1.52587890625e-05,
+            "fixed_step_verified": true,
+            "bdf1_startup_steps": 2,
+            "bdf2_steps": 126,
+            "restart_variables_timestep_s": 0.0063894628582975834,
+            "errors": [
+              {
+                "name": "pressure_drop",
+                "first_new_signed_error": 2.528606688784185e-06,
+                "max_abs_error": 2.528606688784185e-06,
+                "max_abs_error_time_s": 0.01171875
+              }
+            ]
+          },
+          {
+            "input_sha256": "D48AB1B081F6437C24D02C7EAF699B19EA0F02416160FF974DA356B7C7278353",
+            "passed": false,
+            "logged_steps": 128,
+            "peak_working_set_bytes": 890572800,
+            "bdf_fixed_step_s": 1.52587890625e-05,
+            "fixed_step_verified": true,
+            "bdf1_startup_steps": 2,
+            "bdf2_steps": 126,
+            "restart_variables_timestep_s": 0.00572363121529195,
+            "errors": [
+              {
+                "name": "pressure_drop",
+                "first_new_signed_error": 9.904708284935726e-07,
+                "max_abs_error": 9.904708284935726e-07,
+                "max_abs_error_time_s": 0.01171875
+              }
+            ]
+          },
+          {
+            "input_sha256": "D48AB1B081F6437C24D02C7EAF699B19EA0F02416160FF974DA356B7C7278353",
+            "passed": true,
+            "logged_steps": 128,
+            "peak_working_set_bytes": 992628736,
+            "bdf_fixed_step_s": 1.52587890625e-05,
+            "fixed_step_verified": true,
+            "bdf1_startup_steps": 2,
+            "bdf2_steps": 126,
+            "restart_variables_timestep_s": 0.005499909271395056,
+            "errors": [
+              {
+                "name": "pressure_drop",
+                "first_new_signed_error": 3.466250170780505e-07,
+                "max_abs_error": 3.466250170780505e-07,
+                "max_abs_error_time_s": 0.01171875
+              }
+            ]
+          }
+        ],
+        "acceptance_sha256": "2abd3ee78005a4388f9f75a4e9504e582cc0c5f7baa3f01b5bb105fd2634867d",
+        "series_sha256": "179b76d058ebd3a36d7a5b34e04107b6048d4c5898e9c877553b3e25e51d3913"
+      }
+    ],
+    "assessment": {
+      "job_id": "6e3285f521794346b59aea982a356329",
+      "reference_job_id": "486068d01eee4b49936be96802d2e0f9",
+      "source_sha256": "A62AC86530C806F797792F3917E92E94604DE378358E549778342549FB1DA26A",
+      "output_sha256": "F904BE30290EA0F8F96654018D26CC520E337576343F9201E9B186BA0EF2BA31",
+      "reference_series_sha256": "bc44da9f3bba718473daeba8c9abec8615c997036e7f8f11bc88fa37ad481ccc",
+      "solver_backend": "cpu",
+      "solver_cores": 1,
+      "solver_dofs": 3525,
+      "solver_tag": "sol1",
+      "bdf_fixed_step_s": 1.52587890625e-05,
+      "max_step_s": null,
+      "bdf_relative_tolerance": 1e-05,
+      "restarts": 2,
+      "compared_frames": 9,
+      "violating_frames": 0,
+      "max_abs_error": 3.466250170780505e-07,
+      "max_first_new_error": 3.466250170780505e-07,
+      "max_seam_gap": 2.7755575615628914e-17,
+      "worst": {
+        "checkpoint_index": 3,
+        "accepted_trial": 5,
+        "restart_variables_timestep_s": 0.005499909271395056,
+        "frame": 2,
+        "global_frame": 7,
+        "time_s": 0.01171875,
+        "value": 0.23523843001197636,
+        "reference_value": 0.23523808338695928,
+        "signed_error": 3.466250170780505e-07
+      },
+      "first_new": {
+        "checkpoint_index": 3,
+        "accepted_trial": 5,
+        "restart_variables_timestep_s": 0.005499909271395056,
+        "frame": 2,
+        "global_frame": 7,
+        "time_s": 0.01171875,
+        "value": 0.23523843001197636,
+        "reference_value": 0.23523808338695928,
+        "signed_error": 3.466250170780505e-07
+      },
+      "initial_peak": {
+        "checkpoint_index": 1,
+        "accepted_trial": null,
+        "frame": 1,
+        "global_frame": 1,
+        "time_s": 0.0,
+        "value": 0.0,
+        "reference_value": 0.0,
+        "signed_error": 0.0
+      },
+      "restarted_peak": {
+        "checkpoint_index": 3,
+        "accepted_trial": 5,
+        "restart_variables_timestep_s": 0.005499909271395056,
+        "frame": 2,
+        "global_frame": 7,
+        "time_s": 0.01171875,
+        "value": 0.23523843001197636,
+        "reference_value": 0.23523808338695928,
+        "signed_error": 3.466250170780505e-07
+      },
+      "worst_seam": {
+        "checkpoint_index": 3,
+        "accepted_trial": 5,
+        "restart_variables_timestep_s": 0.005499909271395056,
+        "frame": 1,
+        "global_frame": 6,
+        "time_s": 0.009765625,
+        "value": 0.20203720080011237,
+        "previous_value": 0.2020372008001124,
+        "signed_error": -2.7755575615628914e-17
+      },
+      "within_tolerance": true
+    }
+  },
+  "control": {
+    "job_id": "b516bcc5467845bb93599c81517ec630",
+    "source_sha256": "0D25581F4A7CFE8C69FAFC55515C4F155519DB500066B3E74DE58B529D52384D",
+    "checkpoint": {
+      "index": 1,
+      "attempt": 1,
+      "sha256": "7EA36CBA502A5B54B61234EF0D68A0FDFE37B989ABF6B369EBFC247F066A8460",
+      "saved_frames": 7,
+      "time_s": 0.01171875,
+      "start_time_s": 0.0,
+      "solver_backend": "cpu",
+      "solver_dofs": 5765,
+      "solver_cores": 1,
+      "solver_cores_evidence": "jvm_and_comsol_log",
+      "bdf_relative_tolerance": 1e-05,
+      "bdf_fixed_step_s": 1.52587890625e-05,
+      "bdf1_startup_steps": 2,
+      "bdf2_steps": 766,
+      "fixed_step_verified": true,
+      "logged_steps": 768,
+      "worker_version": "0.1.0+f667d85fa278",
+      "series_sha256": "83676342c28bbb4bfa71dbcd360cc9429f339b10d7bc7bbe980c6a192de2d7eb"
+    },
+    "rows": [
+      {
+        "checkpoint_index": 1,
+        "frame": 1,
+        "global_frame": 1,
+        "time_s": 0.0,
+        "value": 0.0
+      },
+      {
+        "checkpoint_index": 1,
+        "frame": 2,
+        "global_frame": 2,
+        "time_s": 0.001953125,
+        "value": 0.03907284070034565
+      },
+      {
+        "checkpoint_index": 1,
+        "frame": 3,
+        "global_frame": 3,
+        "time_s": 0.00390625,
+        "value": 0.08310877547789361
+      },
+      {
+        "checkpoint_index": 1,
+        "frame": 4,
+        "global_frame": 4,
+        "time_s": 0.005859375,
+        "value": 0.12819530116371428
+      },
+      {
+        "checkpoint_index": 1,
+        "frame": 5,
+        "global_frame": 5,
+        "time_s": 0.0078125,
+        "value": 0.17146677834810684
+      },
+      {
+        "checkpoint_index": 1,
+        "frame": 6,
+        "global_frame": 6,
+        "time_s": 0.009765625,
+        "value": 0.21100219356651495
+      },
+      {
+        "checkpoint_index": 1,
+        "frame": 7,
+        "global_frame": 7,
+        "time_s": 0.01171875,
+        "value": 0.24629696084999636
+      }
+    ]
+  },
+  "mesh": {
+    "job_id": "00401561e6ab4858895fb905c43a9574",
+    "worker_version": "0.1.0+2eb4dd4ad3d3",
+    "state": "failed",
+    "job_error_code": "RESULT_QUALITY_FAILED",
+    "attempt": 1,
+    "source_sha256": "0D25581F4A7CFE8C69FAFC55515C4F155519DB500066B3E74DE58B529D52384D",
+    "completed": 1,
+    "total": 3,
+    "reference": {
+      "job_id": "b516bcc5467845bb93599c81517ec630",
+      "checkpoint_sha256": "7EA36CBA502A5B54B61234EF0D68A0FDFE37B989ABF6B369EBFC247F066A8460",
+      "series_sha256": "83676342c28bbb4bfa71dbcd360cc9429f339b10d7bc7bbe980c6a192de2d7eb",
+      "frames": 7,
+      "metrics": [
+        "pressure_drop"
+      ],
+      "bdf_relative_tolerance": 1e-05,
+      "solver_cores": 1
+    },
+    "base_settings": {
+      "solver_tag": "sol1",
+      "bdf_relative_tolerance": 1e-05,
+      "bdf_fixed_step_s": 1.52587890625e-05,
+      "time_points_s": [
+        0.0,
+        0.001953125,
+        0.00390625,
+        0.005859375,
+        0.0078125,
+        0.009765625,
+        0.01171875
+      ],
+      "checkpoint_times_s": [
+        0.00390625,
+        0.0078125
+      ],
+      "solver_cores": 1,
+      "solver_backend": "cpu",
+      "quality_checks": [
+        {
+          "name": "pressure_drop",
+          "method": "AvSurface",
+          "expression": "p",
+          "unit": "Pa",
+          "component": "duct",
+          "selection": "upstream",
+          "reference_selection": "downstream",
+          "min": -0.01,
+          "max": 0.35,
+          "max_seam_gap": 1e-09,
+          "max_abs_error": 9.5e-07,
+          "max_first_new_error": 5e-07
+        }
+      ]
+    },
+    "candidates": [
+      {
+        "by_restart": [
+          [
+            {
+              "restart_variables_interval_factor": 0.7875
+            },
+            {
+              "restart_variables_interval_factor": 1.0
+            },
+            {
+              "interpolate_first_new_error": "pressure_drop",
+              "max_trials": 4
+            }
+          ],
+          [
+            {
+              "restart_variables_interval_factor": 2.125
+            },
+            {
+              "restart_variables_interval_factor": 2.5
+            },
+            {
+              "interpolate_first_new_error": "pressure_drop",
+              "max_trials": 4
+            }
+          ]
+        ]
+      }
+    ],
+    "preview": {
+      "next_restart": {
+        "stage_index": 2,
+        "start_time_s": 0.00390625,
+        "first_new_time_s": 0.005859375,
+        "remaining_restarts": 2,
+        "check_first_frame": true,
+        "solver_backend": "cpu",
+        "solver_cores": 1,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf_relative_tolerance": 1e-05,
+        "initial_step_s": 1.52587890625e-05,
+        "candidates": [
+          {
+            "restart_variables_timestep_s": 0.0015380859375
+          },
+          {
+            "restart_variables_timestep_s": 0.001953125
+          }
+        ],
+        "max_trials": 6,
+        "restart_interpolation": {
+          "interpolate_first_new_error": "pressure_drop",
+          "max_trials": 4
+        }
+      },
+      "expected_steps": 768,
+      "max_steps_with_retries": 3328
+    },
+    "checkpoints": [
+      {
+        "index": 1,
+        "attempt": 1,
+        "sha256": "3FFBFA1A16D3EDEC8CEBFCE95EF0B04DAC63B9A5A919B7E2B5662B4A70FF5220",
+        "saved_frames": 3,
+        "time_s": 0.00390625,
+        "start_time_s": 0.0,
+        "solver_backend": "cpu",
+        "solver_dofs": 5765,
+        "solver_cores": 1,
+        "solver_cores_evidence": "jvm_and_comsol_log",
+        "bdf_relative_tolerance": 1e-05,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 254,
+        "fixed_step_verified": true,
+        "logged_steps": 256,
+        "worker_version": "0.1.0+2eb4dd4ad3d3",
+        "acceptance_sha256": "75455f0401d5bddec459c457d2f758c8936a84cff31075a214f097f17d12ff05",
+        "series_sha256": "a59fe24ae7007867177f7a415228bfbe44f30e209cb38c62d82e653565528495"
+      }
+    ],
+    "failed_trials": [
+      {
+        "input_sha256": "3FFBFA1A16D3EDEC8CEBFCE95EF0B04DAC63B9A5A919B7E2B5662B4A70FF5220",
+        "passed": false,
+        "logged_steps": 256,
+        "peak_working_set_bytes": 922849280,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "fixed_step_verified": true,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 254,
+        "restart_variables_timestep_s": 0.0015380859375,
+        "errors": [
+          {
+            "name": "pressure_drop",
+            "first_new_signed_error": -6.885253859001406e-07,
+            "max_abs_error": 6.885253859001406e-07,
+            "max_abs_error_time_s": 0.005859375
+          }
+        ]
+      },
+      {
+        "input_sha256": "3FFBFA1A16D3EDEC8CEBFCE95EF0B04DAC63B9A5A919B7E2B5662B4A70FF5220",
+        "passed": false,
+        "logged_steps": 256,
+        "peak_working_set_bytes": 948862976,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "fixed_step_verified": true,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 254,
+        "restart_variables_timestep_s": 0.001953125,
+        "errors": [
+          {
+            "name": "pressure_drop",
+            "first_new_signed_error": -1.8085043185234184e-06,
+            "max_abs_error": 1.8085043185234184e-06,
+            "max_abs_error_time_s": 0.005859375
+          }
+        ]
+      }
+    ],
+    "recovery": {
+      "action": "review_result_quality",
+      "input_sha256": "3FFBFA1A16D3EDEC8CEBFCE95EF0B04DAC63B9A5A919B7E2B5662B4A70FF5220",
+      "reference_failure_scope": "restarted_segment",
+      "next_stage": 2
+    },
+    "remaining": {
+      "expected_steps": 512,
+      "max_steps_with_retries": 3072,
+      "next_restart": {
+        "stage_index": 2,
+        "start_time_s": 0.00390625,
+        "first_new_time_s": 0.005859375,
+        "remaining_restarts": 2,
+        "check_first_frame": true,
+        "solver_backend": "cpu",
+        "solver_cores": 1,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf_relative_tolerance": 1e-05,
+        "initial_step_s": 1.52587890625e-05,
+        "candidates": [
+          {
+            "restart_variables_timestep_s": 0.0015380859375
+          },
+          {
+            "restart_variables_timestep_s": 0.001953125
+          }
+        ],
+        "max_trials": 6,
+        "restart_interpolation": {
+          "interpolate_first_new_error": "pressure_drop",
+          "max_trials": 4
+        }
+      }
+    },
+    "excluded": {
+      "status": "ERROR",
+      "error_code": "MODEL_VALIDATION_FAILED",
+      "code": "MODEL_VALIDATION_FAILED",
+      "message": "Use successful transient restarts with a pinned reference for the metric"
+    }
+  },
+  "retry": {
+    "job_id": "00401561e6ab4858895fb905c43a9574",
+    "worker_version": "0.1.0+2eb4dd4ad3d3",
+    "state": "succeeded",
+    "job_error_code": null,
+    "attempt": 2,
+    "source_sha256": "0D25581F4A7CFE8C69FAFC55515C4F155519DB500066B3E74DE58B529D52384D",
+    "output_sha256": "75B05718D59D58314376E24097696F28553989AF468D98CD07C7A045F7E371C1",
+    "completed": 3,
+    "total": 3,
+    "reference": {
+      "job_id": "b516bcc5467845bb93599c81517ec630",
+      "checkpoint_sha256": "7EA36CBA502A5B54B61234EF0D68A0FDFE37B989ABF6B369EBFC247F066A8460",
+      "series_sha256": "83676342c28bbb4bfa71dbcd360cc9429f339b10d7bc7bbe980c6a192de2d7eb",
+      "frames": 7,
+      "metrics": [
+        "pressure_drop"
+      ],
+      "bdf_relative_tolerance": 1e-05,
+      "solver_cores": 1
+    },
+    "base_settings": {
+      "solver_tag": "sol1",
+      "bdf_relative_tolerance": 1e-05,
+      "bdf_fixed_step_s": 1.52587890625e-05,
+      "time_points_s": [
+        0.0,
+        0.001953125,
+        0.00390625,
+        0.005859375,
+        0.0078125,
+        0.009765625,
+        0.01171875
+      ],
+      "checkpoint_times_s": [
+        0.00390625,
+        0.0078125
+      ],
+      "solver_cores": 1,
+      "solver_backend": "cpu",
+      "quality_checks": [
+        {
+          "name": "pressure_drop",
+          "method": "AvSurface",
+          "expression": "p",
+          "unit": "Pa",
+          "component": "duct",
+          "selection": "upstream",
+          "reference_selection": "downstream",
+          "min": -0.01,
+          "max": 0.35,
+          "max_seam_gap": 1e-09,
+          "max_abs_error": 9.5e-07,
+          "max_first_new_error": 5e-07
+        }
+      ]
+    },
+    "candidates": [
+      {
+        "by_restart": [
+          [
+            {
+              "restart_variables_interval_factor": 0.7
+            },
+            {
+              "restart_variables_interval_factor": 0.625
+            },
+            {
+              "restart_variables_interval_factor": 0.85
+            },
+            {
+              "interpolate_first_new_error": "pressure_drop",
+              "max_trials": 2
+            }
+          ],
+          [
+            {
+              "restart_variables_interval_factor": 2.375
+            },
+            {
+              "restart_variables_interval_factor": 2.125
+            },
+            {
+              "restart_variables_interval_factor": 2.625
+            },
+            {
+              "interpolate_first_new_error": "pressure_drop",
+              "max_trials": 2
+            }
+          ]
+        ]
+      }
+    ],
+    "preview": {
+      "next_restart": {
+        "stage_index": 2,
+        "start_time_s": 0.00390625,
+        "first_new_time_s": 0.005859375,
+        "remaining_restarts": 2,
+        "check_first_frame": true,
+        "solver_backend": "cpu",
+        "solver_cores": 1,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf_relative_tolerance": 1e-05,
+        "initial_step_s": 1.52587890625e-05,
+        "candidates": [
+          {
+            "restart_variables_timestep_s": 0.0013671875
+          },
+          {
+            "restart_variables_timestep_s": 0.001220703125
+          },
+          {
+            "restart_variables_timestep_s": 0.00166015625
+          }
+        ],
+        "max_trials": 5,
+        "restart_interpolation": {
+          "interpolate_first_new_error": "pressure_drop",
+          "max_trials": 2
+        }
+      },
+      "expected_steps": 512,
+      "max_steps_with_retries": 2560
+    },
+    "checkpoints": [
+      {
+        "index": 1,
+        "attempt": 1,
+        "sha256": "3FFBFA1A16D3EDEC8CEBFCE95EF0B04DAC63B9A5A919B7E2B5662B4A70FF5220",
+        "saved_frames": 3,
+        "time_s": 0.00390625,
+        "start_time_s": 0.0,
+        "solver_backend": "cpu",
+        "solver_dofs": 5765,
+        "solver_cores": 1,
+        "solver_cores_evidence": "jvm_and_comsol_log",
+        "bdf_relative_tolerance": 1e-05,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 254,
+        "fixed_step_verified": true,
+        "logged_steps": 256,
+        "worker_version": "0.1.0+2eb4dd4ad3d3",
+        "acceptance_sha256": "75455f0401d5bddec459c457d2f758c8936a84cff31075a214f097f17d12ff05",
+        "series_sha256": "a59fe24ae7007867177f7a415228bfbe44f30e209cb38c62d82e653565528495"
+      },
+      {
+        "index": 2,
+        "attempt": 2,
+        "sha256": "81BB0F2A3B402D9A2CEBF8AFBE3E4C4616C8279A0F70241CCBE01729381BD774",
+        "saved_frames": 3,
+        "time_s": 0.0078125,
+        "start_time_s": 0.00390625,
+        "solver_backend": "cpu",
+        "solver_dofs": 5765,
+        "solver_cores": 1,
+        "solver_cores_evidence": "jvm_and_comsol_log",
+        "seed_verified": true,
+        "bdf_relative_tolerance": 1e-05,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 254,
+        "fixed_step_verified": true,
+        "logged_steps": 256,
+        "worker_version": "0.1.0+2eb4dd4ad3d3",
+        "restart_variables_timestep_s": 0.00166015625,
+        "restart_trials": [
+          {
+            "input_sha256": "3FFBFA1A16D3EDEC8CEBFCE95EF0B04DAC63B9A5A919B7E2B5662B4A70FF5220",
+            "passed": false,
+            "logged_steps": 256,
+            "peak_working_set_bytes": 781000704,
+            "bdf_fixed_step_s": 1.52587890625e-05,
+            "fixed_step_verified": true,
+            "bdf1_startup_steps": 2,
+            "bdf2_steps": 254,
+            "restart_variables_timestep_s": 0.0013671875,
+            "errors": [
+              {
+                "name": "pressure_drop",
+                "first_new_signed_error": -8.379239429257002e-07,
+                "max_abs_error": 8.379239429257002e-07,
+                "max_abs_error_time_s": 0.005859375
+              }
+            ]
+          },
+          {
+            "input_sha256": "3FFBFA1A16D3EDEC8CEBFCE95EF0B04DAC63B9A5A919B7E2B5662B4A70FF5220",
+            "passed": false,
+            "logged_steps": 256,
+            "peak_working_set_bytes": 784494592,
+            "bdf_fixed_step_s": 1.52587890625e-05,
+            "fixed_step_verified": true,
+            "bdf1_startup_steps": 2,
+            "bdf2_steps": 254,
+            "restart_variables_timestep_s": 0.001220703125,
+            "errors": [
+              {
+                "name": "pressure_drop",
+                "first_new_signed_error": -7.541428042878717e-07,
+                "max_abs_error": 7.541428042878717e-07,
+                "max_abs_error_time_s": 0.005859375
+              }
+            ]
+          },
+          {
+            "input_sha256": "3FFBFA1A16D3EDEC8CEBFCE95EF0B04DAC63B9A5A919B7E2B5662B4A70FF5220",
+            "passed": true,
+            "logged_steps": 256,
+            "peak_working_set_bytes": 791445504,
+            "bdf_fixed_step_s": 1.52587890625e-05,
+            "fixed_step_verified": true,
+            "bdf1_startup_steps": 2,
+            "bdf2_steps": 254,
+            "restart_variables_timestep_s": 0.00166015625,
+            "errors": [
+              {
+                "name": "pressure_drop",
+                "first_new_signed_error": 2.335872681391571e-07,
+                "max_abs_error": 2.335872681391571e-07,
+                "max_abs_error_time_s": 0.005859375
+              }
+            ]
+          }
+        ],
+        "acceptance_sha256": "d93bf54a6b7bf7ede98402e264b30f12716a82a09418316cb4e680264ff11df1",
+        "series_sha256": "7f68abe314f889829761b4b78070578e7a52c9dfbf06779cc97d364e52201f7c"
+      },
+      {
+        "index": 3,
+        "attempt": 2,
+        "sha256": "75B05718D59D58314376E24097696F28553989AF468D98CD07C7A045F7E371C1",
+        "saved_frames": 3,
+        "time_s": 0.01171875,
+        "start_time_s": 0.0078125,
+        "solver_backend": "cpu",
+        "solver_dofs": 5765,
+        "solver_cores": 1,
+        "solver_cores_evidence": "jvm_and_comsol_log",
+        "seed_verified": true,
+        "bdf_relative_tolerance": 1e-05,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 254,
+        "fixed_step_verified": true,
+        "logged_steps": 256,
+        "worker_version": "0.1.0+2eb4dd4ad3d3",
+        "restart_variables_timestep_s": 0.005126953125,
+        "restart_trials": [
+          {
+            "input_sha256": "81BB0F2A3B402D9A2CEBF8AFBE3E4C4616C8279A0F70241CCBE01729381BD774",
+            "passed": false,
+            "logged_steps": 256,
+            "peak_working_set_bytes": 913141760,
+            "bdf_fixed_step_s": 1.52587890625e-05,
+            "fixed_step_verified": true,
+            "bdf1_startup_steps": 2,
+            "bdf2_steps": 254,
+            "restart_variables_timestep_s": 0.004638671875,
+            "errors": [
+              {
+                "name": "pressure_drop",
+                "first_new_signed_error": -1.0353215284530926e-06,
+                "max_abs_error": 1.0353215284530926e-06,
+                "max_abs_error_time_s": 0.009765625
+              }
+            ]
+          },
+          {
+            "input_sha256": "81BB0F2A3B402D9A2CEBF8AFBE3E4C4616C8279A0F70241CCBE01729381BD774",
+            "passed": false,
+            "logged_steps": 256,
+            "peak_working_set_bytes": 904011776,
+            "bdf_fixed_step_s": 1.52587890625e-05,
+            "fixed_step_verified": true,
+            "bdf1_startup_steps": 2,
+            "bdf2_steps": 254,
+            "restart_variables_timestep_s": 0.004150390625,
+            "errors": [
+              {
+                "name": "pressure_drop",
+                "first_new_signed_error": -1.1515671116124615e-06,
+                "max_abs_error": 1.1515671116124615e-06,
+                "max_abs_error_time_s": 0.009765625
+              }
+            ]
+          },
+          {
+            "input_sha256": "81BB0F2A3B402D9A2CEBF8AFBE3E4C4616C8279A0F70241CCBE01729381BD774",
+            "passed": true,
+            "logged_steps": 256,
+            "peak_working_set_bytes": 1028055040,
+            "bdf_fixed_step_s": 1.52587890625e-05,
+            "fixed_step_verified": true,
+            "bdf1_startup_steps": 2,
+            "bdf2_steps": 254,
+            "restart_variables_timestep_s": 0.005126953125,
+            "errors": [
+              {
+                "name": "pressure_drop",
+                "first_new_signed_error": -1.096288965163339e-08,
+                "max_abs_error": 4.5008058968676323e-07,
+                "max_abs_error_time_s": 0.01171875
+              }
+            ]
+          }
+        ],
+        "acceptance_sha256": "ee672b49202737b6c9e28ea35e1a428cbeb81abe12a5383e1c26fe4ff6b21604",
+        "series_sha256": "3b654106ab550082d6e2c7e0d6d34a33000aae912de8d58215c477e32d1d5931"
+      }
+    ],
+    "assessment": {
+      "job_id": "00401561e6ab4858895fb905c43a9574",
+      "reference_job_id": "b516bcc5467845bb93599c81517ec630",
+      "source_sha256": "0D25581F4A7CFE8C69FAFC55515C4F155519DB500066B3E74DE58B529D52384D",
+      "output_sha256": "75B05718D59D58314376E24097696F28553989AF468D98CD07C7A045F7E371C1",
+      "reference_series_sha256": "83676342c28bbb4bfa71dbcd360cc9429f339b10d7bc7bbe980c6a192de2d7eb",
+      "solver_backend": "cpu",
+      "solver_cores": 1,
+      "solver_dofs": 5765,
+      "solver_tag": "sol1",
+      "bdf_fixed_step_s": 1.52587890625e-05,
+      "max_step_s": null,
+      "bdf_relative_tolerance": 1e-05,
+      "restarts": 2,
+      "compared_frames": 9,
+      "violating_frames": 0,
+      "max_abs_error": 4.5008058968676323e-07,
+      "max_first_new_error": 2.335872681391571e-07,
+      "max_seam_gap": 1.3877787807814457e-17,
+      "worst": {
+        "checkpoint_index": 3,
+        "accepted_trial": 3,
+        "restart_variables_timestep_s": 0.005126953125,
+        "frame": 3,
+        "global_frame": 7,
+        "time_s": 0.01171875,
+        "value": 0.24629741093058605,
+        "reference_value": 0.24629696084999636,
+        "signed_error": 4.5008058968676323e-07
+      },
+      "first_new": {
+        "checkpoint_index": 2,
+        "accepted_trial": 3,
+        "restart_variables_timestep_s": 0.00166015625,
+        "frame": 2,
+        "global_frame": 4,
+        "time_s": 0.005859375,
+        "value": 0.12819553475098242,
+        "reference_value": 0.12819530116371428,
+        "signed_error": 2.335872681391571e-07
+      },
+      "initial_peak": {
+        "checkpoint_index": 1,
+        "accepted_trial": null,
+        "frame": 1,
+        "global_frame": 1,
+        "time_s": 0.0,
+        "value": 0.0,
+        "reference_value": 0.0,
+        "signed_error": 0.0
+      },
+      "restarted_peak": {
+        "checkpoint_index": 3,
+        "accepted_trial": 3,
+        "restart_variables_timestep_s": 0.005126953125,
+        "frame": 3,
+        "global_frame": 7,
+        "time_s": 0.01171875,
+        "value": 0.24629741093058605,
+        "reference_value": 0.24629696084999636,
+        "signed_error": 4.5008058968676323e-07
+      },
+      "worst_seam": {
+        "checkpoint_index": 2,
+        "accepted_trial": 3,
+        "restart_variables_timestep_s": 0.00166015625,
+        "frame": 1,
+        "global_frame": 3,
+        "time_s": 0.00390625,
+        "value": 0.08310877547789362,
+        "previous_value": 0.08310877547789361,
+        "signed_error": 1.3877787807814457e-17
+      },
+      "within_tolerance": true
+    }
+  },
+  "repeat": {
+    "job_id": "2f199131246f4556aaf2e42f3a2bbf05",
+    "worker_version": "0.1.0+2eb4dd4ad3d3",
+    "state": "succeeded",
+    "job_error_code": null,
+    "attempt": 1,
+    "source_sha256": "0D25581F4A7CFE8C69FAFC55515C4F155519DB500066B3E74DE58B529D52384D",
+    "output_sha256": "38B7C7190C7CB667C4DD36683FDEE6EB5E9BBD1C58115D8F732EA5B9BAC6477C",
+    "completed": 3,
+    "total": 3,
+    "reference": {
+      "job_id": "b516bcc5467845bb93599c81517ec630",
+      "checkpoint_sha256": "7EA36CBA502A5B54B61234EF0D68A0FDFE37B989ABF6B369EBFC247F066A8460",
+      "series_sha256": "83676342c28bbb4bfa71dbcd360cc9429f339b10d7bc7bbe980c6a192de2d7eb",
+      "frames": 7,
+      "metrics": [
+        "pressure_drop"
+      ],
+      "bdf_relative_tolerance": 1e-05,
+      "solver_cores": 1
+    },
+    "base_settings": {
+      "solver_tag": "sol1",
+      "bdf_relative_tolerance": 1e-05,
+      "bdf_fixed_step_s": 1.52587890625e-05,
+      "time_points_s": [
+        0.0,
+        0.001953125,
+        0.00390625,
+        0.005859375,
+        0.0078125,
+        0.009765625,
+        0.01171875
+      ],
+      "checkpoint_times_s": [
+        0.00390625,
+        0.0078125
+      ],
+      "solver_cores": 1,
+      "solver_backend": "cpu",
+      "quality_checks": [
+        {
+          "name": "pressure_drop",
+          "method": "AvSurface",
+          "expression": "p",
+          "unit": "Pa",
+          "component": "duct",
+          "selection": "upstream",
+          "reference_selection": "downstream",
+          "min": -0.01,
+          "max": 0.35,
+          "max_seam_gap": 1e-09,
+          "max_abs_error": 9.5e-07,
+          "max_first_new_error": 5e-07
+        }
+      ]
+    },
+    "candidates": [
+      {
+        "by_restart": [
+          [
+            {
+              "restart_variables_interval_factor": 0.85
+            }
+          ],
+          [
+            {
+              "restart_variables_interval_factor": 2.625
+            }
+          ]
+        ]
+      }
+    ],
+    "preview": {
+      "next_restart": {
+        "stage_index": 2,
+        "start_time_s": 0.00390625,
+        "first_new_time_s": 0.005859375,
+        "remaining_restarts": 2,
+        "check_first_frame": true,
+        "solver_backend": "cpu",
+        "solver_cores": 1,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf_relative_tolerance": 1e-05,
+        "initial_step_s": 1.52587890625e-05,
+        "candidates": [
+          {
+            "restart_variables_timestep_s": 0.00166015625
+          }
+        ],
+        "max_trials": 1
+      },
+      "expected_steps": 768,
+      "max_steps_with_retries": 768
+    },
+    "checkpoints": [
+      {
+        "index": 1,
+        "attempt": 1,
+        "sha256": "3E0B13CF5824C2AE44720CC959F904E6EDBF2CEDD69A076A28147571525AD2D0",
+        "saved_frames": 3,
+        "time_s": 0.00390625,
+        "start_time_s": 0.0,
+        "solver_backend": "cpu",
+        "solver_dofs": 5765,
+        "solver_cores": 1,
+        "solver_cores_evidence": "jvm_and_comsol_log",
+        "bdf_relative_tolerance": 1e-05,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 254,
+        "fixed_step_verified": true,
+        "logged_steps": 256,
+        "worker_version": "0.1.0+2eb4dd4ad3d3",
+        "acceptance_sha256": "2b4a2e5f1ebac311f83a37643360ac5d4f59c434a09b8f8dd755bbbd652f070f",
+        "series_sha256": "a59fe24ae7007867177f7a415228bfbe44f30e209cb38c62d82e653565528495"
+      },
+      {
+        "index": 2,
+        "attempt": 1,
+        "sha256": "125F72DEAE116E9F9CF1E3E9E84E0EEE1A8BFBB3041E06E6EA6734219307F582",
+        "saved_frames": 3,
+        "time_s": 0.0078125,
+        "start_time_s": 0.00390625,
+        "solver_backend": "cpu",
+        "solver_dofs": 5765,
+        "solver_cores": 1,
+        "solver_cores_evidence": "jvm_and_comsol_log",
+        "seed_verified": true,
+        "bdf_relative_tolerance": 1e-05,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 254,
+        "fixed_step_verified": true,
+        "logged_steps": 256,
+        "worker_version": "0.1.0+2eb4dd4ad3d3",
+        "restart_variables_timestep_s": 0.00166015625,
+        "restart_trials": [
+          {
+            "input_sha256": "3E0B13CF5824C2AE44720CC959F904E6EDBF2CEDD69A076A28147571525AD2D0",
+            "passed": true,
+            "logged_steps": 256,
+            "peak_working_set_bytes": 951304192,
+            "bdf_fixed_step_s": 1.52587890625e-05,
+            "fixed_step_verified": true,
+            "bdf1_startup_steps": 2,
+            "bdf2_steps": 254,
+            "restart_variables_timestep_s": 0.00166015625,
+            "errors": [
+              {
+                "name": "pressure_drop",
+                "first_new_signed_error": 2.335872681391571e-07,
+                "max_abs_error": 2.335872681391571e-07,
+                "max_abs_error_time_s": 0.005859375
+              }
+            ]
+          }
+        ],
+        "acceptance_sha256": "f145014f72b2b5e258e2acbb84efe188919d91629820c4787a45d29dcd41237c",
+        "series_sha256": "7f68abe314f889829761b4b78070578e7a52c9dfbf06779cc97d364e52201f7c"
+      },
+      {
+        "index": 3,
+        "attempt": 1,
+        "sha256": "38B7C7190C7CB667C4DD36683FDEE6EB5E9BBD1C58115D8F732EA5B9BAC6477C",
+        "saved_frames": 3,
+        "time_s": 0.01171875,
+        "start_time_s": 0.0078125,
+        "solver_backend": "cpu",
+        "solver_dofs": 5765,
+        "solver_cores": 1,
+        "solver_cores_evidence": "jvm_and_comsol_log",
+        "seed_verified": true,
+        "bdf_relative_tolerance": 1e-05,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 254,
+        "fixed_step_verified": true,
+        "logged_steps": 256,
+        "worker_version": "0.1.0+2eb4dd4ad3d3",
+        "restart_variables_timestep_s": 0.005126953125,
+        "restart_trials": [
+          {
+            "input_sha256": "125F72DEAE116E9F9CF1E3E9E84E0EEE1A8BFBB3041E06E6EA6734219307F582",
+            "passed": true,
+            "logged_steps": 256,
+            "peak_working_set_bytes": 784920576,
+            "bdf_fixed_step_s": 1.52587890625e-05,
+            "fixed_step_verified": true,
+            "bdf1_startup_steps": 2,
+            "bdf2_steps": 254,
+            "restart_variables_timestep_s": 0.005126953125,
+            "errors": [
+              {
+                "name": "pressure_drop",
+                "first_new_signed_error": -1.096288965163339e-08,
+                "max_abs_error": 4.5008058968676323e-07,
+                "max_abs_error_time_s": 0.01171875
+              }
+            ]
+          }
+        ],
+        "acceptance_sha256": "7324a2f8f40ce3806a298aae3fb4b67895ae700a9d3bc58950723853ff5a3ed7",
+        "series_sha256": "3b654106ab550082d6e2c7e0d6d34a33000aae912de8d58215c477e32d1d5931"
+      }
+    ],
+    "assessment": {
+      "job_id": "2f199131246f4556aaf2e42f3a2bbf05",
+      "reference_job_id": "b516bcc5467845bb93599c81517ec630",
+      "source_sha256": "0D25581F4A7CFE8C69FAFC55515C4F155519DB500066B3E74DE58B529D52384D",
+      "output_sha256": "38B7C7190C7CB667C4DD36683FDEE6EB5E9BBD1C58115D8F732EA5B9BAC6477C",
+      "reference_series_sha256": "83676342c28bbb4bfa71dbcd360cc9429f339b10d7bc7bbe980c6a192de2d7eb",
+      "solver_backend": "cpu",
+      "solver_cores": 1,
+      "solver_dofs": 5765,
+      "solver_tag": "sol1",
+      "bdf_fixed_step_s": 1.52587890625e-05,
+      "max_step_s": null,
+      "bdf_relative_tolerance": 1e-05,
+      "restarts": 2,
+      "compared_frames": 9,
+      "violating_frames": 0,
+      "max_abs_error": 4.5008058968676323e-07,
+      "max_first_new_error": 2.335872681391571e-07,
+      "max_seam_gap": 1.3877787807814457e-17,
+      "worst": {
+        "checkpoint_index": 3,
+        "accepted_trial": 1,
+        "restart_variables_timestep_s": 0.005126953125,
+        "frame": 3,
+        "global_frame": 7,
+        "time_s": 0.01171875,
+        "value": 0.24629741093058605,
+        "reference_value": 0.24629696084999636,
+        "signed_error": 4.5008058968676323e-07
+      },
+      "first_new": {
+        "checkpoint_index": 2,
+        "accepted_trial": 1,
+        "restart_variables_timestep_s": 0.00166015625,
+        "frame": 2,
+        "global_frame": 4,
+        "time_s": 0.005859375,
+        "value": 0.12819553475098242,
+        "reference_value": 0.12819530116371428,
+        "signed_error": 2.335872681391571e-07
+      },
+      "initial_peak": {
+        "checkpoint_index": 1,
+        "accepted_trial": null,
+        "frame": 1,
+        "global_frame": 1,
+        "time_s": 0.0,
+        "value": 0.0,
+        "reference_value": 0.0,
+        "signed_error": 0.0
+      },
+      "restarted_peak": {
+        "checkpoint_index": 3,
+        "accepted_trial": 1,
+        "restart_variables_timestep_s": 0.005126953125,
+        "frame": 3,
+        "global_frame": 7,
+        "time_s": 0.01171875,
+        "value": 0.24629741093058605,
+        "reference_value": 0.24629696084999636,
+        "signed_error": 4.5008058968676323e-07
+      },
+      "worst_seam": {
+        "checkpoint_index": 2,
+        "accepted_trial": 1,
+        "restart_variables_timestep_s": 0.00166015625,
+        "frame": 1,
+        "global_frame": 3,
+        "time_s": 0.00390625,
+        "value": 0.08310877547789362,
+        "previous_value": 0.08310877547789361,
+        "signed_error": 1.3877787807814457e-17
+      },
+      "within_tolerance": true
+    }
+  }
+}

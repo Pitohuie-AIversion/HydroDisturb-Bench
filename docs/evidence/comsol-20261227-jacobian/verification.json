@@ -1,0 +1,28 @@
+{
+  "mcp": {
+    "version": "0.1.0+07bb3c67232b",
+    "source_sha256": "07bb3c67232b5aed9f76e41d6f40459496a071da8f0d611ecebf88eb47126924",
+    "tool_count": 38
+  },
+  "tests": {
+    "passed": 3931,
+    "skipped": 13,
+    "deselected": 102
+  },
+  "new_tests": {
+    "test_mcp_segregated_jacobian": 35,
+    "test_mcp_jacobian_comparisons": 16
+  },
+  "selection": "not integration and not artifact",
+  "runner": "Windows, local pytest, Unicode TEMP",
+  "checks": {
+    "ruff": "passed",
+    "git_diff_check": "passed",
+    "pagination": {
+      "checkpoints_per_page": 1,
+      "series_rows_per_page": 2
+    },
+    "continuous_settings": 4,
+    "matching_reference_check": true
+  }
+}

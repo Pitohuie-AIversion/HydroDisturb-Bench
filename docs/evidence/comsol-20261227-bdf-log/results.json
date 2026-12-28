@@ -1,0 +1,214 @@
+{
+  "date": "2026-12-27",
+  "comsol": "6.4.0.429",
+  "gpu": {
+    "gpus": [
+      {
+        "name": "NVIDIA GeForce RTX 5060",
+        "driver_version": "621.47",
+        "memory_mib": "8151"
+      }
+    ],
+    "runtime_probe": "cudaGetDeviceCount",
+    "visible_device_count": 1,
+    "device_memory": {
+      "device": 0,
+      "free_bytes": 7372537856,
+      "total_bytes": 8518369280,
+      "error": null
+    }
+  },
+  "controls": {
+    "solver": "sol1",
+    "step": "t1",
+    "group": "sg2",
+    "segregated_step": "ssDef",
+    "variables": [
+      "duct_p",
+      "duct_u"
+    ],
+    "direct": "d1",
+    "time_points_s": [
+      0,
+      0.001953125,
+      0.00390625
+    ],
+    "bdf_steps_per_interval": 4,
+    "checkpoint_every": 1,
+    "metric": {
+      "method": "AvSurface",
+      "component": "duct",
+      "selection": "upstream",
+      "reference_selection": "downstream",
+      "expression": "p",
+      "unit": "Pa",
+      "name": "pressure_drop",
+      "min": -0.01,
+      "max": 0.35,
+      "max_seam_gap": 1e-06
+    },
+    "bdf_restart_refinement": 2,
+    "skip_repeated_bdf_init": true
+  },
+  "continuous_reference": {
+    "job_id": "21b301c903aa4d0785cc3d1ac8dd2bab",
+    "elements": 256,
+    "source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+    "output_sha256": "FA7C03B874D52FD90E6C96003054658AA3C2CBAA7542D5957E00C58C3447F231",
+    "solver_backend": "cudss",
+    "solver_dofs": 1957,
+    "logged_steps": 15,
+    "saved_frames": 3,
+    "pressure_drop_Pa": {
+      "first": 0.0,
+      "last": 0.09402042516036056,
+      "first_abs_step": 0.047213326434327844,
+      "passed": true
+    }
+  },
+  "jobs": {
+    "cpu": {
+      "job_id": "894b55dd1fa3413c97cc12c08382a297",
+      "state": "succeeded",
+      "mcp_version": "0.1.0+bdfe0df887d6",
+      "worker_version_match": true,
+      "completed": 2,
+      "source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+      "output_sha256": "4FD7F126104D39592A6E4C7D1410EA2FCB1A0B4CACB929BC178A079052767D6F",
+      "solver_backend": "cpu",
+      "quality_checks_sha256": "e133c74d4496976ac7ac6bd8e2b7a59733da99f2774d72867c120730e59a9c76",
+      "checkpoints": [
+        {
+          "index": 1,
+          "attempt": 1,
+          "sha256": "0BD69768B1C40DA48CF685B99B73A234BF68C240B975356038003AC650CE69BD",
+          "solver_backend_evidence": "settings_only",
+          "solver_backend_direct_nodes": 1,
+          "solver_backend_sha256": "99c8742b426df1a2443aaded0f8f4f4aa71c03f5d759f5e1fe0231cf70df5e76",
+          "solver_dofs": 1957,
+          "saved_frames": 2,
+          "start_time_s": 0.0,
+          "time_s": 0.001953125,
+          "logged_steps": 11,
+          "initial_step_s": 3.90625e-06,
+          "max_step_s": 0.00048828125,
+          "quality_sha256": "45c49ba1b5fa4f5351ea3906464b21e8fcb7c02dfd1ea2516573b82774125182",
+          "pressure_drop_Pa": {
+            "first": 0.0,
+            "last": 0.047213326434327844,
+            "passed": true,
+            "seam_gap": null
+          }
+        },
+        {
+          "index": 2,
+          "attempt": 1,
+          "sha256": "4FD7F126104D39592A6E4C7D1410EA2FCB1A0B4CACB929BC178A079052767D6F",
+          "solver_backend_evidence": "settings_only",
+          "solver_backend_direct_nodes": 1,
+          "solver_backend_sha256": "9a75ab026b93037d234e9fe6c380241879dc27f43dfbb6bddce313ba149e3014",
+          "solver_dofs": 1957,
+          "saved_frames": 2,
+          "start_time_s": 0.001953125,
+          "time_s": 0.00390625,
+          "logged_steps": 15,
+          "initial_step_s": 3.90625e-06,
+          "max_step_s": 0.00048828125,
+          "bdf_restart_refinement": 2,
+          "restart_until_s": 0.00244140625,
+          "restart_max_step_s": 0.000244140625,
+          "seed_verified": true,
+          "bdf_restart_consistent": "off",
+          "bdf_restart_diagnostics": {
+            "first_accepted_step_s": 3.9063e-06,
+            "max_order": 2,
+            "time_step_failures": 0,
+            "nonlinear_failures": 0,
+            "first_order_ge_2_step": 3
+          },
+          "quality_sha256": "2350b71b5bec0428e7ed56b568332d6463d28f398303157be1260ace65fb42b2",
+          "pressure_drop_Pa": {
+            "first": 0.047213326434327844,
+            "last": 0.09430979167249723,
+            "passed": true,
+            "seam_gap": 0.0
+          }
+        }
+      ],
+      "first_new_error_Pa": 0.00028936651213666564,
+      "first_new_relative_error": 0.0030776984005669427
+    },
+    "cudss": {
+      "job_id": "f56c863d44c84bf0af8943821422fb0e",
+      "state": "succeeded",
+      "mcp_version": "0.1.0+bdfe0df887d6",
+      "worker_version_match": true,
+      "completed": 2,
+      "source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+      "output_sha256": "9C9A50FADED82796730F4BAFEC7492955B95BEFC3BB71D2815C584A2A5AEB40C",
+      "solver_backend": "cudss",
+      "quality_checks_sha256": "e133c74d4496976ac7ac6bd8e2b7a59733da99f2774d72867c120730e59a9c76",
+      "checkpoints": [
+        {
+          "index": 1,
+          "attempt": 1,
+          "sha256": "8ED55E6C840494F201FEBAEC942A47362E654FF974A36154564C5F8F4DDCA1CA",
+          "solver_backend_evidence": "cudss_log_and_settings",
+          "solver_backend_direct_nodes": 1,
+          "solver_backend_sha256": "a2e3e2c0981dbed4ab7628adbe8c78bac1ce1ac7913743c877e11ed7620078cf",
+          "solver_dofs": 1957,
+          "saved_frames": 2,
+          "start_time_s": 0.0,
+          "time_s": 0.001953125,
+          "logged_steps": 11,
+          "initial_step_s": 3.90625e-06,
+          "max_step_s": 0.00048828125,
+          "quality_sha256": "c5a2c6c24e3e77381a0c0043941f4bd8f1fc417df56d92ba2c780e7315e2c8eb",
+          "pressure_drop_Pa": {
+            "first": 0.0,
+            "last": 0.04721332643432783,
+            "passed": true,
+            "seam_gap": null
+          }
+        },
+        {
+          "index": 2,
+          "attempt": 1,
+          "sha256": "9C9A50FADED82796730F4BAFEC7492955B95BEFC3BB71D2815C584A2A5AEB40C",
+          "solver_backend_evidence": "cudss_log_and_settings",
+          "solver_backend_direct_nodes": 1,
+          "solver_backend_sha256": "977064a2c4c1175307bf478487d6afb87c26331c0e83ca7cb4a7b9a372ec9adc",
+          "solver_dofs": 1957,
+          "saved_frames": 2,
+          "start_time_s": 0.001953125,
+          "time_s": 0.00390625,
+          "logged_steps": 15,
+          "initial_step_s": 3.90625e-06,
+          "max_step_s": 0.00048828125,
+          "bdf_restart_refinement": 2,
+          "restart_until_s": 0.00244140625,
+          "restart_max_step_s": 0.000244140625,
+          "seed_verified": true,
+          "bdf_restart_consistent": "off",
+          "bdf_restart_diagnostics": {
+            "first_accepted_step_s": 3.9063e-06,
+            "max_order": 2,
+            "time_step_failures": 0,
+            "nonlinear_failures": 0,
+            "first_order_ge_2_step": 3
+          },
+          "quality_sha256": "38d175983dd45db509ca278fae862b534bad99d572d7ae3947608361c2d40d61",
+          "pressure_drop_Pa": {
+            "first": 0.04721332643432784,
+            "last": 0.09430979167249721,
+            "passed": true,
+            "seam_gap": 6.938893903907228e-18
+          }
+        }
+      ],
+      "first_new_error_Pa": 0.00028936651213665177,
+      "first_new_relative_error": 0.0030776984005667953
+    }
+  },
+  "max_abs_backend_difference_Pa": 1.3877787807814457e-17
+}

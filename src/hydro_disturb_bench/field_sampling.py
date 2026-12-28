@@ -9,6 +9,7 @@ import json
 import math
 import os
 import re
+import time
 import uuid
 from pathlib import Path
 
@@ -32,6 +33,26 @@ def _require(condition, message):
 
 def _write_json(path, value):
     Path(path).write_text(json.dumps(value, indent=2, ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8")
+
+
+def _publish_directory(stage: Path, output_dir: Path) -> None:
+    """Publish a verified sample or sequence under one lock, without replacing a target."""
+    with bridge.file_publish_lock(output_dir.parent / ".locks" / (output_dir.name + ".lock")):
+        for retry in range(5):
+            if output_dir.exists() or output_dir.is_symlink():
+                raise FileExistsError(output_dir)
+            if os.name != "nt":
+                bridge._posix_rename_noreplace(stage, output_dir)
+                return
+            try:
+                # Windows rename refuses any destination created since the check.
+                os.rename(stage, output_dir)
+                return
+            except PermissionError as exc:
+                # A reader can briefly deny delete sharing on a newly written batch.
+                if getattr(exc, "winerror", None) not in (5, 32, 33) or retry == 4:
+                    raise
+                time.sleep(0.01 * 2**retry)
 
 
 def _same(a, b, atol=TIME_ATOL):
@@ -284,13 +305,7 @@ def export_full_field_sample(model_path, output_dir, requested_times=(180., 185.
         _require(bridge.compute_file_hash(model_path) == before, "Source model changed during sampling")
         report.update(status="PASS", output_dir=str(output_dir.resolve()), source_unchanged=True)
         _write_json(stage / "sample_report.json", report)
-        with bridge.file_publish_lock(output_dir.parent / ".locks" / (output_dir.name + ".lock")):
-            if output_dir.exists() or output_dir.is_symlink():
-                raise FileExistsError(f"Sampling output already exists: {output_dir}")
-            if os.name == "nt":
-                os.rename(stage, output_dir)
-            else:
-                bridge._posix_rename_noreplace(stage, output_dir)
+        _publish_directory(stage, output_dir)
         return report
     except Exception as exc:
         after = bridge.compute_file_hash(model_path)

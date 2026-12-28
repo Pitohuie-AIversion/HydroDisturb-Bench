@@ -1,0 +1,17 @@
+{
+  "job": "fixed-step three-segment local case",
+  "state": "interrupted",
+  "preflight_ready": true,
+  "completed_trials": 2,
+  "next_trial": 3,
+  "remaining_trials": 1,
+  "expected_steps": 640,
+  "original_max_steps_with_retries": 1920,
+  "continued_max_steps_with_retries": 1152,
+  "solver_backend": "cpu",
+  "solver_cores": 1,
+  "memory_gate_bytes": 4294967296,
+  "local_mcp_contract": "0.1.0+0cec80c1dbe7",
+  "offline_tests": "3938 passed, 13 skipped",
+  "target": "third candidate not completed"
+}

@@ -1,0 +1,22 @@
+double scale=0.5004413121497343;
+for(int i=0;i<4;i++){
+ String store=(i%2==0)?"init":"u";
+ String other=(i<2)?"init":"sol";
+ setup.accept(scale);
+ v.set("storesol",store);
+ v.set("notsolmethod",other);
+ if(i>=2){
+  v.set("notsol",seed);
+  v.set("notsoluse","current");
+  v.set("notsolnum","last");
+ }
+ s.runAll();
+ if(!java.util.Arrays.equals(s.getPVals(),new double[]{H,H+dt,H+2*dt}) ||
+ !seed.equals(v.getString("initsol")) || !"last".equals(v.getString("solnum")) ||
+ !"manual".equals(v.getString("initparametersmethod")) ||
+ !store.equals(v.getString("storesol")) || !other.equals(v.getString("notsolmethod")) ||
+ (i>=2 && (!seed.equals(v.getString("notsol")) || !"last".equals(v.getString("notsolnum")))))
+ throw new IllegalStateException("unexpected controls");
+ report.accept(store+"_"+other,current.get());
+}
+if(!java.util.Arrays.equals(desired,field.apply(src.getU(2))))throw new IllegalStateException("seed changed");

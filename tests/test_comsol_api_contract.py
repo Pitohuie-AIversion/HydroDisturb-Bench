@@ -1033,6 +1033,19 @@ def test_standalone_fallback_does_not_retry_command_failures(tmp_path, monkeypat
     bridge.subprocess.run.assert_called_once()
 
 
+def _mock_standalone(configured, expected_class, expected_args, response):
+    """Check the launch path while the temporary Windows junction still exists."""
+    def run(root, class_file, args):
+        if os.name == "nt" and not str(configured).isascii():
+            assert str(root).isascii() and root.samefile(configured)
+        else:
+            assert root == configured.absolute()
+        assert class_file == expected_class and args == expected_args
+        return response
+
+    return MagicMock(side_effect=run)
+
+
 def test_standalone_fallback_recovers_only_identified_batch_startup(tmp_path, monkeypatch):
     from hydro_disturb_bench.comsol_java import bridge
 
@@ -1047,13 +1060,13 @@ def test_standalone_fallback_recovers_only_identified_batch_startup(tmp_path, mo
     monkeypatch.setattr(bridge, "get_comsol_bin_dir", lambda root: tmp_path)
     monkeypatch.setattr(bridge, "ensure_bridge_compiled", lambda root: class_file)
     monkeypatch.setattr(bridge.subprocess, "run", MagicMock(return_value=startup))
-    fallback = MagicMock(return_value=recovered)
+    fallback = _mock_standalone(tmp_path, class_file, ["inspect-api"], recovered)
     monkeypatch.setattr(bridge, "_run_standalone", fallback)
     monkeypatch.setattr(bridge.sys, "platform", "win32")
     result = bridge._run_bridge(["inspect-api"], root=tmp_path)
     assert result["status"] == "SUCCESS"
     assert result["launch_mode"] == "standalone_java_api"
-    fallback.assert_called_once_with(tmp_path, class_file, ["inspect-api"])
+    fallback.assert_called_once()
     assert result["batch_startup_failure"]["stdout"] == startup.stdout
 
 
@@ -1064,22 +1077,27 @@ def test_standalone_launcher_preserves_unicode_arguments(tmp_path, monkeypatch):
 
     class_file = tmp_path / "ComsolBridge.class"
     class_file.write_bytes(b"mock compiled class")
-    installation = tmp_path / "COMSOL"
+    installation = tmp_path / "COMSOL 安装 📁"
+    installation.mkdir()
     arguments = ["inspect-probe-and-solver", "D:/研究/📁/已有解.mph", "0.15", "0.12", "D:/新证据/尾流"]
     runner = MagicMock(side_effect=[
         subprocess.CompletedProcess([], 0, stdout="", stderr=""),
         subprocess.CompletedProcess([], 0, stdout="real command output", stderr=""),
     ])
     monkeypatch.setattr(bridge.subprocess, "run", runner)
-    result = bridge._run_standalone(installation, class_file, arguments)
+    with bridge.launcher_root(installation) as launch:
+        assert launch.samefile(installation)
+        result = bridge._run_standalone(launch, class_file, arguments)
     assert result.stdout == "real command output"
     assert runner.call_count == 2
     launch_args = runner.call_args_list[1].args[0]
     encoded = launch_args[launch_args.index("ComsolStandalone") + 1:]
     decoded = [base64.b64decode(value).decode("utf-8") for value in encoded]
-    assert decoded == [str(installation.resolve()), *arguments]
+    assert decoded == [str(launch.absolute()), *arguments]
     assert all(value.isascii() for value in encoded)
-    assert all(arg.isascii() for arg in launch_args)
+    assert Path(launch_args[0]) == launch / "java" / "win64" / "jre" / "bin" / "java.exe"
+    if os.name == "nt":
+        assert all(arg.isascii() for arg in launch_args)
     # A fresh temporary class directory must not outlive the single JVM call.
     assert not runner.call_args_list[1].kwargs["cwd"].exists()
 
@@ -1115,10 +1133,10 @@ def test_standalone_image_export_requires_one_software_renderer_readback(tmp_pat
     monkeypatch.setattr(bridge, "get_comsol_bin_dir", lambda root: tmp_path)
     monkeypatch.setattr(bridge, "ensure_bridge_compiled", lambda root: class_file)
     monkeypatch.setattr(bridge.subprocess, "run", MagicMock(return_value=startup))
-    fallback = MagicMock(return_value=exported)
+    arguments = ["export-s1-diagnostics", "saved_m1.mph", "new_export"]
+    fallback = _mock_standalone(tmp_path, class_file, arguments.copy(), exported)
     monkeypatch.setattr(bridge, "_run_standalone", fallback)
     monkeypatch.setattr(bridge.sys, "platform", "win32")
-    arguments = ["export-s1-diagnostics", "saved_m1.mph", "new_export"]
 
     if verified:
         result = bridge._run_bridge(arguments, root=tmp_path)
@@ -1132,7 +1150,7 @@ def test_standalone_image_export_requires_one_software_renderer_readback(tmp_pat
     else:
         with pytest.raises(ComsolConnectionError, match="software-renderer" if directory_matches else "preference directory"):
             bridge._run_bridge(arguments, root=tmp_path)
-    fallback.assert_called_once_with(tmp_path, class_file, arguments)
+    fallback.assert_called_once()
 
 
 @pytest.mark.parametrize("operation", ["export-s1-diagnostics", "inspect-api"])

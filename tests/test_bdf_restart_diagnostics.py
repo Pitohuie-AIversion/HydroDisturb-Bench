@@ -1,5 +1,6 @@
 """Offline COMSOL step diagnostics for bounded BDF restarts."""
 
+from io import StringIO
 from unittest.mock import Mock
 
 import pytest
@@ -54,8 +55,37 @@ def test_no_partial_or_inconsistent_statistics(log):
     assert not stats
 
 
+def test_step_table_larger_than_bridge_tail_is_streamed(tmp_path):
+    path = tmp_path / "long.log"
+    with path.open("w", encoding="utf-8", newline="") as stream:
+        stream.write(HEADER)
+        for i in range(1, 8193):
+            stream.write(f"{i} {i / 8192} 0.00012207 1 1 1 {min(i, 2)} 0 0 0 0\n")
+        stream.write("HYDRO_CHECKPOINT_TIMES=2 0 1\n")
+    assert path.stat().st_size > 256 * 1024
+    assert job_worker._logged_steps(job_worker._solver_tail(path)) is None
+    stats = {}
+    with path.open(encoding="utf-8") as stream:
+        assert job_worker._logged_steps(stream, restart_diagnostics=stats) == 8192
+    assert stats["first_order_ge_2_step"] == 2
+    assert stats["first_accepted_step_s"] == 0.00012207
+
+
+def test_step_stream_ignores_markers_inside_a_single_large_message():
+    log = StringIO(HEADER + FIRST + "x" * 65536 + END + NEXT + END)
+    assert job_worker._logged_steps(log) == 2
+
+
+def test_oversize_numbered_line_does_not_create_partial_statistics():
+    stats = {}
+    log = StringIO(HEADER + FIRST + NEXT.rstrip() + " " * 65536 + "\n" + END)
+    assert job_worker._logged_steps(log, restart_diagnostics=stats) is None
+    assert not stats
+
+
+@pytest.mark.parametrize("use_file", [True, False])
 @pytest.mark.parametrize("mode,bound", [("restart", 4), ("restart", None), ("replay", 4)])
-def test_checkpoint_diagnostics_only_on_bounded_restart(tmp_path, monkeypatch, mode, bound):
+def test_checkpoint_diagnostics_only_on_bounded_restart(tmp_path, monkeypatch, mode, bound, use_file):
     monkeypatch.setenv("HYDROBENCH_JOB_DIR", str(tmp_path / "jobs"))
     monkeypatch.setattr(jobs.subprocess, "Popen", Mock())
     monkeypatch.setattr(jobs, "threading", Mock())
@@ -69,11 +99,22 @@ def test_checkpoint_diagnostics_only_on_bounded_restart(tmp_path, monkeypatch, m
         steps = "".join(
             f"{i} {start + i / 4} 0.25 1 1 1 1 0 0 0 0\n" for i in range(1, 4 * (end - start) + 1)
         )
-        return {
+        result = {
             "source_sha256": job_worker.compute_file_hash(source_model),
             "output_sha256": job_worker.compute_file_hash(output_model),
-            "log": HEADER + steps + f"HYDRO_CHECKPOINT_TIMES={count} {start} {end}\n",
+            "log": (
+                HEADER + steps + f"HYDRO_SOLVER_ROUTES=1 1 0 0 0 1 {'a' * 64} -\n"
+                "HYDRO_SOLVER_BACKEND=cpu direct_nodes=1\n"
+                f"HYDRO_CHECKPOINT_TIMES={count} {start} {end}\n"
+            ),
         }
+        if use_file:
+            progress = output_model.with_suffix(".log")
+            with progress.open("w", encoding="utf-8", newline="") as stream:
+                stream.write(result["log"].replace("HYDRO_SOLVER_ROUTES=", "x" * 300000 + "\nHYDRO_SOLVER_ROUTES="))
+            result["log"] = job_worker._solver_tail(progress)
+            assert HEADER not in result["log"]
+        return result
 
     monkeypatch.setattr(job_worker, "execute_java", fake_run)
     ticket = jobs.submit_solve(

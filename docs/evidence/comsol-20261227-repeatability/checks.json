@@ -1,0 +1,528 @@
+{
+  "adaptive_equal": {
+    "request": {
+      "job_ids": [
+        "c19d412e0e44458380f98ca5d7cbcff5",
+        "62158cf98fe84cb6b85d4d055f33543f",
+        "e30333919b8d4c54a709841be36f3515",
+        "fad76738d73e4249949dcc1bed0f4b8a"
+      ],
+      "metric_name": "pressure_drop",
+      "max_abs_error": 2.1075251391833305e-06,
+      "max_first_new_error": 1.0887124535230441e-14
+    },
+    "within_tolerance": true
+  },
+  "adaptive_below": {
+    "request": {
+      "job_ids": [
+        "c19d412e0e44458380f98ca5d7cbcff5",
+        "62158cf98fe84cb6b85d4d055f33543f",
+        "e30333919b8d4c54a709841be36f3515",
+        "fad76738d73e4249949dcc1bed0f4b8a"
+      ],
+      "metric_name": "pressure_drop",
+      "max_abs_error": 2.10752513918333e-06,
+      "max_first_new_error": 1.0887124535230441e-14
+    },
+    "within_tolerance": false
+  },
+  "adaptive_engineering": {
+    "request": {
+      "job_ids": [
+        "c19d412e0e44458380f98ca5d7cbcff5",
+        "62158cf98fe84cb6b85d4d055f33543f",
+        "e30333919b8d4c54a709841be36f3515",
+        "fad76738d73e4249949dcc1bed0f4b8a"
+      ],
+      "metric_name": "pressure_drop",
+      "max_abs_error": 0.0002,
+      "max_first_new_error": 5e-05
+    },
+    "within_tolerance": true
+  },
+  "adaptive_first": {
+    "request": {
+      "job_ids": [
+        "c19d412e0e44458380f98ca5d7cbcff5",
+        "62158cf98fe84cb6b85d4d055f33543f",
+        "e30333919b8d4c54a709841be36f3515",
+        "fad76738d73e4249949dcc1bed0f4b8a"
+      ],
+      "metric_name": "pressure_drop",
+      "max_abs_error": 2.1075251391833305e-06,
+      "max_first_new_error": 1.088712453523044e-14
+    },
+    "within_tolerance": false
+  },
+  "adaptive_reverse": {
+    "request": {
+      "job_ids": [
+        "fad76738d73e4249949dcc1bed0f4b8a",
+        "e30333919b8d4c54a709841be36f3515",
+        "62158cf98fe84cb6b85d4d055f33543f",
+        "c19d412e0e44458380f98ca5d7cbcff5"
+      ],
+      "metric_name": "pressure_drop",
+      "max_abs_error": 1e-10
+    },
+    "within_tolerance": false
+  },
+  "fixed_equal": {
+    "request": {
+      "job_ids": [
+        "ef6b2b97c6004ee1bc04e9cce9109f7b",
+        "0bd49347e6474b5a97dffe51c82f8a3f",
+        "f1d4080f58a347d5b61c02a00e4fbb99",
+        "087e9d97ef584b529818b5805405b8fb",
+        "50e6e7fe126e4c7ebe61f9bebd11d3e9",
+        "038ca1fb718144ca96f6e2e8d6aa3686",
+        "90caebe08b9f45aca2fdba57257e8317",
+        "b599a4f76b7847078afa5b795604a6d9"
+      ],
+      "metric_name": "pressure_drop",
+      "max_abs_error": 1.6258628223783655e-05,
+      "max_first_new_error": 1.9051215174176184e-07
+    },
+    "within_tolerance": true
+  },
+  "fixed_below": {
+    "request": {
+      "job_ids": [
+        "ef6b2b97c6004ee1bc04e9cce9109f7b",
+        "0bd49347e6474b5a97dffe51c82f8a3f",
+        "f1d4080f58a347d5b61c02a00e4fbb99",
+        "087e9d97ef584b529818b5805405b8fb",
+        "50e6e7fe126e4c7ebe61f9bebd11d3e9",
+        "038ca1fb718144ca96f6e2e8d6aa3686",
+        "90caebe08b9f45aca2fdba57257e8317",
+        "b599a4f76b7847078afa5b795604a6d9"
+      ],
+      "metric_name": "pressure_drop",
+      "max_abs_error": 1.6258628223783652e-05,
+      "max_first_new_error": 1.9051215174176184e-07
+    },
+    "within_tolerance": false
+  },
+  "fixed_engineering": {
+    "request": {
+      "job_ids": [
+        "ef6b2b97c6004ee1bc04e9cce9109f7b",
+        "0bd49347e6474b5a97dffe51c82f8a3f",
+        "f1d4080f58a347d5b61c02a00e4fbb99",
+        "087e9d97ef584b529818b5805405b8fb",
+        "50e6e7fe126e4c7ebe61f9bebd11d3e9",
+        "038ca1fb718144ca96f6e2e8d6aa3686",
+        "90caebe08b9f45aca2fdba57257e8317",
+        "b599a4f76b7847078afa5b795604a6d9"
+      ],
+      "metric_name": "pressure_drop",
+      "max_abs_error": 0.0002,
+      "max_first_new_error": 5e-05
+    },
+    "within_tolerance": true
+  },
+  "fixed_first": {
+    "request": {
+      "job_ids": [
+        "ef6b2b97c6004ee1bc04e9cce9109f7b",
+        "0bd49347e6474b5a97dffe51c82f8a3f",
+        "f1d4080f58a347d5b61c02a00e4fbb99",
+        "087e9d97ef584b529818b5805405b8fb",
+        "50e6e7fe126e4c7ebe61f9bebd11d3e9",
+        "038ca1fb718144ca96f6e2e8d6aa3686",
+        "90caebe08b9f45aca2fdba57257e8317",
+        "b599a4f76b7847078afa5b795604a6d9"
+      ],
+      "metric_name": "pressure_drop",
+      "max_abs_error": 1.6258628223783655e-05,
+      "max_first_new_error": 1.905121517417618e-07
+    },
+    "within_tolerance": false
+  },
+  "fixed_reverse": {
+    "request": {
+      "job_ids": [
+        "b599a4f76b7847078afa5b795604a6d9",
+        "90caebe08b9f45aca2fdba57257e8317",
+        "038ca1fb718144ca96f6e2e8d6aa3686",
+        "50e6e7fe126e4c7ebe61f9bebd11d3e9",
+        "087e9d97ef584b529818b5805405b8fb",
+        "f1d4080f58a347d5b61c02a00e4fbb99",
+        "0bd49347e6474b5a97dffe51c82f8a3f",
+        "ef6b2b97c6004ee1bc04e9cce9109f7b"
+      ],
+      "metric_name": "pressure_drop",
+      "max_abs_error": 1e-10
+    },
+    "within_tolerance": false
+  },
+  "segmented_equal": {
+    "request": {
+      "job_ids": [
+        "927d3c37ad05437ba12e5df121748d70",
+        "8b2ab137d781499f8692cae2a123a0bd"
+      ],
+      "metric_name": "pressure_drop",
+      "max_abs_error": 5.588972928433078e-06,
+      "max_first_new_error": 7.617608480808835e-08
+    },
+    "within_tolerance": true
+  },
+  "segmented_below": {
+    "request": {
+      "job_ids": [
+        "927d3c37ad05437ba12e5df121748d70",
+        "8b2ab137d781499f8692cae2a123a0bd"
+      ],
+      "metric_name": "pressure_drop",
+      "max_abs_error": 5.588972928433077e-06,
+      "max_first_new_error": 7.617608480808835e-08
+    },
+    "within_tolerance": false
+  },
+  "segmented_engineering": {
+    "request": {
+      "job_ids": [
+        "927d3c37ad05437ba12e5df121748d70",
+        "8b2ab137d781499f8692cae2a123a0bd"
+      ],
+      "metric_name": "pressure_drop",
+      "max_abs_error": 0.0002,
+      "max_first_new_error": 5e-05
+    },
+    "within_tolerance": true
+  },
+  "segmented_first": {
+    "request": {
+      "job_ids": [
+        "927d3c37ad05437ba12e5df121748d70",
+        "8b2ab137d781499f8692cae2a123a0bd"
+      ],
+      "metric_name": "pressure_drop",
+      "max_abs_error": 5.588972928433078e-06,
+      "max_first_new_error": 7.617608480808834e-08
+    },
+    "within_tolerance": false
+  },
+  "segmented_reverse": {
+    "request": {
+      "job_ids": [
+        "8b2ab137d781499f8692cae2a123a0bd",
+        "927d3c37ad05437ba12e5df121748d70"
+      ],
+      "metric_name": "pressure_drop",
+      "max_abs_error": 1e-10
+    },
+    "within_tolerance": false
+  },
+  "tightened_equal": {
+    "request": {
+      "job_ids": [
+        "41d304238bcf4754aa97f37e031259c0",
+        "3897a7922d564fc0957152643013d1fb",
+        "0c00d8fd54bd418e8c7da40960baf383",
+        "525734d75a634305beb5ffd9dfe35a60"
+      ],
+      "metric_name": "pressure_drop",
+      "max_abs_error": 1.3453077600270036e-05,
+      "max_first_new_error": 6.5551180352674265e-06
+    },
+    "within_tolerance": true
+  },
+  "tightened_below": {
+    "request": {
+      "job_ids": [
+        "41d304238bcf4754aa97f37e031259c0",
+        "3897a7922d564fc0957152643013d1fb",
+        "0c00d8fd54bd418e8c7da40960baf383",
+        "525734d75a634305beb5ffd9dfe35a60"
+      ],
+      "metric_name": "pressure_drop",
+      "max_abs_error": 1.3453077600270034e-05,
+      "max_first_new_error": 6.5551180352674265e-06
+    },
+    "within_tolerance": false
+  },
+  "tightened_engineering": {
+    "request": {
+      "job_ids": [
+        "41d304238bcf4754aa97f37e031259c0",
+        "3897a7922d564fc0957152643013d1fb",
+        "0c00d8fd54bd418e8c7da40960baf383",
+        "525734d75a634305beb5ffd9dfe35a60"
+      ],
+      "metric_name": "pressure_drop",
+      "max_abs_error": 0.0002,
+      "max_first_new_error": 5e-05
+    },
+    "within_tolerance": true
+  },
+  "tightened_first": {
+    "request": {
+      "job_ids": [
+        "41d304238bcf4754aa97f37e031259c0",
+        "3897a7922d564fc0957152643013d1fb",
+        "0c00d8fd54bd418e8c7da40960baf383",
+        "525734d75a634305beb5ffd9dfe35a60"
+      ],
+      "metric_name": "pressure_drop",
+      "max_abs_error": 1.3453077600270036e-05,
+      "max_first_new_error": 6.555118035267426e-06
+    },
+    "within_tolerance": false
+  },
+  "tightened_reverse": {
+    "request": {
+      "job_ids": [
+        "525734d75a634305beb5ffd9dfe35a60",
+        "0c00d8fd54bd418e8c7da40960baf383",
+        "3897a7922d564fc0957152643013d1fb",
+        "41d304238bcf4754aa97f37e031259c0"
+      ],
+      "metric_name": "pressure_drop",
+      "max_abs_error": 1e-10
+    },
+    "within_tolerance": false
+  },
+  "matched_equal": {
+    "request": {
+      "job_ids": [
+        "f1d4080f58a347d5b61c02a00e4fbb99",
+        "087e9d97ef584b529818b5805405b8fb",
+        "50e6e7fe126e4c7ebe61f9bebd11d3e9",
+        "038ca1fb718144ca96f6e2e8d6aa3686"
+      ],
+      "metric_name": "pressure_drop",
+      "max_abs_error": 1.4701565475006007e-05,
+      "max_first_new_error": 1.521263946965834e-07
+    },
+    "within_tolerance": true
+  },
+  "matched_below": {
+    "request": {
+      "job_ids": [
+        "f1d4080f58a347d5b61c02a00e4fbb99",
+        "087e9d97ef584b529818b5805405b8fb",
+        "50e6e7fe126e4c7ebe61f9bebd11d3e9",
+        "038ca1fb718144ca96f6e2e8d6aa3686"
+      ],
+      "metric_name": "pressure_drop",
+      "max_abs_error": 1.4701565475006005e-05,
+      "max_first_new_error": 1.521263946965834e-07
+    },
+    "within_tolerance": false
+  },
+  "matched_engineering": {
+    "request": {
+      "job_ids": [
+        "f1d4080f58a347d5b61c02a00e4fbb99",
+        "087e9d97ef584b529818b5805405b8fb",
+        "50e6e7fe126e4c7ebe61f9bebd11d3e9",
+        "038ca1fb718144ca96f6e2e8d6aa3686"
+      ],
+      "metric_name": "pressure_drop",
+      "max_abs_error": 0.0002,
+      "max_first_new_error": 5e-05
+    },
+    "within_tolerance": true
+  },
+  "matched_first": {
+    "request": {
+      "job_ids": [
+        "f1d4080f58a347d5b61c02a00e4fbb99",
+        "087e9d97ef584b529818b5805405b8fb",
+        "50e6e7fe126e4c7ebe61f9bebd11d3e9",
+        "038ca1fb718144ca96f6e2e8d6aa3686"
+      ],
+      "metric_name": "pressure_drop",
+      "max_abs_error": 1.4701565475006007e-05,
+      "max_first_new_error": 1.5212639469658337e-07
+    },
+    "within_tolerance": false
+  },
+  "matched_reverse": {
+    "request": {
+      "job_ids": [
+        "038ca1fb718144ca96f6e2e8d6aa3686",
+        "50e6e7fe126e4c7ebe61f9bebd11d3e9",
+        "087e9d97ef584b529818b5805405b8fb",
+        "f1d4080f58a347d5b61c02a00e4fbb99"
+      ],
+      "metric_name": "pressure_drop",
+      "max_abs_error": 1e-10
+    },
+    "within_tolerance": false
+  },
+  "singleton": {
+    "request": {
+      "job_ids": [
+        "c19d412e0e44458380f98ca5d7cbcff5",
+        "62158cf98fe84cb6b85d4d055f33543f",
+        "e30333919b8d4c54a709841be36f3515"
+      ],
+      "metric_name": "pressure_drop",
+      "max_abs_error": 1e-10
+    },
+    "response": {
+      "status": "ERROR",
+      "error_code": "INVALID_PARAMETER",
+      "code": "INVALID_PARAMETER",
+      "message": "Provide at least two jobs per included backend"
+    }
+  },
+  "mixedstep": {
+    "request": {
+      "job_ids": [
+        "c19d412e0e44458380f98ca5d7cbcff5",
+        "62158cf98fe84cb6b85d4d055f33543f",
+        "e30333919b8d4c54a709841be36f3515",
+        "fad76738d73e4249949dcc1bed0f4b8a",
+        "ed302377b29a4fa9919e9090dfb91447",
+        "9fa2765177b144b8932674ba6020cf11"
+      ],
+      "metric_name": "pressure_drop",
+      "max_abs_error": 1e-10
+    },
+    "response": {
+      "status": "ERROR",
+      "error_code": "MODEL_VALIDATION_FAILED",
+      "code": "MODEL_VALIDATION_FAILED",
+      "message": "Solver runs must use identical BDF step controls"
+    }
+  },
+  "mixedmesh": {
+    "request": {
+      "job_ids": [
+        "ed302377b29a4fa9919e9090dfb91447",
+        "ef6b2b97c6004ee1bc04e9cce9109f7b"
+      ],
+      "metric_name": "pressure_drop",
+      "max_abs_error": 1e-10
+    },
+    "response": {
+      "status": "ERROR",
+      "error_code": "MODEL_VALIDATION_FAILED",
+      "code": "MODEL_VALIDATION_FAILED",
+      "message": "Model, backend, time grid, metric or adaptive initial step differs"
+    }
+  },
+  "duplicate": {
+    "request": {
+      "job_ids": [
+        "c19d412e0e44458380f98ca5d7cbcff5",
+        "c19d412e0e44458380f98ca5d7cbcff5"
+      ],
+      "metric_name": "pressure_drop",
+      "max_abs_error": 1e-10
+    },
+    "response": {
+      "status": "ERROR",
+      "error_code": "INVALID_PARAMETER",
+      "code": "INVALID_PARAMETER",
+      "message": "Provide 2..8 distinct job IDs with at least two per backend"
+    }
+  },
+  "mixedrtol": {
+    "request": {
+      "job_ids": [
+        "f1d4080f58a347d5b61c02a00e4fbb99",
+        "087e9d97ef584b529818b5805405b8fb",
+        "41d304238bcf4754aa97f37e031259c0",
+        "3897a7922d564fc0957152643013d1fb"
+      ],
+      "metric_name": "pressure_drop",
+      "max_abs_error": 1e-10
+    },
+    "response": {
+      "status": "ERROR",
+      "error_code": "MODEL_VALIDATION_FAILED",
+      "code": "MODEL_VALIDATION_FAILED",
+      "message": "BDF relative tolerance differs between runs"
+    }
+  },
+  "fresh": {
+    "request": {
+      "job_ids": [
+        "f1d4080f58a347d5b61c02a00e4fbb99",
+        "087e9d97ef584b529818b5805405b8fb",
+        "50e6e7fe126e4c7ebe61f9bebd11d3e9",
+        "038ca1fb718144ca96f6e2e8d6aa3686",
+        "90caebe08b9f45aca2fdba57257e8317",
+        "b599a4f76b7847078afa5b795604a6d9"
+      ],
+      "metric_name": "pressure_drop",
+      "max_abs_error": 1e-10
+    },
+    "within_tolerance": false,
+    "reported_spreads": {
+      "cpu": 1.3069371404675345e-05,
+      "cudss": 3.4666545605521737e-06
+    },
+    "cross_max_abs_error": 1.527117136863876e-05
+  },
+  "adaptiveCPU": {
+    "request": {
+      "job_ids": [
+        "c19d412e0e44458380f98ca5d7cbcff5",
+        "e30333919b8d4c54a709841be36f3515"
+      ],
+      "metric_name": "pressure_drop",
+      "max_abs_error": 1e-10
+    },
+    "within_tolerance": false,
+    "reported_spreads": {
+      "cpu": 2.3129782428243928e-07
+    },
+    "cross_max_abs_error": null
+  },
+  "adaptiveGPU": {
+    "request": {
+      "job_ids": [
+        "62158cf98fe84cb6b85d4d055f33543f",
+        "fad76738d73e4249949dcc1bed0f4b8a"
+      ],
+      "metric_name": "pressure_drop",
+      "max_abs_error": 1e-10
+    },
+    "within_tolerance": false,
+    "reported_spreads": {
+      "cudss": 1.9272721051843966e-06
+    },
+    "cross_max_abs_error": null
+  },
+  "fixedCPU": {
+    "request": {
+      "job_ids": [
+        "ef6b2b97c6004ee1bc04e9cce9109f7b",
+        "f1d4080f58a347d5b61c02a00e4fbb99",
+        "038ca1fb718144ca96f6e2e8d6aa3686",
+        "90caebe08b9f45aca2fdba57257e8317"
+      ],
+      "metric_name": "pressure_drop",
+      "max_abs_error": 1e-10
+    },
+    "within_tolerance": false,
+    "reported_spreads": {
+      "cpu": 1.4056828259820242e-05
+    },
+    "cross_max_abs_error": null
+  },
+  "fixedGPU": {
+    "request": {
+      "job_ids": [
+        "0bd49347e6474b5a97dffe51c82f8a3f",
+        "087e9d97ef584b529818b5805405b8fb",
+        "50e6e7fe126e4c7ebe61f9bebd11d3e9",
+        "b599a4f76b7847078afa5b795604a6d9"
+      ],
+      "metric_name": "pressure_drop",
+      "max_abs_error": 1e-10
+    },
+    "within_tolerance": false,
+    "reported_spreads": {
+      "cudss": 5.4200593954667475e-06
+    },
+    "cross_max_abs_error": null
+  }
+}

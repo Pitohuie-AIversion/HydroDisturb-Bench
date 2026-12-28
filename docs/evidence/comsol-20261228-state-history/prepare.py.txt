@@ -1,0 +1,90 @@
+"""Offline algebra on two execute_java responses. No COMSOL calls or model access."""
+import base64
+import math
+
+import numpy as np
+from scipy.sparse import csr_matrix, eye
+from scipy.sparse.linalg import spsolve
+
+SEED = "13E2909B7A21C619E0E9F4C60C11FDB02A58E0BC991BE02FB5C5DECA4002FA70"
+
+
+def read_arrays(response):
+    assert response["status"] == "SUCCESS" and response["source_sha256"] == SEED
+    arrays = {}
+    for line in response["log"].splitlines():
+        if line.startswith("PROBE data "):
+            _, _, key, encoded = line.split()
+            assert key not in arrays
+            arrays[key] = np.frombuffer(base64.b64decode(encoded, validate=True), dtype=">f8").astype(float)
+            assert np.isfinite(arrays[key]).all()
+    return arrays
+
+
+def fit(block, nodes, seed, required, weight, iterations):
+    """Solve for temporary derivative inputs only. Keep every original velocity unchanged."""
+    width = nodes[0].size
+    axial = width == 8
+    def response(x):
+        if axial:
+            return np.einsum("eij,ei,ej->e", block, x[nodes], x[nodes])
+        return np.einsum("ecij,eci,ecj->e", block, x[nodes], x[nodes])
+    def norm(x):
+        return np.sqrt(x @ x)
+    x = seed.copy()
+    mask = np.where(seed == 0, weight, 1.0)
+    gamma = 0.02
+    for _ in range(iterations):
+        residual = (response(x) - required) / required
+        error = norm(residual)
+        if error < 1e-9:
+            break
+        if axial:
+            deriv = 2 * np.einsum("eij,ej->ei", block, x[nodes]) / required[:, None]
+        else:
+            deriv = 2 * np.einsum("ecij,ecj->eci", block, x[nodes]) / required[:, None, None]
+        jac = csr_matrix((deriv.ravel(), nodes.ravel(), np.arange(0, 500 * width + 1, width)), shape=(500, len(x)))
+        diag = mask / np.maximum(np.sqrt(np.asarray(jac.power(2).sum(axis=0)).ravel()), 1.0)
+        a = jac.multiply(diag[None, :]).tocsr()
+        gram = a @ a.T
+        for _ in range(16):
+            step = diag * (a.T @ spsolve(gram + gamma * eye(500, format="csr"), -residual))
+            trial = norm((response(x + step) - required) / required)
+            if np.isfinite(trial) and trial < error:
+                x += step
+                gamma = max(1e-14, 0.35 * gamma)
+                break
+            gamma *= 4
+        else:
+            break
+    if axial:
+        assert np.max(np.abs(response(x) - required)) < 0.01
+    else:
+        assert not np.any(x[seed == 0])
+    return x
+
+
+def prepare(small, cross, template):
+    """Return the filled Java fragment for the MCP execute_java tool on the same seed."""
+    a, b = read_arrays(small), read_arrays(cross)
+    assert np.array_equal(a["yd"], b["yd"]) and np.array_equal(a["target"], b["target"])
+    def matrix(arrays, prefix):
+        return np.array([[arrays[f"{prefix}{min(i, j)}{max(i, j)}"] for j in range(8)] for i in range(8)]).transpose(2, 0, 1)
+    block = np.stack([matrix(a, "M"), matrix(b, "M1"), matrix(b, "M2")], axis=1)
+    raw = np.array([a[f"V{i}"] for i in range(24)], dtype=int).T.reshape(500, 3, 8)
+    keys, idx = np.unique(raw, return_inverse=True)
+    idx = idx.reshape(500, 3, 8)
+    assert keys.size == 2268 and keys.min() >= 0 and keys.max() < 3525
+    y = a["yd"][keys]
+    c = 320000.0
+    locked = fit(block, idx, y, a["target"] - c, 0.0, 100)
+    subset, pos = np.unique(idx[:, 0, :], return_inverse=True)
+    transverse = a["actual0"] - a["actual1"]
+    free = y.copy()
+    free[subset] = fit(block[:, 0, :, :], pos.reshape(500, 8), y[subset], a["target"] - transverse - c, 0.2, 65)
+
+    def encode(x, dtype):
+        return base64.b64encode(x.astype(dtype)).decode("ascii")
+    scales = ",".join([repr(math.sqrt(0.65 / c) * 512)] * 2)
+    vectors = ",".join('"' + encode(x, ">f8") + '"' for x in (locked, free))
+    return template.replace("MARKPOS", encode(keys, ">i4")).replace("MARKVALUES", vectors).replace("MARKT", scales)

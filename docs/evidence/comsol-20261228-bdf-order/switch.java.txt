@@ -1,0 +1,46 @@
+if(!"1".equals(t.getString("bdforder")))throw new IllegalStateException("Expected a BDF1 control");
+double scale=0.5004413121497343;
+setup.accept(scale);
+java.util.List<String> opt=java.util.Arrays.asList(v.properties());
+System.out.println("PROBE flags "+opt.contains("useinitsol")+" "+opt.contains("usesol"));
+System.out.println("PROBE options "+opt.toString());
+double[] baseline=null, basePressure=null;
+for(int i=0;i<3;i++){
+ setup.accept(scale);
+ if(i==1 && !opt.contains("useinitsol"))continue;
+ if(i>0 && opt.contains("useinitsol"))v.set("useinitsol",true);
+ if(i>1){
+  if(opt.contains("usesol"))v.set("usesol",true);
+  v.set("notsolmethod","sol");
+  v.set("notsol",seed);
+  v.set("notsoluse","current");
+  v.set("notsolnum","last");
+ }
+ s.runAll();
+ if(!java.util.Arrays.equals(s.getPVals(),new double[]{H,H+dt,H+2*dt}) ||
+    !seed.equals(v.getString("initsol")) || !"last".equals(v.getString("solnum")) ||
+    !"manual".equals(v.getString("initparametersmethod")) ||
+    !"1".equals(t.getString("bdforder")) ||
+    (i>1 && (!seed.equals(v.getString("notsol")) || !"last".equals(v.getString("notsolnum")))))
+    throw new IllegalStateException("unexpected controls");
+ double[] now=current.get();
+ if(i==0)baseline=now;
+ System.out.println("PROBE effective "+i+" "+v.getString("initmethod")+" "+v.getString("notsolmethod")+" identical="+java.util.Arrays.equals(baseline,now));
+ report.accept("switch"+i,now);
+ double[] state=s.getU(2);
+ if(i==0)basePressure=state;
+ int pres=java.util.Arrays.asList(names).indexOf("duct.p");
+ if(pres<0)throw new IllegalStateException("Pressure absent");
+ double diff=0, pDiff=0;
+ int neq=0, pCount=0;
+ for(int n=0;n<now.length;n++){
+   if(now[n]!=baseline[n])neq++;
+   diff=Math.max(diff,Math.abs(now[n]-baseline[n]));
+ }
+ for(int n=0;n<fi.length;n++)if(fi[n]==pres){
+   pCount++;
+   pDiff=Math.max(pDiff,Math.abs(state[ix[n]]-basePressure[ix[n]]));
+ }
+ System.out.println("PROBE relative_to_0 "+i+" "+neq+" "+diff+" pressure_step1 "+pCount+" "+pDiff);
+}
+if(!java.util.Arrays.equals(desired,field.apply(src.getU(2))))throw new IllegalStateException("seed changed");

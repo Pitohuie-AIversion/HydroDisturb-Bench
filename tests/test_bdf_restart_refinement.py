@@ -42,7 +42,11 @@ def fake_solve(points, *, source_model, output_model, **kwargs):
     return dict(
         source_sha256=job_worker.compute_file_hash(source_model),
         output_sha256=job_worker.compute_file_hash(output_model),
-        log=f"HYDRO_CHECKPOINT_TIMES={len(points)} {points[0]} {points[-1]}\n",
+        log=(
+            f"HYDRO_SOLVER_ROUTES=1 1 0 0 0 1 {'a' * 64} -\n"
+            "HYDRO_SOLVER_BACKEND=cpu direct_nodes=1\n"
+            f"HYDRO_CHECKPOINT_TIMES={len(points)} {points[0]} {points[-1]}\n"
+        ),
     )
 
 

@@ -1,0 +1,646 @@
+{
+  "date": "2026-12-27",
+  "comsol": "6.4.0.429",
+  "cases": {
+    "base": {
+      "input": "9C7C896499FD05DFF3EE94E7D1F7DCEC154138A1321164FF806B8BF387144A66",
+      "sha256": "3786CE7F796F46987AE08B7D13D304546AA61645858782BC5EA05DDBAD0DFCD7",
+      "confirmation": [
+        "HD_BASE=[comp1_p, comp1_u] linsolver=d1",
+        "HD_VARS=[comp1_p, comp1_u]"
+      ]
+    },
+    "auto": {
+      "input": "3786CE7F796F46987AE08B7D13D304546AA61645858782BC5EA05DDBAD0DFCD7",
+      "sha256": "750E3CD5E13C392F6DBAABC378E9C1EFAB30E580B39669F0F38B70E0AB895DCF",
+      "confirmation": [
+        "HD_SOL=sol1 true",
+        "HD_F=st1/StudyStep []",
+        "HD_F=v1/Variables [comp1_hdphi, comp1_p, comp1_u]",
+        "HD_F=s1/Stationary [dDef, aDef, fc1, d1, i1]",
+        "HD_FIELD=dimensionless [hdphi]"
+      ]
+    },
+    "dual": {
+      "input": "750E3CD5E13C392F6DBAABC378E9C1EFAB30E580B39669F0F38B70E0AB895DCF",
+      "sha256": "08D38A408D180036B3D291468ADCF3B49F2DCA2A7C2CF5C4D789255CAA61ECB8",
+      "confirmation": [
+        "HD_GROUP=ssDef [comp1_p, comp1_u] d1 active=true",
+        "HD_GROUP=ssScalar [comp1_hdphi] d2 active=true",
+        "HD_NODE=dDef/Direct/false",
+        "HD_NODE=aDef/Advanced/true",
+        "HD_NODE=fc1/FullyCoupled/false",
+        "HD_NODE=d1/Direct/true",
+        "HD_NODE=i1/Iterative/false",
+        "HD_NODE=sgcheck/Segregated/true",
+        "HD_NODE=d2/Direct/true"
+      ]
+    },
+    "shared": {
+      "input": "08D38A408D180036B3D291468ADCF3B49F2DCA2A7C2CF5C4D789255CAA61ECB8",
+      "sha256": "DE5ABF108C7323DEA08F5652C55DAE7A72A15043DADAC18410D2C86DC9360996",
+      "confirmation": [
+        "HD_GROUP=ssDef [comp1_p, comp1_u] d1 active=true",
+        "HD_GROUP=ssScalar [comp1_hdphi] d1 active=true",
+        "HD_NODE=dDef/Direct/false",
+        "HD_NODE=aDef/Advanced/true",
+        "HD_NODE=fc1/FullyCoupled/false",
+        "HD_NODE=d1/Direct/true",
+        "HD_NODE=i1/Iterative/false",
+        "HD_NODE=sgcheck/Segregated/true",
+        "HD_NODE=d2/Direct/false"
+      ]
+    },
+    "mixed": {
+      "input": "08D38A408D180036B3D291468ADCF3B49F2DCA2A7C2CF5C4D789255CAA61ECB8",
+      "sha256": "762BC7E10FE25C8C44F0FE6E65C3EF303A595396B01D2B46EDBDEA18BE8BF36E",
+      "confirmation": [
+        "HD_GROUP=ssDef [comp1_p, comp1_u] d1 active=true",
+        "HD_GROUP=ssScalar [comp1_hdphi] iScalar active=true",
+        "HD_NODE=dDef/Direct/false",
+        "HD_NODE=aDef/Advanced/true",
+        "HD_NODE=fc1/FullyCoupled/false",
+        "HD_NODE=d1/Direct/true",
+        "HD_NODE=i1/Iterative/false",
+        "HD_NODE=sgcheck/Segregated/true",
+        "HD_NODE=d2/Direct/false",
+        "HD_NODE=iScalar/Iterative/true"
+      ]
+    },
+    "iterative": {
+      "input": "762BC7E10FE25C8C44F0FE6E65C3EF303A595396B01D2B46EDBDEA18BE8BF36E",
+      "sha256": "29F854647173EC2928EC0C81169EE500E7B9BA28EE6057CA4855BB0B418555FC",
+      "confirmation": [
+        "HD_GROUP=ssDef [comp1_p, comp1_u] i1 active=true",
+        "HD_GROUP=ssScalar [comp1_hdphi] iScalar active=true",
+        "HD_NODE=dDef/Direct/false",
+        "HD_NODE=aDef/Advanced/true",
+        "HD_NODE=fc1/FullyCoupled/false",
+        "HD_NODE=d1/Direct/false",
+        "HD_NODE=i1/Iterative/true",
+        "HD_NODE=sgcheck/Segregated/true",
+        "HD_NODE=d2/Direct/false",
+        "HD_NODE=iScalar/Iterative/true"
+      ]
+    }
+  },
+  "results": {
+    "dual_cpu": {
+      "job_id": "4eac1ec308a04d0aab66bdcc1949435b",
+      "source_sha256": "08D38A408D180036B3D291468ADCF3B49F2DCA2A7C2CF5C4D789255CAA61ECB8",
+      "output_sha256": "22E167CE6015F3E720CC2BD020DAF252031D627620961C233E418682D39A44A7",
+      "solver_backend": "cpu",
+      "solver_routes_version": 1,
+      "quality_checks_sha256": "bd4fcb80cb3f381d065e1dcd19effc4574196cc15eaeee3486abf1bdf48129ea",
+      "version": "0.1.0+3c8d984fad21",
+      "tools": 32,
+      "warnings": [],
+      "routes": {
+        "references": 2,
+        "direct": 2,
+        "iterative": 0,
+        "unresolved": 0,
+        "segregated_steps": 2,
+        "direct_nodes": 2,
+        "sha256": "ee4d7d927defa65f8226771684578daaf95fb9868c5be93346424787946686e4",
+        "assignments": [
+          {
+            "caller": "sol1/s1/sgcheck/ssDef",
+            "target": "sol1/s1/d1",
+            "kind": "direct"
+          },
+          {
+            "caller": "sol1/s1/sgcheck/ssScalar",
+            "target": "sol1/s1/d2",
+            "kind": "direct"
+          }
+        ]
+      },
+      "batches": [
+        {
+          "index": 1,
+          "attempt": 1,
+          "iterations": 6,
+          "solver_dofs": 379,
+          "sha256": "6A2F73EACD00CFBEC992ECBD46A31B7CD378C48855DCF0221A15439912A7A034",
+          "solver_backend_sha256": "e6fb6d5d5f3a6f44923f61480f2ecceb91543e36d01eda1a72cc9231a7af4faf",
+          "solver_backend_evidence": "settings_only",
+          "quality_sha256": "71dd48aa643f7a445494be042e61ff5cbc4c086c9290f7db8fedd8b1aff7f27f",
+          "metrics": {
+            "peak_speed": 0.015000004259320406,
+            "scalar_peak": 2.0,
+            "scalar_error": 8.881784197001252e-16
+          }
+        },
+        {
+          "index": 2,
+          "attempt": 1,
+          "iterations": 6,
+          "solver_dofs": 379,
+          "sha256": "22E167CE6015F3E720CC2BD020DAF252031D627620961C233E418682D39A44A7",
+          "solver_backend_sha256": "94b5c6e30717e068d3fcbe8c55137c63b1c0d5357b7cdd31d449fc2dfd24903e",
+          "solver_backend_evidence": "settings_only",
+          "quality_sha256": "18bc6f0553592d544f553e31d5aa0a2a9e50e939bafcf4bbfdad79cbe78611e5",
+          "metrics": {
+            "peak_speed": 0.015000004257693092,
+            "scalar_peak": 2.0,
+            "scalar_error": 8.881784197001252e-16
+          }
+        }
+      ]
+    },
+    "dual_gpu": {
+      "job_id": "63feb138819c46faad99187a62851505",
+      "source_sha256": "08D38A408D180036B3D291468ADCF3B49F2DCA2A7C2CF5C4D789255CAA61ECB8",
+      "output_sha256": "6B9A5E04481FD5FD98CDE15EF7DF235F82CEDF6B6ECBDF0E89C737C9933A85C3",
+      "solver_backend": "cudss",
+      "solver_routes_version": 1,
+      "quality_checks_sha256": "bd4fcb80cb3f381d065e1dcd19effc4574196cc15eaeee3486abf1bdf48129ea",
+      "checkpoint_gpu_memory": {
+        "gpu_memory_sampled_peak_bytes": 125317120,
+        "gpu_memory_sample_scope": "windows_java_process_dedicated_all_adapters",
+        "peak_stage_index": 1,
+        "measured_stages": 2,
+        "all_stages_measured": true
+      },
+      "version": "0.1.0+3c8d984fad21",
+      "tools": 32,
+      "warnings": [],
+      "routes": {
+        "references": 2,
+        "direct": 2,
+        "iterative": 0,
+        "unresolved": 0,
+        "segregated_steps": 2,
+        "direct_nodes": 2,
+        "sha256": "ee4d7d927defa65f8226771684578daaf95fb9868c5be93346424787946686e4",
+        "assignments": [
+          {
+            "caller": "sol1/s1/sgcheck/ssDef",
+            "target": "sol1/s1/d1",
+            "kind": "direct"
+          },
+          {
+            "caller": "sol1/s1/sgcheck/ssScalar",
+            "target": "sol1/s1/d2",
+            "kind": "direct"
+          }
+        ]
+      },
+      "batches": [
+        {
+          "index": 1,
+          "attempt": 1,
+          "iterations": 6,
+          "solver_dofs": 379,
+          "sha256": "16E51AC1C11E6109865F4E4FE550E572BF107737ED7C9EAB8B590B7D3D4FB394",
+          "solver_backend_sha256": "516b94bee3116fe4b0adf8100d740a6b51eab9ddc0ac28b0d03325c04cb95fa9",
+          "solver_backend_evidence": "cudss_log_and_settings",
+          "quality_sha256": "4dc026784b91425e5cfdd4eb7c01c004ba65a6087ea91037c8ea8a106819fbbb",
+          "gpu_memory_sample_count": 26,
+          "gpu_memory_sampled_peak_bytes": 125317120,
+          "metrics": {
+            "peak_speed": 0.015000004259320403,
+            "scalar_peak": 2.0,
+            "scalar_error": 8.881784197001252e-16
+          },
+          "absolute_peak_speed_difference_from_cpu": 3.469446951953614e-18
+        },
+        {
+          "index": 2,
+          "attempt": 1,
+          "iterations": 6,
+          "solver_dofs": 379,
+          "sha256": "6B9A5E04481FD5FD98CDE15EF7DF235F82CEDF6B6ECBDF0E89C737C9933A85C3",
+          "solver_backend_sha256": "a7abd8c04b4c850351889422ef442e30e25d61e849d1ba7edb62f39e6011a24b",
+          "solver_backend_evidence": "cudss_log_and_settings",
+          "quality_sha256": "4ba7c1bc663cc010479357cb4f2a359e224a2a53b0347f37844dec2dec8d4f2b",
+          "gpu_memory_sample_count": 23,
+          "gpu_memory_sampled_peak_bytes": 125317120,
+          "metrics": {
+            "peak_speed": 0.015000004257693095,
+            "scalar_peak": 2.0,
+            "scalar_error": 8.881784197001252e-16
+          },
+          "absolute_peak_speed_difference_from_cpu": 3.469446951953614e-18
+        }
+      ]
+    },
+    "mixed_gpu": {
+      "job_id": "d4531438795341279b9aac6e5f0eb967",
+      "source_sha256": "762BC7E10FE25C8C44F0FE6E65C3EF303A595396B01D2B46EDBDEA18BE8BF36E",
+      "output_sha256": "BA4F155E6DDFBE616C4EC3270311B4E78E3189BFF46AD11C26B346D8B3E0DA6E",
+      "solver_backend": "cudss",
+      "solver_routes_version": 1,
+      "quality_checks_sha256": "bd4fcb80cb3f381d065e1dcd19effc4574196cc15eaeee3486abf1bdf48129ea",
+      "checkpoint_gpu_memory": {
+        "gpu_memory_sampled_peak_bytes": 116928512,
+        "gpu_memory_sample_scope": "windows_java_process_dedicated_all_adapters",
+        "peak_stage_index": 1,
+        "measured_stages": 2,
+        "all_stages_measured": true
+      },
+      "version": "0.1.0+a47bab2a9eed",
+      "tools": 32,
+      "warnings": [
+        "mixed_linear_solvers:cudss_direct_only"
+      ],
+      "routes": {
+        "references": 2,
+        "direct": 1,
+        "iterative": 1,
+        "unresolved": 0,
+        "segregated_steps": 2,
+        "direct_nodes": 1,
+        "sha256": "d1613382f3192f5a1124f1c6543438f447e4f0d540e479a18f960a0d87324dfa",
+        "assignments": [
+          {
+            "caller": "sol1/s1/sgcheck/ssDef",
+            "target": "sol1/s1/d1",
+            "kind": "direct"
+          },
+          {
+            "caller": "sol1/s1/sgcheck/ssScalar",
+            "target": "sol1/s1/iScalar",
+            "kind": "iterative"
+          }
+        ]
+      },
+      "batches": [
+        {
+          "index": 1,
+          "attempt": 1,
+          "iterations": 6,
+          "solver_dofs": 379,
+          "sha256": "D3C053F7CE3C3CBF7284F78AB54963DCE7294674C112F47906311625444B64B4",
+          "solver_backend_sha256": "9952d56b4923a1d5ef615c1ec25146f4f5c2180a5adcdc901a732507b54e53cb",
+          "solver_backend_evidence": "cudss_log_and_settings",
+          "quality_sha256": "d0d5219f5d55a1443a2b9bf903c134ccb0c75ed4ba1d7e1e3b7d94bd718890f2",
+          "gpu_memory_sample_count": 25,
+          "gpu_memory_sampled_peak_bytes": 116928512,
+          "metrics": {
+            "peak_speed": 0.015000004259320401,
+            "scalar_peak": 2.0,
+            "scalar_error": 8.881784197001252e-16
+          },
+          "absolute_peak_speed_difference_from_cpu": 5.204170427930421e-18
+        },
+        {
+          "index": 2,
+          "attempt": 1,
+          "iterations": 6,
+          "solver_dofs": 379,
+          "sha256": "BA4F155E6DDFBE616C4EC3270311B4E78E3189BFF46AD11C26B346D8B3E0DA6E",
+          "solver_backend_sha256": "25bdaf654daf9d5e3392aafe7c4cdafcfd3d8216978153bd19c656f31a33979f",
+          "solver_backend_evidence": "cudss_log_and_settings",
+          "quality_sha256": "60b417a2e850c579e0927415dbd18074003a0264597936d545482b8db7c3e6c3",
+          "gpu_memory_sample_count": 24,
+          "gpu_memory_sampled_peak_bytes": 116928512,
+          "metrics": {
+            "peak_speed": 0.015000004257693092,
+            "scalar_peak": 2.0,
+            "scalar_error": 8.881784197001252e-16
+          },
+          "absolute_peak_speed_difference_from_cpu": 0.0
+        }
+      ]
+    },
+    "shared_gpu": {
+      "job_id": "8641ee85992e414dbb6ed51b2e1a5881",
+      "source_sha256": "DE5ABF108C7323DEA08F5652C55DAE7A72A15043DADAC18410D2C86DC9360996",
+      "output_sha256": "FEB041012060C2562622D920571A71C1C543DB622B385681B58F60AE485EFE26",
+      "solver_backend": "cudss",
+      "solver_routes_version": 1,
+      "quality_checks_sha256": "bd4fcb80cb3f381d065e1dcd19effc4574196cc15eaeee3486abf1bdf48129ea",
+      "checkpoint_gpu_memory": {
+        "gpu_memory_sampled_peak_bytes": 125317120,
+        "gpu_memory_sample_scope": "windows_java_process_dedicated_all_adapters",
+        "peak_stage_index": 1,
+        "measured_stages": 2,
+        "all_stages_measured": true
+      },
+      "version": "0.1.0+a47bab2a9eed",
+      "tools": 32,
+      "warnings": [],
+      "routes": {
+        "references": 2,
+        "direct": 2,
+        "iterative": 0,
+        "unresolved": 0,
+        "segregated_steps": 2,
+        "direct_nodes": 1,
+        "sha256": "18af7db7c4a49973f01211e8e1dc3b2ff4c76045c912a9e010cacb640af0b89f",
+        "assignments": [
+          {
+            "caller": "sol1/s1/sgcheck/ssDef",
+            "target": "sol1/s1/d1",
+            "kind": "direct"
+          },
+          {
+            "caller": "sol1/s1/sgcheck/ssScalar",
+            "target": "sol1/s1/d1",
+            "kind": "direct"
+          }
+        ]
+      },
+      "batches": [
+        {
+          "index": 1,
+          "attempt": 1,
+          "iterations": 6,
+          "solver_dofs": 379,
+          "sha256": "87ECC1DE8804E33AB73933B7FD4713F0F3E138A36A8A1CE913BC6698E4B93833",
+          "solver_backend_sha256": "6c9ab9d5c42d3e81935e9055ed02042fd27318427fba53cfd744d30616487cf4",
+          "solver_backend_evidence": "cudss_log_and_settings",
+          "quality_sha256": "c74b65b1f5332807bda149d4c649c2628eb9be98f777cac6efb2e85cc4ab6c16",
+          "gpu_memory_sample_count": 24,
+          "gpu_memory_sampled_peak_bytes": 125317120,
+          "metrics": {
+            "peak_speed": 0.015000004259320406,
+            "scalar_peak": 2.0,
+            "scalar_error": 8.881784197001252e-16
+          },
+          "absolute_peak_speed_difference_from_cpu": 0.0
+        },
+        {
+          "index": 2,
+          "attempt": 2,
+          "iterations": 6,
+          "solver_dofs": 379,
+          "sha256": "FEB041012060C2562622D920571A71C1C543DB622B385681B58F60AE485EFE26",
+          "solver_backend_sha256": "44c20f1d04c3c72824ec1c30748b73009c39319064bed35700921f57e6d8e60b",
+          "solver_backend_evidence": "cudss_log_and_settings",
+          "quality_sha256": "592d2ec64850a2440dff131682d518203b76332d5a7205a92eea6c6a08e0d254",
+          "gpu_memory_sample_count": 25,
+          "gpu_memory_sampled_peak_bytes": 125317120,
+          "metrics": {
+            "peak_speed": 0.015000004257693093,
+            "scalar_peak": 2.0,
+            "scalar_error": 8.881784197001252e-16
+          },
+          "absolute_peak_speed_difference_from_cpu": 1.734723475976807e-18
+        }
+      ],
+      "cancel_resume": {
+        "resumed_from_stage": 2,
+        "retained_first_checkpoint": true,
+        "unchanged_assignments": true
+      }
+    },
+    "dual_gpu_log_recheck": {
+      "job_id": "e4798601e0e84f5a82de889864df451b",
+      "source_sha256": "08D38A408D180036B3D291468ADCF3B49F2DCA2A7C2CF5C4D789255CAA61ECB8",
+      "output_sha256": "8984373F679A4C48A07093B3F61D86874E963EBAC2EAFFC77D94C329B21970BE",
+      "solver_backend": "cudss",
+      "solver_routes_version": 1,
+      "quality_checks_sha256": "bd4fcb80cb3f381d065e1dcd19effc4574196cc15eaeee3486abf1bdf48129ea",
+      "checkpoint_gpu_memory": {
+        "gpu_memory_sampled_peak_bytes": 125317120,
+        "gpu_memory_sample_scope": "windows_java_process_dedicated_all_adapters",
+        "peak_stage_index": 1,
+        "measured_stages": 2,
+        "all_stages_measured": true
+      },
+      "version": "0.1.0+e53b25a4e779",
+      "tools": 32,
+      "warnings": [],
+      "routes": {
+        "references": 2,
+        "direct": 2,
+        "iterative": 0,
+        "unresolved": 0,
+        "segregated_steps": 2,
+        "direct_nodes": 2,
+        "sha256": "ee4d7d927defa65f8226771684578daaf95fb9868c5be93346424787946686e4",
+        "assignments": [
+          {
+            "caller": "sol1/s1/sgcheck/ssDef",
+            "target": "sol1/s1/d1",
+            "kind": "direct"
+          },
+          {
+            "caller": "sol1/s1/sgcheck/ssScalar",
+            "target": "sol1/s1/d2",
+            "kind": "direct"
+          }
+        ]
+      },
+      "batches": [
+        {
+          "index": 1,
+          "attempt": 1,
+          "iterations": 6,
+          "solver_dofs": 379,
+          "sha256": "1678E3C8443D21FC05B06E262B2A453469FF8EF2A347E43BF62970914B5B393A",
+          "solver_backend_sha256": "bd03c4986b82bd23ab8f27ed5f0d3eb43cd7e2df7afce85602795c79d0dbc47d",
+          "solver_backend_evidence": "cudss_log_and_settings",
+          "quality_sha256": "af6ef24b6fa27d150f9cbf4be7ffa1d791e89b05b83a0cf465a9f041d9005de5",
+          "gpu_memory_sample_count": 27,
+          "gpu_memory_sampled_peak_bytes": 125317120,
+          "metrics": {
+            "peak_speed": 0.015000004259320405,
+            "scalar_peak": 2.0,
+            "scalar_error": 8.881784197001252e-16
+          },
+          "absolute_peak_speed_difference_from_cpu": 1.734723475976807e-18
+        },
+        {
+          "index": 2,
+          "attempt": 1,
+          "iterations": 6,
+          "solver_dofs": 379,
+          "sha256": "8984373F679A4C48A07093B3F61D86874E963EBAC2EAFFC77D94C329B21970BE",
+          "solver_backend_sha256": "1705bc4ab837ef6e603f5f1e83ec16e5576b91c6515828cba9f47cac74f8a755",
+          "solver_backend_evidence": "cudss_log_and_settings",
+          "quality_sha256": "69ab6e2b7d07ba9d892facc93f2820611a1066ae549c6fe804fd5096f1376ac5",
+          "gpu_memory_sample_count": 25,
+          "gpu_memory_sampled_peak_bytes": 125317120,
+          "metrics": {
+            "peak_speed": 0.015000004257693095,
+            "scalar_peak": 2.0,
+            "scalar_error": 8.881784197001252e-16
+          },
+          "absolute_peak_speed_difference_from_cpu": 3.469446951953614e-18
+        }
+      ]
+    }
+  },
+  "controls": {
+    "solver": "sol1",
+    "stationary_batches": [
+      6,
+      6
+    ],
+    "selection": "comp1/hdfluid",
+    "method": "MaxSurface",
+    "metric_expressions": [
+      "spf.U",
+      "hdphi",
+      "abs(hdphi-x/1[m])"
+    ],
+    "minima": [
+      0.014,
+      1.99999,
+      0
+    ],
+    "maxima": [
+      0.016,
+      2.00001,
+      1e-06
+    ]
+  },
+  "iterative_only": {
+    "version": "0.1.0+e53b25a4e779",
+    "tools": 32,
+    "source_sha256": "29F854647173EC2928EC0C81169EE500E7B9BA28EE6057CA4855BB0B418555FC",
+    "cudss": {
+      "ready": false,
+      "solver_backend_selected": null,
+      "solver_backend_reason": "no_selected_direct_solver",
+      "solver_backend_routes": {
+        "references": 2,
+        "direct": 0,
+        "iterative": 2,
+        "unresolved": 0,
+        "segregated_steps": 2,
+        "direct_nodes": 0,
+        "sha256": "094f0f2e7290e52a6b06510cdad6be989bbe701eaf467eb80b25fcce28ada2da",
+        "assignments": [
+          {
+            "caller": "sol1/s1/sgcheck/ssDef",
+            "target": "sol1/s1/i1",
+            "kind": "iterative"
+          },
+          {
+            "caller": "sol1/s1/sgcheck/ssScalar",
+            "target": "sol1/s1/iScalar",
+            "kind": "iterative"
+          }
+        ]
+      }
+    },
+    "auto": {
+      "ready": true,
+      "solver_backend_selected": "cpu",
+      "solver_backend_reason": "no_selected_direct_solver",
+      "solver_backend_routes": {
+        "references": 2,
+        "direct": 0,
+        "iterative": 2,
+        "unresolved": 0,
+        "segregated_steps": 2,
+        "direct_nodes": 0,
+        "sha256": "094f0f2e7290e52a6b06510cdad6be989bbe701eaf467eb80b25fcce28ada2da",
+        "assignments": [
+          {
+            "caller": "sol1/s1/sgcheck/ssDef",
+            "target": "sol1/s1/i1",
+            "kind": "iterative"
+          },
+          {
+            "caller": "sol1/s1/sgcheck/ssScalar",
+            "target": "sol1/s1/iScalar",
+            "kind": "iterative"
+          }
+        ]
+      }
+    },
+    "jobs_created": 0
+  },
+  "transient_recheck": {
+    "job_id": "5a004f4343494bf0a18e2f32cefeb16c",
+    "source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+    "output_sha256": "648B52A773CC1329906663B9CCEDCA085234580296EE28552BFC4C6E179A65C2",
+    "solver_backend": "cudss",
+    "version": "0.1.0+e53b25a4e779",
+    "routes": {
+      "references": 1,
+      "direct": 1,
+      "iterative": 0,
+      "unresolved": 0,
+      "segregated_steps": 1,
+      "direct_nodes": 1,
+      "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+      "assignments": [
+        {
+          "caller": "sol1/t1/sg2/ssDef",
+          "target": "sol1/t1/d1",
+          "kind": "direct"
+        }
+      ]
+    },
+    "reference_job_id": "21b301c903aa4d0785cc3d1ac8dd2bab",
+    "reference_pressure_pa": 0.09402042516036056,
+    "first_new_pressure_pa": 0.09430979167249721,
+    "seam_gap_pa": 0.0,
+    "absolute_error_pa": 0.00028936651213665177,
+    "stages": [
+      {
+        "index": 1,
+        "attempt": 1,
+        "sha256": "A0741C837295F0BEC627D96A859B49F68822704CF10AC3D29DE6461A8E77B629",
+        "solver_backend_sha256": "4d561422be278832e4d532fdb2248d841d11bf07ed7a0ddfaa50aeca4cb49d87",
+        "solver_backend_evidence": "cudss_log_and_settings",
+        "solver_dofs": 1957,
+        "logged_steps": 11,
+        "saved_frames": 2,
+        "time_s": 0.001953125,
+        "start_time_s": 0.0
+      },
+      {
+        "index": 2,
+        "attempt": 2,
+        "sha256": "648B52A773CC1329906663B9CCEDCA085234580296EE28552BFC4C6E179A65C2",
+        "solver_backend_sha256": "7c93d0817d224c092967ec1dfed8c143258c6147392245e93f3aa56943335ecd",
+        "solver_backend_evidence": "cudss_log_and_settings",
+        "solver_dofs": 1957,
+        "logged_steps": 15,
+        "saved_frames": 2,
+        "time_s": 0.00390625,
+        "start_time_s": 0.001953125,
+        "bdf_restart_consistent": "off",
+        "bdf_restart_refinement": 2
+      }
+    ]
+  },
+  "recovery_previews": {
+    "version": "0.1.0+e53b25a4e779",
+    "baseline_job_id": "e4798601e0e84f5a82de889864df451b",
+    "checks": {
+      "valid": {
+        "status": "SUCCESS",
+        "publish_only": true
+      },
+      "duplicate": {
+        "status": "ERROR",
+        "error_code": "MODEL_VALIDATION_FAILED",
+        "message": "Invalid checkpoint index at stage 2"
+      },
+      "reversed": {
+        "status": "ERROR",
+        "error_code": "MODEL_VALIDATION_FAILED",
+        "message": "Invalid checkpoint index at stage 1"
+      },
+      "target_changed": {
+        "status": "ERROR",
+        "error_code": "MODEL_VALIDATION_FAILED",
+        "message": "Missing or changed solver backend route evidence"
+      },
+      "route_deleted": {
+        "status": "ERROR",
+        "error_code": "MODEL_VALIDATION_FAILED",
+        "message": "Missing or changed solver backend route evidence"
+      },
+      "evidence_changed": {
+        "status": "ERROR",
+        "error_code": "MODEL_VALIDATION_FAILED",
+        "message": "Missing or changed solver backend route evidence"
+      },
+      "index_gap": {
+        "status": "ERROR",
+        "error_code": "MODEL_VALIDATION_FAILED",
+        "message": "Invalid checkpoint index at stage 2"
+      }
+    }
+  }
+}

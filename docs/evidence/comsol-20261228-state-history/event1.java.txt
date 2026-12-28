@@ -1,0 +1,66 @@
+java.util.function.Supplier<double[]> pressure=()->{
+ String dg=model.result().dataset().uniquetag("dsrestart");
+ model.result().dataset().create(dg,"Solution");
+ model.result().dataset(dg).set("solution","sol1");
+ double[] val=new double[s.getPVals().length];
+ int sign=1;
+ for(String side:new String[]{"upstream","downstream"}){
+  String num=model.result().numerical().uniquetag("hdavg");
+  model.result().numerical().create(num,"AvSurface");
+  var av=model.result().numerical(num);
+  av.set("data",dg); av.selection().named(side); av.set("expr",new String[]{"p"});
+  double[] points=av.getReal()[0];
+  if(points.length!=val.length)throw new IllegalStateException("Missing output");
+  for(int j=0;j<val.length;j++)val[j]+=sign*points[j];
+  sign=-1;
+  model.result().numerical().remove(num);
+ }
+ model.result().dataset().remove(dg);
+ return val;
+};
+String fieldName="duct.spf.dt2Inv_u";
+String geom=model.component("duct").geom().tags()[0];
+String cond="withsol('"+seed+"',duct.spf.dt2Inv_u,setind(t,-1))";
+System.out.println("PROBE expr "+cond);
+for(int i=0;i<2;i++){
+ String num=model.result().numerical().uniquetag("hdvol");
+ String dg=model.result().dataset().uniquetag("dsshift");
+ try{
+  model.result().dataset().create(dg,"Solution");
+  model.result().dataset(dg).set("solution","sol1");
+  model.result().numerical().create(num,"AvVolume");
+  var av=model.result().numerical(num);
+  av.set("data",dg); av.selection().all(); av.set("expr",new String[]{i==0?fieldName:cond});
+  System.out.println("PROBE eval "+i+" "+java.util.Arrays.toString(av.getReal()[0]));
+ }catch(Exception ex){System.out.println("PROBE evalerr "+i+" "+ex.toString());}
+ finally{model.result().numerical().remove(num);model.result().dataset().remove(dg);}
+}
+for(int k=0;k<3;k++){
+ try{
+  setup.accept(0.5004413121497343);
+  if(k==0){
+   model.init().create("hdaux");
+   var init=model.init("hdaux"); init.model("duct");
+   init.selection().geom(geom,3);init.selection().all();
+   init.set("root."+fieldName,cond);
+   System.out.println("PROBE init "+java.util.Arrays.toString(init.varnames()));
+  }else{
+   model.solverEvent().create("hdfix","Explicit");
+   var evt=model.solverEvent("hdfix");
+   evt.start(Double.toString(k==1?H:H+dt));
+   evt.reinit().create("hdset");
+   var init=evt.reinit("hdset");init.model("duct");
+   init.selection().geom(geom,3);init.selection().all();
+   init.set("root."+fieldName,cond);
+   System.out.println("PROBE event "+k+" "+evt.start()+" "+java.util.Arrays.toString(init.varnames()));
+  }
+  s.runAll();
+  System.out.println("PROBE times "+k+" "+java.util.Arrays.toString(s.getPVals()));
+  report.accept("case"+k,current.get());
+  System.out.println("PROBE pressure "+k+" "+java.util.Arrays.toString(pressure.get()));
+ }catch(Exception ex){System.out.println("PROBE error "+k+" "+ex.toString());}
+ finally{
+  if(java.util.Arrays.asList(model.init().tags()).contains("hdaux"))model.init().remove("hdaux");
+  if(java.util.Arrays.asList(model.solverEvent().tags()).contains("hdfix"))model.solverEvent().remove("hdfix");
+ }
+}

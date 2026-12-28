@@ -83,7 +83,7 @@ def test_cancel_queued_job_and_reject_stale_attempt(models, process_start):
 @pytest.mark.parametrize(
     ("options", "run", "check"),
     [
-        ({"study_tags": ["std1"]}, "study.run();", 'study.getSolverSequences("SolverSequence")'),
+        ({"study_tags": ["std1"]}, "study.run();", 'study.getSolverSequences("All")'),
         ({"solver_tag": "sol1"}, "sol.runAll();", "sol.isEmpty()"),
     ],
 )
@@ -93,9 +93,11 @@ def test_empty_solution_cannot_be_checkpointed(models, options, run, check):
     job_worker.execute_java.side_effect = RuntimeError("No solution")
     job_worker.main(ticket["job_id"], 1)
     code = job_worker.execute_java.call_args.args[0]
-    assert code.index(run) < code.index(check) < code.index("No solution")
+    after_run = code[code.index(run) + len(run) :]
+    checks = after_run[: after_run.index("No solution")]
+    assert check in checks
     if "study_tags" in options:
-        assert "model.sol(tag).isEmpty()" in code
+        assert ".isAttached()" in checks and ".isEmpty()" in checks
     result = jobs.get_job_status(ticket["job_id"])
     assert result["state"] == "failed" and "No solution" in result["error"]
     assert result["completed"] == 0 and result["latest_checkpoint"] is None
@@ -121,7 +123,9 @@ def test_checkpoint_cancel_and_resume(models, monkeypatch, tamper):
         return {
             "source_sha256": job_worker.compute_file_hash(source_model),
             "output_sha256": job_worker.compute_file_hash(output_model),
-            "log": "HYDRO_CHECKPOINT_TIMES=" + ("3 0 2" if len(inputs) == 1 else "2 2 3"),
+            "log": f"HYDRO_SOLVER_ROUTES=1 1 0 0 0 1 {'a' * 64} -\n"
+            "HYDRO_SOLVER_BACKEND=cpu direct_nodes=1\nHYDRO_CHECKPOINT_TIMES="
+            + ("3 0 2" if len(inputs) == 1 else "2 2 3"),
         }
 
     monkeypatch.setattr(job_worker, "execute_java", simulate_stage)
@@ -273,7 +277,8 @@ def test_bdf_restart_metadata_requires_a_seed_and_a_confirmed_change(models):
         return {
             "source_sha256": job_worker.compute_file_hash(source_model),
             "output_sha256": job_worker.compute_file_hash(output_model),
-            "log": next(logs),
+            "log": f"HYDRO_SOLVER_ROUTES=1 1 0 0 0 1 {'a' * 64} -\n"
+            "HYDRO_SOLVER_BACKEND=cpu direct_nodes=1\n" + next(logs),
         }
 
     job_worker.execute_java.side_effect = simulate_stage

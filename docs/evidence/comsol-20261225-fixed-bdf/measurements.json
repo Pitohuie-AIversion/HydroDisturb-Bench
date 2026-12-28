@@ -1,0 +1,259 @@
+{
+  "location": "local",
+  "comsol_build": "6.4.0.429",
+  "mesh_elements": 864,
+  "dofs": 5765,
+  "time_points_s": [
+    0.0,
+    0.001953125,
+    0.00390625,
+    0.005859375,
+    0.0078125,
+    0.009765625,
+    0.01171875,
+    0.013671875,
+    0.015625,
+    0.017578125,
+    0.01953125,
+    0.021484375,
+    0.0234375,
+    0.025390625,
+    0.02734375,
+    0.029296875,
+    0.03125
+  ],
+  "source_sha256": "034619853B11225973533431C5B03E684F2ABD4354E19CE60CE2EE7127E0BD9D",
+  "runs": [
+    {
+      "mcp_version": "0.1.0+02e732cf9488",
+      "bdf_fixed_step_s": 0.000244140625,
+      "comparison_limit_pa": 0.35,
+      "continuous": {
+        "index": 1,
+        "saved_frames": 17,
+        "start_time_s": 0.0,
+        "time_s": 0.03125,
+        "fixed_step_verified": true,
+        "logged_steps": 128,
+        "logged_min_step_s": 0.00024414,
+        "logged_max_step_s": 0.00024414,
+        "sha256": "A96DA2ED4EE2828CE30737C59CDE93465083530920659DE652F2F4473C0BC586",
+        "seam_gap_pa": null,
+        "max_flux_imbalance_m3_s": 1.137373342260413e-24,
+        "pressure_drop_pa": {
+          "first_new_time_s": null,
+          "first_new_signed_error": null,
+          "max_abs_error": null,
+          "max_abs_error_time_s": null,
+          "first_new_value": null,
+          "first_new_reference_value": null
+        }
+      },
+      "segmented": [
+        {
+          "index": 1,
+          "saved_frames": 7,
+          "start_time_s": 0.0,
+          "time_s": 0.01171875,
+          "fixed_step_verified": true,
+          "logged_steps": 48,
+          "logged_min_step_s": 0.00024414,
+          "logged_max_step_s": 0.00024414,
+          "sha256": "A736EA00C45FF83B263B851C3FB25DA1397C432DB2C07FC2D0F19ED968B4A566",
+          "seam_gap_pa": null,
+          "max_flux_imbalance_m3_s": 5.169878828456423e-25,
+          "pressure_drop_pa": {
+            "first_new_time_s": null,
+            "first_new_signed_error": null,
+            "max_abs_error": 5.551115123125783e-17,
+            "max_abs_error_time_s": 0.0078125,
+            "first_new_value": null,
+            "first_new_reference_value": null
+          }
+        },
+        {
+          "index": 2,
+          "saved_frames": 7,
+          "start_time_s": 0.01171875,
+          "time_s": 0.0234375,
+          "fixed_step_verified": true,
+          "logged_steps": 48,
+          "logged_min_step_s": 0.00024414,
+          "logged_max_step_s": 0.00024414,
+          "sha256": "604E903EF0E87DBEEDF9B50B8541F7956FB93BF720D233540503A0314744D06F",
+          "seam_gap_pa": 0.0,
+          "max_flux_imbalance_m3_s": 1.137373342260413e-24,
+          "pressure_drop_pa": {
+            "first_new_time_s": 0.013671875,
+            "first_new_signed_error": -0.036131535795321024,
+            "max_abs_error": 0.036131535795321024,
+            "max_abs_error_time_s": 0.013671875,
+            "first_new_value": 0.23543189421929545,
+            "first_new_reference_value": 0.27156343001461647
+          }
+        },
+        {
+          "index": 3,
+          "saved_frames": 5,
+          "start_time_s": 0.0234375,
+          "time_s": 0.03125,
+          "fixed_step_verified": true,
+          "logged_steps": 32,
+          "logged_min_step_s": 0.00024414,
+          "logged_max_step_s": 0.00024414,
+          "sha256": "072B9D635789AF2463759DB1A1A75110C12F9163AD773612F96223062B87399B",
+          "seam_gap_pa": 0.0,
+          "max_flux_imbalance_m3_s": 1.34416849539867e-24,
+          "pressure_drop_pa": {
+            "first_new_time_s": 0.025390625,
+            "first_new_signed_error": -0.06371516414722908,
+            "max_abs_error": 0.06371516414722908,
+            "max_abs_error_time_s": 0.025390625,
+            "first_new_value": 0.18298866878011047,
+            "first_new_reference_value": 0.24670383292733955
+          }
+        }
+      ]
+    },
+    {
+      "mcp_version": "0.1.0+517603c27623",
+      "bdf_fixed_step_s": 0.0001220703125,
+      "comparison_limit_pa": 0.35,
+      "continuous": {
+        "index": 1,
+        "saved_frames": 17,
+        "start_time_s": 0.0,
+        "time_s": 0.03125,
+        "fixed_step_verified": true,
+        "logged_steps": 256,
+        "logged_min_step_s": 0.00012207,
+        "logged_max_step_s": 0.00012207,
+        "sha256": "36E904EEEEC7BF0EF5825C06E1D942099E74DD7D57AD7E82137383F2E372DB20",
+        "seam_gap_pa": null,
+        "max_flux_imbalance_m3_s": 1.2407709188295415e-24,
+        "pressure_drop_pa": {
+          "first_new_time_s": null,
+          "first_new_signed_error": null,
+          "max_abs_error": null,
+          "max_abs_error_time_s": null,
+          "first_new_value": null,
+          "first_new_reference_value": null
+        }
+      },
+      "segmented": [
+        {
+          "index": 1,
+          "saved_frames": 7,
+          "start_time_s": 0.0,
+          "time_s": 0.01171875,
+          "fixed_step_verified": true,
+          "logged_steps": 96,
+          "logged_min_step_s": 0.00012207,
+          "logged_max_step_s": 0.00012207,
+          "sha256": "427C65420DAADC8020FB5EED133C0FACE71FD4B3948409F80FD77CFD656EB3CF",
+          "seam_gap_pa": null,
+          "max_flux_imbalance_m3_s": 1.2924697071141057e-25,
+          "pressure_drop_pa": {
+            "first_new_time_s": null,
+            "first_new_signed_error": null,
+            "max_abs_error": 8.326672684688674e-17,
+            "max_abs_error_time_s": 0.009765625,
+            "first_new_value": null,
+            "first_new_reference_value": null
+          }
+        },
+        {
+          "index": 2,
+          "saved_frames": 7,
+          "start_time_s": 0.01171875,
+          "time_s": 0.0234375,
+          "fixed_step_verified": true,
+          "logged_steps": 96,
+          "logged_min_step_s": 0.00012207,
+          "logged_max_step_s": 0.00012207,
+          "sha256": "279E4744684727B2CB98BF89C74B34197BFB8191877BDCFD16173FF4A2E61473",
+          "seam_gap_pa": 0.0,
+          "max_flux_imbalance_m3_s": 1.4475660719677984e-24,
+          "pressure_drop_pa": {
+            "first_new_time_s": 0.013671875,
+            "first_new_signed_error": -0.04128474488394665,
+            "max_abs_error": 0.04128474488394665,
+            "max_abs_error_time_s": 0.013671875,
+            "first_new_value": 0.22966795062276887,
+            "first_new_reference_value": 0.2709526955067155
+          }
+        },
+        {
+          "index": 3,
+          "saved_frames": 5,
+          "start_time_s": 0.0234375,
+          "time_s": 0.03125,
+          "fixed_step_verified": true,
+          "logged_steps": 64,
+          "logged_min_step_s": 0.00012207,
+          "logged_max_step_s": 0.00012207,
+          "sha256": "A2F8D5BB991837422553E55C27415499F56760346F0A07B4F2067FF9A83B568A",
+          "seam_gap_pa": 1.1102230246251565e-16,
+          "max_flux_imbalance_m3_s": 1.4475660719677984e-24,
+          "pressure_drop_pa": {
+            "first_new_time_s": 0.025390625,
+            "first_new_signed_error": -0.0653205209771533,
+            "max_abs_error": 0.0653205209771533,
+            "max_abs_error_time_s": 0.025390625,
+            "first_new_value": 0.181413601128846,
+            "first_new_reference_value": 0.2467341221059993
+          }
+        }
+      ]
+    }
+  ],
+  "strict_check": {
+    "mcp_version": "0.1.0+517603c27623",
+    "bdf_fixed_step_s": 0.000244140625,
+    "max_first_new_error_pa": 5e-05,
+    "max_abs_error_pa": 0.0002,
+    "error": "RESULT_QUALITY_FAILED",
+    "completed": 1,
+    "failures": [
+      {
+        "reason": "max_abs_error",
+        "frame": 2,
+        "value": 0.03613153579532083,
+        "limit": 0.0002,
+        "signed_error": -0.03613153579532083,
+        "time_s": 0.013671875
+      },
+      {
+        "reason": "max_first_new_error",
+        "frame": 2,
+        "value": 0.03613153579532083,
+        "limit": 5e-05,
+        "signed_error": -0.03613153579532083,
+        "time_s": 0.013671875
+      }
+    ],
+    "resume_preview_ready": true,
+    "change_to_adaptive": "INVALID_PARAMETER",
+    "different_reference_step": "MODEL_VALIDATION_FAILED"
+  },
+  "pagination": {
+    "source": "synthetic copies of a previous restart receipt",
+    "limit": 20,
+    "normal": [
+      14,
+      14,
+      2
+    ],
+    "oversized_record": [
+      14,
+      2,
+      1,
+      13
+    ]
+  },
+  "chunk_test": {
+    "chunks": 3,
+    "bytes": 92311,
+    "sha256_verified": true
+  }
+}

@@ -1,0 +1,266 @@
+{
+  "date": "2026-12-25",
+  "transport": "hydro_comsol stdio / Windows local",
+  "comsol": "COMSOL Multiphysics 6.4 (开发版本: 429)",
+  "model_sha256": "034619853B11225973533431C5B03E684F2ABD4354E19CE60CE2EE7127E0BD9D",
+  "mesh": {
+    "sdim": 3,
+    "num_elem": 864,
+    "num_vertex": 1225
+  },
+  "transient": {
+    "version": "0.1.0+321d994ce197",
+    "options": {
+      "solver_tag": "sol1",
+      "model_check": "physics",
+      "time_points_s": [
+        0,
+        0.001953125,
+        0.00390625
+      ],
+      "checkpoint_every": 1,
+      "bdf_steps_per_interval": 4,
+      "bdf_restart_refinement": 4,
+      "quality_checks": [
+        {
+          "name": "pressure_drop",
+          "method": "AvSurface",
+          "expression": "p",
+          "unit": "Pa",
+          "component": "duct",
+          "selection": "upstream",
+          "reference_selection": "downstream",
+          "min": -0.01,
+          "max": 0.2,
+          "max_abs_step": 0.1,
+          "max_seam_gap": 1e-09
+        },
+        {
+          "name": "time",
+          "expression": "t",
+          "unit": "s",
+          "min": 0,
+          "max": 0.004
+        },
+        {
+          "name": "flux_imbalance",
+          "method": "IntSurface",
+          "expression": "u",
+          "unit": "m^3/s",
+          "component": "duct",
+          "selection": "upstream",
+          "reference_selection": "downstream",
+          "min": -1e-16,
+          "max": 1e-16,
+          "max_abs_step": 1e-16,
+          "max_seam_gap": 1e-16
+        }
+      ]
+    },
+    "inspection": {
+      "components": 1,
+      "meshes": 1,
+      "built_meshes": 1,
+      "materials": 1,
+      "active_physics": 1,
+      "boundary_selections": 3,
+      "errors": 0,
+      "warnings": 0
+    },
+    "checkpoints": [
+      {
+        "index": 1,
+        "solver_dofs": 5765,
+        "saved_frames": 2,
+        "start_time_s": 0.0,
+        "time_s": 0.001953125,
+        "logged_steps": 11,
+        "quality": {
+          "passed": true,
+          "checks": [
+            {
+              "name": "pressure_drop",
+              "unit": "Pa",
+              "passed": true,
+              "frames": 2,
+              "finite_frames": 2,
+              "first": 0.0,
+              "last": 0.04647316470674268,
+              "min": 0.0,
+              "max": 0.04647316470674268,
+              "first_abs_step": 0.04647316470674268,
+              "max_abs_step": 0.04647316470674268,
+              "max_abs_step_frame": 2,
+              "seam_gap": null,
+              "failures": []
+            },
+            {
+              "name": "time",
+              "unit": "s",
+              "passed": true,
+              "frames": 2,
+              "finite_frames": 2,
+              "first": 0.0,
+              "last": 0.001953125,
+              "min": 0.0,
+              "max": 0.001953125,
+              "first_abs_step": 0.001953125,
+              "max_abs_step": 0.001953125,
+              "max_abs_step_frame": 2,
+              "seam_gap": null,
+              "failures": []
+            },
+            {
+              "name": "flux_imbalance",
+              "unit": "m^3/s",
+              "passed": true,
+              "frames": 2,
+              "finite_frames": 2,
+              "first": 0.0,
+              "last": -2.261821987449685e-26,
+              "min": -2.261821987449685e-26,
+              "max": 0.0,
+              "first_abs_step": 2.261821987449685e-26,
+              "max_abs_step": 2.261821987449685e-26,
+              "max_abs_step_frame": 2,
+              "seam_gap": null,
+              "failures": []
+            }
+          ]
+        }
+      },
+      {
+        "index": 2,
+        "solver_dofs": 5765,
+        "saved_frames": 2,
+        "start_time_s": 0.001953125,
+        "time_s": 0.00390625,
+        "logged_steps": 15,
+        "bdf_restart_diagnostics": {
+          "first_accepted_step_s": 3.9063e-06,
+          "max_order": 2,
+          "time_step_failures": 0,
+          "nonlinear_failures": 0,
+          "first_order_ge_2_step": 3
+        },
+        "quality": {
+          "passed": true,
+          "checks": [
+            {
+              "name": "pressure_drop",
+              "unit": "Pa",
+              "passed": true,
+              "frames": 2,
+              "finite_frames": 2,
+              "first": 0.04647316470674268,
+              "last": 0.09391809790221652,
+              "min": 0.04647316470674268,
+              "max": 0.09391809790221652,
+              "first_abs_step": 0.04744493319547383,
+              "max_abs_step": 0.04744493319547383,
+              "max_abs_step_frame": 2,
+              "seam_gap": 0.0,
+              "failures": []
+            },
+            {
+              "name": "time",
+              "unit": "s",
+              "passed": true,
+              "frames": 2,
+              "finite_frames": 2,
+              "first": 0.001953125,
+              "last": 0.00390625,
+              "min": 0.001953125,
+              "max": 0.00390625,
+              "first_abs_step": 0.001953125,
+              "max_abs_step": 0.001953125,
+              "max_abs_step_frame": 2,
+              "seam_gap": 0.0,
+              "failures": []
+            },
+            {
+              "name": "flux_imbalance",
+              "unit": "m^3/s",
+              "passed": true,
+              "frames": 2,
+              "finite_frames": 2,
+              "first": -2.4233807008389483e-26,
+              "last": -1.1632227364026952e-25,
+              "min": -1.1632227364026952e-25,
+              "max": -2.4233807008389483e-26,
+              "first_abs_step": 9.208846663188003e-26,
+              "max_abs_step": 9.208846663188003e-26,
+              "max_abs_step_frame": 2,
+              "seam_gap": 1.6155871338926322e-27,
+              "failures": []
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "study": {
+    "version": "0.1.0+321d994ce197",
+    "checks": [
+      {
+        "name": "time",
+        "unit": "s",
+        "passed": true,
+        "frames": 17,
+        "finite_frames": 17,
+        "first": 0.0,
+        "last": 0.03125,
+        "min": 0.0,
+        "max": 0.03125,
+        "first_abs_step": 0.001953125,
+        "max_abs_step": 0.001953125,
+        "max_abs_step_frame": 2,
+        "seam_gap": null,
+        "failures": []
+      }
+    ]
+  },
+  "rejections": {
+    "bad_tags": {
+      "version": "0.1.0+321d994ce197",
+      "errors": [
+        "missing_solver/missingSolver",
+        "missing_metric_selection/duct/missingFace"
+      ]
+    },
+    "empty_inlet": {
+      "version": "0.1.0+321d994ce197",
+      "errors": [
+        "empty_boundary/duct/spf/inflow"
+      ]
+    },
+    "wrong_dimension": {
+      "version": "0.1.0+321d994ce197",
+      "errors": [
+        "wrong_metric_dimension/duct/downstream/3",
+        "wrong_metric_dimension/duct/upstream/3"
+      ]
+    }
+  },
+  "limit_exceeded": {
+    "version": "0.1.0+321d994ce197",
+    "code": "RESULT_QUALITY_FAILED",
+    "accepted": 1,
+    "output_published": false,
+    "failures": {
+      "time": [
+        {
+          "reason": "above_max",
+          "frame": 2,
+          "value": 0.00390625,
+          "limit": 0.0021
+        }
+      ]
+    },
+    "recovery": {
+      "action": "review_result_quality",
+      "next_stage": 2
+    },
+    "input_hash_matches_accepted": true
+  }
+}

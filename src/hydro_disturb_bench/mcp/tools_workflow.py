@@ -63,7 +63,7 @@ from ..comsol_toolbox import (
     set_parameters as _tb_set_parameters,
 )
 from ..comsol_toolbox.toolbox import _java_may_run_solver
-from . import preflight
+from . import mesh_convergence, preflight
 from .license_probe import LicenseMode
 from .safety import (
     format_error,
@@ -102,7 +102,13 @@ def inspect_model(model_path: str) -> dict[str, Any]:
     if err := check_paths(model_path, None, require_source=True):
         return err
     p = Path(model_path)
-    return run_guarded("inspect_model", _bridge.inspect_model, p)
+
+    def inspect() -> dict[str, Any]:
+        info = _bridge.inspect_model(p)
+        mesh_convergence.remember_inspection(p, info)
+        return info
+
+    return run_guarded("inspect_model", inspect)
 
 
 def inspect_node(

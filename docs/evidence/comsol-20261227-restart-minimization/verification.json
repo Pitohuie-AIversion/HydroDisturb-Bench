@@ -1,0 +1,62 @@
+{
+  "mcp": {
+    "version": "0.1.0+27c118ed9d2c",
+    "source_sha256": "27c118ed9d2cc127b22c90c051867fc50cb9d776f86ee6670a52c4468b1a578e",
+    "tool_count": 37
+  },
+  "reopened": {
+    "cpu11": {
+      "job_id": "486068d01eee4b49936be96802d2e0f9",
+      "state": "succeeded",
+      "verified_checkpoints": 1,
+      "verified_rows": 7
+    },
+    "resume1": {
+      "job_id": "d1314ddd089f49b89f1ced476c2985f6",
+      "state": "succeeded",
+      "verified_checkpoints": 3,
+      "verified_rows": 9
+    },
+    "root": {
+      "job_id": "7603bc64c3704459a33988e5beee6826",
+      "state": "succeeded",
+      "verified_checkpoints": 3,
+      "verified_rows": 9
+    },
+    "balanced": {
+      "job_id": "6b6545538b18404e83c62c2522fdd5fb",
+      "state": "succeeded",
+      "verified_checkpoints": 3,
+      "verified_rows": 9
+    },
+    "fine": {
+      "job_id": "7e721141b6644972b376c8b600771ea7",
+      "state": "succeeded",
+      "verified_checkpoints": 3,
+      "verified_rows": 9
+    },
+    "repeat": {
+      "job_id": "cecdaba83ec844da9a91339ead5aff1a",
+      "state": "succeeded",
+      "verified_checkpoints": 3,
+      "verified_rows": 9
+    }
+  },
+  "checked_decisions": 28,
+  "midpoint_count": 4,
+  "accepted_trial_indices_verified": true,
+  "verified_input_chains": true,
+  "verified_reference_bindings": true,
+  "retained_checkpoints_unchanged": true,
+  "offline": {
+    "passed": 3629,
+    "skipped": 13,
+    "deselected": 102,
+    "new_tests": {
+      "test_mcp_minimization_intervals": 15,
+      "test_mcp_minimization_plan": 38,
+      "test_mcp_restart_minimization": 16,
+      "test_field_directory_publish": 10
+    }
+  }
+}

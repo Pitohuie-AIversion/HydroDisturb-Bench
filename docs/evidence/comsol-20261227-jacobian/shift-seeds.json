@@ -1,0 +1,274 @@
+{
+  "mcp": {
+    "version": "0.1.0+07bb3c67232b",
+    "source_sha256": "07bb3c67232b5aed9f76e41d6f40459496a071da8f0d611ecebf88eb47126924",
+    "tool_count": 38
+  },
+  "job_id": "a2a2d27775154912b4eeb942baad2823",
+  "snapshot_hash_format": "SHA-256 of big-endian doubles, base64",
+  "snapshots": [
+    {
+      "index": 1,
+      "sha256": "7BBB412DB38010E9FE54B8733543396E6BD39C9B2269B2C6ACA34AC49BF729AF",
+      "fields": [],
+      "hashes": {
+        "U_source": "JLX6eWp1d7A5mA46BgJkGoL1IRYCImu4AJxhvlwzOnw=",
+        "U_end": "JLX6eWp1d7A5mA46BgJkGoL1IRYCImu4AJxhvlwzOnw=",
+        "UDot_source": "azFnXrosoEv5dVsQMTp0CSQamzG5xeoBktFd2c2pdMg=",
+        "UDot_end": "azFnXrosoEv5dVsQMTp0CSQamzG5xeoBktFd2c2pdMg="
+      },
+      "update": "minimal",
+      "ntolfact": 0.01,
+      "rtol": 1e-05,
+      "dynamic_subgrid": true
+    },
+    {
+      "index": 2,
+      "sha256": "4E46CA2CAA734912A56FA8FEB75BDC7F5C25F256B7F2C488F46160D04776E3BD",
+      "fields": [
+        {
+          "quantity": "U",
+          "field": "duct.p",
+          "count": 756,
+          "changed": 622,
+          "max_difference": 6.938893903907228e-17,
+          "before": 0.08287966353847107,
+          "after": 0.08287966353847102
+        },
+        {
+          "quantity": "U",
+          "field": "duct.spf.dt2Inv_u",
+          "count": 500,
+          "changed": 500,
+          "max_difference": 23117891.945917733,
+          "before": 36745819.41436901,
+          "after": 13627927.468451276
+        },
+        {
+          "quantity": "U",
+          "field": "duct.spf.isFluidHasBeenSolved",
+          "count": 1,
+          "changed": 0,
+          "max_difference": 0.0,
+          "before": 1.0,
+          "after": 1.0
+        },
+        {
+          "quantity": "U",
+          "field": "duct.u",
+          "count": 756,
+          "changed": 297,
+          "max_difference": 6.776263578034403e-20,
+          "before": 7.892170069229791e-05,
+          "after": 7.892170069229792e-05
+        },
+        {
+          "quantity": "U",
+          "field": "duct.v",
+          "count": 756,
+          "changed": 271,
+          "max_difference": 6.776263578034403e-21,
+          "before": 1.2625106620343634e-05,
+          "after": 1.262510662034363e-05
+        },
+        {
+          "quantity": "U",
+          "field": "duct.w",
+          "count": 756,
+          "changed": 278,
+          "max_difference": 6.776263578034403e-21,
+          "before": 1.2625106620343744e-05,
+          "after": 1.2625106620343737e-05
+        },
+        {
+          "quantity": "UDot",
+          "field": "duct.p",
+          "count": 756,
+          "changed": 624,
+          "max_difference": 1.7763568394002505e-14,
+          "before": 23.092159005174075,
+          "after": 23.09215900517407
+        },
+        {
+          "quantity": "UDot",
+          "field": "duct.spf.dt2Inv_u",
+          "count": 500,
+          "changed": 0,
+          "max_difference": 0.0,
+          "before": 0.0,
+          "after": 0.0
+        },
+        {
+          "quantity": "UDot",
+          "field": "duct.spf.isFluidHasBeenSolved",
+          "count": 1,
+          "changed": 0,
+          "max_difference": 0.0,
+          "before": 0.0,
+          "after": 0.0
+        },
+        {
+          "quantity": "UDot",
+          "field": "duct.u",
+          "count": 756,
+          "changed": 279,
+          "max_difference": 3.469446951953614e-17,
+          "before": 0.03988731838931486,
+          "after": 0.0398873183893149
+        },
+        {
+          "quantity": "UDot",
+          "field": "duct.v",
+          "count": 756,
+          "changed": 260,
+          "max_difference": 3.469446951953614e-18,
+          "before": 0.005506811399808569,
+          "after": 0.005506811399808573
+        },
+        {
+          "quantity": "UDot",
+          "field": "duct.w",
+          "count": 756,
+          "changed": 273,
+          "max_difference": 2.6020852139652106e-18,
+          "before": 0.00550681139980844,
+          "after": 0.0055068113998084384
+        }
+      ],
+      "hashes": {
+        "U_source": "JLX6eWp1d7A5mA46BgJkGoL1IRYCImu4AJxhvlwzOnw=",
+        "U_end": "IcXczyWMENaFeJXGLuKqxSsyUuDwzcbuk5/1lvQrzK4=",
+        "UDot_source": "azFnXrosoEv5dVsQMTp0CSQamzG5xeoBktFd2c2pdMg=",
+        "UDot_end": "yzWcfltxCIxC3n5i9YhhLl5ASz30m/17SM+nXb1SHuA="
+      },
+      "update": "minimal",
+      "ntolfact": 0.01,
+      "rtol": 1e-05,
+      "dynamic_subgrid": true
+    },
+    {
+      "index": 3,
+      "sha256": "6755217A5FEFA81F8C9BEFE80203F22054327B565DAD5CEEF446A59B445812D2",
+      "fields": [
+        {
+          "quantity": "U",
+          "field": "duct.p",
+          "count": 756,
+          "changed": 641,
+          "max_difference": 1.3877787807814457e-16,
+          "before": 0.17202586183441726,
+          "after": 0.17202586183441715
+        },
+        {
+          "quantity": "U",
+          "field": "duct.spf.dt2Inv_u",
+          "count": 500,
+          "changed": 500,
+          "max_difference": 2305221092.251785,
+          "before": 3591109260.3955383,
+          "after": 1285888168.1437535
+        },
+        {
+          "quantity": "U",
+          "field": "duct.spf.isFluidHasBeenSolved",
+          "count": 1,
+          "changed": 0,
+          "max_difference": 0.0,
+          "before": 1.0,
+          "after": 1.0
+        },
+        {
+          "quantity": "U",
+          "field": "duct.u",
+          "count": 756,
+          "changed": 286,
+          "max_difference": 1.8973538018496328e-19,
+          "before": 0.0003036716892657875,
+          "after": 0.0003036716892657875
+        },
+        {
+          "quantity": "U",
+          "field": "duct.v",
+          "count": 756,
+          "changed": 271,
+          "max_difference": 3.3881317890172014e-20,
+          "before": 3.900757220616292e-05,
+          "after": 3.900757220616292e-05
+        },
+        {
+          "quantity": "U",
+          "field": "duct.w",
+          "count": 756,
+          "changed": 270,
+          "max_difference": 2.0328790734103208e-20,
+          "before": 3.900757221429286e-05,
+          "after": 3.900757221429286e-05
+        },
+        {
+          "quantity": "UDot",
+          "field": "duct.p",
+          "count": 756,
+          "changed": 627,
+          "max_difference": 1.7763568394002505e-14,
+          "before": 21.72973304514814,
+          "after": 21.729733045148134
+        },
+        {
+          "quantity": "UDot",
+          "field": "duct.spf.dt2Inv_u",
+          "count": 500,
+          "changed": 0,
+          "max_difference": 0.0,
+          "before": 0.0,
+          "after": 0.0
+        },
+        {
+          "quantity": "UDot",
+          "field": "duct.spf.isFluidHasBeenSolved",
+          "count": 1,
+          "changed": 0,
+          "max_difference": 0.0,
+          "before": 0.0,
+          "after": 0.0
+        },
+        {
+          "quantity": "UDot",
+          "field": "duct.u",
+          "count": 756,
+          "changed": 295,
+          "max_difference": 5.551115123125783e-17,
+          "before": 0.07370215422736842,
+          "after": 0.07370215422736841
+        },
+        {
+          "quantity": "UDot",
+          "field": "duct.v",
+          "count": 756,
+          "changed": 274,
+          "max_difference": 5.204170427930421e-18,
+          "before": 0.007711047869562596,
+          "after": 0.0077110478695625925
+        },
+        {
+          "quantity": "UDot",
+          "field": "duct.w",
+          "count": 756,
+          "changed": 272,
+          "max_difference": 4.336808689942018e-18,
+          "before": 0.007711046291810775,
+          "after": 0.007711046291810772
+        }
+      ],
+      "hashes": {
+        "U_source": "IcXczyWMENaFeJXGLuKqxSsyUuDwzcbuk5/1lvQrzK4=",
+        "U_end": "EtQoxUll/wQLvEAu88YikWgMDBtoACqKRWKYD1EQREQ=",
+        "UDot_source": "yzWcfltxCIxC3n5i9YhhLl5ASz30m/17SM+nXb1SHuA=",
+        "UDot_end": "79KDr8ku+D1Cw91gOj09FoQ+AF5F+tC++mr3hN0hla4="
+      },
+      "update": "minimal",
+      "ntolfact": 0.01,
+      "rtol": 1e-05,
+      "dynamic_subgrid": true
+    }
+  ]
+}

@@ -139,6 +139,53 @@ def test_no_ascii_boot_path_does_not_change_process_environment(mixed_paths, mon
     assert os.environ.copy() == before and not list(custom_temp.iterdir())
 
 
+@pytest.mark.parametrize("use_alias", [False, True])
+def test_ascii_alias_resolving_to_non_bmp_cwd_is_skipped(mixed_paths, monkeypatch, use_alias):
+    _, custom_temp = mixed_paths
+    local = Path(os.environ["LOCALAPPDATA"])
+    alias = local / "WORK~1"
+    if os.name == "nt":
+        import _winapi
+
+        _winapi.CreateJunction(str(custom_temp), str(alias))
+    else:
+        alias.symlink_to(custom_temp, target_is_directory=True)
+    try:
+        assert str(alias).isascii() and alias.samefile(custom_temp)
+        base = alias if use_alias else custom_temp
+        monkeypatch.setattr(bridge, "to_safe_path", lambda _: str(alias))
+        monkeypatch.setattr(tempfile, "tempdir", str(base))
+        for key in ("TEMP", "TMP", "TMPDIR"):
+            monkeypatch.setenv(key, str(base))
+        assert next(bridge.java_temp_roots(base)) == local / "Temp"
+        with bridge._java_workdir("boot_") as work:
+            assert work.parent == local / "Temp"
+            child = bridge._java_temp_options(work)["env"]
+            for key in ("TEMP", "TMP", "TMPDIR"):
+                assert child[key] == str(work)
+                assert os.environ[key] == str(base)
+        assert not work.exists()
+    finally:
+        if os.name == "nt":
+            alias.rmdir()
+        else:
+            alias.unlink()
+
+
+def test_ascii_installation_with_spaces_keeps_filtered_classpath_in_argfile(mixed_paths):
+    work = Path(os.environ["LOCALAPPDATA"]) / "Temp"
+    root = work / "Program Files" / "COMSOL"
+    plugins = root / "plugins"
+    plugins.mkdir(parents=True)
+    (plugins / "org.osgi.slf4j.osgi_1.jar").touch()
+    (plugins / "retained.jar").touch()
+    args = bridge._runtime_classpath(root, work, bridge._compile_classpath(root, work))
+    assert args == [f"@{work / 'standalone_cp.args'}"]
+    cp = (work / "standalone_cp.args").read_text(encoding="ascii")
+    assert "Program Files" in cp and "retained.jar" in cp and "org.osgi.slf4j.osgi" not in cp
+    assert not (work / "hydro_plugins.jar").exists()
+
+
 def test_ascii_installation_preserves_path_and_needs_no_temporary_work(mixed_paths, monkeypatch):
     root = Path(os.environ["LOCALAPPDATA"]) / "COMSOL"
     root.mkdir()

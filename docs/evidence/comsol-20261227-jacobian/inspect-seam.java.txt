@@ -1,0 +1,52 @@
+// HydroDisturb COMSOL MCP execute_java snippet for this duct model.
+// Replace HD_CONTINUE with true for a seeded segment, false for the initial segment.
+// Replace HD_SEED with that checkpoint's worker-generated seed_tag, empty for the first.
+var s=model.sol("sol1");
+var v=s.feature("v1");
+var t=s.feature("t1");
+var step=t.feature("sg2").feature("ssDef");
+var map=s.xmeshInfo().dofs();
+var names=map.dofNames();
+int[] fi=map.nameInds(),ix=map.solVectorInds();
+int n=s.getPVals().length;
+String chosen=step.getString("subjtech");
+System.out.println("DIAG_SOLVER "+chosen+" "+t.feature("sg2").getString("ntolfact")+" "+t.getString("rtol")+" "+n+" "+s.getPVals()[n-1]+" "+model.component("duct").physics("spf").prop("ConsistentStabilization").getString("useDynamicSubgridTimescale"));
+boolean continued=HD_CONTINUE;
+var seed=continued?model.sol(v.getString("initsol")):s;
+if (continued) {
+ var prev=seed.xmeshInfo().dofs();
+ if(!java.util.Arrays.equals(names,prev.dofNames())||!java.util.Arrays.equals(fi,prev.nameInds())||
+    !java.util.Arrays.equals(ix,prev.solVectorInds()))throw new IllegalStateException("Different DOF mapping");
+ if(!"last".equals(v.getString("solnum"))||!"HD_SEED".equals(v.getString("initsol")))throw new IllegalStateException("Unexpected seed");
+}
+int end=seed.getPVals().length;
+if(continued && seed.getPVals()[end-1]!=s.getPVals()[0])throw new IllegalStateException("Time mismatch");
+for(int kind=0; kind<2; kind++){
+ String label=kind==0?"U":"UDot";
+ double[] last=kind==0?s.getU(n):s.getUDot(n);
+ double[] before=kind==0?seed.getU(end):seed.getUDot(end);
+ double[] after=kind==0?s.getU(1):s.getUDot(1);
+ if(before.length!=after.length||before.length!=last.length||ix.length!=fi.length)throw new IllegalStateException("Vector mismatch");
+ for(int i=0;i<2;i++){
+  double[] data=i==0?before:last;
+  var buf=java.nio.ByteBuffer.allocate(8*data.length);
+  for(double x:data){if(!Double.isFinite(x))throw new IllegalStateException("Invalid DOF");buf.putDouble(x);}
+  String digest=java.util.Base64.getEncoder().encodeToString(java.security.MessageDigest.getInstance("SHA-256").digest(buf.array()));
+  System.out.println("DIAG_HASH "+label+" "+(i==0?"source":"end")+" "+digest);
+ }
+ if(!continued)continue;
+ boolean[] visited=new boolean[before.length];
+ for(int j=0;j<names.length;j++){
+  double diff=0,mag0=0,mag1=0;int count=0,changed=0;
+  for(int pos=0;pos<ix.length;pos++)if(fi[pos]==j){
+   int m=ix[pos];
+   if(visited[m]||!Double.isFinite(after[m]))throw new IllegalStateException("Invalid DOF mapping");
+   visited[m]=true;count++;
+   if(before[m]!=after[m])changed++;
+   diff=Math.max(diff,Math.abs(before[m]-after[m]));
+   mag0=Math.max(mag0,Math.abs(before[m]));mag1=Math.max(mag1,Math.abs(after[m]));
+  }
+  if(count>0)System.out.println("DIAG_FIELD "+label+" "+names[j]+" "+count+" "+changed+" "+diff+" "+mag0+" "+mag1);
+ }
+ for(boolean checked:visited)if(!checked)throw new IllegalStateException("Missing DOF");
+}

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import math
 import os
 import re
 import subprocess
@@ -11,6 +10,7 @@ import threading
 import time
 import uuid
 from contextlib import contextmanager
+from io import StringIO
 from pathlib import Path
 
 from ..comsol_java.bridge import compute_file_hash
@@ -21,7 +21,30 @@ from ..comsol_java.file_transactions import (
     task_staging_session,
 )
 from ..comsol_toolbox.toolbox import execute_java
-from . import adaptive_restart, identity, preflight, quality_reader, reference_run
+from . import (
+    adaptive_restart,
+    backend_reference,
+    bdf_tolerance,
+    fixed_bdf,
+    identity,
+    preflight,
+    quality_reader,
+    reference_run,
+    restart_fields,
+    restart_history,
+    restart_minimization,
+    restart_variables,
+    solver_backend,
+    solver_cores,
+    startup_sampling,
+    stationary,
+    trial_resume,
+)
+from .bdf_steps import logged_steps as _logged_steps
+from .checkpoint_series import accepted_log
+from .checkpoint_series import checkpoint_times as _checkpoint_times
+from .checkpoint_series import stage_grid as _stage
+from .checkpoint_series import time_tolerance as _time_tolerance
 from .jobs import (
     Job,
     control,
@@ -32,9 +55,12 @@ from .jobs import (
     root,
     tail,
     verify_accepted_results,
+    verify_reference_publication,
+    verify_restart_logs,
     write,
 )
 from .safety import ERR_INSUFFICIENT_RESOURCES, ERR_MCP_VERSION_MISMATCH, ERR_RESULT_QUALITY_FAILED
+from .windows_gpu import sample_java_gpu
 from .windows_peak import java_peak_working_set
 
 
@@ -91,7 +117,9 @@ def _solver_tail(log: Path, size: int = 256 * 1024) -> str:
     return filtered[-size:].decode("utf-8", "replace")
 
 
-def runner(d: Path, log: Path, *, measurements: Job | None = None):
+def runner(
+    d: Path, log: Path, *, measurements: Job | None = None, measure_gpu: bool = False, cores: int | None = None,
+):
     """Keep the actual javac/JVM handle here. Never kill processes by recorded PID."""
 
     def start(cmd, cwd, env):
@@ -109,9 +137,15 @@ def runner(d: Path, log: Path, *, measurements: Job | None = None):
             )
 
     def run(cmd, **kwargs):
+        if cores is not None and Path(cmd[0]).name.lower() not in ("javac", "javac.exe"):
+            cmd, kwargs["env"] = solver_cores.launch(cmd, Path(kwargs["cwd"]), kwargs.get("env"), cores)
         timeout = kwargs.get("timeout")
         deadline = time.monotonic() + timeout if timeout is not None else None
-        with log.open("wb", buffering=0) as stream, start(cmd, kwargs["cwd"], kwargs.get("env")) as child:
+        with (
+            log.open("wb", buffering=0) as stream,
+            start(cmd, kwargs["cwd"], kwargs.get("env")) as child,
+            sample_java_gpu(child, cmd[0], measurements, enabled=measure_gpu),
+        ):
             # Preserve stdout for the completion marker. COMSOL 6.4 can
             # swallow the marker when ModelUtil uses a separate progress file.
             pump_error: Exception | None = None
@@ -173,27 +207,16 @@ def runner(d: Path, log: Path, *, measurements: Job | None = None):
     return run
 
 
-_FREE_BDF = """
+def _bdf_guard(*, manual: bool) -> str:
+    mode = "manual" if manual else "free"
+    return f"""
     if (!"implicit".equals(node.getString("odesolvertype")) ||
             !"bdf".equals(node.getString("timemethod")) ||
-            !"free".equals(node.getString("tstepsbdf")) ||
+            !"{mode}".equals(node.getString("tstepsbdf")) ||
             !"tlist".equals(node.getString("tout")) ||
             !"s".equals(node.getString("tunit")))
-        throw new IllegalArgumentException("Requires free BDF with specified output times in seconds");
+        throw new IllegalArgumentException("Requires {mode} BDF with specified output times in seconds");
 """
-
-
-def _time_tolerance(stage: Job, index: int) -> float:
-    """Cap roundoff by both adjacent intervals, including across a restart seam."""
-    points = stage.get("timeline", stage["times"])
-    t = points[index]
-    before = t - points[index - 1] if index else stage.get("left_gap", math.inf)
-    after = points[index + 1] - t if index + 1 < len(points) else stage.get("right_gap", math.inf)
-    if stage.get("transient_mode") == "replay":
-        rounding = 32 * math.ulp(t)
-    else:
-        rounding = 1e-13 + 32 * sys.float_info.epsilon * abs(t)
-    return min(rounding, 0.25 * min(before, after))
 
 
 def _time_text(values: list[float]) -> str:
@@ -234,141 +257,34 @@ def _time_check(stage: Job, *, previous: bool = False) -> str:
     return code + "}\n"
 
 
-def _checkpoint_times(stage: Job, log: str) -> Job:
-    """Persist measured endpoints only. A missing or ambiguous readback fails closed."""
-    matches = re.findall(r"^HYDRO_CHECKPOINT_TIMES=([^\r\n]*)\r?$", log, re.M)
-    try:
-        (line,) = matches
-        count_s, start_s, end_s = line.split()
-        count, start, end = int(count_s), float(start_s), float(end_s)
-    except ValueError as exc:
-        raise ModelValidationError("Missing or invalid checkpoint time readback") from exc
-    points = stage.get("timeline", stage["times"])
-    target = stage["times"][-1]
-    if (
-        not 2 <= count <= len(points)
-        or points[count - 1] < target
-        or not math.isfinite(start)
-        or not math.isfinite(end)
-        or start >= end
-        or abs(start - points[0]) > _time_tolerance(stage, 0)
-        or abs(end - points[count - 1]) > _time_tolerance(stage, count - 1)
-    ):
-        raise ModelValidationError("Checkpoint time readback does not match the requested grid")
-    return dict(
-        transient_mode=stage.get("transient_mode", "restart"),
-        start_time_s=start,
-        time_s=end,
-        target_time_s=target,
-        saved_frames=count,
-    )
-
-
-def _logged_steps(log: str, *, restart_diagnostics: Job | None = None) -> int | None:
-    """Count a contiguous COMSOL time-step table, ignoring interpolated outputs.
-
-    The runner may return only a log tail. Omit the diagnostic for truncated
-    tables, other formats and multiple sequences. Only publish BDF diagnostics
-    after the end marker. Rounded log times cannot locate an output precisely.
-    """
-    header = "Step Time Stepsize Res Jac Sol Order Tfail NLfail".split()
-    in_table = False
-    count = 0
-    first_dt = 0.0
-    first_higher = None
-    max_order = tfail = nlfail = 0
-    last_time = -math.inf
-    for line in log.splitlines():
-        if line.startswith("HYDRO_CHECKPOINT_TIMES="):
-            if count and restart_diagnostics is not None:
-                restart_diagnostics.update(
-                    first_accepted_step_s=first_dt,
-                    max_order=max_order,
-                    time_step_failures=tfail,
-                    nonlinear_failures=nlfail,
-                )
-                if first_higher is not None:
-                    restart_diagnostics["first_order_ge_2_step"] = first_higher
-            return count or None
-        cells = line.split()
-        if cells[:3] == header[:3]:
-            if cells[:len(header)] != header:
-                return None
-            in_table = True
-        if not in_table or not cells or not cells[0].isascii() or not cells[0].isdigit():
-            continue
-        if cells[0] == "0" and not count:
-            continue
-        start = 4 if cells[3:4] == ["out"] else 3
-        if (
-            cells[0] != str(count + 1)
-            or len(cells) < start + 6
-            or not all(c.isdigit() for c in cells[start:start + 6])
-        ):
-            return None
-        try:
-            t, dt = float(cells[1]), float(cells[2])
-        except ValueError:
-            return None
-        if not math.isfinite(t) or not math.isfinite(dt) or dt <= 0:
-            return None
-        count += 1
-        if restart_diagnostics is not None:
-            try:
-                order, failures, nonlinear = map(int, cells[start + 3:start + 6])
-            except ValueError:
-                return None
-            if order < 1 or t < last_time or failures < tfail or nonlinear < nlfail:
-                # Keep the step count, but suppress inconsistent BDF statistics.
-                restart_diagnostics = None
-                continue
-            if count == 1:
-                first_dt = dt
-            if order >= 2 and first_higher is None:
-                first_higher = count
-            max_order = max(max_order, order)
-            last_time, tfail, nlfail = t, failures, nonlinear
-    return None
-
-
-def _stage(plan: list[Job], index: int) -> Job:
-    """Include adjacent time gaps for validating the first and last output frames."""
-    stage = dict(plan[index])
-    if "times" in stage and stage.get("transient_mode") != "replay":
-        if index and "times" in plan[index - 1]:
-            prior = plan[index - 1]["times"]
-            stage["left_gap"] = prior[-1] - prior[-2]
-        if index + 1 < len(plan):
-            following = plan[index + 1]["times"]
-            stage["right_gap"] = following[1] - following[0]
-    return stage
-
-
 def _time_settings(stage: Job, points: list[float]) -> str:
     """Use the same start time and step controls as the corresponding continuous run."""
     code = f"""
     node.set("control","user");
     node.set("tlist",{_time_text(points)});
     """
-    if stage.get("transient_mode") == "replay" and "max_step_s" not in stage:
+    code += bdf_tolerance.settings(stage)
+    code += bdf_tolerance.segregated(stage, apply=True)
+    if (stage.get("transient_mode") == "replay" and "max_step_s" not in stage
+            and "bdf_fixed_step_s" not in stage):
         # Plain replay preserves the model author's Variables settings.
         return code
-    initial = stage.get("initial_step_s", points[1] - points[0])
-    code += f"""
-    vars.set("control","user");
-    vars.set("cname",new String[]{{"t","timestep"}});
-    vars.set("clist",new String[]{{"{points[0]}","{initial}"}});
-    """
-    if "max_step_s" in stage:
-        # Keep the ordinary initial-step request for error control. Only the upper
-        # bound varies in time while the restarted integrator rebuilds its history.
+    initial = (
+        adaptive_restart.requested_initial_step(stage)
+        if "initial_step_s" in stage else points[1] - points[0]
+    )
+    code += restart_variables.baseline(points[0], initial)
+    if "bdf_fixed_step_s" in stage:
+        code += fixed_bdf.settings(stage)
+    elif "max_step_s" in stage:
+        # Trial-specific startup requests never change the continuous baseline.
         constraint = "const"
         if stage.get("seed") and "bdf_restart_refinement" in stage:
             constraint = "expr"
             expression = adaptive_restart.step_expression(stage)
         code += f"""
         node.set("initialstepbdfactive",true);
-        node.set("initialstepbdf","{stage['initial_step_s']}");
+        node.set("initialstepbdf","{initial}");
         node.set("maxstepconstraintbdf","{constraint}");
         """
         if constraint == "expr":
@@ -381,10 +297,25 @@ def _time_settings(stage: Job, points: list[float]) -> str:
         node.set("maxstepbdf","{stage['max_step_s']}");
         if (!"on".equals(node.getString("initialstepbdfactive")) ||
                 !"{constraint}".equals(node.getString("maxstepconstraintbdf")) ||
-                Double.parseDouble(node.getString("initialstepbdf"))!={stage['initial_step_s']} ||
+                Double.parseDouble(node.getString("initialstepbdf"))!={initial} ||
                 Double.parseDouble(node.getString("maxstepbdf"))!={stage['max_step_s']})
             throw new IllegalStateException("BDF step readback mismatch");
         """
+        if "restart_initial_step_s" in stage or "bdf_initial_step_s" in stage:
+            # COMSOL may append the time unit to the Variables entry on readback.
+            code += f"""
+            String[] hdInitialValues=vars.getStringArray("clist");
+            if (hdInitialValues.length!=hdConstantNames.length)
+                throw new IllegalStateException("BDF restart Variables list mismatch");
+            String hdFirstStep=hdInitialValues[hdDtIndex].trim();
+            if (hdFirstStep.endsWith("[s]"))
+                hdFirstStep=hdFirstStep.substring(0,hdFirstStep.length()-3).trim();
+            if (Double.parseDouble(hdFirstStep)!={initial})
+                throw new IllegalStateException("BDF restart Variables timestep readback mismatch");
+            """
+    if restart_variables.KEY in stage:
+        code += restart_variables.setup(stage)
+        code += restart_variables.readback(stage, initial, after=False)
     return code
 
 
@@ -415,7 +346,7 @@ def _replay_code(stage: Job) -> str:
 
 
 def snippet(stage: Job) -> str:
-    code = _solve_code(stage)
+    code = solver_cores.setup(stage) + _solve_code(stage)
     if stage.get("quality_checks"):
         code += quality_reader.evaluation_code(stage["quality_checks"], study="study" in stage)
     if "solver" in stage:
@@ -432,32 +363,40 @@ def snippet(stage: Job) -> str:
 
 
 def _solve_code(stage: Job) -> str:
-    if "study" in stage:
-        # An unrelated study may already have a solution in the input MPH.
-        return f"""
+    study = "study" in stage
+    backend = stage.get("solver_backend", "cpu")
+    setup = solver_backend.configure(backend, study=study)
+    if study:
+        run = "study.runNoGen();" if backend == "cudss" else "study.run();"
+        code = f"""
         var study=model.study("{stage["study"]}");
-        study.run();
+        {setup}
+        {run}
         boolean hasSolution=false;
-        for (String tag:study.getSolverSequences("SolverSequence")) {{
-            if (!model.sol(tag).isEmpty()) {{
-                hasSolution=true;
-                break;
-            }}
+        for (String tag:study.getSolverSequences("All")) {{
+            if (model.sol(tag).isAttached() && !model.sol(tag).isEmpty()) hasSolution=true;
         }}
         if (!hasSolution) throw new IllegalStateException("No solution for study {stage["study"]}");
         """
-    code = 'var sol=model.sol("' + stage["solver"] + '");\n'
+    else:
+        code = 'var sol=model.sol("' + stage["solver"] + '");\n'
+        code += setup + _run_solver(stage) + bdf_tolerance.readback(stage)
+        code += bdf_tolerance.segregated(stage, emit=True)
+    return code + solver_backend.readback(study=study)
+
+
+def _run_solver(stage: Job) -> str:
     # runAll() can return normally for an empty solver sequence.
     run_and_check = """
     sol.runAll();
     if (sol.isEmpty()) throw new IllegalStateException("No solution for solver " + sol.tag());
     """
     if "seed" not in stage:
-        return code + run_and_check
+        return run_and_check
     transient = "times" in stage
     skip_init = transient and stage["seed"] and stage.get("skip_repeated_bdf_init", True)
     kind = "Time" if transient else "Stationary"
-    code += f"""
+    code = f"""
     String variables=null, step=null;
     for (String tag:sol.feature().tags()) {{
         if (!sol.feature(tag).isActive()) continue;
@@ -477,16 +416,27 @@ def _solve_code(stage: Job) -> str:
     var node=sol.feature(step);
     """
     replay = stage.get("transient_mode") == "replay"
-    if replay or "max_step_s" in stage:
-        code += _FREE_BDF
-        if "max_step_s" in stage and (replay or not stage["seed"] or stage.get("require_auto_steps")):
+    fixed = "bdf_fixed_step_s" in stage
+    if replay or "max_step_s" in stage or fixed or any(k in stage for k in bdf_tolerance.KEYS):
+        code += _bdf_guard(manual=fixed and stage["seed"])
+        if bdf_tolerance.KEY in stage and stage["seed"]:
+            code += bdf_tolerance.check(stage)
+        if stage["seed"]:
+            code += bdf_tolerance.segregated(stage)
+        if fixed and stage["seed"]:
+            code += fixed_bdf.settings(stage, check_only=True)
+        if (fixed or "max_step_s" in stage) and (replay or not stage["seed"] or stage.get("require_auto_steps")):
             code += """
             if (!"off".equals(node.getString("initialstepbdfactive")) ||
                     !"auto".equals(node.getString("maxstepconstraintbdf")))
                 throw new IllegalArgumentException("BDF limits require automatic initial and maximum steps");
             """
-    if replay:
-        return code + _replay_code(stage)
+    manages_constants = transient and (not replay or fixed or "max_step_s" in stage)
+    if manages_constants:
+        code += restart_variables.CAPTURE
+    if replay and not fixed:
+        code += _replay_code(stage)
+        return code + ("hdVerifyConstants.run();\n" if manages_constants else "")
     if stage["seed"]:
         code += 'if (sol.isEmpty()) throw new IllegalStateException("Empty checkpoint");\n'
         if transient:
@@ -510,17 +460,7 @@ def _solve_code(stage: Job) -> str:
         if stage.get("prior_seed"):
             code += 'model.sol().remove("' + stage["prior_seed"] + '");\n'
     if transient:
-        code += _time_settings(stage, stage["times"])
-        if stage["seed"]:
-            # Changing control or the time list must not switch the seed back to
-            # automatic selection, even when the saved times themselves are valid.
-            code += """
-            if (!"sol".equals(vars.getString("initmethod")) ||
-                    !seed.equals(vars.getString("initsol")) ||
-                    !"current".equals(vars.getString("initsoluse")) ||
-                    !"last".equals(vars.getString("solnum")))
-                throw new IllegalStateException("Checkpoint last-frame selection readback mismatch");
-            """
+        code += _time_settings(stage, stage.get("timeline", stage["times"]))
         if skip_init:
             # Repeating backward Euler initialization changes the algebraic fields
             # (notably pressure) at the shared time even with an exact solution seed.
@@ -534,18 +474,49 @@ def _solve_code(stage: Job) -> str:
             """
     else:
         code += f"""
-        int groups=0;
+        int groups=0, activeSteps=0;
+        String batchGroup=null;
         for (String tag:node.feature().tags()) {{
             var group=node.feature(tag);
             if (group.isActive() && group.getType().equals("Segregated")) {{
+                batchGroup=tag;
+                for (String part:group.feature().tags()) {{
+                    var sub=group.feature(part);
+                    if (sub.isActive() && "SegregatedStep".equals(sub.getType())) activeSteps++;
+                }}
                 group.set("segterm","iter");
                 group.set("segiter","{stage["iterations"]}");
+                if (!"iter".equals(group.getString("segterm")) ||
+                        group.getInt("segiter")!={stage["iterations"]})
+                    throw new IllegalStateException("Stationary batch iteration readback mismatch");
                 groups++;
             }}
         }}
         if (groups!=1) throw new IllegalArgumentException("Expected one active Segregated solver");
+        if (activeSteps==0) throw new IllegalArgumentException("No active SegregatedStep");
         """
-    code += run_and_check
+    if stage["seed"]:
+        # Verify after all controls have been set. Repeating an unseeded batch
+        # could otherwise look like zero change between two stationary results.
+        code += """
+        if (!"sol".equals(vars.getString("initmethod")) ||
+                !seed.equals(vars.getString("initsol")) ||
+                !"current".equals(vars.getString("initsoluse")) ||
+                !"last".equals(vars.getString("solnum")))
+            throw new IllegalStateException("Checkpoint last-frame selection readback mismatch");
+        """
+    code += restart_history.snippet(stage) if restart_history.KEY in stage else run_and_check
+    if manages_constants:
+        code += "hdVerifyConstants.run();\n"
+    if restart_variables.KEY in stage:
+        code += restart_variables.readback(stage, adaptive_restart.requested_initial_step(stage), after=True)
+    if not transient:
+        code += f"""
+        var acceptedGroup=node.feature(batchGroup);
+        if (!acceptedGroup.isActive() || !"iter".equals(acceptedGroup.getString("segterm")) ||
+                acceptedGroup.getInt("segiter")!={stage["iterations"]})
+            throw new IllegalStateException("Stationary batch iteration settings changed during solve");
+        """
     if skip_init:
         # Report the effective setting after the solve, inside the captured log tail.
         code += """
@@ -553,14 +524,23 @@ def _solve_code(stage: Job) -> str:
             System.out.println("HYDRO_BDF_RESTART=consistent_off");
         """
     if transient:
+        if fixed:
+            code += fixed_bdf.settings(stage, check_only=True)
+            if fixed_bdf.ORDER in stage:
+                code += f'System.out.println("{fixed_bdf.MARKER}"+node.getString("bdforder"));\n'
         code += _time_check(stage)
+        if restart_fields.KEY in stage:
+            code += restart_fields.snippet(
+                stage[restart_fields.KEY], _time_tolerance(stage, 0), stage.get(restart_fields.LIMITS),
+            )
     return code
 
 
 def publish(d: Path, j: Job, source: Path, dest: Path) -> None:
     digest = j["checkpoints"][-1]["sha256"]
     report = preflight.check_resources(
-        source, dest, None, publish_only=True, **j.get("resource_limits", {})
+        source, dest, None, publish_only=True,
+        solver_backend=j.get("solver_backend", "cpu"), **j.get("resource_limits", {})
     )
     if not report["ready"]:
         change(d, phase="preflight", preflight=report)
@@ -586,9 +566,41 @@ def publish(d: Path, j: Job, source: Path, dest: Path) -> None:
     change(d, state="succeeded", phase="done", output_sha256=digest)
 
 
+def _verify_winner(d: Path, job: Job, record: Job) -> None:
+    """An earlier winning output may have been waiting through several later solves."""
+    number = record["index"]
+    stage = job["plan"][number - 1]
+    path = accepted_log(d, record, number, job["attempt"])
+    model = Path(record["path"])
+    if model.is_symlink() or not model.is_file() or compute_file_hash(model) != record["sha256"]:
+        raise ModelValidationError("Selected restart output changed before acceptance")
+    solver_backend.verify_saved_log(record, path)
+    reference_run.verify_fixed_log(stage, record, path)
+    try:
+        with path.open("rb") as stream:
+            reference_run.verified_window(
+                stream, stage, job["quality_checks"], record["saved_frames"],
+                record["quality"]["series_sha256"], 0, 0, 1,
+            )
+    except (ValueError, KeyError) as exc:
+        raise ModelValidationError("Selected restart series changed before acceptance") from exc
+
+
 def solve(d: Path) -> None:
+    pending: set[Path] = set()
+    try:
+        _solve(d, pending)
+    finally:
+        # Only uncommitted outputs created by this worker. Preserve diagnostic logs.
+        for path in pending:
+            path.unlink(missing_ok=True)
+
+
+def _solve(d: Path, pending: set[Path]) -> None:
     j = check(d)
     verify_accepted_results(j)
+    verify_restart_logs(d, j)
+    verify_reference_publication(d, j)
     if len(j["checkpoints"]) < len(j["plan"]) and (
         j.get("worker_version_match") is False or identity.server_identity()["restart_required"]
     ):
@@ -626,11 +638,14 @@ def solve(d: Path) -> None:
         timeline = [segments[0][0]] + [t for segment in segments for t in segment[1:]]
         first = len(j["plan"]) - len(segments)
         original_digest = j.get("source_sha256") if j["checkpoints"] else digest
-    trials: list[Job] = []
+    trials = trial_resume.restore(d, j, reference)
+    trial_hashes = list(j.get("restart_trial_resume", {}).get("log_sha256", []))
+    best: Job | None = None
     while len(j["checkpoints"]) < len(j["plan"]):
         i = len(j["checkpoints"])
         stage = _stage(j["plan"], i)
         choices = stage.get("restart_choices")
+        minimizing = restart_minimization.POLICY in stage
         if choices:
             check(d)
             if not reference or not stage.get("seed") or not j.get("quality_checks"):
@@ -641,11 +656,18 @@ def solve(d: Path) -> None:
                 raise ModelValidationError("Checkpoint changed before BDF trial")
             if trials:
                 reference = load_reference(j)
-            stage.update(choices[len(trials)])
+            choice = adaptive_restart.next_choice(stage, trials, j["quality_checks"])
+            if choice is None:
+                raise ModelValidationError("No matching BDF restart candidate for this trial")
+            stage.update(choice)
         if j.get("quality_checks") and ("solver" in stage or i == len(j["plan"]) - 1):
             stage["quality_checks"] = j["quality_checks"]
         if replay and "times" in stage:
             stage["timeline"] = timeline
+            if "bdf_fixed_step_s" in stage:
+                # Manual steps land on every output. End exactly at the checkpoint
+                # without the extra crossing step used by free-BDF StopCondition.
+                stage["timeline"] = timeline[: timeline.index(stage["times"][-1]) + 1]
             if first:
                 base = j["checkpoints"][first - 1]
                 src, expected = Path(base["path"]), base["sha256"]
@@ -658,6 +680,11 @@ def solve(d: Path) -> None:
             if "times" in stage:
                 stage["prior_stage"] = _stage(j["plan"], i - 1)
             stage["prior_seed"] = j["checkpoints"][-1].get("seed_tag")
+            if stage["prior_seed"] is not None and (
+                not isinstance(stage["prior_seed"], str)
+                or not re.fullmatch(r"hdseed[0-9a-f]{32}", stage["prior_seed"])
+            ):
+                raise ModelValidationError("Invalid prior checkpoint seed tag")
             stage["seed_tag"] = "hdseed" + uuid.uuid4().hex
         stem = f"attempt-{j['attempt']}-stage-{i + 1}"
         if choices:
@@ -669,7 +696,10 @@ def solve(d: Path) -> None:
         if limits.get("license_check", "off") != "off":
             change(d, phase="checking_license", stage_index=i + 1)
             probe_runner = runner(d, d / (stem + "-license.log"))
-        report = preflight.check_resources(src, dest, d, process_runner=probe_runner, **limits)
+        report = preflight.check_resources(
+            src, dest, d, process_runner=probe_runner,
+            solver_backend=j.get("solver_backend", "cpu"), **limits
+        )
         if not report["ready"]:
             change(
                 d, phase="preflight", stage_index=i + 1, preflight=report,
@@ -694,18 +724,51 @@ def solve(d: Path) -> None:
             output_model=cp,
             standalone=True,
             timeout_sec=j["timeout_sec"],
-            process_runner=runner(d, progress, measurements=measurements),
+            process_runner=runner(
+                d, progress, measurements=measurements,
+                measure_gpu=stage.get("solver_backend") == "cudss",
+                cores=stage.get(solver_cores.KEY),
+            ),
         )
+        if choices:
+            pending.add(cp)
         if result["source_sha256"] != digest:
             raise ModelValidationError("Solver input changed")
         record = dict(
             index=i + 1, attempt=j["attempt"], path=str(cp), sha256=result["output_sha256"],
             saved_at=time.time(), worker_version=identity.SERVER_VERSION,
+            solver_backend=stage.get("solver_backend", "cpu"),
         )
         record.update(measurements)
-        sizes = re.findall(r"(?m)^HYDRO_SOLVER_DOFS=([1-9][0-9]{0,9})\r?$", result.get("log", ""))
-        if "solver" in stage and len(sizes) == 1:
-            record["solver_dofs"] = int(sizes[0])
+        record["solver_backend_evidence"], controls = solver_backend.runtime_readback(
+            progress, record["solver_backend"], result.get("log", ""), requested_cores=stage.get(solver_cores.KEY),
+            require_log=restart_fields.KEY in stage or any(k in stage for k in bdf_tolerance.KEYS),
+        )
+        if solver_cores.KEY in stage:
+            record.update(solver_cores=stage[solver_cores.KEY], solver_cores_evidence=solver_cores.PROOF)
+        record.update(bdf_tolerance.verify_marker(stage, controls))
+        record.update(restart_variables.verify_marker(stage, controls))
+        record["solver_backend_direct_nodes"] = solver_backend.direct_count(controls, record["solver_backend"])
+        record["solver_backend_routes"] = solver_backend.route_report(controls)
+        size = solver_backend.dof_count(controls)
+        if restart_fields.KEY in stage:
+            record[restart_fields.KEY] = stage[restart_fields.KEY]
+        for key in (restart_fields.LIMITS, restart_fields.PIN, restart_history.PIN):
+            if key in stage:
+                record[key] = stage[key]
+        record.update(restart_fields.readback(stage, controls, size))
+        record.update(restart_history.readback(stage, controls))
+        if "solver" in stage and size is not None:
+            record["solver_dofs"] = size
+        if (
+            record["solver_backend_evidence"] == "cudss_log_and_settings"
+            and record.get("gpu_memory_sampled_peak_bytes", 0) > 0
+            and not record.get("gpu_memory_sampling_error")
+        ):
+            gpu_sample = {"gpu_peak_bytes": record["gpu_memory_sampled_peak_bytes"]}
+            if "solver_dofs" in record:
+                gpu_sample["dofs"] = record["solver_dofs"]
+            record["gpu_memory_sample"] = gpu_sample
         if "peak_working_set_bytes" in record:
             sample = {"peak_bytes": record["peak_working_set_bytes"]}
             if "solver_dofs" in record:
@@ -713,63 +776,163 @@ def solve(d: Path) -> None:
             record["memory_sample"] = sample
         if stage.get("seed"):
             record["seed_tag"] = stage["seed_tag"]
+            record["seed_verified"] = True
         if "times" in stage:
-            record.update(_checkpoint_times(stage, result.get("log", "")))
-            diagnostics: Job = {}
-            bounded_restart = stage["seed"] and "max_step_s" in stage
-            logged_steps = _logged_steps(
-                result.get("log", ""), restart_diagnostics=diagnostics if bounded_restart else None
-            )
-            if logged_steps is not None:
-                record["logged_steps"] = logged_steps
-            if diagnostics:
-                record["bdf_restart_diagnostics"] = diagnostics
+            record.update(_checkpoint_times(stage, controls))
+            if "bdf_fixed_step_s" in stage:
+                record.update(fixed_bdf.verify(stage, progress))
+            else:
+                diagnostics: Job = {}
+                bounded_restart = stage["seed"] and "max_step_s" in stage
+                inspect_start = bounded_restart or "bdf_initial_step_s" in stage
+                # The bridge returns only the tail. Use the same complete file as
+                # runtime_readback, falling back for runners without a progress file.
+                with (
+                    progress.open("r", encoding="utf-8", errors="replace")
+                    if progress.is_file() else StringIO(result.get("log", ""))
+                ) as stream:
+                    logged_steps = _logged_steps(
+                        stream, restart_diagnostics=diagnostics if inspect_start else None
+                    )
+                if logged_steps is not None:
+                    record["logged_steps"] = logged_steps
+                if diagnostics and bounded_restart:
+                    record["bdf_restart_diagnostics"] = diagnostics
+                if "bdf_initial_step_s" in stage:
+                    record.update(
+                        bdf_initial_step_s=stage["bdf_initial_step_s"],
+                        bdf_steps_per_interval=stage["bdf_steps_per_interval"],
+                    )
+                    if diagnostics:
+                        record["first_accepted_step_s"] = diagnostics["first_accepted_step_s"]
             if "max_step_s" in stage:
                 record.update(initial_step_s=stage["initial_step_s"], max_step_s=stage["max_step_s"])
             if "bdf_restart_refinement" in stage:
                 for key in adaptive_restart.RESTART_FIELDS:
                     if key in stage:
                         record[key] = stage[key]
-            if stage["seed"] and "HYDRO_BDF_RESTART=consistent_off" in result.get("log", ""):
+            if stage["seed"] and "HYDRO_BDF_RESTART=consistent_off" in controls.splitlines():
                 record["bdf_restart_consistent"] = "off"
         if "iterations" in stage:
             record["iterations"] = stage["iterations"]
+        record["solver_backend_sha256"] = solver_backend.evidence_digest(record)
+        solver_backend.verify_routes(record, required=True)
+        if j.get("reference_mode") == "backend":
+            if not progress.is_file() or progress.is_symlink():
+                raise ModelValidationError("Missing backend comparison log")
+            backend_reference.check_result(j["reference"], record)
+        prior_solver = j["checkpoints"][-1] if i and "solver" in j["plan"][i - 1] else None
+        solver_backend.check_assignment(j, stage, record["solver_backend_routes"], prior_solver)
+        if restart_fields.LIMITS in stage and not stage.get("quality_checks"):
+            fields_only = restart_fields.assess(stage, record, {"passed": True, "checks": []})
+            if not fields_only["passed"]:
+                change(d, failed_quality=fields_only)
+                raise ComsolError(
+                    ERR_RESULT_QUALITY_FAILED,
+                    "Restart field limits exceeded. Inspect failed_quality before resuming.",
+                )
         if stage.get("quality_checks"):
             previous = None
             if stage.get("seed") and "times" in stage:
                 previous = j["checkpoints"][-1].get("quality")
                 if not previous:
                     raise ComsolError(ERR_RESULT_QUALITY_FAILED, "Missing previous quality report")
+            compare_batches = "iterations" in stage and stationary.enabled(stage["quality_checks"])
             quality = quality_reader.check_result(
                 stage["quality_checks"], progress, result.get("log", ""),
-                record.get("saved_frames"), previous,
+                1 if compare_batches else record.get("saved_frames"), previous,
                 stage=stage, reference=reference,
             )
+            if compare_batches:
+                prior = j["checkpoints"][-1].get("quality") if stage.get("seed") else None
+                if stage.get("seed") and not prior:
+                    raise ModelValidationError("Missing previous stationary batch evidence")
+                stationary.assess_changes(
+                    stage["quality_checks"], quality, prior, final=i == len(j["plan"]) - 1,
+                )
+            quality = restart_fields.assess(stage, record, quality)
+            binding = {}
             if choices:
                 trials.append(adaptive_restart.trial_record(stage, record, quality, digest))
                 record["restart_trials"] = trials
+                if not quality["passed"] or minimizing:
+                    # An inline-only diagnostic can never be recovered as a complete trial log.
+                    trial_hashes.append(compute_file_hash(progress) if progress.is_file() else None)
+                    binding = trial_resume.record_evidence(j, trials, trial_hashes)
+            if minimizing and (quality["passed"] or adaptive_restart.retryable(quality)):
+                # Retain only the best eligible MPH. Keep all ordered trial receipts
+                # and always start the next trial at the original checkpoint.
+                selected = restart_minimization.winner(stage, trials, stage["quality_checks"])
+                if selected == len(trials):
+                    record.update(accepted_trial=selected, quality=quality)
+                    best = record
+                for path in pending.copy():
+                    if best is None or path != Path(best["path"]):
+                        path.unlink(missing_ok=True)
+                        pending.remove(path)
+                if adaptive_restart.next_choice(stage, trials, stage["quality_checks"]):
+                    change(d, phase="comparing_restarts", pending_restart_trials=trials, **binding)
+                    continue
+                if best is not None:
+                    record = best
+                    cp = Path(record["path"])
+                    progress = cp.with_suffix(".log")
+                    quality = record["quality"]
+                    _verify_winner(d, j, record)
             if not quality["passed"]:
-                if choices and len(trials) < len(choices) and adaptive_restart.retryable(quality):
-                    change(d, phase="retrying_restart", failed_restart_trials=trials)
+                if (
+                    choices and not minimizing and adaptive_restart.retryable(quality)
+                    and adaptive_restart.next_choice(stage, trials, stage["quality_checks"])
+                ):
+                    change(d, phase="retrying_restart", failed_restart_trials=trials, **binding)
                     # The rejected solution never becomes a seed. Retain the log for diagnosis.
                     cp.unlink(missing_ok=True)
+                    pending.discard(cp)
                     continue
-                change(d, failed_quality=quality, failed_restart_trials=trials or None)
+                # With no candidate list there is no trial receipt for this rejected stage.
+                if not choices and restart_fields.RESULT in record:
+                    quality = {**quality, restart_fields.RESULT: record[restart_fields.RESULT]}
+                change(
+                    d, failed_quality=quality, failed_restart_trials=trials or None,
+                    pending_restart_trials=None, **binding,
+                )
                 raise ComsolError(
                     ERR_RESULT_QUALITY_FAILED,
                     "Result did not satisfy acceptance checks. Inspect failed_quality before resuming.",
                 )
             record["quality"] = quality
-            if reference:
-                record["acceptance_sha256"] = reference_run.acceptance_digest(j, record)
+            if "restart_trial_resume" in j:
+                record["restart_trial_resume"] = j["restart_trial_resume"]
+                trial_resume.verify_logs(d, record, j)
+            if "times" in stage:
+                record["quality_binding_version"] = 2
+            key = "acceptance_sha256" if reference else "quality_sha256"
+            record[key] = reference_run.acceptance_digest(j, record)
         # Commit a fully published checkpoint even if cancellation arrived during saving.
         with control(d):
-            j = read(d)
+            j = _check_locked(d) if minimizing else read(d)
             j["checkpoints"].append(record)
-            write(d, j, phase="checkpointed", failed_restart_trials=None)
+            trial_resume.clear(j)
+            changes = {}
+            if minimizing:
+                changes.update(pending_restart_trials=None, progress_file=progress.name, solver_log=str(progress))
+            write(d, j, phase="checkpointed", failed_restart_trials=None, **changes)
+            pending.discard(cp)
         src, digest = cp, record["sha256"]
         trials = []
+        trial_hashes = []
+        best = None
         check(d)
+    verify_accepted_results(j)
+    if (
+        j.get("reference_job_id") or restart_fields.KEY in j or solver_cores.KEY in j
+        or startup_sampling.KEY in j
+        or fixed_bdf.ORDER in j
+        or any(k in j for k in bdf_tolerance.KEYS)
+        or any("restart_trial_resume" in cp for cp in j["checkpoints"])
+    ):
+        verify_restart_logs(d, j)
+    verify_reference_publication(d, j)
     publish(d, j, src, dest)
 
 
@@ -816,6 +979,9 @@ def main(job_id: str, attempt: int) -> None:
                             "restart_max_step_s", "restart_until_s",
                         ):
                             stage.pop(key, None)
+                if j.get("pending_restart_trials"):
+                    # Once stopped there is no in-memory winner to resume from.
+                    error.update(failed_restart_trials=j["pending_restart_trials"], pending_restart_trials=None)
                 write(
                     d,
                     j,

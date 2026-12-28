@@ -1,0 +1,7 @@
+{
+  "source_model": "<absolute-source.mph>",
+  "output_model": "<absolute-new-copy.mph>",
+  "java_snippet": "var flow=model.component(\"duct\").physics(\"spf\");\nif (!\"LaminarFlow\".equals(flow.getType())) throw new IllegalStateException(\"Wrong physics\");\nvar stab=flow.prop(\"ConsistentStabilization\");\nString property=\"useDynamicSubgridTimescale\";\nif(!\"1\".equals(stab.getString(property))) throw new IllegalStateException(\"Expected dynamic subgrid timescale\");\nstab.set(property,0);\nif(!\"0\".equals(stab.getString(property))) throw new IllegalStateException(\"Failed setting readback\");\nSystem.out.println(\"HD_STATIC=\"+stab.getString(property));",
+  "standalone": true,
+  "timeout_sec": 120
+}

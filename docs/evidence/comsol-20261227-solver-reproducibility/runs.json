@@ -1,0 +1,464 @@
+{
+  "mcp": {
+    "version": "0.1.0+906939773bba",
+    "source_sha256": "906939773bba0dcb018502bb10c4fa740c224d539a72f7edf36a2d09738ccb69",
+    "tool_count": 38
+  },
+  "source_sha256": "A62AC86530C806F797792F3917E92E94604DE378358E549778342549FB1DA26A",
+  "run_labels": {
+    "default": [
+      "cpu11",
+      "cpu12",
+      "gpu11",
+      "gpu12"
+    ],
+    "tighter": [
+      "cpu1",
+      "cpu2",
+      "gpu1",
+      "gpu2"
+    ]
+  },
+  "jobs": {
+    "cpu11": {
+      "job_id": "486068d01eee4b49936be96802d2e0f9",
+      "attempt": 1,
+      "state": "succeeded",
+      "solver_backend": "cpu",
+      "solver_cores": 1,
+      "bdf_fixed_step_s": 1.52587890625e-05,
+      "bdf_relative_tolerance": 1e-05,
+      "worker_version": "0.1.0+4499dd00efb4",
+      "worker_version_match": true,
+      "output_sha256": "60A3F9B1CC73DA047206764F22FF178A699DA34C72DE26FC8D1C666C1D588805",
+      "completed": 1,
+      "total": 1,
+      "job_error_code": null,
+      "checkpoint": {
+        "index": 1,
+        "attempt": 1,
+        "sha256": "60A3F9B1CC73DA047206764F22FF178A699DA34C72DE26FC8D1C666C1D588805",
+        "worker_version": "0.1.0+4499dd00efb4",
+        "solver_backend": "cpu",
+        "solver_backend_evidence": "settings_only",
+        "solver_cores": 1,
+        "solver_cores_evidence": "jvm_and_comsol_log",
+        "solver_dofs": 3525,
+        "solver_backend_sha256": "0393319c0150f78f01ae94053cd2c7cc62f5a9add3c7a001d85277721fb8fd0d",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "saved_frames": 7,
+        "start_time_s": 0.0,
+        "time_s": 0.01171875,
+        "bdf_relative_tolerance": 1e-05,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 766,
+        "fixed_step_verified": true,
+        "logged_steps": 768,
+        "quality_sha256": "a7f6ef62c5908327d8169ef882bf90b12dee659a4c43d17770472aadee4b27e8",
+        "series_sha256": "bc44da9f3bba718473daeba8c9abec8615c997036e7f8f11bc88fa37ad481ccc"
+      }
+    },
+    "cpu12": {
+      "job_id": "ca3bc0b1db854befba147728adce6418",
+      "attempt": 1,
+      "state": "succeeded",
+      "solver_backend": "cpu",
+      "solver_cores": 1,
+      "bdf_fixed_step_s": 1.52587890625e-05,
+      "bdf_relative_tolerance": 1e-05,
+      "worker_version": "0.1.0+4499dd00efb4",
+      "worker_version_match": true,
+      "output_sha256": "12D1D08C1C8C4B2AB47214E7E8432BFAAD86E41489B7E8CA9F7855F9E8434F03",
+      "completed": 1,
+      "total": 1,
+      "job_error_code": null,
+      "checkpoint": {
+        "index": 1,
+        "attempt": 1,
+        "sha256": "12D1D08C1C8C4B2AB47214E7E8432BFAAD86E41489B7E8CA9F7855F9E8434F03",
+        "worker_version": "0.1.0+4499dd00efb4",
+        "solver_backend": "cpu",
+        "solver_backend_evidence": "settings_only",
+        "solver_cores": 1,
+        "solver_cores_evidence": "jvm_and_comsol_log",
+        "solver_dofs": 3525,
+        "solver_backend_sha256": "bf99dae6674c9ef4fc5285756b5926dbd8aba743f2d977cbbce07d2c20467588",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "saved_frames": 7,
+        "start_time_s": 0.0,
+        "time_s": 0.01171875,
+        "bdf_relative_tolerance": 1e-05,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 766,
+        "fixed_step_verified": true,
+        "logged_steps": 768,
+        "quality_sha256": "bbf4f0ac128fa57894330089ee9665be03f48cb15a6282118e88e8a7041cf42d",
+        "series_sha256": "bc44da9f3bba718473daeba8c9abec8615c997036e7f8f11bc88fa37ad481ccc"
+      }
+    },
+    "gpu11": {
+      "job_id": "9023da66505646b299db2cff4e3532d4",
+      "attempt": 1,
+      "state": "succeeded",
+      "solver_backend": "cudss",
+      "solver_cores": 1,
+      "bdf_fixed_step_s": 1.52587890625e-05,
+      "bdf_relative_tolerance": 1e-05,
+      "worker_version": "0.1.0+4499dd00efb4",
+      "worker_version_match": true,
+      "output_sha256": "9C9D03C386D2B891825003B0407289075429E8488D8B47A5F9932B6005212B8C",
+      "completed": 1,
+      "total": 1,
+      "job_error_code": null,
+      "checkpoint": {
+        "index": 1,
+        "attempt": 1,
+        "sha256": "9C9D03C386D2B891825003B0407289075429E8488D8B47A5F9932B6005212B8C",
+        "worker_version": "0.1.0+4499dd00efb4",
+        "solver_backend": "cudss",
+        "solver_backend_evidence": "cudss_log_and_settings",
+        "solver_cores": 1,
+        "solver_cores_evidence": "jvm_and_comsol_log",
+        "solver_dofs": 3525,
+        "solver_backend_sha256": "e5882f2d61dc5c38b1edef1da428e23a56e978ab2ccc230f9421c7289708a2d1",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "saved_frames": 7,
+        "start_time_s": 0.0,
+        "time_s": 0.01171875,
+        "bdf_relative_tolerance": 1e-05,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 766,
+        "fixed_step_verified": true,
+        "logged_steps": 768,
+        "quality_sha256": "92f3ba97142e185a40a720774a62cce48f065fdcb58666735c3290e2cf59a341",
+        "series_sha256": "84666f622c73565cc31b8e8477fd2ce36e55e3a8030c059dd8edbb83f3b54eea"
+      }
+    },
+    "gpu12": {
+      "job_id": "5eb5e008f3b84d77aa0f7ec8db728891",
+      "attempt": 1,
+      "state": "succeeded",
+      "solver_backend": "cudss",
+      "solver_cores": 1,
+      "bdf_fixed_step_s": 1.52587890625e-05,
+      "bdf_relative_tolerance": 1e-05,
+      "worker_version": "0.1.0+4499dd00efb4",
+      "worker_version_match": true,
+      "output_sha256": "283BAFF067F8097B2A766AB3E4D7728B6DCC8F20D4A1A4A69B4032F90DB95740",
+      "completed": 1,
+      "total": 1,
+      "job_error_code": null,
+      "checkpoint": {
+        "index": 1,
+        "attempt": 1,
+        "sha256": "283BAFF067F8097B2A766AB3E4D7728B6DCC8F20D4A1A4A69B4032F90DB95740",
+        "worker_version": "0.1.0+4499dd00efb4",
+        "solver_backend": "cudss",
+        "solver_backend_evidence": "cudss_log_and_settings",
+        "solver_cores": 1,
+        "solver_cores_evidence": "jvm_and_comsol_log",
+        "solver_dofs": 3525,
+        "solver_backend_sha256": "40f1666aafd6381864a093c52d914b23187e7286118b5b6ca9e46729c9295f4b",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "saved_frames": 7,
+        "start_time_s": 0.0,
+        "time_s": 0.01171875,
+        "bdf_relative_tolerance": 1e-05,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 766,
+        "fixed_step_verified": true,
+        "logged_steps": 768,
+        "quality_sha256": "c6aabcdf9394e793d32d0c238cef4fcd0441e682d3f1047bfe4cc5c2e4cb6aee",
+        "series_sha256": "feff7791fb14fbd4b03e82a31cabbbfcd5ca273f7a9d3b4a3b7a40e7c3fdbc9a"
+      }
+    },
+    "cpu1": {
+      "job_id": "cc625200ada843458b02a1bad87267cb",
+      "attempt": 1,
+      "state": "succeeded",
+      "solver_backend": "cpu",
+      "solver_cores": 1,
+      "bdf_fixed_step_s": 1.52587890625e-05,
+      "bdf_relative_tolerance": 1e-05,
+      "worker_version": "0.1.0+42581b586a1b",
+      "worker_version_match": true,
+      "output_sha256": "35622731EE3FB4ADD1740C43B5A2F73C0EC4C9740B6E250FD368AFD12FB7AE03",
+      "completed": 1,
+      "total": 1,
+      "job_error_code": null,
+      "bdf_segregated_tolerance_factor": 0.01,
+      "checkpoint": {
+        "index": 1,
+        "attempt": 1,
+        "sha256": "35622731EE3FB4ADD1740C43B5A2F73C0EC4C9740B6E250FD368AFD12FB7AE03",
+        "worker_version": "0.1.0+42581b586a1b",
+        "solver_backend": "cpu",
+        "solver_backend_evidence": "settings_only",
+        "solver_cores": 1,
+        "solver_cores_evidence": "jvm_and_comsol_log",
+        "solver_dofs": 3525,
+        "solver_backend_sha256": "1e8305c7e66abb4bfd3264267aed0f745e32dd01c285d2eeef46b4014c850bc4",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "saved_frames": 7,
+        "start_time_s": 0.0,
+        "time_s": 0.01171875,
+        "bdf_relative_tolerance": 1e-05,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 766,
+        "fixed_step_verified": true,
+        "logged_steps": 768,
+        "quality_sha256": "a414a51334594ec950fc3b453a1eb83f101d7c5eaac36db9f4523de4f72b0870",
+        "bdf_segregated_tolerance_factor": 0.01,
+        "series_sha256": "0523357b534a11ffbb3edd4d7dff0cc8229c40603dccbf28ce2f4be67461eda1"
+      }
+    },
+    "cpu2": {
+      "job_id": "eda892882e204eeb9a4105e9f97ca5c9",
+      "attempt": 1,
+      "state": "succeeded",
+      "solver_backend": "cpu",
+      "solver_cores": 1,
+      "bdf_fixed_step_s": 1.52587890625e-05,
+      "bdf_relative_tolerance": 1e-05,
+      "worker_version": "0.1.0+906939773bba",
+      "worker_version_match": true,
+      "output_sha256": "CA1EEBA408B308B8777336CC0DF7174E18FC36C12FC535223CE7117EE61B58C4",
+      "completed": 1,
+      "total": 1,
+      "job_error_code": null,
+      "bdf_segregated_tolerance_factor": 0.01,
+      "checkpoint": {
+        "index": 1,
+        "attempt": 1,
+        "sha256": "CA1EEBA408B308B8777336CC0DF7174E18FC36C12FC535223CE7117EE61B58C4",
+        "worker_version": "0.1.0+906939773bba",
+        "solver_backend": "cpu",
+        "solver_backend_evidence": "settings_only",
+        "solver_cores": 1,
+        "solver_cores_evidence": "jvm_and_comsol_log",
+        "solver_dofs": 3525,
+        "solver_backend_sha256": "81080af3aed968b9bdcb2abca62526472f2062616e277938f93608182262b945",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "saved_frames": 7,
+        "start_time_s": 0.0,
+        "time_s": 0.01171875,
+        "bdf_relative_tolerance": 1e-05,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 766,
+        "fixed_step_verified": true,
+        "logged_steps": 768,
+        "quality_sha256": "6c5ce5ef51c6dd7ec29044cc9b6f2b8d8ad8be3cf0584e169b705c69372b9eb1",
+        "bdf_segregated_tolerance_factor": 0.01,
+        "series_sha256": "0523357b534a11ffbb3edd4d7dff0cc8229c40603dccbf28ce2f4be67461eda1"
+      }
+    },
+    "gpu1": {
+      "job_id": "a8712c619c3c4820ac36f661658ed586",
+      "attempt": 1,
+      "state": "succeeded",
+      "solver_backend": "cudss",
+      "solver_cores": 1,
+      "bdf_fixed_step_s": 1.52587890625e-05,
+      "bdf_relative_tolerance": 1e-05,
+      "worker_version": "0.1.0+42581b586a1b",
+      "worker_version_match": true,
+      "output_sha256": "A3635843E746572BFC0DA095AF81DDD17BAAE256187033EC4F332DA419BE1265",
+      "completed": 1,
+      "total": 1,
+      "job_error_code": null,
+      "bdf_segregated_tolerance_factor": 0.01,
+      "checkpoint": {
+        "index": 1,
+        "attempt": 1,
+        "sha256": "A3635843E746572BFC0DA095AF81DDD17BAAE256187033EC4F332DA419BE1265",
+        "worker_version": "0.1.0+42581b586a1b",
+        "solver_backend": "cudss",
+        "solver_backend_evidence": "cudss_log_and_settings",
+        "solver_cores": 1,
+        "solver_cores_evidence": "jvm_and_comsol_log",
+        "solver_dofs": 3525,
+        "solver_backend_sha256": "8af9fa0b53cd92acb44824fffa5509a7c1a922e4c6bc5d92a351a603646115c3",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "saved_frames": 7,
+        "start_time_s": 0.0,
+        "time_s": 0.01171875,
+        "bdf_relative_tolerance": 1e-05,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 766,
+        "fixed_step_verified": true,
+        "logged_steps": 768,
+        "quality_sha256": "1c2b8176eed9b35f2c192c11cb4dbde78c84b82c7e473003937d4ddc440fcb45",
+        "bdf_segregated_tolerance_factor": 0.01,
+        "series_sha256": "ce7d024ee44b196daac577c7b2dfd3eb6653af6bd5072217f4caea6a8b5f99ab"
+      }
+    },
+    "gpu2": {
+      "job_id": "8852f00dd73644eeb1ca44ca924acf81",
+      "attempt": 1,
+      "state": "succeeded",
+      "solver_backend": "cudss",
+      "solver_cores": 1,
+      "bdf_fixed_step_s": 1.52587890625e-05,
+      "bdf_relative_tolerance": 1e-05,
+      "worker_version": "0.1.0+42581b586a1b",
+      "worker_version_match": true,
+      "output_sha256": "B5BD26304B6436FC4D13919E58F4AFC3DE9A3FBFE9DC892BD0EF4B6B51BB3C76",
+      "completed": 1,
+      "total": 1,
+      "job_error_code": null,
+      "bdf_segregated_tolerance_factor": 0.01,
+      "checkpoint": {
+        "index": 1,
+        "attempt": 1,
+        "sha256": "B5BD26304B6436FC4D13919E58F4AFC3DE9A3FBFE9DC892BD0EF4B6B51BB3C76",
+        "worker_version": "0.1.0+42581b586a1b",
+        "solver_backend": "cudss",
+        "solver_backend_evidence": "cudss_log_and_settings",
+        "solver_cores": 1,
+        "solver_cores_evidence": "jvm_and_comsol_log",
+        "solver_dofs": 3525,
+        "solver_backend_sha256": "088cf049f45bb7383e14215ab8472abb397b2ee58fe2a033061a57b8bad3c22b",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "saved_frames": 7,
+        "start_time_s": 0.0,
+        "time_s": 0.01171875,
+        "bdf_relative_tolerance": 1e-05,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 766,
+        "fixed_step_verified": true,
+        "logged_steps": 768,
+        "quality_sha256": "66b4c4da9476db75b41b163c5fd02adac53d052ee91395eef6b272a958f2ffab",
+        "bdf_segregated_tolerance_factor": 0.01,
+        "series_sha256": "dc8112ddeec671720259c3f8d78673f66eb6fbe5a7e2496e591cf54f341a153b"
+      }
+    }
+  }
+}

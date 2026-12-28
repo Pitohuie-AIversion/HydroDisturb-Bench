@@ -1,0 +1,59 @@
+var s=model.sol("sol1");
+var v=s.feature("v1");
+var t=s.feature("t1");
+double H=1.0/512,dt=1.0/65536;
+if(s.getPVals().length!=2 || s.getPVals()[1]!=H || !"manual".equals(t.getString("tstepsbdf")) ||
+ Double.parseDouble(t.getString("timestepbdf"))!=dt || !"off".equals(t.getString("consistent")) ||
+ !"1".equals(model.component("duct").physics("spf").prop("ConsistentStabilization").getString("useDynamicSubgridTimescale")))
+ throw new IllegalStateException("Not the expected dynamic fixed BDF solution");
+for(var method:com.comsol.model.SolverSequence.class.getMethods())if(method.getName().startsWith("run"))System.out.println("PROBE api "+method.toString());
+String seed=model.sol().uniquetag("hdcheck");
+s.copySolution(seed);
+var src=model.sol(seed);
+var map=src.xmeshInfo().dofs();
+String[] names=map.dofNames();
+int[] fi=map.nameInds(),ix=map.solVectorInds();
+int aux=java.util.Arrays.asList(names).indexOf("duct.spf.dt2Inv_u");
+if(aux<0 || ix.length!=3525 || fi.length!=ix.length)throw new IllegalStateException("unknown mapping");
+java.util.function.Function<double[],double[]> field=(data)->{
+ double[] out=new double[500];int p=0;
+ for (int j=0;j<ix.length;j++) if(fi[j]==aux){
+  double x=data[ix[j]];
+  if(!Double.isFinite(x))throw new IllegalStateException("Nonfinite auxiliary DOF");
+  out[p++]=x;
+ }
+ if(p!=500) throw new IllegalStateException("element count");
+ return out;
+};
+double[] desired=field.apply(src.getU(2));
+java.util.function.DoubleConsumer setup=(scale)->{
+ s.clearSolutionData();
+ v.set("control","user");
+ v.set("initmethod","sol");
+ v.set("initsol",seed);
+ v.set("initsoluse","current");
+ v.set("solnum","last");
+ t.set("control","user");
+ t.set("tlist",new double[]{H,H+dt,H+2*dt});
+ v.set("cname",new String[]{"t","timestep"});
+ v.set("initparametersmethod","manual");
+ v.set("clist",new String[]{Double.toString(H),Double.toString(scale*H)});
+};
+java.util.function.Supplier<double[]> current=()->{
+ var other=s.xmeshInfo().dofs();
+ if(!java.util.Arrays.equals(names,other.dofNames())||
+ !java.util.Arrays.equals(fi,other.nameInds())||!java.util.Arrays.equals(ix,other.solVectorInds()))
+ throw new IllegalStateException("Mapping changed");
+ return field.apply(s.getU(1));
+};
+java.util.function.BiConsumer<String,double[]> report=(label,a)->{
+ double low=Double.POSITIVE_INFINITY,hi=0,n=0,jump=0;int changed=0;
+ for(int k=0;k<a.length;k++){
+  low=Math.min(low,a[k]);hi=Math.max(hi,a[k]);
+  double diff=a[k]-desired[k];
+  n=Math.hypot(n,diff);jump=Math.max(jump,Math.abs(diff));
+  if(diff!=0)changed++;
+ }
+ System.out.println("PROBE field "+label+" "+a.length+" "+changed+" "+low+" "+hi+" "+jump+" "+(n/Math.sqrt(a.length)));
+};
+report.accept("seed",desired);

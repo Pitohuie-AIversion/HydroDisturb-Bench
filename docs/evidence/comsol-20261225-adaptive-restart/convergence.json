@@ -1,6 +1,6 @@
 {
   "time_step": {
-    "checkpoint": "stage-2 input at 12/512 s",
+    "checkpoint": "stage-2 output, stage-3 input at 12/512 s",
     "mesh_elements": 864,
     "settings": [
       {"refinement": 16, "first_new_error_mpa": -0.3690282092, "max_abs_error_mpa": 0.3690282092},

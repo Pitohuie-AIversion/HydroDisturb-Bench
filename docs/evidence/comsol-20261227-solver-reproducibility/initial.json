@@ -1,0 +1,357 @@
+{
+  "mcp": {
+    "version": "0.1.0+42581b586a1b",
+    "source_sha256": "42581b586a1b49c97463e9037a4fdcd33a42fcd9a01a0744b1d358de3aaae08b",
+    "tool_count": 38
+  },
+  "source_sha256": "A62AC86530C806F797792F3917E92E94604DE378358E549778342549FB1DA26A",
+  "common": {
+    "solver_tag": "sol1",
+    "time_points_s": [
+      0.0,
+      0.001953125,
+      0.00390625,
+      0.005859375,
+      0.0078125,
+      0.009765625,
+      0.01171875
+    ],
+    "transient_mode": "restart",
+    "solver_cores": 1,
+    "bdf_fixed_step_s": 1.52587890625e-05,
+    "bdf_relative_tolerance": 1e-05,
+    "quality_checks": [
+      {
+        "name": "pressure_drop",
+        "method": "AvSurface",
+        "expression": "p",
+        "unit": "Pa",
+        "component": "duct",
+        "selection": "upstream",
+        "reference_selection": "downstream",
+        "min": -0.01,
+        "max": 0.35,
+        "max_abs_error": 9.5e-07,
+        "max_first_new_error": 5e-07,
+        "max_seam_gap": 1e-09
+      }
+    ],
+    "bdf_segregated_tolerance_factor": 0.01
+  },
+  "cpu3": {
+    "job_id": "9d0c4ccaf215420c9312190b8166a6ba",
+    "attempt": 1,
+    "state": "failed",
+    "reference": {
+      "job_id": "cc625200ada843458b02a1bad87267cb",
+      "checkpoint_sha256": "35622731EE3FB4ADD1740C43B5A2F73C0EC4C9740B6E250FD368AFD12FB7AE03",
+      "series_sha256": "0523357b534a11ffbb3edd4d7dff0cc8229c40603dccbf28ce2f4be67461eda1",
+      "frames": 7,
+      "metrics": [
+        "pressure_drop"
+      ],
+      "bdf_relative_tolerance": 1e-05,
+      "bdf_segregated_tolerance_factor": 0.01,
+      "solver_cores": 1
+    },
+    "solver_backend": "cpu",
+    "solver_cores": 1,
+    "bdf_fixed_step_s": 1.52587890625e-05,
+    "bdf_relative_tolerance": 1e-05,
+    "worker_version": "0.1.0+42581b586a1b",
+    "worker_version_match": true,
+    "completed": 1,
+    "total": 3,
+    "job_error_code": "RESULT_QUALITY_FAILED",
+    "bdf_segregated_tolerance_factor": 0.01,
+    "failed_check": {
+      "name": "pressure_drop",
+      "unit": "Pa",
+      "passed": false,
+      "frames": 4,
+      "finite_frames": 4,
+      "first": 0.03727160444619437,
+      "last": 0.16361319910618777,
+      "min": 0.03727160444619437,
+      "max": 0.16361319910618777,
+      "first_abs_step": 0.041355120791682354,
+      "max_abs_step": 0.04309059811791499,
+      "max_abs_step_frame": 3,
+      "seam_gap": 0.0,
+      "failures": [
+        {
+          "reason": "max_abs_error",
+          "frame": 2,
+          "value": 2.306885765004929e-05,
+          "limit": 9.5e-07,
+          "signed_error": 2.306885765004929e-05,
+          "time_s": 0.00390625
+        },
+        {
+          "reason": "max_first_new_error",
+          "frame": 2,
+          "value": 2.306885765004929e-05,
+          "limit": 5e-07,
+          "signed_error": 2.306885765004929e-05,
+          "time_s": 0.00390625
+        }
+      ],
+      "reference": {
+        "passed": false,
+        "failures": [
+          {
+            "reason": "max_abs_error",
+            "frame": 2,
+            "value": 2.306885765004929e-05,
+            "limit": 9.5e-07,
+            "signed_error": 2.306885765004929e-05,
+            "time_s": 0.00390625
+          },
+          {
+            "reason": "max_first_new_error",
+            "frame": 2,
+            "value": 2.306885765004929e-05,
+            "limit": 5e-07,
+            "signed_error": 2.306885765004929e-05,
+            "time_s": 0.00390625
+          }
+        ],
+        "max_abs_error": 2.306885765004929e-05,
+        "max_abs_error_frame": 2,
+        "max_abs_error_time_s": 0.00390625,
+        "worst_value": 0.07862672523787673,
+        "worst_reference_value": 0.07860365638022668,
+        "first_new_signed_error": 2.306885765004929e-05,
+        "first_new_time_s": 0.00390625,
+        "first_new_value": 0.07862672523787673,
+        "first_new_reference_value": 0.07860365638022668,
+        "peak_reference": 0.2352380812478814,
+        "max_error_fraction_of_peak": 9.806599989115093e-05
+      }
+    },
+    "diagnostic_only": [
+      {
+        "k": 1,
+        "time_s": 0.001953125,
+        "value_pa": 0.03727160444619437,
+        "signed_error_pa": 0.0
+      },
+      {
+        "k": 2,
+        "time_s": 0.00390625,
+        "value_pa": 0.07862672523787673,
+        "signed_error_pa": 2.306885765004929e-05
+      },
+      {
+        "k": 3,
+        "time_s": 0.005859375,
+        "value_pa": 0.12171732335579172,
+        "signed_error_pa": 7.922869145471356e-08
+      },
+      {
+        "k": 4,
+        "time_s": 0.0078125,
+        "value_pa": 0.16361319910618777,
+        "signed_error_pa": 6.35209423394123e-08
+      }
+    ],
+    "trials": [
+      {
+        "initialization_factor": 0.7875,
+        "input_sha256": "51599EC82C0F36AAC9A17B580155219428AF5A8FC1989FA371C3C73BFB7149B5",
+        "passed": false,
+        "logged_steps": 384,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "fixed_step_verified": true,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 382,
+        "first_new_signed_error": 2.306885765004929e-05,
+        "max_abs_error": 2.306885765004929e-05,
+        "max_abs_error_time_s": 0.00390625
+      }
+    ],
+    "first_checkpoint": {
+      "index": 1,
+      "attempt": 1,
+      "sha256": "51599EC82C0F36AAC9A17B580155219428AF5A8FC1989FA371C3C73BFB7149B5",
+      "worker_version": "0.1.0+42581b586a1b",
+      "solver_backend": "cpu",
+      "solver_backend_evidence": "settings_only",
+      "solver_cores": 1,
+      "solver_cores_evidence": "jvm_and_comsol_log",
+      "solver_dofs": 3525,
+      "solver_backend_sha256": "d363810c04a3af4a0b26f9084a4f685c946581f7d0308f543bab5ae664d2d629",
+      "solver_backend_routes": {
+        "references": 1,
+        "direct": 1,
+        "iterative": 0,
+        "unresolved": 0,
+        "segregated_steps": 1,
+        "direct_nodes": 1,
+        "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+        "assignments": [
+          {
+            "caller": "sol1/t1/sg2/ssDef",
+            "target": "sol1/t1/d1",
+            "kind": "direct"
+          }
+        ]
+      },
+      "saved_frames": 2,
+      "start_time_s": 0.0,
+      "time_s": 0.001953125,
+      "bdf_relative_tolerance": 1e-05,
+      "bdf_fixed_step_s": 1.52587890625e-05,
+      "bdf1_startup_steps": 2,
+      "bdf2_steps": 126,
+      "fixed_step_verified": true,
+      "logged_steps": 128,
+      "acceptance_sha256": "b58a1d5673c8096bef470c64d363de81cd6481632a1fb6b2c833adfe57da077b",
+      "bdf_segregated_tolerance_factor": 0.01,
+      "series_sha256": "cf546d01aea7f4eed5fefacd8bbc4e6c3f648b6063ec0ca3cbe34ee85da1deb3"
+    },
+    "checkpoint_times_s": [
+      0.001953125,
+      0.0078125
+    ],
+    "bdf_restart_candidates": [
+      {
+        "by_restart": [
+          [
+            {
+              "restart_variables_interval_factor": 0.7875
+            }
+          ],
+          [
+            {
+              "restart_variables_interval_factor": 2.125
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "gpu3": {
+    "job_id": "ae7dee48421d4140a73c0adddaebf05c",
+    "attempt": 1,
+    "state": "failed",
+    "reference": {
+      "job_id": "a8712c619c3c4820ac36f661658ed586",
+      "checkpoint_sha256": "A3635843E746572BFC0DA095AF81DDD17BAAE256187033EC4F332DA419BE1265",
+      "series_sha256": "ce7d024ee44b196daac577c7b2dfd3eb6653af6bd5072217f4caea6a8b5f99ab",
+      "frames": 7,
+      "metrics": [
+        "pressure_drop"
+      ],
+      "bdf_relative_tolerance": 1e-05,
+      "bdf_segregated_tolerance_factor": 0.01,
+      "solver_cores": 1
+    },
+    "solver_backend": "cudss",
+    "solver_cores": 1,
+    "bdf_fixed_step_s": 1.52587890625e-05,
+    "bdf_relative_tolerance": 1e-05,
+    "worker_version": "0.1.0+42581b586a1b",
+    "worker_version_match": true,
+    "completed": 0,
+    "total": 3,
+    "job_error_code": "RESULT_QUALITY_FAILED",
+    "bdf_segregated_tolerance_factor": 0.01,
+    "failed_check": {
+      "name": "pressure_drop",
+      "unit": "Pa",
+      "passed": false,
+      "frames": 3,
+      "finite_frames": 3,
+      "first": 0.0,
+      "last": 0.07860304678240668,
+      "min": 0.0,
+      "max": 0.07860304678240668,
+      "first_abs_step": 0.037271882946049974,
+      "max_abs_step": 0.0413311638363567,
+      "max_abs_step_frame": 3,
+      "seam_gap": null,
+      "failures": [
+        {
+          "reason": "max_abs_error",
+          "frame": 3,
+          "value": 1.0518430642036947e-05,
+          "limit": 9.5e-07,
+          "signed_error": -1.0518430642036947e-05,
+          "time_s": 0.00390625
+        }
+      ],
+      "reference": {
+        "passed": false,
+        "failures": [
+          {
+            "reason": "max_abs_error",
+            "frame": 3,
+            "value": 1.0518430642036947e-05,
+            "limit": 9.5e-07,
+            "signed_error": -1.0518430642036947e-05,
+            "time_s": 0.00390625
+          }
+        ],
+        "max_abs_error": 1.0518430642036947e-05,
+        "max_abs_error_frame": 3,
+        "max_abs_error_time_s": 0.00390625,
+        "worst_value": 0.07860304678240668,
+        "worst_reference_value": 0.07861356521304871,
+        "first_new_signed_error": null,
+        "first_new_time_s": null,
+        "first_new_value": null,
+        "first_new_reference_value": null,
+        "peak_reference": 0.23523808145543457,
+        "max_error_fraction_of_peak": 4.471397903332095e-05
+      }
+    },
+    "diagnostic_only": [
+      {
+        "k": 0,
+        "time_s": 0.0,
+        "value_pa": 0.0,
+        "signed_error_pa": 0.0
+      },
+      {
+        "k": 1,
+        "time_s": 0.001953125,
+        "value_pa": 0.037271882946049974,
+        "signed_error_pa": 3.001188302806379e-07
+      },
+      {
+        "k": 2,
+        "time_s": 0.00390625,
+        "value_pa": 0.07860304678240668,
+        "signed_error_pa": -1.0518430642036947e-05
+      }
+    ],
+    "trials": [],
+    "resume_preview": {
+      "expected_steps": 768,
+      "max_steps_with_retries": 768
+    },
+    "failure_scope": "initial_segment",
+    "excluded": "MODEL_VALIDATION_FAILED",
+    "checkpoint_times_s": [
+      0.00390625,
+      0.0078125
+    ],
+    "bdf_restart_candidates": [
+      {
+        "by_restart": [
+          [
+            {
+              "restart_variables_interval_factor": 0.7875
+            }
+          ],
+          [
+            {
+              "restart_variables_interval_factor": 2.125
+            }
+          ]
+        ]
+      }
+    ]
+  }
+}

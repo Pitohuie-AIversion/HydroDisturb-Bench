@@ -1,0 +1,77 @@
+{
+  "mcp": {
+    "version": "0.1.0+42581b586a1b",
+    "source_sha256": "42581b586a1b49c97463e9037a4fdcd33a42fcd9a01a0744b1d358de3aaae08b",
+    "tool_count": 38
+  },
+  "requests": {
+    "correct": {
+      "status": "SUCCESS",
+      "next_restart": {
+        "stage_index": 2,
+        "start_time_s": 0.001953125,
+        "first_new_time_s": 0.00390625,
+        "remaining_restarts": 2,
+        "check_first_frame": true,
+        "solver_backend": "cpu",
+        "solver_cores": 1,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf_relative_tolerance": 1e-05,
+        "bdf_segregated_tolerance_factor": 0.01,
+        "initial_step_s": 1.52587890625e-05,
+        "candidates": [
+          {
+            "restart_variables_timestep_s": 0.0015380859375
+          }
+        ],
+        "max_trials": 1
+      },
+      "max_steps_with_retries": 768,
+      "bdf_segregated_tolerance_factor": 0.01
+    },
+    "different": {
+      "status": "ERROR",
+      "error_code": "MODEL_VALIDATION_FAILED"
+    },
+    "omitted": {
+      "status": "ERROR",
+      "error_code": "MODEL_VALIDATION_FAILED"
+    },
+    "zero": {
+      "status": "ERROR",
+      "error_code": "INVALID_PARAMETER"
+    },
+    "negative": {
+      "status": "ERROR",
+      "error_code": "INVALID_PARAMETER"
+    },
+    "str": {
+      "status": "ERROR",
+      "error_code": "MCP_INPUT_VALIDATION"
+    },
+    "boolean": {
+      "status": "ERROR",
+      "error_code": "MCP_INPUT_VALIDATION"
+    },
+    "int": {
+      "status": "SUCCESS",
+      "bdf_segregated_tolerance_factor": 1.0,
+      "bdf_relative_tolerance": 1e-05
+    },
+    "larger": {
+      "status": "SUCCESS",
+      "bdf_segregated_tolerance_factor": 1.5,
+      "bdf_relative_tolerance": 1e-05
+    },
+    "without_rtol": {
+      "status": "SUCCESS",
+      "bdf_segregated_tolerance_factor": 0.5
+    },
+    "mixed_factor_comparison": {
+      "status": "ERROR",
+      "error_code": "MODEL_VALIDATION_FAILED",
+      "code": "MODEL_VALIDATION_FAILED",
+      "message": "BDF segregated tolerance factor differs between runs"
+    }
+  }
+}

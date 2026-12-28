@@ -1,0 +1,62 @@
+var seq=model.sol("sol1");
+var time=seq.feature("t1");
+var v=seq.feature("v1");
+double H=1.0/512, dt=1.0/65536;
+if(!java.util.Arrays.equals(seq.getPVals(),new double[]{0,H}) || !"manual".equals(time.getString("tstepsbdf")) ||
+ Double.parseDouble(time.getString("timestepbdf"))!=dt || !"off".equals(time.getString("consistent")) ||
+ !"1".equals(model.component("duct").physics("spf").prop("ConsistentStabilization").getString("useDynamicSubgridTimescale")))
+ throw new IllegalStateException("Unexpected dynamic seed");
+double[] old=seq.getU(2),oldDot=seq.getUDot(2),zero=seq.getU(1);
+var map=seq.xmeshInfo().dofs();
+String[] names=map.dofNames();
+int[] fi=map.nameInds(),ix=map.solVectorInds();
+var anames=java.util.Arrays.asList(names);
+int aux=anames.indexOf("duct.spf.dt2Inv_u"),flag=anames.indexOf("duct.spf.isFluidHasBeenSolved");
+if(aux<0||flag<0||fi.length!=3525||ix.length!=fi.length)throw new IllegalStateException("unknown mapping");
+var uv=v.feature("duct_u");
+System.out.println("PROBE internals "+uv.getString("compintuse")+" "+java.util.Arrays.toString(uv.getStringArray("compint"))+" "+java.util.Arrays.toString(uv.getAllowedPropertyValues("compintuse")));
+System.out.println("PROBE initial_order "+time.getString("bdforder"));
+for(int k=0;k<ix.length;k++)if(fi[k]==flag)System.out.println("PROBE solvedflag "+zero[ix[k]]+" "+old[ix[k]]);
+time.set("tlist",new double[]{0,H,H+dt,H+2*dt});
+time.enableContinue();
+try{seq.continueWithoutModelUpdate();System.out.println("PROBE native success");}
+catch(Exception ex){System.out.println("PROBE native failure "+ex.toString());}
+double[] ts=seq.getPVals();
+System.out.println("PROBE ts "+java.util.Arrays.toString(ts));
+if(ts.length>0 && ts.length<=5){
+ var target=seq.xmeshInfo().dofs();
+ if(!java.util.Arrays.equals(names,target.dofNames())|| !java.util.Arrays.equals(fi,target.nameInds())||!java.util.Arrays.equals(ix,target.solVectorInds()))throw new IllegalStateException("Mapping changed");
+ for(int k=0;k<ts.length;k++){
+   double[] a=seq.getU(k+1);
+   for(int j=0;j<ix.length;j++)if(fi[j]==flag)System.out.println("PROBE flag "+k+" "+a[ix[j]]);
+   if(ts[k]==H){
+    int changed=0;double jump=0;
+    for(int j=0;j<ix.length;j++)if(fi[j]==aux){
+      int p=ix[j];
+      if(a[p]!=old[p])changed++;
+      jump=Math.max(jump,Math.abs(a[p]-old[p]));
+    }
+    System.out.println("PROBE seam "+changed+" "+jump+" U="+java.util.Arrays.equals(a,old)+" UDot="+java.util.Arrays.equals(seq.getUDot(k+1),oldDot));
+   }
+ }
+ String dg=model.result().dataset().uniquetag("dscont");
+ model.result().dataset().create(dg,"Solution");
+ model.result().dataset(dg).set("solution","sol1");
+ double[] val=new double[ts.length];
+ int sign=1;
+ for(String side:new String[]{"upstream","downstream"}){
+  String num=model.result().numerical().uniquetag("hdavg");
+  model.result().numerical().create(num,"AvSurface");
+  var av=model.result().numerical(num);
+  av.set("data",dg);
+  av.selection().named(side);
+  av.set("expr",new String[]{"p"});
+  double[] points=av.getReal()[0];
+  if(points.length!=ts.length)throw new IllegalStateException("Missing output");
+  for(int j=0;j<val.length;j++)val[j]+=sign*points[j];
+  sign=-1;
+  model.result().numerical().remove(num);
+ }
+ model.result().dataset().remove(dg);
+ System.out.println("PROBE pressure "+java.util.Arrays.toString(val));
+}

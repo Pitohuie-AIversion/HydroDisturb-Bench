@@ -1,0 +1,148 @@
+{
+  "identity": {
+    "version": "0.1.0+6fa5d2e830e0",
+    "tools": 40,
+    "source": "6fa5d2e830e09656116535ced1402a04aef9510760b8a9447e5fd3f1846b467e",
+    "restart_required": false
+  },
+  "legacy_pages": 3,
+  "invalid_limit": "INVALID_PARAMETER",
+  "job": {
+    "job_id": "96fa33303a854dc2bf020136ffd852c2",
+    "source_sha256": "A62AC86530C806F797792F3917E92E94604DE378358E549778342549FB1DA26A",
+    "solver_backend": "cpu",
+    "solver_cores": 1,
+    "bdf_fixed_order": 1,
+    "bdf_fixed_step_s": 1.52587890625e-05,
+    "restart_probe_fields": [
+      "duct.u",
+      "duct.p",
+      "duct.spf.dt2Inv_u",
+      "duct.spf.isFluidHasBeenSolved"
+    ],
+    "restart_field_limits": {
+      "duct.u": {
+        "derivative": {
+          "max_abs_jump_from_zero": 0.0
+        },
+        "value": {
+          "max_abs_jump_from_zero": 0.0
+        }
+      },
+      "duct.spf.isFluidHasBeenSolved": {
+        "derivative": {
+          "max_abs_jump_from_zero": 0.0
+        }
+      }
+    },
+    "state": "succeeded",
+    "output_sha256": "62D5BCD5FE8CB4CEE7CAF0DFAAB88B964B1E24199B79A444A5862FE453A209AB"
+  },
+  "verified": [
+    {
+      "sha256": "2295867438059007DFF4DD1D0FA5AE2E3357373878D534136352D06926833F23",
+      "time_s": 0.001953125,
+      "start_time_s": 0.0,
+      "logged_steps": 128,
+      "solver_dofs": 3525,
+      "fixed_step_verified": true
+    },
+    {
+      "sha256": "62D5BCD5FE8CB4CEE7CAF0DFAAB88B964B1E24199B79A444A5862FE453A209AB",
+      "time_s": 0.001983642578125,
+      "start_time_s": 0.001953125,
+      "logged_steps": 2,
+      "solver_dofs": 3525,
+      "fixed_step_verified": true,
+      "restart_field_diagnostics": {
+        "vector_length": 3525,
+        "fields": {
+          "duct.u": {
+            "dofs": 756,
+            "value": {
+              "changed": 290,
+              "seed_max_abs": 2.0957557776162076e-05,
+              "start_max_abs": 2.0957557776162083e-05,
+              "max_abs_jump": 1.1858461261560205e-20,
+              "rms_jump": 3.199704518964959e-21,
+              "seed_zero_dofs": 420,
+              "max_abs_jump_from_zero": 0.0
+            },
+            "derivative": {
+              "changed": 283,
+              "seed_max_abs": 0.020674155191681236,
+              "start_max_abs": 0.020674155191681243,
+              "max_abs_jump": 1.734723475976807e-17,
+              "rms_jump": 3.379361346010405e-18,
+              "seed_zero_dofs": 420,
+              "max_abs_jump_from_zero": 0.0
+            }
+          },
+          "duct.p": {
+            "dofs": 756,
+            "value": {
+              "changed": 633,
+              "seed_max_abs": 0.039260138014245924,
+              "start_max_abs": 0.0392601380142459,
+              "max_abs_jump": 2.7755575615628914e-17,
+              "rms_jump": 9.447000508353785e-18,
+              "seed_zero_dofs": 0,
+              "max_abs_jump_from_zero": 0.0
+            },
+            "derivative": {
+              "changed": 629,
+              "seed_max_abs": 21.876785448006814,
+              "start_max_abs": 21.876785448006792,
+              "max_abs_jump": 2.1316282072803006e-14,
+              "rms_jump": 5.58283192878401e-15,
+              "seed_zero_dofs": 0,
+              "max_abs_jump_from_zero": 0.0
+            }
+          },
+          "duct.spf.dt2Inv_u": {
+            "dofs": 500,
+            "value": {
+              "changed": 500,
+              "seed_max_abs": 24092762.58073733,
+              "start_max_abs": 2807894098.3930135,
+              "max_abs_jump": 2791460048.9466596,
+              "rms_jump": 2790894842.9001064,
+              "seed_zero_dofs": 0,
+              "max_abs_jump_from_zero": 0.0
+            },
+            "derivative": {
+              "changed": 0,
+              "seed_max_abs": 0.0,
+              "start_max_abs": 0.0,
+              "max_abs_jump": 0.0,
+              "rms_jump": 0.0,
+              "seed_zero_dofs": 500,
+              "max_abs_jump_from_zero": 0.0
+            }
+          },
+          "duct.spf.isFluidHasBeenSolved": {
+            "dofs": 1,
+            "value": {
+              "changed": 0,
+              "seed_max_abs": 1.0,
+              "start_max_abs": 1.0,
+              "max_abs_jump": 0.0,
+              "rms_jump": 0.0,
+              "seed_zero_dofs": 0,
+              "max_abs_jump_from_zero": 0.0
+            },
+            "derivative": {
+              "changed": 0,
+              "seed_max_abs": 0.0,
+              "start_max_abs": 0.0,
+              "max_abs_jump": 0.0,
+              "rms_jump": 0.0,
+              "seed_zero_dofs": 1,
+              "max_abs_jump_from_zero": 0.0
+            }
+          }
+        }
+      }
+    }
+  ]
+}

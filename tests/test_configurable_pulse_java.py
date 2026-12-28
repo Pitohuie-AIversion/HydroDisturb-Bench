@@ -28,7 +28,7 @@ def payload(values=None, extra=""):
 
 
 @pytest.fixture(scope="module")
-def java_spec(tmp_path_factory):
+def java_spec():
     """Compile the actual pure Spec source without any COMSOL libraries/process."""
     compiler = shutil.which("javac")
     if compiler is None:
@@ -37,7 +37,6 @@ def java_spec(tmp_path_factory):
             compiler = str(candidate)
     if compiler is None:
         pytest.skip("No Java compiler available for the pure parameter parser")
-    work = tmp_path_factory.mktemp("pure_local_pulse_spec")
     source = (JAVA / "ConfigurablePulseBranch.java").read_text(encoding="utf-8")
     declarations = source[source.index("    private static final String[] KEYS"):
                           source.index("    private static Map<String,Object> object")]
@@ -56,16 +55,30 @@ class ComsolBridge {
  }
 }
 """
-    (work / "PulseSpecHarness.java").write_text(harness, encoding="utf-8")
-    result = subprocess.run([compiler, "-encoding", "UTF-8", "PulseSpecHarness.java"], cwd=work,
-                            capture_output=True, text=True, encoding="utf-8", errors="replace")
-    assert result.returncode == 0, result.stderr
     runtime = str(Path(compiler).with_name("java.exe" if os.name == "nt" else "java"))
+    # Windows can lose non-BMP characters in both the JVM cwd and classpath.
+    # Keep the private directory alive through all parametrized parser calls.
+    with bridge._java_workdir("pure_local_pulse_spec_") as work:
+        (work / "PulseSpecHarness.java").write_text(harness, encoding="utf-8")
+        options = dict(
+            cwd=work, capture_output=True, text=True, encoding="utf-8", errors="replace",
+            **bridge._java_temp_options(work),
+        )
+        result = subprocess.run(
+            [compiler, "-encoding", "UTF-8", "-proc:none", "-cp", ".", "PulseSpecHarness.java"],
+            **options,
+        )
+        assert result.returncode == 0, result.stderr
 
-    def invoke(value):
-        return subprocess.run([runtime, "-cp", str(work), "PulseSpecHarness", value], cwd=work,
-                              capture_output=True, text=True, encoding="utf-8", errors="replace")
-    return invoke
+        def invoke(value):
+            result = subprocess.run([runtime, "-cp", ".", "PulseSpecHarness", value], **options)
+            if result.returncode:
+                # A launcher failure must never count as rejecting a bad payload.
+                assert "java.lang.IllegalArgumentException" in result.stderr, result.stderr
+                assert "PulseSpecHarness$Spec.<init>" in result.stderr, result.stderr
+            return result
+
+        yield invoke
 
 
 @pytest.mark.parametrize("degrees,expected", [(0, (1., 0.)), (90, (0., 1.)), (-90, (0., -1.)),

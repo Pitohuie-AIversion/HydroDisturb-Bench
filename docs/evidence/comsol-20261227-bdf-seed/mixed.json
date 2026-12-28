@@ -1,0 +1,6 @@
+{
+  "status": "ERROR",
+  "error_code": "MODEL_VALIDATION_FAILED",
+  "code": "MODEL_VALIDATION_FAILED",
+  "message": "Solver, saved frames or restart settings differ at stage 2"
+}

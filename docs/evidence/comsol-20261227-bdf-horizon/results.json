@@ -1,0 +1,2256 @@
+{
+  "date": "2026-12-27",
+  "comsol": "6.4.0.429",
+  "gpu": "RTX 5060",
+  "model": {
+    "elements": 256,
+    "solver_dofs": 1957
+  },
+  "jobs": {
+    "ref2": {
+      "job_id": "61b76a5f412c4911b48ffb770f857e78",
+      "mcp_version": "0.1.0+dfa1366fc78d",
+      "source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+      "output_sha256": "D99612F1760497C732045A42F119C82C869272D6815583155A03EEC177826DFD",
+      "solver_backend": "cudss",
+      "attempt": 1,
+      "state": "succeeded",
+      "job_error_code": null,
+      "quality_checks_sha256": "93ad4d064ca05e138c29bc84b8cf16a83ef174cd737ff91345b363ccf6e3b1fc",
+      "bdf_initial_step_s": 3.90625e-06,
+      "initial_step_s": 3.90625e-06,
+      "max_step_s": 0.00048828125,
+      "completed": 1,
+      "failed_restart_trials": null,
+      "request": {
+        "time_points_s": [
+          0.0,
+          0.001953125,
+          0.00390625
+        ],
+        "solver_tag": "sol1",
+        "checkpoint_every": 2,
+        "transient_mode": "restart",
+        "bdf_steps_per_interval": 4,
+        "bdf_initial_step_s": 3.90625e-06,
+        "quality_checks": [
+          {
+            "name": "pressure_drop",
+            "method": "AvSurface",
+            "expression": "p",
+            "unit": "Pa",
+            "component": "duct",
+            "selection": "upstream",
+            "reference_selection": "downstream",
+            "min": -0.01,
+            "max": 0.35
+          }
+        ]
+      },
+      "preflight": {
+        "initial_step_s": 3.90625e-06,
+        "max_step_s": 0.00048828125,
+        "bdf_initial_step_s": 3.90625e-06,
+        "ready": true
+      },
+      "checkpoints": [
+        {
+          "index": 1,
+          "attempt": 1,
+          "sha256": "D99612F1760497C732045A42F119C82C869272D6815583155A03EEC177826DFD",
+          "solver_backend_evidence": "cudss_log_and_settings",
+          "solver_backend_sha256": "2c0215b21438763c58b6c20620a97c8f80417f8580aa6ba21f17cd5c42682987",
+          "saved_frames": 3,
+          "start_time_s": 0.0,
+          "time_s": 0.00390625,
+          "target_time_s": 0.00390625,
+          "logged_steps": 15,
+          "initial_step_s": 3.90625e-06,
+          "bdf_initial_step_s": 3.90625e-06,
+          "first_accepted_step_s": 3.9063e-06,
+          "pressure_drop_Pa": {
+            "first": 0.0,
+            "last": 0.09402042516036056,
+            "min": 0.0,
+            "max": 0.09402042516036056,
+            "seam_gap": null
+          }
+        }
+      ],
+      "readback": {
+        "sha256": "D99612F1760497C732045A42F119C82C869272D6815583155A03EEC177826DFD",
+        "times_s": [
+          0.0,
+          0.001953125,
+          0.00390625
+        ],
+        "pressure_Pa": [
+          0.0,
+          0.047213326434327844,
+          0.09402042516036056
+        ],
+        "settings": "3.90625e-06 0.00048828125 free const cudss",
+        "variables": "[{0.0, 0.001953125, 0.00390625}[s], 3.90625e-06[s]]"
+      }
+    },
+    "ref6": {
+      "job_id": "922e6857cb8a429e9bc063638d9c8eee",
+      "mcp_version": "0.1.0+dfa1366fc78d",
+      "source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+      "output_sha256": "A7925C6ABE58B02288A024B561F56AB33D5EEC8D7BBA65AC4C2EB3CEA794C8C8",
+      "solver_backend": "cudss",
+      "attempt": 1,
+      "state": "succeeded",
+      "job_error_code": null,
+      "quality_checks_sha256": "93ad4d064ca05e138c29bc84b8cf16a83ef174cd737ff91345b363ccf6e3b1fc",
+      "bdf_initial_step_s": 3.90625e-06,
+      "initial_step_s": 3.90625e-06,
+      "max_step_s": 0.00048828125,
+      "completed": 1,
+      "failed_restart_trials": null,
+      "request": {
+        "time_points_s": [
+          0.0,
+          0.001953125,
+          0.00390625,
+          0.005859375,
+          0.0078125,
+          0.009765625,
+          0.01171875
+        ],
+        "solver_tag": "sol1",
+        "checkpoint_every": 6,
+        "transient_mode": "restart",
+        "bdf_steps_per_interval": 4,
+        "bdf_initial_step_s": 3.90625e-06,
+        "quality_checks": [
+          {
+            "name": "pressure_drop",
+            "method": "AvSurface",
+            "expression": "p",
+            "unit": "Pa",
+            "component": "duct",
+            "selection": "upstream",
+            "reference_selection": "downstream",
+            "min": -0.01,
+            "max": 0.35
+          }
+        ]
+      },
+      "preflight": {
+        "initial_step_s": 3.90625e-06,
+        "max_step_s": 0.00048828125,
+        "bdf_initial_step_s": 3.90625e-06,
+        "ready": true
+      },
+      "checkpoints": [
+        {
+          "index": 1,
+          "attempt": 1,
+          "sha256": "A7925C6ABE58B02288A024B561F56AB33D5EEC8D7BBA65AC4C2EB3CEA794C8C8",
+          "solver_backend_evidence": "cudss_log_and_settings",
+          "solver_backend_sha256": "d52cebe72622db3c251bc83ab2a472e147f0bf1cdddb2b5b933b0a91bf162601",
+          "saved_frames": 7,
+          "start_time_s": 0.0,
+          "time_s": 0.01171875,
+          "target_time_s": 0.01171875,
+          "logged_steps": 31,
+          "initial_step_s": 3.90625e-06,
+          "bdf_initial_step_s": 3.90625e-06,
+          "first_accepted_step_s": 3.9063e-06,
+          "pressure_drop_Pa": {
+            "first": 0.0,
+            "last": 0.1939443477474298,
+            "min": 0.0,
+            "max": 0.1939443477474298,
+            "seam_gap": null
+          }
+        }
+      ],
+      "readback": {
+        "sha256": "A7925C6ABE58B02288A024B561F56AB33D5EEC8D7BBA65AC4C2EB3CEA794C8C8",
+        "times_s": [
+          0.0,
+          0.001953125,
+          0.00390625,
+          0.005859375,
+          0.0078125,
+          0.009765625,
+          0.01171875
+        ],
+        "pressure_Pa": [
+          0.0,
+          0.04721332643432784,
+          0.09402042516036054,
+          0.13593633215160153,
+          0.16654510939306796,
+          0.18161737662530797,
+          0.1939443477474298
+        ],
+        "settings": "3.90625e-06 0.00048828125 free const cudss",
+        "variables": "[{0.0, 0.001953125, 0.00390625, 0.005859375, 0.0078125, 0.009765625, 0.01171875}[s], 3.90625e-06[s]]"
+      }
+    },
+    "auto6": {
+      "job_id": "af23bdd8052b4ce5a478f5b02b08846a",
+      "mcp_version": "0.1.0+dfa1366fc78d",
+      "source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+      "output_sha256": "051D032BFCC564A8B33C005A6CA687833ADF0784F5BAAE3D584B09C29AD7F8A3",
+      "solver_backend": "cudss",
+      "attempt": 1,
+      "state": "succeeded",
+      "job_error_code": null,
+      "quality_checks_sha256": "93ad4d064ca05e138c29bc84b8cf16a83ef174cd737ff91345b363ccf6e3b1fc",
+      "initial_step_s": 1.171875e-05,
+      "max_step_s": 0.00048828125,
+      "completed": 1,
+      "failed_restart_trials": null,
+      "request": {
+        "time_points_s": [
+          0.0,
+          0.001953125,
+          0.00390625,
+          0.005859375,
+          0.0078125,
+          0.009765625,
+          0.01171875
+        ],
+        "solver_tag": "sol1",
+        "checkpoint_every": 6,
+        "transient_mode": "restart",
+        "bdf_steps_per_interval": 4,
+        "quality_checks": [
+          {
+            "name": "pressure_drop",
+            "method": "AvSurface",
+            "expression": "p",
+            "unit": "Pa",
+            "component": "duct",
+            "selection": "upstream",
+            "reference_selection": "downstream",
+            "min": -0.01,
+            "max": 0.35
+          }
+        ]
+      },
+      "preflight": {
+        "initial_step_s": 1.171875e-05,
+        "max_step_s": 0.00048828125,
+        "ready": true
+      },
+      "checkpoints": [
+        {
+          "index": 1,
+          "attempt": 1,
+          "sha256": "051D032BFCC564A8B33C005A6CA687833ADF0784F5BAAE3D584B09C29AD7F8A3",
+          "solver_backend_evidence": "cudss_log_and_settings",
+          "solver_backend_sha256": "e585a934eebed0a848fb9988c7c5d5d4b38f9f4bee1c59030f66475012a5756e",
+          "saved_frames": 7,
+          "start_time_s": 0.0,
+          "time_s": 0.01171875,
+          "target_time_s": 0.01171875,
+          "logged_steps": 30,
+          "initial_step_s": 1.171875e-05,
+          "pressure_drop_Pa": {
+            "first": 0.0,
+            "last": 0.20046140961604386,
+            "min": 0.0,
+            "max": 0.20046140961604386,
+            "seam_gap": null
+          }
+        }
+      ],
+      "readback": {
+        "sha256": "051D032BFCC564A8B33C005A6CA687833ADF0784F5BAAE3D584B09C29AD7F8A3",
+        "times_s": [
+          0.0,
+          0.001953125,
+          0.00390625,
+          0.005859375,
+          0.0078125,
+          0.009765625,
+          0.01171875
+        ],
+        "pressure_Pa": [
+          0.0,
+          0.046485788138016765,
+          0.09168225656942863,
+          0.1295307461983524,
+          0.15457618645110657,
+          0.17148745696934461,
+          0.20046140961604386
+        ],
+        "settings": "1.171875e-05 0.00048828125 free const cudss",
+        "variables": "[{0.0, 0.001953125, 0.00390625, 0.005859375, 0.0078125, 0.009765625, 0.01171875}[s], 1.171875e-05[s]]"
+      }
+    },
+    "replay6": {
+      "job_id": "c6764c9aaa6a4b2dbcebecb11abf6d90",
+      "mcp_version": "0.1.0+dfa1366fc78d",
+      "source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+      "output_sha256": "4C6FD07C4E361B8C24E07D7422BA8A304424E84B4F92EC084086FD9B12F049B6",
+      "solver_backend": "cudss",
+      "attempt": 1,
+      "state": "succeeded",
+      "job_error_code": null,
+      "reference_job_id": "922e6857cb8a429e9bc063638d9c8eee",
+      "quality_checks_sha256": "09eee4543fdefac80cf92d69972838d39b8fc608c745d2683503178e5b6b963e",
+      "bdf_initial_step_s": 3.90625e-06,
+      "initial_step_s": 3.90625e-06,
+      "max_step_s": 0.00048828125,
+      "completed": 3,
+      "failed_restart_trials": null,
+      "request": {
+        "time_points_s": [
+          0.0,
+          0.001953125,
+          0.00390625,
+          0.005859375,
+          0.0078125,
+          0.009765625,
+          0.01171875
+        ],
+        "solver_tag": "sol1",
+        "checkpoint_every": 2,
+        "transient_mode": "replay",
+        "bdf_steps_per_interval": 4,
+        "bdf_initial_step_s": 3.90625e-06,
+        "quality_checks": [
+          {
+            "name": "pressure_drop",
+            "method": "AvSurface",
+            "expression": "p",
+            "unit": "Pa",
+            "component": "duct",
+            "selection": "upstream",
+            "reference_selection": "downstream",
+            "min": -0.01,
+            "max": 0.35,
+            "max_first_new_error": 1e-10,
+            "max_abs_error": 1e-10
+          }
+        ]
+      },
+      "preflight": {
+        "initial_step_s": 3.90625e-06,
+        "max_step_s": 0.00048828125,
+        "bdf_initial_step_s": 3.90625e-06,
+        "ready": true
+      },
+      "checkpoints": [
+        {
+          "index": 1,
+          "attempt": 1,
+          "sha256": "C4F7F0AB8A72F89B3F6582F6A6EE81D99D2252A4B56E8324A6F9EBAD5FFC7C84",
+          "solver_backend_evidence": "cudss_log_and_settings",
+          "solver_backend_sha256": "2a644436f85d8b2d91305093841c3c447ab06ffd326d5da1fb3439751524d750",
+          "saved_frames": 3,
+          "start_time_s": 0.0,
+          "time_s": 0.00390625,
+          "target_time_s": 0.00390625,
+          "logged_steps": 16,
+          "initial_step_s": 3.90625e-06,
+          "bdf_initial_step_s": 3.90625e-06,
+          "first_accepted_step_s": 3.9063e-06,
+          "acceptance_sha256": "f235de2cae3d584133f754ffceb02325b526e4d9e02d3df8f8686ced70872765",
+          "pressure_drop_Pa": {
+            "first": 0.0,
+            "last": 0.09402042516036056,
+            "min": 0.0,
+            "max": 0.09402042516036056,
+            "seam_gap": null,
+            "reference": {
+              "passed": true,
+              "failures": [],
+              "max_abs_error": 2.7755575615628914e-17,
+              "max_abs_error_frame": 3,
+              "max_abs_error_time_s": 0.00390625,
+              "worst_value": 0.09402042516036056,
+              "worst_reference_value": 0.09402042516036054,
+              "first_new_signed_error": null,
+              "first_new_time_s": null,
+              "first_new_value": null,
+              "first_new_reference_value": null,
+              "peak_reference": 0.1939443477474298,
+              "max_error_fraction_of_peak": 1.4311103127261278e-16
+            }
+          }
+        },
+        {
+          "index": 2,
+          "attempt": 1,
+          "sha256": "DA44A1DD41EE9C3D96B9CD7815011FAACF189786B6D55B6399D06AE91AC57A38",
+          "solver_backend_evidence": "cudss_log_and_settings",
+          "solver_backend_sha256": "867885f190a153b0a55bf03af12b749989bdf2ee7294dccf439fb674a9d0947c",
+          "saved_frames": 5,
+          "start_time_s": 0.0,
+          "time_s": 0.0078125,
+          "target_time_s": 0.0078125,
+          "logged_steps": 24,
+          "initial_step_s": 3.90625e-06,
+          "bdf_initial_step_s": 3.90625e-06,
+          "first_accepted_step_s": 3.9063e-06,
+          "acceptance_sha256": "7086825fa329d179d5f93419849b99ad79cc6adf6ef632194b5510721e289bcc",
+          "pressure_drop_Pa": {
+            "first": 0.0,
+            "last": 0.16654510939306788,
+            "min": 0.0,
+            "max": 0.16654510939306788,
+            "seam_gap": null,
+            "reference": {
+              "passed": true,
+              "failures": [],
+              "max_abs_error": 8.326672684688674e-17,
+              "max_abs_error_frame": 5,
+              "max_abs_error_time_s": 0.0078125,
+              "worst_value": 0.16654510939306788,
+              "worst_reference_value": 0.16654510939306796,
+              "first_new_signed_error": 5.551115123125783e-17,
+              "first_new_time_s": 0.005859375,
+              "first_new_value": 0.13593633215160159,
+              "first_new_reference_value": 0.13593633215160153,
+              "peak_reference": 0.1939443477474298,
+              "max_error_fraction_of_peak": 4.2933309381783834e-16
+            }
+          }
+        },
+        {
+          "index": 3,
+          "attempt": 1,
+          "sha256": "4C6FD07C4E361B8C24E07D7422BA8A304424E84B4F92EC084086FD9B12F049B6",
+          "solver_backend_evidence": "cudss_log_and_settings",
+          "solver_backend_sha256": "6e349f09423eb33b5dc76690f4ce0428e5a3a397d1daac5428a9b35f1b644531",
+          "saved_frames": 7,
+          "start_time_s": 0.0,
+          "time_s": 0.01171875,
+          "target_time_s": 0.01171875,
+          "logged_steps": 31,
+          "initial_step_s": 3.90625e-06,
+          "bdf_initial_step_s": 3.90625e-06,
+          "first_accepted_step_s": 3.9063e-06,
+          "acceptance_sha256": "3396c643dc07550d41ac01bcba5e457e1850cc90d9d7801ac14044c7640091fb",
+          "pressure_drop_Pa": {
+            "first": 0.0,
+            "last": 0.19394434774742975,
+            "min": 0.0,
+            "max": 0.19394434774742975,
+            "seam_gap": null,
+            "reference": {
+              "passed": true,
+              "failures": [],
+              "max_abs_error": 8.326672684688674e-17,
+              "max_abs_error_frame": 4,
+              "max_abs_error_time_s": 0.005859375,
+              "worst_value": 0.1359363321516016,
+              "worst_reference_value": 0.13593633215160153,
+              "first_new_signed_error": 0.0,
+              "first_new_time_s": 0.009765625,
+              "first_new_value": 0.18161737662530797,
+              "first_new_reference_value": 0.18161737662530797,
+              "peak_reference": 0.1939443477474298,
+              "max_error_fraction_of_peak": 4.2933309381783834e-16
+            }
+          }
+        }
+      ],
+      "readback": {
+        "sha256": "4C6FD07C4E361B8C24E07D7422BA8A304424E84B4F92EC084086FD9B12F049B6",
+        "times_s": [
+          0.0,
+          0.001953125,
+          0.00390625,
+          0.005859375,
+          0.0078125,
+          0.009765625,
+          0.01171875
+        ],
+        "pressure_Pa": [
+          0.0,
+          0.047213326434327844,
+          0.09402042516036054,
+          0.1359363321516016,
+          0.1665451093930679,
+          0.18161737662530797,
+          0.19394434774742975
+        ],
+        "settings": "3.90625e-06 0.00048828125 free const cudss",
+        "variables": "[{0.0, 0.001953125, 0.00390625, 0.005859375, 0.0078125, 0.009765625, 0.01171875}[s], 3.90625e-06[s]]"
+      }
+    },
+    "restart6": {
+      "job_id": "11a3b26fb7084b198ce488838951135c",
+      "mcp_version": "0.1.0+dfa1366fc78d",
+      "source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+      "solver_backend": "cudss",
+      "attempt": 1,
+      "state": "failed",
+      "job_error_code": "RESULT_QUALITY_FAILED",
+      "reference_job_id": "922e6857cb8a429e9bc063638d9c8eee",
+      "quality_checks_sha256": "5719ff46e1cfd4d98a69cd7f50be6f1a93694ab6369c8548cac0e76aa58f9ac4",
+      "bdf_initial_step_s": 3.90625e-06,
+      "initial_step_s": 3.90625e-06,
+      "max_step_s": 0.00048828125,
+      "completed": 1,
+      "failed_restart_trials": [
+        {
+          "refinement": 4,
+          "window_s": 0.00048828125,
+          "input_sha256": "886988DFFABE7862458B6E6DEF4AFEF2C00E919BADDCD5F5D5362441C19A5A42",
+          "passed": false,
+          "logged_steps": 21,
+          "peak_working_set_bytes": 1346920448,
+          "restart_initial_step_s": 4.8828125e-06,
+          "first_accepted_step_s": 4.8828e-06,
+          "errors": [
+            {
+              "name": "pressure_drop",
+              "first_new_signed_error": 0.0028255170344579084,
+              "max_abs_error": 0.00522345841098526,
+              "max_abs_error_time_s": 0.0078125
+            }
+          ]
+        },
+        {
+          "refinement": 4,
+          "window_s": 0.00048828125,
+          "input_sha256": "886988DFFABE7862458B6E6DEF4AFEF2C00E919BADDCD5F5D5362441C19A5A42",
+          "passed": false,
+          "logged_steps": 17,
+          "peak_working_set_bytes": 1327464448,
+          "restart_initial_step_s": 1.7918577981651377e-05,
+          "first_accepted_step_s": 1.7919e-05,
+          "errors": [
+            {
+              "name": "pressure_drop",
+              "first_new_signed_error": -0.0002760985646343139,
+              "max_abs_error": 0.0019084558560754916,
+              "max_abs_error_time_s": 0.0078125
+            }
+          ]
+        }
+      ],
+      "request": {
+        "time_points_s": [
+          0.0,
+          0.001953125,
+          0.00390625,
+          0.005859375,
+          0.0078125,
+          0.009765625,
+          0.01171875
+        ],
+        "solver_tag": "sol1",
+        "checkpoint_every": 2,
+        "transient_mode": "restart",
+        "bdf_steps_per_interval": 4,
+        "bdf_initial_step_s": 3.90625e-06,
+        "quality_checks": [
+          {
+            "name": "pressure_drop",
+            "method": "AvSurface",
+            "expression": "p",
+            "unit": "Pa",
+            "component": "duct",
+            "selection": "upstream",
+            "reference_selection": "downstream",
+            "min": -0.01,
+            "max": 0.35,
+            "max_seam_gap": 1e-09,
+            "max_first_new_error": 5e-05,
+            "max_abs_error": 0.0002
+          }
+        ],
+        "bdf_restart_candidates": [
+          {
+            "refinement": 4,
+            "window_s": 0.00048828125,
+            "restart_initial_step_s": 4.8828125e-06
+          },
+          {
+            "refinement": 4,
+            "window_s": 0.00048828125,
+            "restart_initial_step_s": 1.7918577981651377e-05
+          }
+        ]
+      },
+      "preflight": {
+        "initial_step_s": 3.90625e-06,
+        "max_step_s": 0.00048828125,
+        "bdf_initial_step_s": 3.90625e-06,
+        "ready": true
+      },
+      "failed_reference": {
+        "passed": false,
+        "failures": [
+          {
+            "reason": "max_abs_error",
+            "frame": 2,
+            "value": 0.0002760985646343139,
+            "limit": 0.0002,
+            "signed_error": -0.0002760985646343139,
+            "time_s": 0.005859375
+          },
+          {
+            "reason": "max_first_new_error",
+            "frame": 2,
+            "value": 0.0002760985646343139,
+            "limit": 5e-05,
+            "signed_error": -0.0002760985646343139,
+            "time_s": 0.005859375
+          }
+        ],
+        "max_abs_error": 0.0019084558560754916,
+        "max_abs_error_frame": 3,
+        "max_abs_error_time_s": 0.0078125,
+        "worst_value": 0.16463665353699247,
+        "worst_reference_value": 0.16654510939306796,
+        "first_new_signed_error": -0.0002760985646343139,
+        "first_new_time_s": 0.005859375,
+        "first_new_value": 0.13566023358696722,
+        "first_new_reference_value": 0.13593633215160153,
+        "peak_reference": 0.1939443477474298,
+        "max_error_fraction_of_peak": 0.009840224158328342
+      },
+      "checkpoints": [
+        {
+          "index": 1,
+          "attempt": 1,
+          "sha256": "886988DFFABE7862458B6E6DEF4AFEF2C00E919BADDCD5F5D5362441C19A5A42",
+          "solver_backend_evidence": "cudss_log_and_settings",
+          "solver_backend_sha256": "eb7b8d646d99ed79cade13a6a99001604c1051a1257d7ee7fd56f69641ae2644",
+          "saved_frames": 3,
+          "start_time_s": 0.0,
+          "time_s": 0.00390625,
+          "target_time_s": 0.00390625,
+          "logged_steps": 15,
+          "initial_step_s": 3.90625e-06,
+          "bdf_initial_step_s": 3.90625e-06,
+          "first_accepted_step_s": 3.9063e-06,
+          "acceptance_sha256": "4c3698e5a013737f08fb49524a1ef0aaf2503f9042f51db21fd1a80197e089f0",
+          "pressure_drop_Pa": {
+            "first": 0.0,
+            "last": 0.09402042516036055,
+            "min": 0.0,
+            "max": 0.09402042516036055,
+            "seam_gap": null,
+            "reference": {
+              "passed": true,
+              "failures": [],
+              "max_abs_error": 1.3877787807814457e-17,
+              "max_abs_error_frame": 2,
+              "max_abs_error_time_s": 0.001953125,
+              "worst_value": 0.04721332643432785,
+              "worst_reference_value": 0.04721332643432784,
+              "first_new_signed_error": null,
+              "first_new_time_s": null,
+              "first_new_value": null,
+              "first_new_reference_value": null,
+              "peak_reference": 0.1939443477474298,
+              "max_error_fraction_of_peak": 7.155551563630639e-17
+            }
+          }
+        }
+      ]
+    },
+    "retry6": {
+      "job_id": "11a3b26fb7084b198ce488838951135c",
+      "mcp_version": "0.1.0+dfa1366fc78d",
+      "source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+      "solver_backend": "cudss",
+      "attempt": 2,
+      "state": "failed",
+      "job_error_code": "RESULT_QUALITY_FAILED",
+      "reference_job_id": "922e6857cb8a429e9bc063638d9c8eee",
+      "quality_checks_sha256": "5719ff46e1cfd4d98a69cd7f50be6f1a93694ab6369c8548cac0e76aa58f9ac4",
+      "bdf_initial_step_s": 3.90625e-06,
+      "initial_step_s": 3.90625e-06,
+      "max_step_s": 0.00048828125,
+      "completed": 2,
+      "failed_restart_trials": [
+        {
+          "refinement": 3,
+          "window_s": 0.00048828125,
+          "input_sha256": "65DC88F6267984D029E17D6FE2C014138C9243BC132ECA94A85F8CF23999779B",
+          "passed": false,
+          "logged_steps": 18,
+          "peak_working_set_bytes": 1577619456,
+          "restart_initial_step_s": 1.2520032051282051e-05,
+          "first_accepted_step_s": 1.252e-05,
+          "errors": [
+            {
+              "name": "pressure_drop",
+              "first_new_signed_error": 0.03201130457953,
+              "max_abs_error": 0.037534410463203244,
+              "max_abs_error_time_s": 0.01171875
+            }
+          ]
+        },
+        {
+          "refinement": 3,
+          "window_s": 0.00048828125,
+          "input_sha256": "65DC88F6267984D029E17D6FE2C014138C9243BC132ECA94A85F8CF23999779B",
+          "passed": false,
+          "logged_steps": 18,
+          "peak_working_set_bytes": 1218641920,
+          "restart_initial_step_s": 1.2520032051282051e-05,
+          "second_interval_factor": 1.14,
+          "first_accepted_step_s": 1.252e-05,
+          "errors": [
+            {
+              "name": "pressure_drop",
+              "first_new_signed_error": 0.032011304579530164,
+              "max_abs_error": 0.0329883587345228,
+              "max_abs_error_time_s": 0.01171875
+            }
+          ]
+        }
+      ],
+      "request": {
+        "bdf_restart_candidates": [
+          {
+            "refinement": 3,
+            "window_s": 0.00048828125,
+            "restart_initial_step_s": 1.2520032051282051e-05
+          },
+          {
+            "refinement": 3,
+            "window_s": 0.00048828125,
+            "second_interval_factor": 1.14,
+            "restart_initial_step_s": 1.2520032051282051e-05
+          }
+        ]
+      },
+      "preflight": {
+        "initial_step_s": 3.90625e-06,
+        "max_step_s": 0.00048828125,
+        "bdf_initial_step_s": 3.90625e-06,
+        "ready": true,
+        "next_stage": 2,
+        "input_sha256": "886988DFFABE7862458B6E6DEF4AFEF2C00E919BADDCD5F5D5362441C19A5A42"
+      },
+      "failed_reference": {
+        "passed": false,
+        "failures": [
+          {
+            "reason": "max_abs_error",
+            "frame": 2,
+            "value": 0.032011304579530164,
+            "limit": 0.0002,
+            "signed_error": 0.032011304579530164,
+            "time_s": 0.009765625
+          },
+          {
+            "reason": "max_first_new_error",
+            "frame": 2,
+            "value": 0.032011304579530164,
+            "limit": 5e-05,
+            "signed_error": 0.032011304579530164,
+            "time_s": 0.009765625
+          }
+        ],
+        "max_abs_error": 0.0329883587345228,
+        "max_abs_error_frame": 3,
+        "max_abs_error_time_s": 0.01171875,
+        "worst_value": 0.2269327064819526,
+        "worst_reference_value": 0.1939443477474298,
+        "first_new_signed_error": 0.032011304579530164,
+        "first_new_time_s": 0.009765625,
+        "first_new_value": 0.21362868120483813,
+        "first_new_reference_value": 0.18161737662530797,
+        "peak_reference": 0.1939443477474298,
+        "max_error_fraction_of_peak": 0.1700918800556278
+      },
+      "checkpoints": [
+        {
+          "index": 1,
+          "attempt": 1,
+          "sha256": "886988DFFABE7862458B6E6DEF4AFEF2C00E919BADDCD5F5D5362441C19A5A42",
+          "solver_backend_evidence": "cudss_log_and_settings",
+          "solver_backend_sha256": "eb7b8d646d99ed79cade13a6a99001604c1051a1257d7ee7fd56f69641ae2644",
+          "saved_frames": 3,
+          "start_time_s": 0.0,
+          "time_s": 0.00390625,
+          "target_time_s": 0.00390625,
+          "logged_steps": 15,
+          "initial_step_s": 3.90625e-06,
+          "bdf_initial_step_s": 3.90625e-06,
+          "first_accepted_step_s": 3.9063e-06,
+          "acceptance_sha256": "4c3698e5a013737f08fb49524a1ef0aaf2503f9042f51db21fd1a80197e089f0",
+          "pressure_drop_Pa": {
+            "first": 0.0,
+            "last": 0.09402042516036055,
+            "min": 0.0,
+            "max": 0.09402042516036055,
+            "seam_gap": null,
+            "reference": {
+              "passed": true,
+              "failures": [],
+              "max_abs_error": 1.3877787807814457e-17,
+              "max_abs_error_frame": 2,
+              "max_abs_error_time_s": 0.001953125,
+              "worst_value": 0.04721332643432785,
+              "worst_reference_value": 0.04721332643432784,
+              "first_new_signed_error": null,
+              "first_new_time_s": null,
+              "first_new_value": null,
+              "first_new_reference_value": null,
+              "peak_reference": 0.1939443477474298,
+              "max_error_fraction_of_peak": 7.155551563630639e-17
+            }
+          }
+        },
+        {
+          "index": 2,
+          "attempt": 2,
+          "sha256": "65DC88F6267984D029E17D6FE2C014138C9243BC132ECA94A85F8CF23999779B",
+          "solver_backend_evidence": "cudss_log_and_settings",
+          "solver_backend_sha256": "e57ded80f88ed3337ffa5843e76a82e13bcbf765b1851d4120db52ea3dfc2daf",
+          "saved_frames": 3,
+          "start_time_s": 0.00390625,
+          "time_s": 0.0078125,
+          "target_time_s": 0.0078125,
+          "logged_steps": 17,
+          "initial_step_s": 3.90625e-06,
+          "bdf_initial_step_s": 3.90625e-06,
+          "first_accepted_step_s": 1.252e-05,
+          "restart_initial_step_s": 1.2520032051282051e-05,
+          "bdf_restart_refinement": 3,
+          "second_interval_factor": 1.14,
+          "restart_max_step_s": 0.00016276041666666666,
+          "bdf_restart_diagnostics": {
+            "first_accepted_step_s": 1.252e-05,
+            "max_order": 2,
+            "time_step_failures": 0,
+            "nonlinear_failures": 0,
+            "first_order_ge_2_step": 3
+          },
+          "seed_verified": true,
+          "acceptance_sha256": "f94ca8e1df9f068d639a8334dcbd411c215e37608b598d11ec842dfb8c092d62",
+          "restart_trials": [
+            {
+              "refinement": 3,
+              "window_s": 0.00048828125,
+              "input_sha256": "886988DFFABE7862458B6E6DEF4AFEF2C00E919BADDCD5F5D5362441C19A5A42",
+              "passed": false,
+              "logged_steps": 17,
+              "peak_working_set_bytes": 1339080704,
+              "restart_initial_step_s": 1.2520032051282051e-05,
+              "first_accepted_step_s": 1.252e-05,
+              "errors": [
+                {
+                  "name": "pressure_drop",
+                  "first_new_signed_error": -2.6054394888980204e-05,
+                  "max_abs_error": 0.0030838327446630898,
+                  "max_abs_error_time_s": 0.0078125
+                }
+              ]
+            },
+            {
+              "refinement": 3,
+              "window_s": 0.00048828125,
+              "input_sha256": "886988DFFABE7862458B6E6DEF4AFEF2C00E919BADDCD5F5D5362441C19A5A42",
+              "passed": true,
+              "logged_steps": 17,
+              "peak_working_set_bytes": 1375203328,
+              "restart_initial_step_s": 1.2520032051282051e-05,
+              "second_interval_factor": 1.14,
+              "first_accepted_step_s": 1.252e-05,
+              "errors": [
+                {
+                  "name": "pressure_drop",
+                  "first_new_signed_error": -2.6054394888924692e-05,
+                  "max_abs_error": 4.4681214766834065e-05,
+                  "max_abs_error_time_s": 0.0078125
+                }
+              ]
+            }
+          ],
+          "pressure_drop_Pa": {
+            "first": 0.09402042516036052,
+            "last": 0.1665897906078348,
+            "min": 0.09402042516036052,
+            "max": 0.1665897906078348,
+            "seam_gap": 2.7755575615628914e-17,
+            "reference": {
+              "passed": true,
+              "failures": [],
+              "max_abs_error": 4.4681214766834065e-05,
+              "max_abs_error_frame": 3,
+              "max_abs_error_time_s": 0.0078125,
+              "worst_value": 0.1665897906078348,
+              "worst_reference_value": 0.16654510939306796,
+              "first_new_signed_error": -2.6054394888924692e-05,
+              "first_new_time_s": 0.005859375,
+              "first_new_value": 0.1359102777567126,
+              "first_new_reference_value": 0.13593633215160153,
+              "peak_reference": 0.1939443477474298,
+              "max_error_fraction_of_peak": 0.00023038162898679368
+            }
+          }
+        }
+      ]
+    },
+    "finish6": {
+      "job_id": "11a3b26fb7084b198ce488838951135c",
+      "mcp_version": "0.1.0+dfa1366fc78d",
+      "source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+      "output_sha256": "4CC98C997F83399EEFD6F5BC475E63A749F25F799AE4E7B21E2D3C5D76DE43DD",
+      "solver_backend": "cudss",
+      "attempt": 3,
+      "state": "succeeded",
+      "job_error_code": null,
+      "reference_job_id": "922e6857cb8a429e9bc063638d9c8eee",
+      "quality_checks_sha256": "5719ff46e1cfd4d98a69cd7f50be6f1a93694ab6369c8548cac0e76aa58f9ac4",
+      "bdf_initial_step_s": 3.90625e-06,
+      "initial_step_s": 3.90625e-06,
+      "max_step_s": 0.00048828125,
+      "completed": 3,
+      "failed_restart_trials": null,
+      "request": {
+        "bdf_restart_candidates": [
+          {
+            "refinement": 3,
+            "window_s": 0.00048828125,
+            "first_interval_factor": 2.72,
+            "second_interval_factor": 1.17,
+            "restart_initial_step_s": 1.2520032051282051e-05
+          }
+        ]
+      },
+      "preflight": {
+        "initial_step_s": 3.90625e-06,
+        "max_step_s": 0.00048828125,
+        "bdf_initial_step_s": 3.90625e-06,
+        "ready": true,
+        "next_stage": 3,
+        "input_sha256": "65DC88F6267984D029E17D6FE2C014138C9243BC132ECA94A85F8CF23999779B"
+      },
+      "checkpoints": [
+        {
+          "index": 1,
+          "attempt": 1,
+          "sha256": "886988DFFABE7862458B6E6DEF4AFEF2C00E919BADDCD5F5D5362441C19A5A42",
+          "solver_backend_evidence": "cudss_log_and_settings",
+          "solver_backend_sha256": "eb7b8d646d99ed79cade13a6a99001604c1051a1257d7ee7fd56f69641ae2644",
+          "saved_frames": 3,
+          "start_time_s": 0.0,
+          "time_s": 0.00390625,
+          "target_time_s": 0.00390625,
+          "logged_steps": 15,
+          "initial_step_s": 3.90625e-06,
+          "bdf_initial_step_s": 3.90625e-06,
+          "first_accepted_step_s": 3.9063e-06,
+          "acceptance_sha256": "4c3698e5a013737f08fb49524a1ef0aaf2503f9042f51db21fd1a80197e089f0",
+          "pressure_drop_Pa": {
+            "first": 0.0,
+            "last": 0.09402042516036055,
+            "min": 0.0,
+            "max": 0.09402042516036055,
+            "seam_gap": null,
+            "reference": {
+              "passed": true,
+              "failures": [],
+              "max_abs_error": 1.3877787807814457e-17,
+              "max_abs_error_frame": 2,
+              "max_abs_error_time_s": 0.001953125,
+              "worst_value": 0.04721332643432785,
+              "worst_reference_value": 0.04721332643432784,
+              "first_new_signed_error": null,
+              "first_new_time_s": null,
+              "first_new_value": null,
+              "first_new_reference_value": null,
+              "peak_reference": 0.1939443477474298,
+              "max_error_fraction_of_peak": 7.155551563630639e-17
+            }
+          },
+          "readback": {
+            "sha256": "886988DFFABE7862458B6E6DEF4AFEF2C00E919BADDCD5F5D5362441C19A5A42",
+            "times_s": [
+              0.0,
+              0.001953125,
+              0.00390625
+            ],
+            "pressure_Pa": [
+              0.0,
+              0.04721332643432785,
+              0.09402042516036055
+            ],
+            "errors_Pa": [
+              0.0,
+              1.3877787807814457e-17,
+              1.3877787807814457e-17
+            ],
+            "settings": "3.90625e-06 0.00048828125 free const cudss",
+            "variables": "[{0.0, 0.001953125, 0.00390625}[s], 3.90625e-06[s]]",
+            "step_expression": null,
+            "seed": null
+          }
+        },
+        {
+          "index": 2,
+          "attempt": 2,
+          "sha256": "65DC88F6267984D029E17D6FE2C014138C9243BC132ECA94A85F8CF23999779B",
+          "solver_backend_evidence": "cudss_log_and_settings",
+          "solver_backend_sha256": "e57ded80f88ed3337ffa5843e76a82e13bcbf765b1851d4120db52ea3dfc2daf",
+          "saved_frames": 3,
+          "start_time_s": 0.00390625,
+          "time_s": 0.0078125,
+          "target_time_s": 0.0078125,
+          "logged_steps": 17,
+          "initial_step_s": 3.90625e-06,
+          "bdf_initial_step_s": 3.90625e-06,
+          "first_accepted_step_s": 1.252e-05,
+          "restart_initial_step_s": 1.2520032051282051e-05,
+          "bdf_restart_refinement": 3,
+          "second_interval_factor": 1.14,
+          "restart_max_step_s": 0.00016276041666666666,
+          "bdf_restart_diagnostics": {
+            "first_accepted_step_s": 1.252e-05,
+            "max_order": 2,
+            "time_step_failures": 0,
+            "nonlinear_failures": 0,
+            "first_order_ge_2_step": 3
+          },
+          "seed_verified": true,
+          "acceptance_sha256": "f94ca8e1df9f068d639a8334dcbd411c215e37608b598d11ec842dfb8c092d62",
+          "restart_trials": [
+            {
+              "refinement": 3,
+              "window_s": 0.00048828125,
+              "input_sha256": "886988DFFABE7862458B6E6DEF4AFEF2C00E919BADDCD5F5D5362441C19A5A42",
+              "passed": false,
+              "logged_steps": 17,
+              "peak_working_set_bytes": 1339080704,
+              "restart_initial_step_s": 1.2520032051282051e-05,
+              "first_accepted_step_s": 1.252e-05,
+              "errors": [
+                {
+                  "name": "pressure_drop",
+                  "first_new_signed_error": -2.6054394888980204e-05,
+                  "max_abs_error": 0.0030838327446630898,
+                  "max_abs_error_time_s": 0.0078125
+                }
+              ]
+            },
+            {
+              "refinement": 3,
+              "window_s": 0.00048828125,
+              "input_sha256": "886988DFFABE7862458B6E6DEF4AFEF2C00E919BADDCD5F5D5362441C19A5A42",
+              "passed": true,
+              "logged_steps": 17,
+              "peak_working_set_bytes": 1375203328,
+              "restart_initial_step_s": 1.2520032051282051e-05,
+              "second_interval_factor": 1.14,
+              "first_accepted_step_s": 1.252e-05,
+              "errors": [
+                {
+                  "name": "pressure_drop",
+                  "first_new_signed_error": -2.6054394888924692e-05,
+                  "max_abs_error": 4.4681214766834065e-05,
+                  "max_abs_error_time_s": 0.0078125
+                }
+              ]
+            }
+          ],
+          "pressure_drop_Pa": {
+            "first": 0.09402042516036052,
+            "last": 0.1665897906078348,
+            "min": 0.09402042516036052,
+            "max": 0.1665897906078348,
+            "seam_gap": 2.7755575615628914e-17,
+            "reference": {
+              "passed": true,
+              "failures": [],
+              "max_abs_error": 4.4681214766834065e-05,
+              "max_abs_error_frame": 3,
+              "max_abs_error_time_s": 0.0078125,
+              "worst_value": 0.1665897906078348,
+              "worst_reference_value": 0.16654510939306796,
+              "first_new_signed_error": -2.6054394888924692e-05,
+              "first_new_time_s": 0.005859375,
+              "first_new_value": 0.1359102777567126,
+              "first_new_reference_value": 0.13593633215160153,
+              "peak_reference": 0.1939443477474298,
+              "max_error_fraction_of_peak": 0.00023038162898679368
+            }
+          },
+          "readback": {
+            "sha256": "65DC88F6267984D029E17D6FE2C014138C9243BC132ECA94A85F8CF23999779B",
+            "times_s": [
+              0.00390625,
+              0.005859375,
+              0.0078125
+            ],
+            "pressure_Pa": [
+              0.09402042516036052,
+              0.1359102777567126,
+              0.1665897906078348
+            ],
+            "errors_Pa": [
+              -1.3877787807814457e-17,
+              -2.6054394888924692e-05,
+              4.4681214766834065e-05
+            ],
+            "settings": "1.2520032051282051e-05 0.00048828125 free expr cudss",
+            "variables": "[{0.00390625, 0.005859375, 0.0078125}[s], 1.2520032051282051e-05[s]]",
+            "step_expression": "if(t<0.00439453125[s],0.00016276041666666666[s],if(t<0.005859375[s],0.00048828125[s],if(t<0.0078125[s],0.0004283168859649123[s],0.00048828125[s])))",
+            "seed": "sol hdseedd653e0bdbfea4c219d146286c7a34b47 last"
+          }
+        },
+        {
+          "index": 3,
+          "attempt": 3,
+          "sha256": "4CC98C997F83399EEFD6F5BC475E63A749F25F799AE4E7B21E2D3C5D76DE43DD",
+          "solver_backend_evidence": "cudss_log_and_settings",
+          "solver_backend_sha256": "e6c42228a35ef17a2e46940fec6b6b701b15e60594c8ea230160d5cff16b63af",
+          "saved_frames": 3,
+          "start_time_s": 0.0078125,
+          "time_s": 0.01171875,
+          "target_time_s": 0.01171875,
+          "logged_steps": 23,
+          "initial_step_s": 3.90625e-06,
+          "bdf_initial_step_s": 3.90625e-06,
+          "first_accepted_step_s": 1.252e-05,
+          "restart_initial_step_s": 1.2520032051282051e-05,
+          "bdf_restart_refinement": 3,
+          "first_interval_factor": 2.72,
+          "second_interval_factor": 1.17,
+          "restart_max_step_s": 0.00016276041666666666,
+          "bdf_restart_diagnostics": {
+            "first_accepted_step_s": 1.252e-05,
+            "max_order": 2,
+            "time_step_failures": 1,
+            "nonlinear_failures": 0,
+            "first_order_ge_2_step": 14
+          },
+          "seed_verified": true,
+          "acceptance_sha256": "eab2dbf2cdc761faf837f7debc0d0172ef9e99a1718c09508adbcbf4a17d08b6",
+          "restart_trials": [
+            {
+              "refinement": 3,
+              "window_s": 0.00048828125,
+              "input_sha256": "65DC88F6267984D029E17D6FE2C014138C9243BC132ECA94A85F8CF23999779B",
+              "passed": true,
+              "logged_steps": 23,
+              "peak_working_set_bytes": 1215012864,
+              "restart_initial_step_s": 1.2520032051282051e-05,
+              "first_interval_factor": 2.72,
+              "second_interval_factor": 1.17,
+              "first_accepted_step_s": 1.252e-05,
+              "errors": [
+                {
+                  "name": "pressure_drop",
+                  "first_new_signed_error": 2.4647773973984766e-05,
+                  "max_abs_error": 4.4681214766889576e-05,
+                  "max_abs_error_time_s": 0.0078125
+                }
+              ]
+            }
+          ],
+          "pressure_drop_Pa": {
+            "first": 0.16658979060783485,
+            "last": 0.19393131887867848,
+            "min": 0.16658979060783485,
+            "max": 0.19393131887867848,
+            "seam_gap": 5.551115123125783e-17,
+            "reference": {
+              "passed": true,
+              "failures": [],
+              "max_abs_error": 4.4681214766889576e-05,
+              "max_abs_error_frame": 1,
+              "max_abs_error_time_s": 0.0078125,
+              "worst_value": 0.16658979060783485,
+              "worst_reference_value": 0.16654510939306796,
+              "first_new_signed_error": 2.4647773973984766e-05,
+              "first_new_time_s": 0.009765625,
+              "first_new_value": 0.18164202439928195,
+              "first_new_reference_value": 0.18161737662530797,
+              "peak_reference": 0.1939443477474298,
+              "max_error_fraction_of_peak": 0.00023038162898707988
+            }
+          },
+          "readback": {
+            "sha256": "4CC98C997F83399EEFD6F5BC475E63A749F25F799AE4E7B21E2D3C5D76DE43DD",
+            "times_s": [
+              0.0078125,
+              0.009765625,
+              0.01171875
+            ],
+            "pressure_Pa": [
+              0.16658979060783485,
+              0.18164202439928195,
+              0.19393131887867848
+            ],
+            "errors_Pa": [
+              4.4681214766889576e-05,
+              2.4647773973984766e-05,
+              -1.3028868751319145e-05
+            ],
+            "settings": "1.2520032051282051e-05 0.00048828125 free expr cudss",
+            "variables": "[{0.0078125, 0.009765625, 0.01171875}[s], 1.2520032051282051e-05[s]]",
+            "step_expression": "if(t<0.00830078125[s],0.00016276041666666666[s],if(t<0.009765625[s],0.00017951516544117646[s],if(t<0.01171875[s],0.00041733440170940174[s],0.00048828125[s])))",
+            "seed": "sol hdseed24172ff1eb3447efa48be610f779e99b last"
+          }
+        }
+      ]
+    }
+  },
+  "screens": {
+    "scanA": {
+      "source_sha256": "886988DFFABE7862458B6E6DEF4AFEF2C00E919BADDCD5F5D5362441C19A5A42",
+      "start_s": 0.00390625,
+      "fields": [
+        "refinement",
+        "window_over_H",
+        "initial_step_divisor",
+        "first_interval_factor",
+        "second_interval_factor",
+        "first_error_Pa",
+        "second_error_Pa"
+      ],
+      "rows": [
+        [
+          4,
+          1.0,
+          27.25,
+          1.0,
+          1.0,
+          -0.0002760985646343139,
+          -0.001908455856075325
+        ],
+        [
+          4,
+          1.0,
+          27.75,
+          1.0,
+          1.0,
+          -0.00012830151748199903,
+          -0.0016060666220633069
+        ],
+        [
+          4,
+          1.0,
+          28.0,
+          1.0,
+          1.0,
+          -5.623965609127812e-05,
+          -0.0014574846043076406
+        ],
+        [
+          4,
+          1.0,
+          28.125,
+          1.0,
+          1.0,
+          -2.0654528117114435e-05,
+          -0.001383833763461323
+        ],
+        [
+          4,
+          1.0,
+          28.25,
+          1.0,
+          1.0,
+          -0.0019095593164806524,
+          -0.005748184360052866
+        ],
+        [
+          4,
+          1.0,
+          28.5,
+          1.0,
+          1.0,
+          -0.001827837159668222,
+          -0.005595858864917341
+        ],
+        [
+          4,
+          1.0,
+          29.0,
+          1.0,
+          1.0,
+          -0.0016683462372261426,
+          -0.0052955586177931
+        ],
+        [
+          4,
+          1.0,
+          28.0,
+          1.0,
+          1.05,
+          -5.623965609127812e-05,
+          -0.002572206189648235
+        ],
+        [
+          4,
+          1.0,
+          28.0,
+          1.0,
+          1.1,
+          -5.623965609130588e-05,
+          -0.003821394839556569
+        ],
+        [
+          4,
+          1.0,
+          28.0,
+          1.0,
+          1.25,
+          -5.623965609125037e-05,
+          -0.007222183226844925
+        ],
+        [
+          4,
+          1.0,
+          28.0,
+          1.0,
+          1.5,
+          -5.623965609127812e-05,
+          -0.01350910968670907
+        ],
+        [
+          4,
+          1.0,
+          28.0,
+          1.0,
+          1.75,
+          -5.623965609130588e-05,
+          -0.019527649569560768
+        ],
+        [
+          4,
+          1.0,
+          28.0,
+          1.0,
+          2.0,
+          -5.623965609127812e-05,
+          -0.025916748721121347
+        ],
+        [
+          4,
+          1.0,
+          28.0,
+          1.0,
+          2.5,
+          -5.623965609130588e-05,
+          -0.03865815476026804
+        ],
+        [
+          4,
+          1.0,
+          28.0,
+          1.0,
+          3.0,
+          -5.623965609130588e-05,
+          -0.05087423441131739
+        ],
+        [
+          4,
+          1.0,
+          28.0,
+          1.0,
+          4.0,
+          -5.623965609127812e-05,
+          -0.07056350204457396
+        ]
+      ]
+    },
+    "scanB": {
+      "source_sha256": "886988DFFABE7862458B6E6DEF4AFEF2C00E919BADDCD5F5D5362441C19A5A42",
+      "start_s": 0.00390625,
+      "fields": [
+        "refinement",
+        "window_over_H",
+        "initial_step_divisor",
+        "first_interval_factor",
+        "second_interval_factor",
+        "first_error_Pa",
+        "second_error_Pa"
+      ],
+      "rows": [
+        [
+          2,
+          1.0,
+          15.0,
+          1.0,
+          1.0,
+          -0.0037346018399046776,
+          0.0003108794147053118
+        ],
+        [
+          2,
+          1.0,
+          16.0,
+          1.0,
+          1.0,
+          -0.003341890152889798,
+          0.0012624842848142637
+        ],
+        [
+          2,
+          1.0,
+          17.0,
+          1.0,
+          1.0,
+          -0.0038673936596300973,
+          -0.0004148769254068152
+        ],
+        [
+          2,
+          1.0,
+          18.0,
+          1.0,
+          1.0,
+          -0.003647894354303738,
+          0.0007146033388436834
+        ],
+        [
+          2,
+          1.0,
+          19.0,
+          1.0,
+          1.0,
+          -0.004179619197786422,
+          -0.0010256971489888134
+        ],
+        [
+          2,
+          1.0,
+          20.0,
+          1.0,
+          1.0,
+          0.0005588882353126934,
+          0.0001731547852365789
+        ],
+        [
+          2,
+          1.0,
+          21.0,
+          1.0,
+          1.0,
+          0.000847608784124626,
+          0.0004930372769300362
+        ],
+        [
+          2,
+          1.0,
+          22.0,
+          1.0,
+          1.0,
+          0.001159044772721135,
+          0.0010776709696289632
+        ],
+        [
+          2,
+          1.0,
+          24.0,
+          1.0,
+          1.0,
+          0.002398257960454009,
+          0.004298184689133372
+        ],
+        [
+          2,
+          1.0,
+          26.0,
+          1.0,
+          1.0,
+          0.002712634467439412,
+          0.005261246935125696
+        ],
+        [
+          2,
+          1.0,
+          28.0,
+          1.0,
+          1.0,
+          0.002944371409390384,
+          0.006281640521826476
+        ],
+        [
+          3,
+          1.0,
+          16.0,
+          1.0,
+          1.0,
+          -0.0042871898486177284,
+          -0.0048292550528864775
+        ],
+        [
+          3,
+          1.0,
+          18.0,
+          1.0,
+          1.0,
+          -0.003011000046777901,
+          -0.0029651214210780763
+        ],
+        [
+          3,
+          1.0,
+          20.0,
+          1.0,
+          1.0,
+          -0.0019506531871713861,
+          -0.0012582086505758538
+        ],
+        [
+          3,
+          1.0,
+          22.0,
+          1.0,
+          1.0,
+          -0.0010395023740975284,
+          0.00024781205095175673
+        ],
+        [
+          3,
+          1.0,
+          24.0,
+          1.0,
+          1.0,
+          -0.0002786960207661615,
+          0.001579210111038204
+        ],
+        [
+          3,
+          1.0,
+          26.0,
+          1.0,
+          1.0,
+          -0.0016728613718509366,
+          0.00036546696417957825
+        ],
+        [
+          3,
+          1.0,
+          28.0,
+          1.0,
+          1.0,
+          -0.0010115166418030175,
+          0.0014263594565108728
+        ],
+        [
+          3,
+          1.0,
+          30.0,
+          1.0,
+          1.0,
+          -0.0015798369433476789,
+          0.001732977395449753
+        ],
+        [
+          3,
+          1.0,
+          32.0,
+          1.0,
+          1.0,
+          -0.001748542295721689,
+          0.0002687182890797335
+        ]
+      ]
+    },
+    "scanC": {
+      "source_sha256": "886988DFFABE7862458B6E6DEF4AFEF2C00E919BADDCD5F5D5362441C19A5A42",
+      "start_s": 0.00390625,
+      "fields": [
+        "refinement",
+        "window_over_H",
+        "initial_step_divisor",
+        "first_interval_factor",
+        "second_interval_factor",
+        "first_error_Pa",
+        "second_error_Pa"
+      ],
+      "rows": [
+        [
+          3,
+          1.0,
+          24.25,
+          1.0,
+          1.0,
+          -0.0023485321117293345,
+          -0.0006599518994767628
+        ],
+        [
+          3,
+          1.0,
+          24.5,
+          1.0,
+          1.0,
+          -0.002251153523911198,
+          -0.0005096988239418065
+        ],
+        [
+          3,
+          1.0,
+          24.75,
+          1.0,
+          1.0,
+          -0.0021552381142136146,
+          -0.0003612004658781198
+        ],
+        [
+          3,
+          1.0,
+          24.8125,
+          1.0,
+          1.0,
+          -0.0021314847546627103,
+          -0.0003243470384294289
+        ],
+        [
+          3,
+          1.0,
+          25.0,
+          1.0,
+          1.0,
+          -0.0020342958103183317,
+          -0.00020514841379834503
+        ],
+        [
+          3,
+          1.0,
+          25.25,
+          1.0,
+          1.0,
+          -0.0019419119359788684,
+          -5.9993981498973614e-05
+        ],
+        [
+          3,
+          1.0,
+          25.5,
+          1.0,
+          1.0,
+          -0.0018508945778016594,
+          8.347722458645901e-05
+        ],
+        [
+          3,
+          1.0,
+          39.0,
+          1.0,
+          1.0,
+          -2.6054394888952448e-05,
+          0.0030838327446630065
+        ],
+        [
+          3,
+          1.0,
+          44.0,
+          1.0,
+          1.0,
+          0.000900897971773007,
+          0.004719395217748251
+        ],
+        [
+          3,
+          1.0,
+          48.0,
+          1.0,
+          1.0,
+          0.0015256192702492732,
+          0.0058388816917621655
+        ],
+        [
+          3,
+          1.0,
+          52.0,
+          1.0,
+          1.0,
+          -0.0020923864977082096,
+          0.005054412251767837
+        ],
+        [
+          3,
+          1.0,
+          56.0,
+          1.0,
+          1.0,
+          -0.0033725582354222072,
+          0.003659671149721627
+        ],
+        [
+          3,
+          1.0,
+          64.0,
+          1.0,
+          1.0,
+          -0.0023730798118279106,
+          0.005079768769370385
+        ],
+        [
+          3,
+          1.0,
+          24.8125,
+          1.0,
+          1.04,
+          -0.0021314847546625992,
+          -0.0012140801836079684
+        ],
+        [
+          3,
+          1.0,
+          24.8125,
+          1.0,
+          1.08,
+          -0.0021314847546626825,
+          -0.0019549429028415943
+        ],
+        [
+          3,
+          1.0,
+          24.8125,
+          1.0,
+          1.1,
+          -0.0021314847546627103,
+          -0.0024510370814728177
+        ],
+        [
+          3,
+          1.0,
+          24.8125,
+          1.0,
+          1.12,
+          -0.0021314847546627103,
+          -0.003072776893570245
+        ],
+        [
+          3,
+          1.0,
+          24.8125,
+          1.0,
+          1.16,
+          -0.0021314847546627103,
+          -0.004107258471647723
+        ]
+      ]
+    },
+    "scanD": {
+      "source_sha256": "886988DFFABE7862458B6E6DEF4AFEF2C00E919BADDCD5F5D5362441C19A5A42",
+      "start_s": 0.00390625,
+      "fields": [
+        "refinement",
+        "window_over_H",
+        "initial_step_divisor",
+        "first_interval_factor",
+        "second_interval_factor",
+        "first_error_Pa",
+        "second_error_Pa"
+      ],
+      "rows": [
+        [
+          3,
+          1.0,
+          39.0,
+          1.0,
+          1.05,
+          -2.6054394888980204e-05,
+          0.002307674456887898
+        ],
+        [
+          3,
+          1.0,
+          39.0,
+          1.0,
+          1.08,
+          -2.6054394889035715e-05,
+          0.00163582141330465
+        ],
+        [
+          3,
+          1.0,
+          39.0,
+          1.0,
+          1.1,
+          -2.6054394888980204e-05,
+          0.0009950856177235179
+        ],
+        [
+          3,
+          1.0,
+          39.0,
+          1.0,
+          1.11,
+          -2.6054394888952448e-05,
+          0.0007925987018016778
+        ],
+        [
+          3,
+          1.0,
+          39.0,
+          1.0,
+          1.12,
+          -2.605439488900796e-05,
+          0.0005694812288874196
+        ],
+        [
+          3,
+          1.0,
+          39.0,
+          1.0,
+          1.125,
+          -2.6054394888980204e-05,
+          0.0004677647709153965
+        ],
+        [
+          3,
+          1.0,
+          39.0,
+          1.0,
+          1.13,
+          -2.605439488900796e-05,
+          0.00036605009339660266
+        ],
+        [
+          3,
+          1.0,
+          39.0,
+          1.0,
+          1.14,
+          -2.6054394888980204e-05,
+          4.468121476694509e-05
+        ],
+        [
+          3,
+          1.0,
+          39.0,
+          1.0,
+          1.15,
+          -2.605439488900796e-05,
+          -0.00018153820819197253
+        ],
+        [
+          3,
+          1.0,
+          39.0,
+          1.0,
+          1.16,
+          -2.6054394888924692e-05,
+          -0.0004096897811725897
+        ],
+        [
+          3,
+          1.0,
+          39.0,
+          1.0,
+          1.18,
+          -2.6054394888952448e-05,
+          -0.000871203672858395
+        ],
+        [
+          3,
+          1.0,
+          39.0,
+          1.0,
+          1.2,
+          -2.605439488906347e-05,
+          -0.0013387476846463964
+        ],
+        [
+          3,
+          1.0,
+          39.0,
+          1.0,
+          1.25,
+          -2.6054394888980204e-05,
+          -0.002575606653388629
+        ]
+      ]
+    },
+    "scanE": {
+      "source_sha256": "65DC88F6267984D029E17D6FE2C014138C9243BC132ECA94A85F8CF23999779B",
+      "start_s": 0.0078125,
+      "fields": [
+        "refinement",
+        "window_over_H",
+        "initial_step_divisor",
+        "first_interval_factor",
+        "second_interval_factor",
+        "first_error_Pa",
+        "second_error_Pa"
+      ],
+      "rows": [
+        [
+          3,
+          1.0,
+          39.0,
+          1.0,
+          1.0,
+          0.032011304579530164,
+          0.03753441046320344
+        ],
+        [
+          3,
+          1.0,
+          39.0,
+          1.2,
+          1.0,
+          0.030567975763184513,
+          0.03479062030906924
+        ],
+        [
+          3,
+          1.0,
+          39.0,
+          1.4,
+          1.0,
+          0.028596712239905064,
+          0.03314194912006224
+        ],
+        [
+          3,
+          1.0,
+          39.0,
+          1.6,
+          1.0,
+          0.02644354505666674,
+          0.031123662214074005
+        ],
+        [
+          3,
+          1.0,
+          39.0,
+          1.8,
+          1.0,
+          0.022637312516562175,
+          0.02550155537935811
+        ],
+        [
+          3,
+          1.0,
+          39.0,
+          2.0,
+          1.0,
+          0.018938466719241293,
+          0.020264401742046773
+        ],
+        [
+          3,
+          1.0,
+          39.0,
+          2.25,
+          1.0,
+          0.012049389170102315,
+          0.00813741877843982
+        ],
+        [
+          3,
+          1.0,
+          39.0,
+          2.5,
+          1.0,
+          0.005497575757361178,
+          0.002275847031654621
+        ],
+        [
+          3,
+          1.0,
+          39.0,
+          2.75,
+          1.0,
+          -0.0008671454481964935,
+          0.004332232676313663
+        ],
+        [
+          3,
+          1.0,
+          39.0,
+          3.0,
+          1.0,
+          -0.008222640213657234,
+          -0.0023316252285009997
+        ],
+        [
+          4,
+          1.0,
+          64.0,
+          1.0,
+          1.0,
+          0.018728061903924204,
+          0.017714182549402546
+        ],
+        [
+          5,
+          1.0,
+          64.0,
+          1.0,
+          1.0,
+          0.015900227848010318,
+          0.01375700531520932
+        ],
+        [
+          6,
+          1.0,
+          64.0,
+          1.0,
+          1.0,
+          0.009230148596375248,
+          0.004346098314194552
+        ],
+        [
+          8,
+          1.0,
+          64.0,
+          1.0,
+          1.0,
+          -0.005982173825057502,
+          -0.004759726497011618
+        ],
+        [
+          12,
+          1.0,
+          64.0,
+          1.0,
+          1.0,
+          -0.03878250590863108,
+          0.008005973024277246
+        ],
+        [
+          16,
+          1.0,
+          64.0,
+          1.0,
+          1.0,
+          -0.04185545755082071,
+          0.023681608546887167
+        ],
+        [
+          24,
+          1.0,
+          64.0,
+          1.0,
+          1.0,
+          -0.02382879312479691,
+          0.02843373601556362
+        ],
+        [
+          32,
+          1.0,
+          64.0,
+          1.0,
+          1.0,
+          -0.018789411530370392,
+          0.02876075661636518
+        ]
+      ]
+    },
+    "scanF": {
+      "source_sha256": "65DC88F6267984D029E17D6FE2C014138C9243BC132ECA94A85F8CF23999779B",
+      "start_s": 0.0078125,
+      "fields": [
+        "refinement",
+        "window_over_H",
+        "initial_step_divisor",
+        "first_interval_factor",
+        "second_interval_factor",
+        "first_error_Pa",
+        "second_error_Pa"
+      ],
+      "rows": [
+        [
+          3,
+          1.0,
+          39.0,
+          2.65,
+          1.0,
+          0.0020018039306892166,
+          -0.003009590780961413
+        ],
+        [
+          3,
+          1.0,
+          39.0,
+          2.68,
+          1.0,
+          0.0011619642294575516,
+          0.004998476872713792
+        ],
+        [
+          3,
+          1.0,
+          39.0,
+          2.7,
+          1.0,
+          0.0005958502824479073,
+          0.004798955884209255
+        ],
+        [
+          3,
+          1.0,
+          39.0,
+          2.71,
+          1.0,
+          0.0003108913350798048,
+          0.004701951066055671
+        ],
+        [
+          3,
+          1.0,
+          39.0,
+          2.715,
+          1.0,
+          0.00016793092834369028,
+          0.0046541258237360605
+        ],
+        [
+          3,
+          1.0,
+          39.0,
+          2.72,
+          1.0,
+          2.464777397395701e-05,
+          0.004606747629365443
+        ],
+        [
+          3,
+          1.0,
+          39.0,
+          2.725,
+          1.0,
+          -0.00011895974716141788,
+          0.0045598132225218024
+        ],
+        [
+          3,
+          1.0,
+          39.0,
+          2.73,
+          1.0,
+          0.00020087051798478583,
+          0.004526694503592221
+        ],
+        [
+          3,
+          1.0,
+          39.0,
+          2.74,
+          1.0,
+          -0.00013413211577356643,
+          0.004435090978641032
+        ],
+        [
+          3,
+          1.0,
+          39.0,
+          2.72,
+          1.04,
+          2.464777397395701e-05,
+          0.0035200676040566536
+        ],
+        [
+          3,
+          1.0,
+          39.0,
+          2.72,
+          1.1,
+          2.4647773974068032e-05,
+          0.001838317237444459
+        ],
+        [
+          3,
+          1.0,
+          39.0,
+          2.72,
+          1.15,
+          2.4647773974068032e-05,
+          0.0005576034870619084
+        ],
+        [
+          3,
+          1.0,
+          39.0,
+          2.72,
+          1.2,
+          2.464777397401252e-05,
+          -0.0008050407478591426
+        ],
+        [
+          3,
+          1.0,
+          39.0,
+          2.72,
+          1.25,
+          2.464777397401252e-05,
+          -0.0022373308856035445
+        ],
+        [
+          3,
+          1.0,
+          39.0,
+          2.72,
+          1.3,
+          2.464777397395701e-05,
+          -0.003626127955386166
+        ],
+        [
+          3,
+          1.0,
+          39.0,
+          2.72,
+          1.4,
+          2.464777397401252e-05,
+          -0.007571997343190334
+        ]
+      ]
+    }
+  },
+  "comparisons_Pa": {
+    "short_vs_pinned": 2.7755575615628914e-17,
+    "short_vs_default": 0.00233816859093193,
+    "long_default_vs_pinned": 0.01196892294196139,
+    "published_replay_vs_pinned": 8.326672684688674e-17,
+    "worst_replayed_prefix": 8.326672684688674e-17,
+    "restart_rejoined_max_abs_error": 4.4681214766834065e-05,
+    "restart_worst_first_new": 2.6054394888924692e-05,
+    "restart_rejoined_signed_errors": [
+      0.0,
+      1.3877787807814457e-17,
+      1.3877787807814457e-17,
+      -2.6054394888924692e-05,
+      4.4681214766834065e-05,
+      2.4647773973984766e-05,
+      -1.3028868751319145e-05
+    ]
+  },
+  "mismatched_reference_preview": {
+    "bdf_initial_step_s": 7.8125e-06,
+    "error_code": "MODEL_VALIDATION_FAILED",
+    "message": "Reference solver, full time grid or base step controls differ"
+  },
+  "decimal_step_previews": {
+    "time_points_s": [
+      0.0,
+      0.01,
+      0.02,
+      0.03,
+      0.04
+    ],
+    "bdf_steps_per_interval": 200,
+    "preflight_only": true,
+    "previews": [
+      {
+        "mcp_version": "0.1.0+dfa1366fc78d",
+        "status": "SUCCESS",
+        "initial_step_s": 4e-05,
+        "max_step_s": 4.9999999999999996e-05,
+        "request_s": null
+      },
+      {
+        "status": "ERROR",
+        "error_code": "INVALID_PARAMETER",
+        "message": "bdf_initial_step_s must be positive and not exceed the base BDF step cap",
+        "request_s": 5e-05
+      },
+      {
+        "mcp_version": "0.1.0+dfa1366fc78d",
+        "status": "SUCCESS",
+        "initial_step_s": 4.9999999999999996e-05,
+        "bdf_initial_step_s": 4.9999999999999996e-05,
+        "max_step_s": 4.9999999999999996e-05,
+        "request_s": 4.9999999999999996e-05
+      }
+    ]
+  }
+}

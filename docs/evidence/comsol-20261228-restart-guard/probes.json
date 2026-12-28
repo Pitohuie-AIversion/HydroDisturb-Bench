@@ -1,0 +1,61 @@
+{
+  "seed": {
+    "sha256": "13E2909B7A21C619E0E9F4C60C11FDB02A58E0BC991BE02FB5C5DECA4002FA70",
+    "solver_dofs": 3525,
+    "bdf_fixed_order": 1,
+    "bdf_fixed_step_s": 1.52587890625e-05,
+    "start_time_s": 0.0,
+    "time_s": 0.001953125,
+    "logged_steps": 128
+  },
+  "native": [
+    "PROBE internals on [duct.spf.dt2Inv_u, duct.spf.isFluidHasBeenSolved] [on, off]",
+    "PROBE initial_order 1",
+    "PROBE solvedflag 1.0 1.0",
+    "PROBE native success",
+    "PROBE ts [0.0, 0.001953125, 0.0019683837890625, 0.001983642578125]",
+    "PROBE flag 0 1.0",
+    "PROBE flag 1 1.0",
+    "PROBE seam 500 2.7914600489466596E9 U=false UDot=false",
+    "PROBE flag 2 1.0",
+    "PROBE flag 3 1.0",
+    "PROBE pressure [0.0, 0.03713090940461358, 0.498735972691007, 0.15780437918665266]"
+  ],
+  "steps": [
+    "Step        Time    Stepsize      Res  Jac  Sol Order Tfail NLfail   LinErr   LinRes",
+    "1   0.0019684  1.5259e-05 out    3    2    3     1     0      0    8e-15  1.3e-15",
+    "2   0.0019836  1.5259e-05 out    6    3    6     1     0      0  8.5e-15  1.4e-15"
+  ],
+  "variables": [
+    "PROBE SUB duct_u compint [duct.spf.dt2Inv_u, duct.spf.isFluidHasBeenSolved] null",
+    "PROBE SUB duct_u compintstat [] null"
+  ],
+  "initial": [
+    "PROBE init init1 Derived Variables 1 [root.duct.u, root.duct.v, root.duct.w, root.duct.p]"
+  ],
+  "internal_options": [
+    "PROBE field seed 500 0 405338.88890094426 2.409276258073733E7 0.0 0.0",
+    "PROBE option compintuse on [on, off]",
+    "PROBE option compintstatuse off [on, off]",
+    "PROBE option solvefor on [on, off]",
+    "PROBE option reconstruct none [none]",
+    "PROBE option valuetype real [real, complex]",
+    "PROBE fields [duct.spf.dt2Inv_u, duct.spf.isFluidHasBeenSolved] []",
+    "PROBE request 0 on off []",
+    "PROBE actual 0 on off []",
+    "PROBE field option0 500 500 810877.7361126341 1.6845728835778195E7 1.4690691593805823E7 1177391.5241785296",
+    "PROBE flag 0 1.0 1.0 1.0",
+    "PROBE request 1 off off []",
+    "PROBE actual 1 on off []",
+    "PROBE field option1 500 500 810877.7361126341 1.6845728835778195E7 1.4690691593805823E7 1177391.5241785296",
+    "PROBE flag 1 1.0 1.0 1.0",
+    "PROBE request 2 on on []",
+    "PROBE actual 2 on off []",
+    "PROBE field option2 500 500 810877.7361126341 1.6845728835778195E7 1.4690691593805823E7 1177391.5241785296",
+    "PROBE flag 2 1.0 1.0 1.0",
+    "PROBE request 3 on on [duct.spf.dt2Inv_u, duct.spf.isFluidHasBeenSolved]",
+    "PROBE actual 3 on off []",
+    "PROBE field option3 500 500 810877.7361126341 1.6845728835778195E7 1.4690691593805823E7 1177391.5241785296",
+    "PROBE flag 3 1.0 1.0 1.0"
+  ]
+}

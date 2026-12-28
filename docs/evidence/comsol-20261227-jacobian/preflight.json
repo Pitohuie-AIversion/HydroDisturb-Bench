@@ -1,0 +1,141 @@
+{
+  "probe_version": {
+    "version": "0.1.0+906939773bba",
+    "source_sha256": "906939773bba0dcb018502bb10c4fa740c224d539a72f7edf36a2d09738ccb69",
+    "tool_count": 38
+  },
+  "first_mcp": {
+    "version": "0.1.0+b24b09808c40",
+    "source_sha256": "b24b09808c404a665353c02e71f31b8c7afc9d2fccb21885063b50151539bb39",
+    "tool_count": 38
+  },
+  "latest_mcp": {
+    "version": "0.1.0+07bb3c67232b",
+    "source_sha256": "07bb3c67232b5aed9f76e41d6f40459496a071da8f0d611ecebf88eb47126924",
+    "tool_count": 38
+  },
+  "source_sha256": "A62AC86530C806F797792F3917E92E94604DE378358E549778342549FB1DA26A",
+  "properties": [
+    "direct=pardiso",
+    "Time consistent=off [off, on, bweuler]",
+    "Time predictor=constant [constant, linear]",
+    "Segregated segterm=tol [iter, tol, itertol]",
+    "SegregatedStep subdtech=const [auto, bcktrack, const, hnlin]",
+    "SegregatedStep subjtech=minimal [minimal, onevery, onfirst, once]"
+  ],
+  "previews": {
+    "bound_onevery": {
+      "status": "SUCCESS",
+      "bdf_segregated_jacobian_update": "onevery",
+      "max_steps_with_retries": 2048
+    },
+    "bound_minimal": {
+      "status": "ERROR",
+      "error_code": "MODEL_VALIDATION_FAILED"
+    },
+    "bound_onfirst": {
+      "status": "ERROR",
+      "error_code": "MODEL_VALIDATION_FAILED"
+    },
+    "bound_once": {
+      "status": "ERROR",
+      "error_code": "MODEL_VALIDATION_FAILED"
+    },
+    "bound_omitted": {
+      "status": "ERROR",
+      "error_code": "MODEL_VALIDATION_FAILED"
+    },
+    "alone_onevery": {
+      "status": "SUCCESS",
+      "bdf_segregated_jacobian_update": "onevery",
+      "expected_steps": 768
+    },
+    "alone_minimal": {
+      "status": "SUCCESS",
+      "bdf_segregated_jacobian_update": "minimal",
+      "expected_steps": 768
+    },
+    "alone_onfirst": {
+      "status": "SUCCESS",
+      "bdf_segregated_jacobian_update": "onfirst",
+      "expected_steps": 768
+    },
+    "alone_once": {
+      "status": "SUCCESS",
+      "bdf_segregated_jacobian_update": "once",
+      "expected_steps": 768
+    },
+    "invalid_True": {
+      "status": "ERROR",
+      "error_code": "MCP_INPUT_VALIDATION"
+    },
+    "invalid_1": {
+      "status": "ERROR",
+      "error_code": "MCP_INPUT_VALIDATION"
+    },
+    "invalid_oneVery": {
+      "status": "ERROR",
+      "error_code": "MCP_INPUT_VALIDATION"
+    },
+    "invalid_onevery;": {
+      "status": "ERROR",
+      "error_code": "MCP_INPUT_VALIDATION"
+    },
+    "invalid_never": {
+      "status": "ERROR",
+      "error_code": "MCP_INPUT_VALIDATION"
+    },
+    "mix": {
+      "status": "ERROR",
+      "error_code": "MODEL_VALIDATION_FAILED",
+      "code": "MODEL_VALIDATION_FAILED",
+      "message": "BDF segregated Jacobian update differs between runs"
+    }
+  },
+  "damping_control": {
+    "damping": "auto",
+    "sha256": "99B97E36118D61A92D9B2EA8C396DE977F874167943FCE6A2B19CB26928CB47D",
+    "requested": {
+      "ready": false,
+      "blockers": [
+        "unsupported_bdf_segregated_jacobian_update/t1"
+      ],
+      "model": {
+        "mode": "structure",
+        "outcome": "rejected",
+        "source_sha256": "99B97E36118D61A92D9B2EA8C396DE977F874167943FCE6A2B19CB26928CB47D",
+        "counts": {
+          "components": 1,
+          "meshes": 1,
+          "built_meshes": 1,
+          "materials": 1,
+          "errors": 1,
+          "warnings": 0
+        },
+        "errors": [
+          "unsupported_bdf_segregated_jacobian_update/t1"
+        ],
+        "warnings": []
+      }
+    },
+    "preserve": {
+      "ready": true,
+      "blockers": [],
+      "model": {
+        "mode": "structure",
+        "outcome": "checked",
+        "source_sha256": "99B97E36118D61A92D9B2EA8C396DE977F874167943FCE6A2B19CB26928CB47D",
+        "counts": {
+          "components": 1,
+          "meshes": 1,
+          "built_meshes": 1,
+          "materials": 1,
+          "errors": 0,
+          "warnings": 0
+        },
+        "errors": [],
+        "warnings": []
+      }
+    }
+  }
+}

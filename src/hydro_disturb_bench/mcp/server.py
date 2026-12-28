@@ -9,7 +9,22 @@ from pathlib import Path
 from typing import Any
 
 from .identity import SERVER_VERSION
-from .jobs import cancel_job, get_job_status, list_checkpoints, list_jobs, resume_job, submit_solve
+from .jobs import (
+    assess_mesh_convergence,
+    assess_restart_accuracy,
+    assess_solver_repeatability,
+    assess_time_step_convergence,
+    cancel_job,
+    compare_solver_runs,
+    estimate_restart_timescale,
+    get_job_status,
+    list_checkpoints,
+    list_jobs,
+    read_checkpoint_series,
+    read_restart_trial_series,
+    resume_job,
+    submit_solve,
+)
 from .resources import (
     get_api_manifest_resource,
     get_catalog_resource,
@@ -19,6 +34,7 @@ from .resources import (
     get_model_resource,
     multiphysics_workflow_sop,
 )
+from .response_chunks import read_response_chunk
 from .safety import configure_stderr_logging
 from .tools_catalog import (
     discover_catalog,
@@ -56,16 +72,74 @@ _INSTALL_HINT = (
 )
 
 SERVER_INSTRUCTIONS = (
+    "Follow next_offset until null for jobs, checkpoints and metric series. "
+    "Use read_checkpoint_series with a checkpoint index from list_checkpoints and a metric_name "
+    "from quality_checks to read verified transient values. For stopped jobs, use read_restart_trial_series "
+    "to inspect rejected reference errors in failed_restart_trials separately from accepted checkpoints. "
+    "Use estimate_restart_timescale "
+    "for a read-only COMSOL inspection of selected checkpoint field derivatives. "
+    "Its candidate requires a reference-checked trial. For _full_response use "
+    "read_response_chunk on this connection. For manual BDF use bdf_fixed_step_s on an aligned grid. "
+    "Set bdf_fixed_order=1 for all-first-order runs or keep BDF2 (default). Match reference orders. "
+    "Use bdf_startup_sampling with steps and after_s on both the continuous and segmented runs "
+    "to observe every step immediately after the original boundaries. "
+    "Use assess_time_step_convergence with 3 to 8 completed job IDs ordered from coarse to fine. "
+    "Set max_abs_change for all frames and optionally max_first_new_change for first new frames. "
+    "The assessment checks the last two refinements. "
+    "For mesh sensitivity call assess_mesh_convergence with 3 to 8 jobs at matching BDF settings, "
+    "component_tag and mesh_tag. Missing source inspections open COMSOL without solving. "
+    "Use compare_solver_runs for two completed jobs at identical BDF settings, including "
+    "CPU and cuDSS or repeats on one backend. Check within_tolerance and first_violation. "
+    "Use assess_solver_repeatability for 2 to 8 matching jobs with at least two per backend. "
+    "It reports within-backend spreads and cross-backend differences and gaps at saved frames. "
+    "Use assess_restart_accuracy for 1 to 8 completed restart jobs on a common output grid. "
+    "It checks all frames and the first new frame after each restart against each job's own "
+    "continuous reference, with an optional max_seam_gap check, without starting COMSOL. "
+    "Fixed replay recomputes prefixes and supports a continuous reference. Bounded automatic replay "
+    "also checks every saved frame. Check physics preflight "
+    "for dynamic_subgrid_restart_risk before relying on restarted pressure. "
+    "For fixed BDF1 restarts with skip_repeated_bdf_init, restart_history_field (e.g. duct.spf.dt2Inv_u) "
+    "carries the dynamic subgrid time scale and requires zero jump at each shared frame. "
+    "Use restart_field_limits for hard limits on shared-frame value or derivative jumps. "
     "For long solves use submit_solve, list_jobs, get_job_status, cancel_job and resume_job. "
+    "For transient jobs choose checkpoint_every or list strictly increasing interior output "
+    "times in checkpoint_times_s. "
     "Preview submit_solve or resume_job with preflight_only=True and check preflight.ready. "
+    "For stationary_batches, max_batch_change in quality_checks gates the last two outputs. "
+    "Use remaining_stationary_batches on resume_job to adjust unfinished batches. "
+    "Preview continue_restart_trials=True to reuse verified rejections under the same restart policy. "
+    "For exhausted trials preview extend_restart_search with one recovery.restart_search_extensions option. "
+    "For optional field jumps at real restarts, set restart_probe_fields on submit_solve and "
+    "inspect restart_field_diagnostics on checkpoints and rejected trials. "
     "Use memory_profile for comparable measured peaks. license_check='entitlement' checks coverage "
     "and 'checkout' tests a temporary seat. Both launch a local JVM even on previews. "
     "Inspect recovery and job_diagnosis on failure before explicitly resuming. "
+    "submit_solve accepts solver_backend='cpu', 'cudss', or 'auto'. The local CUDA/cuDSS preflight "
+    "fails closed for explicit cudss and selects CPU with a warning for auto when cuDSS is unavailable. "
+    "Use model_check='structure' to check selected Direct nodes. Resume keeps the chosen backend. "
+    "Optional solver_cores pins CPU count per solver JVM with mandatory native log verification. "
+    "Use identical core settings for reference and comparison jobs. "
+    "Use min_free_gpu_memory_bytes or gpu_memory_profile to require measured free CUDA memory. "
+    "For a continuous CPU versus cuDSS check, set reference_mode='backend' with the opposite "
+    "reference_job_id, matching time controls and max_abs_error. Use an explicit backend. "
     "For transient BDF accuracy, compare restarted segments with a continuous run at the same "
-    "bdf_steps_per_interval. To gate each restart, supply reference_job_id of a continuous "
-    "job and max_abs_error in matching quality_checks, optionally max_first_new_error. "
+    "bdf_steps_per_interval and effective initial_step_s. Pin bdf_initial_step_s when changing "
+    "the time horizon. Optionally pin bdf_relative_tolerance (0 < rtol < 1) identically for "
+    "all compared runs. Use bdf_segregated_tolerance_factor for a positive ntolfact on a single "
+    "active tolerance-controlled Segregated group. bdf_segregated_jacobian_update pins subjtech "
+    "on all active steps of a single Segregated group. Omit to retain model settings. "
+    "To gate each restart, supply reference_job_id "
+    "of a continuous job and max_abs_error in matching quality_checks, optionally max_first_new_error. "
     "With that cap, bdf_restart_refinement locally reduces the "
     "maximum step after restart. Set bdf_restart_window_s to keep its duration fixed in seconds. "
+    "Use restart_variables_interval_factor to scale the original first gap before startup sampling, or "
+    "restart_variables_interval_factors for one scale per pending restart. "
+    "Set bdf_restart_candidates=[{by_restart: [list1, list2, ...]}] for separate trial lists. "
+    "After Variables-only candidates, optionally bisect_first_new_error or "
+    "interpolate_first_new_error between opposite signs "
+    "or minimize_restart_error across both positive error limits. Check accepted_trial for the winner. "
+    "A bdf_restart_candidates trial can set restart_variables_timestep_s independently "
+    "of the BDF step for reference-checked restart initialization. "
     "For short cases transient_mode='replay' recomputes cumulative "
     "prefixes on the full time grid at extra cost and accepts the same optional BDF limits. "
     "Universal full-physics, full-workflow COMSOL Multiphysics MCP server. "
@@ -116,10 +190,27 @@ def create_server(*, log_level: str = "INFO") -> Any:
     # Re-verify zero stdout logging handlers after MCPServer initializes its logger
     configure_stderr_logging(log_level)
 
-    # 1. Environment & dynamic catalog discovery tools
-    for tool in (submit_solve, get_job_status, list_jobs, list_checkpoints, cancel_job, resume_job):
+    # Background solves, checkpoint reads and paginated responses
+    for tool in (
+        submit_solve,
+        get_job_status,
+        list_jobs,
+        list_checkpoints,
+        read_checkpoint_series,
+        read_restart_trial_series,
+        estimate_restart_timescale,
+        assess_mesh_convergence,
+        assess_restart_accuracy,
+        assess_solver_repeatability,
+        assess_time_step_convergence,
+        compare_solver_runs,
+        cancel_job,
+        resume_job,
+        read_response_chunk,
+    ):
         server.add_tool(tool, name=tool.__name__, description=tool.__doc__)
 
+    # 1. Environment & dynamic catalog discovery tools
     server.add_tool(
         inspect_environment,
         name="inspect_environment",

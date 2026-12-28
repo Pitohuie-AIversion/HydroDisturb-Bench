@@ -1,0 +1,196 @@
+{
+  "mcp": {
+    "version": "0.1.0+5aa5cc7a486a",
+    "source_sha256": "5aa5cc7a486a32c3dc0dd818273282a97c813f857ebc0c480ab88f57ad20e579",
+    "tool_count": 37
+  },
+  "previews": {
+    "supported": {
+      "candidates": [
+        {
+          "restart_variables_interval_factor": 2.0
+        },
+        {
+          "restart_variables_interval_factor": 2.25
+        },
+        {
+          "bisect_first_new_error": "pressure_drop",
+          "max_trials": 2
+        }
+      ],
+      "status": "SUCCESS",
+      "expected_steps": 768,
+      "max_steps_with_retries": 2304,
+      "next_restart": {
+        "stage_index": 2,
+        "start_time_s": 0.00390625,
+        "first_new_time_s": 0.005859375,
+        "remaining_restarts": 2,
+        "check_first_frame": true,
+        "solver_backend": "cpu",
+        "solver_cores": 1,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf_relative_tolerance": 1e-05,
+        "initial_step_s": 1.52587890625e-05,
+        "candidates": [
+          {
+            "restart_variables_timestep_s": 0.00390625
+          },
+          {
+            "restart_variables_timestep_s": 0.00439453125
+          }
+        ],
+        "max_trials": 4,
+        "restart_bisection": {
+          "bisect_first_new_error": "pressure_drop",
+          "max_trials": 2
+        }
+      }
+    },
+    "zero_scale": {
+      "candidates": [
+        {
+          "restart_variables_interval_factor": 0
+        }
+      ],
+      "status": "ERROR",
+      "error_code": "INVALID_PARAMETER",
+      "message": "restart_variables_interval_factor and the resulting time in seconds must be finite and positive"
+    },
+    "boolean_scale": {
+      "candidates": [
+        {
+          "restart_variables_interval_factor": true
+        }
+      ],
+      "status": "ERROR",
+      "error_code": "INVALID_PARAMETER",
+      "message": "restart_variables_interval_factor and the resulting time in seconds must be finite and positive"
+    },
+    "same_duration": {
+      "candidates": [
+        {
+          "restart_variables_interval_factor": 2.0
+        },
+        {
+          "restart_variables_timestep_s": 0.00390625
+        }
+      ],
+      "status": "ERROR",
+      "error_code": "INVALID_PARAMETER",
+      "message": "Duplicate BDF restart candidate"
+    },
+    "both_keys": {
+      "candidates": [
+        {
+          "restart_variables_interval_factor": 2.0,
+          "restart_variables_timestep_s": 0.00390625
+        }
+      ],
+      "status": "ERROR",
+      "error_code": "INVALID_PARAMETER",
+      "message": "Choose restart_variables_timestep_s or restart_variables_interval_factor, not both"
+    },
+    "budget": {
+      "candidates": [
+        {
+          "restart_variables_interval_factor": 2.0
+        },
+        {
+          "restart_variables_interval_factor": 2.25
+        },
+        {
+          "bisect_first_new_error": "pressure_drop",
+          "max_trials": 5
+        }
+      ],
+      "status": "ERROR",
+      "error_code": "INVALID_PARAMETER",
+      "message": "bisect_first_new_error requires a reference metric with both error limits, at least two distinct Variables-only trials and positive integer max_trials within the six-trial total"
+    },
+    "unknown": {
+      "candidates": [
+        {
+          "restart_variables_interval_factor": 2.0
+        },
+        {
+          "restart_variables_interval_factor": 2.25
+        },
+        {
+          "bisect_first_new_error": "other",
+          "max_trials": 2
+        }
+      ],
+      "status": "ERROR",
+      "error_code": "INVALID_PARAMETER",
+      "message": "bisect_first_new_error requires a reference metric with both error limits, at least two distinct Variables-only trials and positive integer max_trials within the six-trial total"
+    },
+    "middle": {
+      "candidates": [
+        {
+          "restart_variables_interval_factor": 2.0
+        },
+        {
+          "bisect_first_new_error": "pressure_drop",
+          "max_trials": 2
+        },
+        {
+          "restart_variables_interval_factor": 2.25
+        }
+      ],
+      "status": "ERROR",
+      "error_code": "INVALID_PARAMETER",
+      "message": "Each trial needs refinement and window_s, or restart_variables_timestep_s alone"
+    },
+    "fractional": {
+      "candidates": [
+        {
+          "restart_variables_interval_factor": 2.0
+        },
+        {
+          "restart_variables_interval_factor": 2.25
+        },
+        {
+          "bisect_first_new_error": "pressure_drop",
+          "max_trials": 1.5
+        }
+      ],
+      "status": "ERROR",
+      "error_code": "INVALID_PARAMETER",
+      "message": "bisect_first_new_error requires a reference metric with both error limits, at least two distinct Variables-only trials and positive integer max_trials within the six-trial total"
+    },
+    "one": {
+      "candidates": [
+        {
+          "restart_variables_interval_factor": 2.0
+        },
+        {
+          "bisect_first_new_error": "pressure_drop",
+          "max_trials": 2
+        }
+      ],
+      "status": "ERROR",
+      "error_code": "INVALID_PARAMETER",
+      "message": "bisect_first_new_error requires a reference metric with both error limits, at least two distinct Variables-only trials and positive integer max_trials within the six-trial total"
+    },
+    "refinement": {
+      "candidates": [
+        {
+          "restart_variables_interval_factor": 2.0,
+          "refinement": 2,
+          "window_s": 0.001953125
+        },
+        {
+          "restart_variables_interval_factor": 2.25
+        },
+        {
+          "bisect_first_new_error": "pressure_drop",
+          "max_trials": 2
+        }
+      ],
+      "status": "ERROR",
+      "error_code": "INVALID_PARAMETER",
+      "message": "Fixed BDF trials allow only restart_variables_timestep_s"
+    }
+  }
+}

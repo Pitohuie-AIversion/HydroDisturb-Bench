@@ -37,7 +37,8 @@ def fake_solve(*, source_model, output_model, log="", **kwargs):
     return {
         "source_sha256": job_worker.compute_file_hash(source_model),
         "output_sha256": job_worker.compute_file_hash(output_model),
-        "log": log,
+        "log": f"HYDRO_SOLVER_ROUTES=1 1 0 0 0 1 {'a' * 64} -\n"
+        "HYDRO_SOLVER_BACKEND=cpu direct_nodes=1\n" + log,
     }
 
 

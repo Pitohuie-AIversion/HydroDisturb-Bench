@@ -23,6 +23,7 @@ from ..comsol_toolbox import (
 from ..comsol_toolbox import (
     search_physics as _toolbox_search_physics,
 )
+from . import gpu
 from .identity import server_identity
 from .jobs import resume_job, submit_solve
 from .safety import measure_json_bytes, run_guarded
@@ -211,6 +212,7 @@ def inspect_environment_impl(
             fn.__name__: list(inspect.signature(fn).parameters) for fn in (submit_solve, resume_job)
         },
         "comsol_root": str(root),
+        "gpu_capability": gpu.inspect(),
         "comsol_version": catalog.comsol_version,
         "source": catalog.source,
         "licensed_products": list(catalog.licensed_products),

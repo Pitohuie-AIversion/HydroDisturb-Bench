@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import uuid
 from copy import deepcopy
 from pathlib import Path
@@ -387,13 +386,7 @@ def export_full_field_sequence(model_path, output_dir, *, start=170., stop=200.,
                   "max_direct_absolute_errors": np.max([m["max_direct_absolute_errors"] for m in metrics], axis=0).tolist(),
                   "fluid_entries": int(np.isfinite(loaded["values"]).sum()), "masked_entries": int(np.isnan(loaded["values"]).sum())}
         sampling._write_json(stage / "sequence_report.json", report)
-        with bridge.file_publish_lock(output_dir.parent / ".locks" / (output_dir.name + ".lock")):
-            if output_dir.exists() or output_dir.is_symlink():
-                raise FileExistsError(output_dir)
-            if os.name == "nt":
-                os.rename(stage, output_dir)
-            else:
-                bridge._posix_rename_noreplace(stage, output_dir)
+        sampling._publish_directory(stage, output_dir)
         return report
     except Exception as exc:
         after = bridge.compute_file_hash(model_path)

@@ -22,9 +22,18 @@ DROP = dict(
 CHECK = dict(DROP, max_abs_error=0.25, max_first_new_error=0.0625)
 
 
+def _check_recovery(failed, scope):
+    recovery = failed["recovery"]
+    assert recovery["action"] == "review_result_quality"
+    assert recovery["reference_failure_scope"] == scope
+    assert recovery["reference_guidance"]
+
+
 def _trace(times, *rows):
     count = len(times)
-    log = f"HYDRO_CHECKPOINT_TIMES={count} {times[0]} {times[-1]}\n"
+    log = f"HYDRO_SOLVER_ROUTES=1 1 0 0 0 1 {'a' * 64} -\n"
+    log += "HYDRO_SOLVER_BACKEND=cpu direct_nodes=1\n"
+    log += f"HYDRO_CHECKPOINT_TIMES={count} {times[0]} {times[-1]}\n"
     for index, values in enumerate(rows):
         payload = base64.b64encode(struct.pack(f">{count}d", *values)).decode("ascii")
         log += f"HYDRO_METRIC={index} 0 {count} {payload}\n"
@@ -93,6 +102,52 @@ def continuous(submit, tmp_path):
     return jid
 
 
+@pytest.mark.parametrize("ready", [False, True])
+def test_auto_binds_the_resolved_backend_to_cpu_reference(submit, continuous, monkeypatch, ready):
+    probe = Mock(return_value={"ready": ready})
+    monkeypatch.setattr(jobs.preflight.gpu, "inspect", probe)
+    result = submit(reference_job_id=continuous, solver_backend="auto", preflight_only=True)
+    probe.assert_called_once_with()
+    if ready:
+        assert result["error_code"] == "MODEL_VALIDATION_FAILED"
+    else:
+        assert result["preflight"]["ready"]
+        assert result["preflight"]["solver_backend_selected"] == "cpu"
+        assert result["reference"]["job_id"] == continuous
+    jobs.subprocess.Popen.assert_not_called()
+    job_worker.execute_java.assert_not_called()
+
+
+def test_initial_pressure_error_precedes_any_restart(submit, continuous, tmp_path):
+    jid = submit(reference_job_id=continuous)["job_id"]
+    job_worker.execute_java.side_effect = _solver((TIMES[:3], [0.0, 0.5, 1.25]))
+    job_worker.main(jid, 1)
+    failed = jobs.get_job_status(jid)
+    assert failed["job_error_code"] == "RESULT_QUALITY_FAILED" and failed["completed"] == 0
+    ref = failed["failed_quality"]["checks"][0]["reference"]
+    assert ref["first_new_time_s"] is None and ref["max_abs_error_time_s"] == TIMES[1]
+    assert [f["reason"] for f in ref["failures"]] == ["max_abs_error"]
+    _check_recovery(failed, "initial_segment")
+    assert failed["recovery"]["next_stage"] == 1
+    assert failed["recovery"]["input_sha256"] == jobs.compute_file_hash(tmp_path / "duct.mph")
+
+
+def test_absolute_bound_failure_with_matching_reference_has_no_reference_guidance(
+    submit, continuous
+):
+    jid = submit(reference_job_id=continuous, quality_checks=[dict(CHECK, max=1.0)])["job_id"]
+    job_worker.execute_java.side_effect = _solver((TIMES[:3], PRESSURE[:3]))
+    job_worker.main(jid, 1)
+    failed = jobs.get_job_status(jid)
+    assert failed["job_error_code"] == "RESULT_QUALITY_FAILED"
+    metric = failed["failed_quality"]["checks"][0]
+    assert metric["reference"]["passed"]
+    assert [f["reason"] for f in metric["failures"]] == ["above_max"]
+    assert failed["recovery"]["action"] == "review_result_quality"
+    assert "reference_failure_scope" not in failed["recovery"]
+    assert "reference_guidance" not in failed["recovery"]
+
+
 def test_first_new_pressure_error_blocks_publication_until_refined_resume(
     submit, continuous, tmp_path
 ):
@@ -118,6 +173,7 @@ def test_first_new_pressure_error_blocks_publication_until_refined_resume(
     assert not ref["passed"] and ref["first_new_time_s"] == TIMES[3]
     assert ref["first_new_signed_error"] == -0.125
     assert [f["reason"] for f in ref["failures"]] == ["max_first_new_error"]
+    _check_recovery(failed, "restarted_segment")
     assert failed["recovery"]["next_stage"] == 2
     assert failed["recovery"]["input_sha256"] == accepted["sha256"]
 
@@ -150,6 +206,7 @@ def test_late_peak_fails_even_when_first_new_frame_matches(submit, continuous):
     assert ref["first_new_signed_error"] == 0
     assert ref["max_abs_error_frame"] == 3 and ref["max_abs_error_time_s"] == TIMES[-1]
     assert [f["reason"] for f in ref["failures"]] == ["max_abs_error"]
+    _check_recovery(failed, "restarted_segment")
 
 
 def test_only_metrics_with_error_limits_use_reference_by_definition(submit, continuous):
@@ -178,7 +235,7 @@ def test_only_metrics_with_error_limits_use_reference_by_definition(submit, cont
         {"quality_checks": [dict(CHECK, max_first_new_error=-0.01)]},
         {"time_points_s": None, "bdf_steps_per_interval": None},
         {"checkpoint_every": len(TIMES)},
-        {"transient_mode": "replay"},
+        {"transient_mode": "replay", "bdf_steps_per_interval": None},
         {"study_tags": ["init"]},
     ],
 )

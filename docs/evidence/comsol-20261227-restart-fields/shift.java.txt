@@ -1,0 +1,25 @@
+java.util.function.DoubleFunction<double[]> run=(scale)->{
+ setup.accept(scale);
+ s.runAll();
+ if(!java.util.Arrays.equals(s.getPVals(),new double[]{H,H+dt,H+2*dt}) ||
+ !seed.equals(v.getString("initsol")) || !"last".equals(v.getString("solnum")) ||
+ !"manual".equals(v.getString("initparametersmethod")))throw new IllegalStateException("unexpected solve");
+ double[] x=current.get();report.accept("factor_"+scale,x);return x;
+};
+double[] a=run.apply(0.5),b=run.apply(1.0),c=run.apply(0.75);
+double sum=0,num=0,den=0,mind=Double.POSITIVE_INFINITY,maxd=Double.NEGATIVE_INFINITY,residual=0;
+for(int i=0;i<500;i++){
+ double dx=b[i]-a[i],test=a[i]+dx*((1/(0.75*0.75)-4)/(1-4));
+ mind=Math.min(mind,dx);maxd=Math.max(maxd,dx);
+ residual=Math.max(residual,Math.abs(test-c[i]));
+ sum+=dx;num+=(desired[i]-a[i])*dx;den+=dx*dx;
+}
+double x=4+(1-4)*num/den;
+System.out.println("PROBE response "+mind+" "+maxd+" "+(sum/500)+" "+(sum/500/(-3)*H*H)+" "+residual+" "+x);
+if(x>0 && Double.isFinite(x)){
+ double scale=1/Math.sqrt(x);
+ double[] predicted=run.apply(scale);
+ double mismatch=0;for(int i=0;i<500;i++)mismatch=Math.max(mismatch,Math.abs(a[i]+(b[i]-a[i])*num/den-predicted[i]));
+ System.out.println("PROBE fitted "+scale+" "+mismatch);
+}
+if(!java.util.Arrays.equals(desired,field.apply(src.getU(2))))throw new IllegalStateException("seed changed");

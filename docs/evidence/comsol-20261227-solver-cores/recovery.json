@@ -1,0 +1,87 @@
+[
+  {
+    "job_id": "0ea85103bc5a4b429e98a9aebadf5da1",
+    "version": "0.1.0+4499dd00efb4",
+    "solver_cores": 1,
+    "env_override": "_JAVA_OPTIONS=-XX:ActiveProcessorCount=2",
+    "failure": {
+      "attempt": 1,
+      "state": "failed",
+      "job_error_code": "SOLVER_FAILED",
+      "completed": 0,
+      "can_resume": true,
+      "job_diagnosis": null,
+      "reason": "SolverFailedError: [SOLVER_FAILED] Solver processor or private preference settings differ from request",
+      "action": "retry_stage"
+    },
+    "resumed_without_override": {
+      "attempt": 2,
+      "solver_cores": 1,
+      "solver_cores_evidence": "jvm_and_comsol_log",
+      "sha256": "46C1A2CB1EF7929F7136ADEE5ABAC8F660A4C6346A256D99F74A3F2A0791F2E6",
+      "bdf_fixed_step_s": 1.52587890625e-05,
+      "logged_steps": 128,
+      "fixed_step_verified": true
+    },
+    "rows": [
+      {
+        "frame": 1,
+        "global_frame": 1,
+        "time_s": 0.0,
+        "value": 0.0
+      },
+      {
+        "frame": 2,
+        "global_frame": 2,
+        "time_s": 0.001953125,
+        "value": 0.03723240618907117
+      }
+    ]
+  },
+  {
+    "job_id": "2ec274ebee9247d5b8d0d3a5a75416b4",
+    "version": "0.1.0+96c49f512c32",
+    "solver_cores": 1,
+    "env_override": "_JAVA_OPTIONS=-XX:ActiveProcessorCount=2",
+    "failure": {
+      "attempt": 1,
+      "state": "failed",
+      "job_error_code": "SOLVER_FAILED",
+      "completed": 0,
+      "can_resume": true,
+      "job_diagnosis": {
+        "symptoms": [
+          "solver_core_conflict"
+        ],
+        "suggestions": [
+          "Check available logical CPUs, inherited JVM options (including _JAVA_OPTIONS), the private preference directory and native COMSOL core-count log. Restore the original settings before previewing resume_job. A different core count needs a new job."
+        ]
+      },
+      "reason": "SolverFailedError: [SOLVER_FAILED] Solver JVM core count mismatch: requested=1, observed=2",
+      "action": "check_solver_cores"
+    },
+    "resumed_without_override": {
+      "attempt": 2,
+      "solver_cores": 1,
+      "solver_cores_evidence": "jvm_and_comsol_log",
+      "sha256": "1F3BE6EC4AE81ADBF6B1D19A200A6189A4082E3C90B872F9A33C952B4D5B1ACA",
+      "bdf_fixed_step_s": 1.52587890625e-05,
+      "logged_steps": 128,
+      "fixed_step_verified": true
+    },
+    "rows": [
+      {
+        "frame": 1,
+        "global_frame": 1,
+        "time_s": 0.0,
+        "value": 0.0
+      },
+      {
+        "frame": 2,
+        "global_frame": 2,
+        "time_s": 0.001953125,
+        "value": 0.03723240618907117
+      }
+    ]
+  }
+]

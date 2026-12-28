@@ -28,8 +28,35 @@ def stage(*, source_model, output_model, log="", **kwargs):
     return dict(
         source_sha256=jobs.compute_file_hash(source_model),
         output_sha256=jobs.compute_file_hash(output_model),
-        log=log,
+        log=f"HYDRO_SOLVER_ROUTES=1 1 0 0 0 1 {'a' * 64} -\n"
+        "HYDRO_SOLVER_BACKEND=cpu direct_nodes=1\n" + log,
     )
+
+
+def test_duplicate_first_checkpoint_cannot_authorize_publish_only(paths):
+    jid = jobs.submit_solve(*paths, solver_tag="sol1", stationary_batches=[6, 6])["job_id"]
+
+    def fail_second(code, **kwargs):
+        if "hdseed" in code:
+            raise SolverFailedError("fixture second batch failed")
+        return stage(**kwargs)
+
+    job_worker.execute_java.side_effect = fail_second
+    job_worker.main(jid, 1)
+    d = jobs.directory(jid)
+    job = jobs.read(d)
+    assert job["state"] == "failed" and len(job["checkpoints"]) == 1
+    job["checkpoints"].append(dict(job["checkpoints"][0]))
+    jobs.write(d, job)
+    for preview in (True, False):
+        assert jobs.resume_job(jid, preflight_only=preview)["error_code"] == "MODEL_VALIDATION_FAILED"
+    assert jobs.read(d)["attempt"] == 1
+    jobs.write(d, job, state="queued", attempt=2)
+    job_worker.execute_java.reset_mock()
+    job_worker.main(jid, 2)
+    assert jobs.read(d)["job_error_code"] == "MODEL_VALIDATION_FAILED"
+    assert not Path(paths[1]).exists()
+    job_worker.execute_java.assert_not_called()
 
 
 def test_previews_and_blocks_do_not_create_jobs(paths):

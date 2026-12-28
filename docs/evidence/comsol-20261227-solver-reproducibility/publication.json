@@ -1,0 +1,147 @@
+{
+  "mcp": {
+    "version": "0.1.0+906939773bba",
+    "source_sha256": "906939773bba0dcb018502bb10c4fa740c224d539a72f7edf36a2d09738ccb69",
+    "tool_count": 38
+  },
+  "request": {
+    "solver_tag": "sol1",
+    "solver_backend": "cpu",
+    "time_points_s": [
+      0.0,
+      0.001953125,
+      0.00390625
+    ],
+    "checkpoint_every": 1,
+    "bdf_relative_tolerance": 1e-05,
+    "bdf_fixed_step_s": 1.52587890625e-05,
+    "quality_checks": [
+      {
+        "name": "pressure_drop",
+        "method": "AvSurface",
+        "expression": "p",
+        "unit": "Pa",
+        "component": "duct",
+        "selection": "upstream",
+        "reference_selection": "downstream",
+        "min": -0.01,
+        "max": 0.35
+      }
+    ],
+    "bdf_segregated_tolerance_factor": 0.01
+  },
+  "run": {
+    "job_id": "97b7275d70b943cfa89f6ceb75698795",
+    "source_sha256": "A62AC86530C806F797792F3917E92E94604DE378358E549778342549FB1DA26A",
+    "state": "succeeded",
+    "worker_version": "0.1.0+906939773bba",
+    "worker_version_match": true,
+    "completed": 2,
+    "total": 2,
+    "output_sha256": "AB42DF51C22F2F4CC414BB150E4B6365CF57137BAD80DDA9A169425A80EB6AFC"
+  },
+  "checkpoints": [
+    {
+      "index": 1,
+      "sha256": "C4D43281506216D0DBAB0DE624BFEB00A1DE82C8ECE666A0CEDCF35926C6BBFE",
+      "saved_frames": 2,
+      "worker_version": "0.1.0+906939773bba",
+      "bdf_relative_tolerance": 1e-05,
+      "logged_steps": 128,
+      "bdf1_startup_steps": 2,
+      "bdf2_steps": 126,
+      "fixed_step_verified": true,
+      "quality_sha256": "42c328a59551d7aebfa7cf1e4867a7d1f0037b838561d39cb9e6afa69528afcb",
+      "quality": {
+        "passed": true,
+        "checks": [
+          {
+            "name": "pressure_drop",
+            "unit": "Pa",
+            "passed": true,
+            "frames": 2,
+            "finite_frames": 2,
+            "first": 0.0,
+            "last": 0.037272024807455895,
+            "min": 0.0,
+            "max": 0.037272024807455895,
+            "first_abs_step": 0.037272024807455895,
+            "max_abs_step": 0.037272024807455895,
+            "max_abs_step_frame": 2,
+            "seam_gap": null,
+            "failures": []
+          }
+        ],
+        "series_sha256": "9cdfc1e27c1a6eeebc0a5837f1fd7119bd16a0e907f94d17d762146153963bf9"
+      },
+      "bdf_segregated_tolerance_factor": 0.01
+    },
+    {
+      "index": 2,
+      "sha256": "AB42DF51C22F2F4CC414BB150E4B6365CF57137BAD80DDA9A169425A80EB6AFC",
+      "saved_frames": 2,
+      "worker_version": "0.1.0+906939773bba",
+      "bdf_relative_tolerance": 1e-05,
+      "logged_steps": 128,
+      "bdf1_startup_steps": 2,
+      "bdf2_steps": 126,
+      "seed_verified": true,
+      "fixed_step_verified": true,
+      "quality_sha256": "5823a5d9575b8c9e87e05a4c3e1bd80802f7980a90bd093da75599aca681f10b",
+      "quality": {
+        "passed": true,
+        "checks": [
+          {
+            "name": "pressure_drop",
+            "unit": "Pa",
+            "passed": true,
+            "frames": 2,
+            "finite_frames": 2,
+            "first": 0.03727202480745588,
+            "last": 0.07854843372453219,
+            "min": 0.03727202480745588,
+            "max": 0.07854843372453219,
+            "first_abs_step": 0.041276408917076304,
+            "max_abs_step": 0.041276408917076304,
+            "max_abs_step_frame": 2,
+            "seam_gap": 1.3877787807814457e-17,
+            "failures": []
+          }
+        ],
+        "series_sha256": "80a2fad0cdf99aa31f5d71e970113b7dabee119bf297083bef8bc3ca4db7c1c1"
+      },
+      "bdf_segregated_tolerance_factor": 0.01
+    }
+  ],
+  "rows": [
+    {
+      "checkpoint_index": 1,
+      "frame": 1,
+      "global_frame": 1,
+      "time_s": 0.0,
+      "value": 0.0
+    },
+    {
+      "checkpoint_index": 1,
+      "frame": 2,
+      "global_frame": 2,
+      "time_s": 0.001953125,
+      "value": 0.037272024807455895
+    },
+    {
+      "checkpoint_index": 2,
+      "frame": 1,
+      "global_frame": 2,
+      "time_s": 0.001953125,
+      "value": 0.03727202480745588
+    },
+    {
+      "checkpoint_index": 2,
+      "frame": 2,
+      "global_frame": 3,
+      "time_s": 0.00390625,
+      "value": 0.07854843372453219
+    }
+  ],
+  "seam_gap_pa": 1.3877787807814457e-17
+}

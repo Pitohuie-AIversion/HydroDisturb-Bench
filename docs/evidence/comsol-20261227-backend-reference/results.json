@@ -1,0 +1,2114 @@
+{
+  "date": "2026-12-27",
+  "comsol": "6.4.0.429",
+  "gpu": "RTX 5060",
+  "model_elements": 256,
+  "mcp": {
+    "version": "0.1.0+30452abd55c7",
+    "source_sha256": "30452abd55c7d0a674fd0396af5c48264e2db46ccb8f2c75ee28d8262d4b7360",
+    "tool_count": 33,
+    "schema": {
+      "default": "segmentation",
+      "enum": [
+        "segmentation",
+        "backend"
+      ],
+      "title": "Reference Mode",
+      "type": "string"
+    }
+  },
+  "reconnection": {
+    "tool_count": 33,
+    "version": "0.1.0+30452abd55c7",
+    "visible_devices": 0,
+    "gpu": {
+      "rows_verified": 7,
+      "reference_solver_backend": "cpu",
+      "reference_mode": "backend"
+    },
+    "reverse": {
+      "rows_verified": 7,
+      "reference_solver_backend": "cudss",
+      "reference_mode": "backend"
+    },
+    "same_output_available": true,
+    "recovery_preserves_receipt": true,
+    "changed_step": "INVALID_PARAMETER",
+    "same_backend": "MODEL_VALIDATION_FAILED",
+    "changed_initial_step": "MODEL_VALIDATION_FAILED",
+    "auto": "INVALID_PARAMETER",
+    "segmentation": "INVALID_PARAMETER",
+    "extra_checkpoint": "INVALID_PARAMETER"
+  },
+  "runs": {
+    "cpu": {
+      "job_id": "3dcaaaa60d924dec8a0419f82161d468",
+      "source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+      "output_sha256": "8BB1C7826352A5704222944A533351B6594B5087A2053EB8FCFBC14487D0A958",
+      "worker_version": "0.1.0+30452abd55c7",
+      "worker_version_match": true,
+      "state": "succeeded",
+      "job_error_code": null,
+      "completed": 1,
+      "attempt": 1,
+      "solver_backend_requested": "cpu",
+      "solver_backend": "cpu",
+      "quality_checks_sha256": "93ad4d064ca05e138c29bc84b8cf16a83ef174cd737ff91345b363ccf6e3b1fc",
+      "parameters": {
+        "expected_source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+        "solver_tag": "sol1",
+        "time_points_s": [
+          0.0,
+          0.001953125,
+          0.00390625,
+          0.005859375,
+          0.0078125,
+          0.009765625,
+          0.01171875
+        ],
+        "bdf_steps_per_interval": 4,
+        "bdf_initial_step_s": 3.90625e-06,
+        "timeout_sec": 160,
+        "checkpoint_every": 6,
+        "transient_mode": "restart",
+        "solver_backend": "cpu",
+        "model_check": "off",
+        "quality_checks": [
+          {
+            "name": "pressure_drop",
+            "method": "AvSurface",
+            "expression": "p",
+            "unit": "Pa",
+            "component": "duct",
+            "selection": "upstream",
+            "reference_selection": "downstream",
+            "min": -0.01,
+            "max": 0.35
+          }
+        ]
+      },
+      "preflight": {
+        "ready": true,
+        "blockers": [],
+        "solver_backend_selected": "cpu"
+      },
+      "checkpoint": {
+        "index": 1,
+        "saved_frames": 7,
+        "start_time_s": 0.0,
+        "time_s": 0.01171875,
+        "target_time_s": 0.01171875,
+        "solver_dofs": 1957,
+        "logged_steps": 31,
+        "first_accepted_step_s": 3.9063e-06,
+        "max_step_s": 0.00048828125,
+        "initial_step_s": 3.90625e-06,
+        "solver_backend_evidence": "settings_only",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "solver_backend_sha256": "56234c2cca39d01d2c29ab233d9628c65104b7be682c131619a8fcfb8d6d76bc",
+        "quality_sha256": "d77b0ef99c9f10da51bcfa6391a1817100738c8e7e618052f967fb3d67b961a7",
+        "series_sha256": "379bf1a802f87123760778e4764599f56f13ff164385019583387944c6cb8304"
+      },
+      "rows": [
+        {
+          "frame": 1,
+          "global_frame": 1,
+          "time_s": 0.0,
+          "value": 0.0
+        },
+        {
+          "frame": 2,
+          "global_frame": 2,
+          "time_s": 0.001953125,
+          "value": 0.04721332643432784
+        },
+        {
+          "frame": 3,
+          "global_frame": 3,
+          "time_s": 0.00390625,
+          "value": 0.09402042516036054
+        },
+        {
+          "frame": 4,
+          "global_frame": 4,
+          "time_s": 0.005859375,
+          "value": 0.13593633215160159
+        },
+        {
+          "frame": 5,
+          "global_frame": 5,
+          "time_s": 0.0078125,
+          "value": 0.16654510939306794
+        },
+        {
+          "frame": 6,
+          "global_frame": 6,
+          "time_s": 0.009765625,
+          "value": 0.18161737662530797
+        },
+        {
+          "frame": 7,
+          "global_frame": 7,
+          "time_s": 0.01171875,
+          "value": 0.19394434774742936
+        }
+      ]
+    },
+    "gpu": {
+      "job_id": "adba0bc0f44a4b3ab0f7f5041cce166a",
+      "source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+      "output_sha256": "9878073C22BA4237ED7E28402FC07816F9F9E8BE35F52BE713B80987ACE8598E",
+      "worker_version": "0.1.0+30452abd55c7",
+      "worker_version_match": true,
+      "state": "succeeded",
+      "job_error_code": null,
+      "completed": 1,
+      "attempt": 1,
+      "solver_backend_requested": "cudss",
+      "solver_backend": "cudss",
+      "reference_mode": "backend",
+      "reference": {
+        "job_id": "3dcaaaa60d924dec8a0419f82161d468",
+        "checkpoint_sha256": "8BB1C7826352A5704222944A533351B6594B5087A2053EB8FCFBC14487D0A958",
+        "series_sha256": "379bf1a802f87123760778e4764599f56f13ff164385019583387944c6cb8304",
+        "frames": 7,
+        "metrics": [
+          "pressure_drop"
+        ],
+        "mode": "backend",
+        "solver_backend": "cpu",
+        "solver_backend_evidence": "settings_only",
+        "solver_backend_sha256": "56234c2cca39d01d2c29ab233d9628c65104b7be682c131619a8fcfb8d6d76bc",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "solver_dofs": 1957
+      },
+      "quality_checks_sha256": "f771fa0e5938f474de80e3c934c38864abf309a2ffe6fa7b8e2f8a4c3032649c",
+      "parameters": {
+        "expected_source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+        "solver_tag": "sol1",
+        "time_points_s": [
+          0.0,
+          0.001953125,
+          0.00390625,
+          0.005859375,
+          0.0078125,
+          0.009765625,
+          0.01171875
+        ],
+        "bdf_steps_per_interval": 4,
+        "bdf_initial_step_s": 3.90625e-06,
+        "timeout_sec": 160,
+        "checkpoint_every": 6,
+        "transient_mode": "restart",
+        "solver_backend": "cudss",
+        "model_check": "structure",
+        "reference_job_id": "3dcaaaa60d924dec8a0419f82161d468",
+        "reference_mode": "backend",
+        "quality_checks": [
+          {
+            "name": "pressure_drop",
+            "method": "AvSurface",
+            "expression": "p",
+            "unit": "Pa",
+            "component": "duct",
+            "selection": "upstream",
+            "reference_selection": "downstream",
+            "min": -0.01,
+            "max": 0.35,
+            "max_abs_error": 1e-10
+          }
+        ],
+        "min_free_gpu_memory_bytes": 268435456
+      },
+      "preflight": {
+        "ready": true,
+        "blockers": [],
+        "solver_backend_selected": "cudss",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        }
+      },
+      "checkpoint": {
+        "index": 1,
+        "saved_frames": 7,
+        "start_time_s": 0.0,
+        "time_s": 0.01171875,
+        "target_time_s": 0.01171875,
+        "solver_dofs": 1957,
+        "logged_steps": 31,
+        "first_accepted_step_s": 3.9063e-06,
+        "max_step_s": 0.00048828125,
+        "initial_step_s": 3.90625e-06,
+        "solver_backend_evidence": "cudss_log_and_settings",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "solver_backend_sha256": "2634e8dd3cf1f5d582bd699d22c1fb36f1d42661c0a8a0a5df9be2bb38d50349",
+        "acceptance_sha256": "d49fbe72df8644860b2f1f979b1e548e660f6784fe2e4effc47cafa7ea8e6b84",
+        "series_sha256": "3446776c3e5d4b3b7621904a180b09caefba60e1b6b5fc12fcaa2da95118c0b2"
+      },
+      "rows": [
+        {
+          "frame": 1,
+          "global_frame": 1,
+          "time_s": 0.0,
+          "value": 0.0,
+          "reference_value": 0.0,
+          "signed_error": 0.0
+        },
+        {
+          "frame": 2,
+          "global_frame": 2,
+          "time_s": 0.001953125,
+          "value": 0.047213326434327844,
+          "reference_value": 0.04721332643432784,
+          "signed_error": 6.938893903907228e-18
+        },
+        {
+          "frame": 3,
+          "global_frame": 3,
+          "time_s": 0.00390625,
+          "value": 0.09402042516036054,
+          "reference_value": 0.09402042516036054,
+          "signed_error": 0.0
+        },
+        {
+          "frame": 4,
+          "global_frame": 4,
+          "time_s": 0.005859375,
+          "value": 0.1359363321516016,
+          "reference_value": 0.13593633215160159,
+          "signed_error": 2.7755575615628914e-17
+        },
+        {
+          "frame": 5,
+          "global_frame": 5,
+          "time_s": 0.0078125,
+          "value": 0.16654510939306794,
+          "reference_value": 0.16654510939306794,
+          "signed_error": 0.0
+        },
+        {
+          "frame": 6,
+          "global_frame": 6,
+          "time_s": 0.009765625,
+          "value": 0.18161737662530797,
+          "reference_value": 0.18161737662530797,
+          "signed_error": 0.0
+        },
+        {
+          "frame": 7,
+          "global_frame": 7,
+          "time_s": 0.01171875,
+          "value": 0.19394434774743027,
+          "reference_value": 0.19394434774742936,
+          "signed_error": 9.159339953157541e-16
+        }
+      ],
+      "comparison": {
+        "passed": true,
+        "failures": [],
+        "max_abs_error": 9.159339953157541e-16,
+        "max_abs_error_frame": 7,
+        "max_abs_error_time_s": 0.01171875,
+        "worst_value": 0.19394434774743027,
+        "worst_reference_value": 0.19394434774742936,
+        "first_new_signed_error": null,
+        "first_new_time_s": null,
+        "first_new_value": null,
+        "first_new_reference_value": null,
+        "peak_reference": 0.19394434774742936,
+        "max_error_fraction_of_peak": 4.7226640319962324e-15
+      }
+    },
+    "reverse": {
+      "job_id": "6dda26c525c44ba58ead3cc818ec52fa",
+      "source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+      "output_sha256": "87A32068D6B57244B2FA11D7DD33B85D0E98ACF9AFFA3990E6C3E4EDBEE71B8C",
+      "worker_version": "0.1.0+30452abd55c7",
+      "worker_version_match": true,
+      "state": "succeeded",
+      "job_error_code": null,
+      "completed": 1,
+      "attempt": 1,
+      "solver_backend_requested": "cpu",
+      "solver_backend": "cpu",
+      "reference_mode": "backend",
+      "reference": {
+        "job_id": "922e6857cb8a429e9bc063638d9c8eee",
+        "checkpoint_sha256": "A7925C6ABE58B02288A024B561F56AB33D5EEC8D7BBA65AC4C2EB3CEA794C8C8",
+        "series_sha256": "d38ef4c318f4a572cece5dc875263097e8dfaf7129c7575c88864607f9a0623c",
+        "frames": 7,
+        "metrics": [
+          "pressure_drop"
+        ],
+        "mode": "backend",
+        "solver_backend": "cudss",
+        "solver_backend_evidence": "cudss_log_and_settings",
+        "solver_backend_sha256": "d52cebe72622db3c251bc83ab2a472e147f0bf1cdddb2b5b933b0a91bf162601",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "solver_dofs": 1957
+      },
+      "quality_checks_sha256": "f771fa0e5938f474de80e3c934c38864abf309a2ffe6fa7b8e2f8a4c3032649c",
+      "parameters": {
+        "expected_source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+        "solver_tag": "sol1",
+        "time_points_s": [
+          0.0,
+          0.001953125,
+          0.00390625,
+          0.005859375,
+          0.0078125,
+          0.009765625,
+          0.01171875
+        ],
+        "bdf_steps_per_interval": 4,
+        "bdf_initial_step_s": 3.90625e-06,
+        "timeout_sec": 160,
+        "checkpoint_every": 6,
+        "transient_mode": "restart",
+        "solver_backend": "cpu",
+        "model_check": "structure",
+        "reference_job_id": "922e6857cb8a429e9bc063638d9c8eee",
+        "reference_mode": "backend",
+        "quality_checks": [
+          {
+            "name": "pressure_drop",
+            "method": "AvSurface",
+            "expression": "p",
+            "unit": "Pa",
+            "component": "duct",
+            "selection": "upstream",
+            "reference_selection": "downstream",
+            "min": -0.01,
+            "max": 0.35,
+            "max_abs_error": 1e-10
+          }
+        ]
+      },
+      "preflight": {
+        "ready": true,
+        "blockers": [],
+        "solver_backend_selected": "cpu",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        }
+      },
+      "checkpoint": {
+        "index": 1,
+        "saved_frames": 7,
+        "start_time_s": 0.0,
+        "time_s": 0.01171875,
+        "target_time_s": 0.01171875,
+        "solver_dofs": 1957,
+        "max_step_s": 0.00048828125,
+        "initial_step_s": 3.90625e-06,
+        "solver_backend_evidence": "settings_only",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "solver_backend_sha256": "6917ee6e3efbe325ec15d4b9126e45211d955ddb6f29b9f94d781f0ccdd73721",
+        "acceptance_sha256": "91e668f5a9ee3d9ef2460da8cb8ffcc88bb6a775344e6a0de57a844cf7c21316",
+        "series_sha256": "187a28d3baf334e481dcdd336eebd76d27ef307ea845992293ad25a0c9da0d84"
+      },
+      "rows": [
+        {
+          "frame": 1,
+          "global_frame": 1,
+          "time_s": 0.0,
+          "value": 0.0,
+          "reference_value": 0.0,
+          "signed_error": 0.0
+        },
+        {
+          "frame": 2,
+          "global_frame": 2,
+          "time_s": 0.001953125,
+          "value": 0.04721332643432786,
+          "reference_value": 0.04721332643432784,
+          "signed_error": 2.0816681711721685e-17
+        },
+        {
+          "frame": 3,
+          "global_frame": 3,
+          "time_s": 0.00390625,
+          "value": 0.09402042516036056,
+          "reference_value": 0.09402042516036054,
+          "signed_error": 2.7755575615628914e-17
+        },
+        {
+          "frame": 4,
+          "global_frame": 4,
+          "time_s": 0.005859375,
+          "value": 0.13593633215160156,
+          "reference_value": 0.13593633215160153,
+          "signed_error": 2.7755575615628914e-17
+        },
+        {
+          "frame": 5,
+          "global_frame": 5,
+          "time_s": 0.0078125,
+          "value": 0.16654510939306788,
+          "reference_value": 0.16654510939306796,
+          "signed_error": -8.326672684688674e-17
+        },
+        {
+          "frame": 6,
+          "global_frame": 6,
+          "time_s": 0.009765625,
+          "value": 0.18161737662530794,
+          "reference_value": 0.18161737662530797,
+          "signed_error": -2.7755575615628914e-17
+        },
+        {
+          "frame": 7,
+          "global_frame": 7,
+          "time_s": 0.01171875,
+          "value": 0.19394434774742994,
+          "reference_value": 0.1939443477474298,
+          "signed_error": 1.3877787807814457e-16
+        }
+      ],
+      "comparison": {
+        "passed": true,
+        "failures": [],
+        "max_abs_error": 1.3877787807814457e-16,
+        "max_abs_error_frame": 7,
+        "max_abs_error_time_s": 0.01171875,
+        "worst_value": 0.19394434774742994,
+        "worst_reference_value": 0.1939443477474298,
+        "first_new_signed_error": null,
+        "first_new_time_s": null,
+        "first_new_value": null,
+        "first_new_reference_value": null,
+        "peak_reference": 0.1939443477474298,
+        "max_error_fraction_of_peak": 7.155551563630639e-16
+      },
+      "visible_step_numbers_in_mcp_progress_tail": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ]
+    },
+    "zero": {
+      "job_id": "c35dd0971f694cc4b1e5b440ee3a9f25",
+      "source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+      "worker_version": "0.1.0+30452abd55c7",
+      "worker_version_match": true,
+      "state": "failed",
+      "job_error_code": "RESULT_QUALITY_FAILED",
+      "completed": 0,
+      "attempt": 1,
+      "solver_backend_requested": "cpu",
+      "solver_backend": "cpu",
+      "reference_mode": "backend",
+      "reference": {
+        "job_id": "922e6857cb8a429e9bc063638d9c8eee",
+        "checkpoint_sha256": "A7925C6ABE58B02288A024B561F56AB33D5EEC8D7BBA65AC4C2EB3CEA794C8C8",
+        "series_sha256": "d38ef4c318f4a572cece5dc875263097e8dfaf7129c7575c88864607f9a0623c",
+        "frames": 7,
+        "metrics": [
+          "pressure_drop"
+        ],
+        "mode": "backend",
+        "solver_backend": "cudss",
+        "solver_backend_evidence": "cudss_log_and_settings",
+        "solver_backend_sha256": "d52cebe72622db3c251bc83ab2a472e147f0bf1cdddb2b5b933b0a91bf162601",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "solver_dofs": 1957
+      },
+      "quality_checks_sha256": "85feae3fec317c70c189934472b27b6b04934ebc8fa7ea86e417b967939768c5",
+      "parameters": {
+        "expected_source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+        "solver_tag": "sol1",
+        "time_points_s": [
+          0.0,
+          0.001953125,
+          0.00390625,
+          0.005859375,
+          0.0078125,
+          0.009765625,
+          0.01171875
+        ],
+        "bdf_steps_per_interval": 4,
+        "bdf_initial_step_s": 3.90625e-06,
+        "timeout_sec": 160,
+        "checkpoint_every": 6,
+        "transient_mode": "restart",
+        "solver_backend": "cpu",
+        "model_check": "off",
+        "reference_job_id": "922e6857cb8a429e9bc063638d9c8eee",
+        "reference_mode": "backend",
+        "quality_checks": [
+          {
+            "name": "pressure_drop",
+            "method": "AvSurface",
+            "expression": "p",
+            "unit": "Pa",
+            "component": "duct",
+            "selection": "upstream",
+            "reference_selection": "downstream",
+            "min": -0.01,
+            "max": 0.35,
+            "max_abs_error": 0.0
+          }
+        ]
+      },
+      "preflight": {
+        "ready": true,
+        "blockers": [],
+        "solver_backend_selected": "cpu"
+      },
+      "failed_check": {
+        "passed": false,
+        "failures": [
+          {
+            "reason": "max_abs_error",
+            "frame": 2,
+            "value": 6.938893903907228e-18,
+            "limit": 0.0,
+            "signed_error": -6.938893903907228e-18,
+            "time_s": 0.001953125
+          }
+        ],
+        "max_abs_error": 3.608224830031759e-16,
+        "max_abs_error_frame": 7,
+        "max_abs_error_time_s": 0.01171875,
+        "worst_value": 0.19394434774743016,
+        "worst_reference_value": 0.1939443477474298,
+        "first_new_signed_error": null,
+        "first_new_time_s": null,
+        "first_new_value": null,
+        "first_new_reference_value": null,
+        "peak_reference": 0.1939443477474298,
+        "max_error_fraction_of_peak": 1.860443406543966e-15
+      }
+    },
+    "fixed_cpu": {
+      "job_id": "3cc846b4f5684a63be66930d85c036e4",
+      "source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+      "output_sha256": "FEDF8FB90BB437954482D111C2D5353E26DF7CD3120C533672D4EABF2722A960",
+      "worker_version": "0.1.0+30452abd55c7",
+      "worker_version_match": true,
+      "state": "succeeded",
+      "job_error_code": null,
+      "completed": 1,
+      "attempt": 1,
+      "solver_backend_requested": "cpu",
+      "solver_backend": "cpu",
+      "quality_checks_sha256": "93ad4d064ca05e138c29bc84b8cf16a83ef174cd737ff91345b363ccf6e3b1fc",
+      "parameters": {
+        "expected_source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+        "solver_tag": "sol1",
+        "time_points_s": [
+          0.0,
+          0.001953125,
+          0.00390625,
+          0.005859375,
+          0.0078125,
+          0.009765625,
+          0.01171875
+        ],
+        "timeout_sec": 160,
+        "checkpoint_every": 6,
+        "transient_mode": "restart",
+        "bdf_fixed_step_s": 0.00048828125,
+        "min_available_memory_bytes": 4294967296,
+        "solver_backend": "cpu",
+        "model_check": "off",
+        "quality_checks": [
+          {
+            "name": "pressure_drop",
+            "method": "AvSurface",
+            "expression": "p",
+            "unit": "Pa",
+            "component": "duct",
+            "selection": "upstream",
+            "reference_selection": "downstream",
+            "min": -0.01,
+            "max": 0.35
+          }
+        ]
+      },
+      "preflight": {
+        "ready": true,
+        "blockers": [],
+        "solver_backend_selected": "cpu"
+      },
+      "checkpoint": {
+        "index": 1,
+        "saved_frames": 7,
+        "start_time_s": 0.0,
+        "time_s": 0.01171875,
+        "target_time_s": 0.01171875,
+        "solver_dofs": 1957,
+        "logged_steps": 24,
+        "solver_backend_evidence": "settings_only",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "solver_backend_sha256": "7586a147530101ebbf4f9c916882ae18984052cd207a818067fc11f77c1d2e0b",
+        "quality_sha256": "43573fa54825233e45fdb1ab95161c7451da55cc2e2e1fd0a7e374af5870a93f",
+        "bdf_fixed_step_s": 0.00048828125,
+        "fixed_step_verified": true,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 22,
+        "logged_min_step_s": 0.00048828,
+        "logged_max_step_s": 0.00048828,
+        "series_sha256": "033555631480899b560e5996baf36e5738bda7ad31d2aa55b046e630eaa3708c"
+      },
+      "rows": [
+        {
+          "frame": 1,
+          "global_frame": 1,
+          "time_s": 0.0,
+          "value": 0.0
+        },
+        {
+          "frame": 2,
+          "global_frame": 2,
+          "time_s": 0.001953125,
+          "value": 0.039991402269326175
+        },
+        {
+          "frame": 3,
+          "global_frame": 3,
+          "time_s": 0.00390625,
+          "value": 0.07799298841521295
+        },
+        {
+          "frame": 4,
+          "global_frame": 4,
+          "time_s": 0.005859375,
+          "value": 0.11129375929714343
+        },
+        {
+          "frame": 5,
+          "global_frame": 5,
+          "time_s": 0.0078125,
+          "value": 0.1470412744693266
+        },
+        {
+          "frame": 6,
+          "global_frame": 6,
+          "time_s": 0.009765625,
+          "value": 0.1839665137866315
+        },
+        {
+          "frame": 7,
+          "global_frame": 7,
+          "time_s": 0.01171875,
+          "value": 0.2166339925713575
+        }
+      ]
+    },
+    "fixed_gpu": {
+      "job_id": "21fec0529fc2498490edbaec40336dec",
+      "source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+      "output_sha256": "9A81D75EDD63202B071EDAA4D056CA51FFF60B73FDBB708713FB08ADF0D3042D",
+      "worker_version": "0.1.0+30452abd55c7",
+      "worker_version_match": true,
+      "state": "succeeded",
+      "job_error_code": null,
+      "completed": 1,
+      "attempt": 1,
+      "solver_backend_requested": "cudss",
+      "solver_backend": "cudss",
+      "reference_mode": "backend",
+      "reference": {
+        "job_id": "3cc846b4f5684a63be66930d85c036e4",
+        "checkpoint_sha256": "FEDF8FB90BB437954482D111C2D5353E26DF7CD3120C533672D4EABF2722A960",
+        "series_sha256": "033555631480899b560e5996baf36e5738bda7ad31d2aa55b046e630eaa3708c",
+        "frames": 7,
+        "metrics": [
+          "pressure_drop"
+        ],
+        "mode": "backend",
+        "solver_backend": "cpu",
+        "solver_backend_evidence": "settings_only",
+        "solver_backend_sha256": "7586a147530101ebbf4f9c916882ae18984052cd207a818067fc11f77c1d2e0b",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "solver_dofs": 1957
+      },
+      "quality_checks_sha256": "f771fa0e5938f474de80e3c934c38864abf309a2ffe6fa7b8e2f8a4c3032649c",
+      "parameters": {
+        "expected_source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+        "solver_tag": "sol1",
+        "time_points_s": [
+          0.0,
+          0.001953125,
+          0.00390625,
+          0.005859375,
+          0.0078125,
+          0.009765625,
+          0.01171875
+        ],
+        "timeout_sec": 160,
+        "checkpoint_every": 6,
+        "transient_mode": "restart",
+        "bdf_fixed_step_s": 0.00048828125,
+        "min_available_memory_bytes": 4294967296,
+        "solver_backend": "cudss",
+        "model_check": "off",
+        "reference_job_id": "3cc846b4f5684a63be66930d85c036e4",
+        "reference_mode": "backend",
+        "quality_checks": [
+          {
+            "name": "pressure_drop",
+            "method": "AvSurface",
+            "expression": "p",
+            "unit": "Pa",
+            "component": "duct",
+            "selection": "upstream",
+            "reference_selection": "downstream",
+            "min": -0.01,
+            "max": 0.35,
+            "max_abs_error": 1e-10
+          }
+        ],
+        "min_free_gpu_memory_bytes": 268435456
+      },
+      "preflight": {
+        "ready": true,
+        "blockers": [],
+        "solver_backend_selected": "cudss"
+      },
+      "checkpoint": {
+        "index": 1,
+        "saved_frames": 7,
+        "start_time_s": 0.0,
+        "time_s": 0.01171875,
+        "target_time_s": 0.01171875,
+        "solver_dofs": 1957,
+        "logged_steps": 24,
+        "solver_backend_evidence": "cudss_log_and_settings",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "solver_backend_sha256": "641d54a64b8acac34b5647079c2da577278694bf46d2288e151dbf6971046954",
+        "acceptance_sha256": "bf079aed8556ba58e8a545305b26a47a43b290d73abe03447805c7bb0041f2e1",
+        "bdf_fixed_step_s": 0.00048828125,
+        "fixed_step_verified": true,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 22,
+        "logged_min_step_s": 0.00048828,
+        "logged_max_step_s": 0.00048828,
+        "series_sha256": "7dca70c5778eae44d1aee53caaecce78d7e7a1b2937f766f686bde57c2ee2259"
+      },
+      "rows": [
+        {
+          "frame": 1,
+          "global_frame": 1,
+          "time_s": 0.0,
+          "value": 0.0,
+          "reference_value": 0.0,
+          "signed_error": 0.0
+        },
+        {
+          "frame": 2,
+          "global_frame": 2,
+          "time_s": 0.001953125,
+          "value": 0.039991402269326175,
+          "reference_value": 0.039991402269326175,
+          "signed_error": 0.0
+        },
+        {
+          "frame": 3,
+          "global_frame": 3,
+          "time_s": 0.00390625,
+          "value": 0.0779929884152129,
+          "reference_value": 0.07799298841521295,
+          "signed_error": -4.163336342344337e-17
+        },
+        {
+          "frame": 4,
+          "global_frame": 4,
+          "time_s": 0.005859375,
+          "value": 0.11129375929714337,
+          "reference_value": 0.11129375929714343,
+          "signed_error": -5.551115123125783e-17
+        },
+        {
+          "frame": 5,
+          "global_frame": 5,
+          "time_s": 0.0078125,
+          "value": 0.1470412744693264,
+          "reference_value": 0.1470412744693266,
+          "signed_error": -1.942890293094024e-16
+        },
+        {
+          "frame": 6,
+          "global_frame": 6,
+          "time_s": 0.009765625,
+          "value": 0.18396651378663134,
+          "reference_value": 0.1839665137866315,
+          "signed_error": -1.6653345369377348e-16
+        },
+        {
+          "frame": 7,
+          "global_frame": 7,
+          "time_s": 0.01171875,
+          "value": 0.21663399257135776,
+          "reference_value": 0.2166339925713575,
+          "signed_error": 2.7755575615628914e-16
+        }
+      ],
+      "comparison": {
+        "passed": true,
+        "failures": [],
+        "max_abs_error": 2.7755575615628914e-16,
+        "max_abs_error_frame": 7,
+        "max_abs_error_time_s": 0.01171875,
+        "worst_value": 0.21663399257135776,
+        "worst_reference_value": 0.2166339925713575,
+        "first_new_signed_error": null,
+        "first_new_time_s": null,
+        "first_new_value": null,
+        "first_new_reference_value": null,
+        "peak_reference": 0.2166339925713575,
+        "max_error_fraction_of_peak": 1.2812197793237113e-15
+      }
+    },
+    "half_cpu": {
+      "job_id": "4ee285eff68e4bbf975381911ea63e8e",
+      "source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+      "output_sha256": "28AC5307938DF24D31DA5156C8B44A61465B496DB4036A672471BB5B109FEC36",
+      "worker_version": "0.1.0+30452abd55c7",
+      "worker_version_match": true,
+      "state": "succeeded",
+      "job_error_code": null,
+      "completed": 1,
+      "attempt": 1,
+      "solver_backend_requested": "cpu",
+      "solver_backend": "cpu",
+      "quality_checks_sha256": "93ad4d064ca05e138c29bc84b8cf16a83ef174cd737ff91345b363ccf6e3b1fc",
+      "parameters": {
+        "expected_source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+        "solver_tag": "sol1",
+        "time_points_s": [
+          0.0,
+          0.001953125,
+          0.00390625,
+          0.005859375,
+          0.0078125,
+          0.009765625,
+          0.01171875
+        ],
+        "timeout_sec": 160,
+        "checkpoint_every": 6,
+        "transient_mode": "restart",
+        "bdf_fixed_step_s": 0.000244140625,
+        "min_available_memory_bytes": 4294967296,
+        "solver_backend": "cpu",
+        "model_check": "off",
+        "quality_checks": [
+          {
+            "name": "pressure_drop",
+            "method": "AvSurface",
+            "expression": "p",
+            "unit": "Pa",
+            "component": "duct",
+            "selection": "upstream",
+            "reference_selection": "downstream",
+            "min": -0.01,
+            "max": 0.35
+          }
+        ]
+      },
+      "preflight": {
+        "ready": true,
+        "blockers": [],
+        "solver_backend_selected": "cpu"
+      },
+      "checkpoint": {
+        "index": 1,
+        "saved_frames": 7,
+        "start_time_s": 0.0,
+        "time_s": 0.01171875,
+        "target_time_s": 0.01171875,
+        "solver_dofs": 1957,
+        "logged_steps": 48,
+        "solver_backend_evidence": "settings_only",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "solver_backend_sha256": "e6dda073ae4d4348e2bea91f4536d0de0e95f1917c1f8a6532bc92b8294bca12",
+        "quality_sha256": "b05cfe80c484bed5759e5da6ad2800404e3e09a6ed6dc7a0c36440625f59e891",
+        "bdf_fixed_step_s": 0.000244140625,
+        "fixed_step_verified": true,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 46,
+        "logged_min_step_s": 0.00024414,
+        "logged_max_step_s": 0.00024414,
+        "series_sha256": "91f313b5797c8c76e6834209fbb368f1a3026f124b93732f88a9476856bfdc82"
+      },
+      "rows": [
+        {
+          "frame": 1,
+          "global_frame": 1,
+          "time_s": 0.0,
+          "value": 0.0
+        },
+        {
+          "frame": 2,
+          "global_frame": 2,
+          "time_s": 0.001953125,
+          "value": 0.038743204359385455
+        },
+        {
+          "frame": 3,
+          "global_frame": 3,
+          "time_s": 0.00390625,
+          "value": 0.07132670053095057
+        },
+        {
+          "frame": 4,
+          "global_frame": 4,
+          "time_s": 0.005859375,
+          "value": 0.10998779714239869
+        },
+        {
+          "frame": 5,
+          "global_frame": 5,
+          "time_s": 0.0078125,
+          "value": 0.1495138090214721
+        },
+        {
+          "frame": 6,
+          "global_frame": 6,
+          "time_s": 0.009765625,
+          "value": 0.18542735556827447
+        },
+        {
+          "frame": 7,
+          "global_frame": 7,
+          "time_s": 0.01171875,
+          "value": 0.21724069135914964
+        }
+      ]
+    },
+    "half_gpu": {
+      "job_id": "7b71378c30614b5baebddc6b4eb419c8",
+      "source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+      "output_sha256": "F4D3BF70790C963A4F938F29CFA82F4C4C0305F965A94035F75A8585B2DE1657",
+      "worker_version": "0.1.0+30452abd55c7",
+      "worker_version_match": true,
+      "state": "succeeded",
+      "job_error_code": null,
+      "completed": 1,
+      "attempt": 1,
+      "solver_backend_requested": "cudss",
+      "solver_backend": "cudss",
+      "reference_mode": "backend",
+      "reference": {
+        "job_id": "4ee285eff68e4bbf975381911ea63e8e",
+        "checkpoint_sha256": "28AC5307938DF24D31DA5156C8B44A61465B496DB4036A672471BB5B109FEC36",
+        "series_sha256": "91f313b5797c8c76e6834209fbb368f1a3026f124b93732f88a9476856bfdc82",
+        "frames": 7,
+        "metrics": [
+          "pressure_drop"
+        ],
+        "mode": "backend",
+        "solver_backend": "cpu",
+        "solver_backend_evidence": "settings_only",
+        "solver_backend_sha256": "e6dda073ae4d4348e2bea91f4536d0de0e95f1917c1f8a6532bc92b8294bca12",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "solver_dofs": 1957
+      },
+      "quality_checks_sha256": "f771fa0e5938f474de80e3c934c38864abf309a2ffe6fa7b8e2f8a4c3032649c",
+      "parameters": {
+        "expected_source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+        "solver_tag": "sol1",
+        "time_points_s": [
+          0.0,
+          0.001953125,
+          0.00390625,
+          0.005859375,
+          0.0078125,
+          0.009765625,
+          0.01171875
+        ],
+        "timeout_sec": 160,
+        "checkpoint_every": 6,
+        "transient_mode": "restart",
+        "bdf_fixed_step_s": 0.000244140625,
+        "min_available_memory_bytes": 4294967296,
+        "solver_backend": "cudss",
+        "model_check": "off",
+        "reference_job_id": "4ee285eff68e4bbf975381911ea63e8e",
+        "reference_mode": "backend",
+        "quality_checks": [
+          {
+            "name": "pressure_drop",
+            "method": "AvSurface",
+            "expression": "p",
+            "unit": "Pa",
+            "component": "duct",
+            "selection": "upstream",
+            "reference_selection": "downstream",
+            "min": -0.01,
+            "max": 0.35,
+            "max_abs_error": 1e-10
+          }
+        ],
+        "min_free_gpu_memory_bytes": 268435456
+      },
+      "preflight": {
+        "ready": true,
+        "blockers": [],
+        "solver_backend_selected": "cudss"
+      },
+      "checkpoint": {
+        "index": 1,
+        "saved_frames": 7,
+        "start_time_s": 0.0,
+        "time_s": 0.01171875,
+        "target_time_s": 0.01171875,
+        "solver_dofs": 1957,
+        "logged_steps": 48,
+        "solver_backend_evidence": "cudss_log_and_settings",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "solver_backend_sha256": "3cb02b0cc1d8e745d6b721f23efb21984a16de0e0641b60b7a4b1156d46f5bd2",
+        "acceptance_sha256": "90cb8c9e4fa099c87b6f2835bed074068ef8bd3ded3589a57743d30805d13112",
+        "bdf_fixed_step_s": 0.000244140625,
+        "fixed_step_verified": true,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 46,
+        "logged_min_step_s": 0.00024414,
+        "logged_max_step_s": 0.00024414,
+        "series_sha256": "f1cfac95507ae1cfc2c4f9a74289284fdb876c62b199b7a78c023c482d2deb12"
+      },
+      "rows": [
+        {
+          "frame": 1,
+          "global_frame": 1,
+          "time_s": 0.0,
+          "value": 0.0,
+          "reference_value": 0.0,
+          "signed_error": 0.0
+        },
+        {
+          "frame": 2,
+          "global_frame": 2,
+          "time_s": 0.001953125,
+          "value": 0.03874320435938546,
+          "reference_value": 0.038743204359385455,
+          "signed_error": 6.938893903907228e-18
+        },
+        {
+          "frame": 3,
+          "global_frame": 3,
+          "time_s": 0.00390625,
+          "value": 0.07132670053095044,
+          "reference_value": 0.07132670053095057,
+          "signed_error": -1.249000902703301e-16
+        },
+        {
+          "frame": 4,
+          "global_frame": 4,
+          "time_s": 0.005859375,
+          "value": 0.10998779714239881,
+          "reference_value": 0.10998779714239869,
+          "signed_error": 1.249000902703301e-16
+        },
+        {
+          "frame": 5,
+          "global_frame": 5,
+          "time_s": 0.0078125,
+          "value": 0.14951380902147213,
+          "reference_value": 0.1495138090214721,
+          "signed_error": 2.7755575615628914e-17
+        },
+        {
+          "frame": 6,
+          "global_frame": 6,
+          "time_s": 0.009765625,
+          "value": 0.18542735556827394,
+          "reference_value": 0.18542735556827447,
+          "signed_error": -5.273559366969494e-16
+        },
+        {
+          "frame": 7,
+          "global_frame": 7,
+          "time_s": 0.01171875,
+          "value": 0.2172406913591498,
+          "reference_value": 0.21724069135914964,
+          "signed_error": 1.6653345369377348e-16
+        }
+      ],
+      "comparison": {
+        "passed": true,
+        "failures": [],
+        "max_abs_error": 5.273559366969494e-16,
+        "max_abs_error_frame": 6,
+        "max_abs_error_time_s": 0.009765625,
+        "worst_value": 0.18542735556827394,
+        "worst_reference_value": 0.18542735556827447,
+        "first_new_signed_error": null,
+        "first_new_time_s": null,
+        "first_new_value": null,
+        "first_new_reference_value": null,
+        "peak_reference": 0.21724069135914964,
+        "max_error_fraction_of_peak": 2.4275191420059824e-15
+      }
+    },
+    "fine_cpu": {
+      "job_id": "b7cedbed060f4a90afdf03aaba604aaa",
+      "source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+      "output_sha256": "8F39D7BF5D06F3CE7964B5455AE1CFE94707BCCBE7CAB9CC9BA1E3CFF58D9126",
+      "worker_version": "0.1.0+30452abd55c7",
+      "worker_version_match": true,
+      "state": "succeeded",
+      "job_error_code": null,
+      "completed": 1,
+      "attempt": 1,
+      "solver_backend_requested": "cpu",
+      "solver_backend": "cpu",
+      "quality_checks_sha256": "93ad4d064ca05e138c29bc84b8cf16a83ef174cd737ff91345b363ccf6e3b1fc",
+      "parameters": {
+        "expected_source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+        "solver_tag": "sol1",
+        "time_points_s": [
+          0.0,
+          0.001953125,
+          0.00390625,
+          0.005859375,
+          0.0078125,
+          0.009765625,
+          0.01171875
+        ],
+        "timeout_sec": 160,
+        "checkpoint_every": 6,
+        "transient_mode": "restart",
+        "bdf_fixed_step_s": 0.0001220703125,
+        "min_available_memory_bytes": 4294967296,
+        "solver_backend": "cpu",
+        "model_check": "off",
+        "quality_checks": [
+          {
+            "name": "pressure_drop",
+            "method": "AvSurface",
+            "expression": "p",
+            "unit": "Pa",
+            "component": "duct",
+            "selection": "upstream",
+            "reference_selection": "downstream",
+            "min": -0.01,
+            "max": 0.35
+          }
+        ]
+      },
+      "preflight": {
+        "ready": true,
+        "blockers": [],
+        "solver_backend_selected": "cpu"
+      },
+      "checkpoint": {
+        "index": 1,
+        "saved_frames": 7,
+        "start_time_s": 0.0,
+        "time_s": 0.01171875,
+        "target_time_s": 0.01171875,
+        "solver_dofs": 1957,
+        "logged_steps": 96,
+        "solver_backend_evidence": "settings_only",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "solver_backend_sha256": "824c887a6823aa69133cd64417cc6f34e612046ff0ec216cdad1b50e3963409b",
+        "quality_sha256": "1aa9b55c71f5985acebc6433ab2582b55085264c591ec3bb2acdbeb847ade91e",
+        "bdf_fixed_step_s": 0.0001220703125,
+        "fixed_step_verified": true,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 94,
+        "logged_min_step_s": 0.00012207,
+        "logged_max_step_s": 0.00012207,
+        "series_sha256": "8cb65b6dfd2243bbe28d3c2bf64c0977a1916d3371e077b5cb9cc79b1bbed399"
+      },
+      "rows": [
+        {
+          "frame": 1,
+          "global_frame": 1,
+          "time_s": 0.0,
+          "value": 0.0
+        },
+        {
+          "frame": 2,
+          "global_frame": 2,
+          "time_s": 0.001953125,
+          "value": 0.035048660647377224
+        },
+        {
+          "frame": 3,
+          "global_frame": 3,
+          "time_s": 0.00390625,
+          "value": 0.07215763821494914
+        },
+        {
+          "frame": 4,
+          "global_frame": 4,
+          "time_s": 0.005859375,
+          "value": 0.11073078059742832
+        },
+        {
+          "frame": 5,
+          "global_frame": 5,
+          "time_s": 0.0078125,
+          "value": 0.14939105465871053
+        },
+        {
+          "frame": 6,
+          "global_frame": 6,
+          "time_s": 0.009765625,
+          "value": 0.1855340884886829
+        },
+        {
+          "frame": 7,
+          "global_frame": 7,
+          "time_s": 0.01171875,
+          "value": 0.21740961147769297
+        }
+      ]
+    },
+    "fine_gpu": {
+      "job_id": "726df4b053234d9184d84ad327d5bcd0",
+      "source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+      "output_sha256": "36A2823173DC2CFA36978428815ABDEE64F8A3E296854474FB64A1D7DE0BE685",
+      "worker_version": "0.1.0+30452abd55c7",
+      "worker_version_match": true,
+      "state": "succeeded",
+      "job_error_code": null,
+      "completed": 1,
+      "attempt": 1,
+      "solver_backend_requested": "cudss",
+      "solver_backend": "cudss",
+      "reference_mode": "backend",
+      "reference": {
+        "job_id": "b7cedbed060f4a90afdf03aaba604aaa",
+        "checkpoint_sha256": "8F39D7BF5D06F3CE7964B5455AE1CFE94707BCCBE7CAB9CC9BA1E3CFF58D9126",
+        "series_sha256": "8cb65b6dfd2243bbe28d3c2bf64c0977a1916d3371e077b5cb9cc79b1bbed399",
+        "frames": 7,
+        "metrics": [
+          "pressure_drop"
+        ],
+        "mode": "backend",
+        "solver_backend": "cpu",
+        "solver_backend_evidence": "settings_only",
+        "solver_backend_sha256": "824c887a6823aa69133cd64417cc6f34e612046ff0ec216cdad1b50e3963409b",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "solver_dofs": 1957
+      },
+      "quality_checks_sha256": "f771fa0e5938f474de80e3c934c38864abf309a2ffe6fa7b8e2f8a4c3032649c",
+      "parameters": {
+        "expected_source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+        "solver_tag": "sol1",
+        "time_points_s": [
+          0.0,
+          0.001953125,
+          0.00390625,
+          0.005859375,
+          0.0078125,
+          0.009765625,
+          0.01171875
+        ],
+        "timeout_sec": 160,
+        "checkpoint_every": 6,
+        "transient_mode": "restart",
+        "bdf_fixed_step_s": 0.0001220703125,
+        "min_available_memory_bytes": 4294967296,
+        "solver_backend": "cudss",
+        "model_check": "off",
+        "reference_job_id": "b7cedbed060f4a90afdf03aaba604aaa",
+        "reference_mode": "backend",
+        "quality_checks": [
+          {
+            "name": "pressure_drop",
+            "method": "AvSurface",
+            "expression": "p",
+            "unit": "Pa",
+            "component": "duct",
+            "selection": "upstream",
+            "reference_selection": "downstream",
+            "min": -0.01,
+            "max": 0.35,
+            "max_abs_error": 1e-10
+          }
+        ],
+        "min_free_gpu_memory_bytes": 268435456
+      },
+      "preflight": {
+        "ready": true,
+        "blockers": [],
+        "solver_backend_selected": "cudss"
+      },
+      "checkpoint": {
+        "index": 1,
+        "saved_frames": 7,
+        "start_time_s": 0.0,
+        "time_s": 0.01171875,
+        "target_time_s": 0.01171875,
+        "solver_dofs": 1957,
+        "logged_steps": 96,
+        "solver_backend_evidence": "cudss_log_and_settings",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "solver_backend_sha256": "1fc690c80dabcabab6b390fac7447716aa2a8e23b8dc0ceefd205cf096f393b4",
+        "acceptance_sha256": "dc27f728fc0fd10ce0fb25fc31e0e6e7814c1fd6c1232f478c24927f4a942677",
+        "bdf_fixed_step_s": 0.0001220703125,
+        "fixed_step_verified": true,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 94,
+        "logged_min_step_s": 0.00012207,
+        "logged_max_step_s": 0.00012207,
+        "series_sha256": "674a62e20956536b9c6ed6dd85eee3d91382835d90473480ed030f0d1500a11a"
+      },
+      "rows": [
+        {
+          "frame": 1,
+          "global_frame": 1,
+          "time_s": 0.0,
+          "value": 0.0,
+          "reference_value": 0.0,
+          "signed_error": 0.0
+        },
+        {
+          "frame": 2,
+          "global_frame": 2,
+          "time_s": 0.001953125,
+          "value": 0.03504866064737722,
+          "reference_value": 0.035048660647377224,
+          "signed_error": -6.938893903907228e-18
+        },
+        {
+          "frame": 3,
+          "global_frame": 3,
+          "time_s": 0.00390625,
+          "value": 0.07215763821494904,
+          "reference_value": 0.07215763821494914,
+          "signed_error": -9.71445146547012e-17
+        },
+        {
+          "frame": 4,
+          "global_frame": 4,
+          "time_s": 0.005859375,
+          "value": 0.11073078059742804,
+          "reference_value": 0.11073078059742832,
+          "signed_error": -2.7755575615628914e-16
+        },
+        {
+          "frame": 5,
+          "global_frame": 5,
+          "time_s": 0.0078125,
+          "value": 0.14939105465870994,
+          "reference_value": 0.14939105465871053,
+          "signed_error": -5.828670879282072e-16
+        },
+        {
+          "frame": 6,
+          "global_frame": 6,
+          "time_s": 0.009765625,
+          "value": 0.1855340884887011,
+          "reference_value": 0.1855340884886829,
+          "signed_error": 1.8179902028236938e-14
+        },
+        {
+          "frame": 7,
+          "global_frame": 7,
+          "time_s": 0.01171875,
+          "value": 0.21740961147769164,
+          "reference_value": 0.21740961147769297,
+          "signed_error": -1.3322676295501878e-15
+        }
+      ],
+      "comparison": {
+        "passed": true,
+        "failures": [],
+        "max_abs_error": 1.8179902028236938e-14,
+        "max_abs_error_frame": 6,
+        "max_abs_error_time_s": 0.009765625,
+        "worst_value": 0.1855340884887011,
+        "worst_reference_value": 0.1855340884886829,
+        "first_new_signed_error": null,
+        "first_new_time_s": null,
+        "first_new_value": null,
+        "first_new_reference_value": null,
+        "peak_reference": 0.21740961147769297,
+        "max_error_fraction_of_peak": 8.362050741304169e-14
+      }
+    },
+    "tight_cpu": {
+      "job_id": "e1797f2db462444ebd0616955324b896",
+      "source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+      "output_sha256": "4CC7E0E7529ED94ED3F213C2FC939F45C78B36C801DD2A9545CD13C8279F74D5",
+      "worker_version": "0.1.0+30452abd55c7",
+      "worker_version_match": true,
+      "state": "succeeded",
+      "job_error_code": null,
+      "completed": 1,
+      "attempt": 1,
+      "solver_backend_requested": "cpu",
+      "solver_backend": "cpu",
+      "quality_checks_sha256": "93ad4d064ca05e138c29bc84b8cf16a83ef174cd737ff91345b363ccf6e3b1fc",
+      "parameters": {
+        "expected_source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+        "solver_tag": "sol1",
+        "time_points_s": [
+          0.0,
+          0.001953125,
+          0.00390625,
+          0.005859375,
+          0.0078125,
+          0.009765625,
+          0.01171875
+        ],
+        "bdf_steps_per_interval": 16,
+        "bdf_initial_step_s": 3.90625e-06,
+        "timeout_sec": 160,
+        "checkpoint_every": 6,
+        "transient_mode": "restart",
+        "min_available_memory_bytes": 4294967296,
+        "solver_backend": "cpu",
+        "model_check": "off",
+        "quality_checks": [
+          {
+            "name": "pressure_drop",
+            "method": "AvSurface",
+            "expression": "p",
+            "unit": "Pa",
+            "component": "duct",
+            "selection": "upstream",
+            "reference_selection": "downstream",
+            "min": -0.01,
+            "max": 0.35
+          }
+        ]
+      },
+      "preflight": {
+        "ready": true,
+        "blockers": [],
+        "solver_backend_selected": "cpu"
+      },
+      "checkpoint": {
+        "index": 1,
+        "saved_frames": 7,
+        "start_time_s": 0.0,
+        "time_s": 0.01171875,
+        "target_time_s": 0.01171875,
+        "solver_dofs": 1957,
+        "logged_steps": 101,
+        "first_accepted_step_s": 3.9063e-06,
+        "max_step_s": 0.0001220703125,
+        "initial_step_s": 3.90625e-06,
+        "solver_backend_evidence": "settings_only",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "solver_backend_sha256": "896d50346f86bc1a7c368c13d1c43e84ac89d4f0cf3af463fee38aa378c9d9e3",
+        "quality_sha256": "ba9a8fede5f2c2e30a4376b0c3242898316c4076a83a1d2dfb86de5cb69f657f",
+        "series_sha256": "c14d02b5bb9c779a2ed5f2b0b12a8908b0423c40850cbef8845d0ba1b4f12aeb"
+      },
+      "rows": [
+        {
+          "frame": 1,
+          "global_frame": 1,
+          "time_s": 0.0,
+          "value": 0.0
+        },
+        {
+          "frame": 2,
+          "global_frame": 2,
+          "time_s": 0.001953125,
+          "value": 0.03880056061461617
+        },
+        {
+          "frame": 3,
+          "global_frame": 3,
+          "time_s": 0.00390625,
+          "value": 0.06922703520025372
+        },
+        {
+          "frame": 4,
+          "global_frame": 4,
+          "time_s": 0.005859375,
+          "value": 0.11055745031973539
+        },
+        {
+          "frame": 5,
+          "global_frame": 5,
+          "time_s": 0.0078125,
+          "value": 0.14941654580976363
+        },
+        {
+          "frame": 6,
+          "global_frame": 6,
+          "time_s": 0.009765625,
+          "value": 0.18563563124026852
+        },
+        {
+          "frame": 7,
+          "global_frame": 7,
+          "time_s": 0.01171875,
+          "value": 0.21726681603355996
+        }
+      ]
+    },
+    "tight_gpu": {
+      "job_id": "688a04b5e15844728f61a3338ea3876a",
+      "source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+      "output_sha256": "7C5E2C8DAC13D519C81C81164515C3995EB0999B259DAA9E58A5DDB4A4C6C26D",
+      "worker_version": "0.1.0+30452abd55c7",
+      "worker_version_match": true,
+      "state": "succeeded",
+      "job_error_code": null,
+      "completed": 1,
+      "attempt": 1,
+      "solver_backend_requested": "cudss",
+      "solver_backend": "cudss",
+      "reference_mode": "backend",
+      "reference": {
+        "job_id": "e1797f2db462444ebd0616955324b896",
+        "checkpoint_sha256": "4CC7E0E7529ED94ED3F213C2FC939F45C78B36C801DD2A9545CD13C8279F74D5",
+        "series_sha256": "c14d02b5bb9c779a2ed5f2b0b12a8908b0423c40850cbef8845d0ba1b4f12aeb",
+        "frames": 7,
+        "metrics": [
+          "pressure_drop"
+        ],
+        "mode": "backend",
+        "solver_backend": "cpu",
+        "solver_backend_evidence": "settings_only",
+        "solver_backend_sha256": "896d50346f86bc1a7c368c13d1c43e84ac89d4f0cf3af463fee38aa378c9d9e3",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "solver_dofs": 1957
+      },
+      "quality_checks_sha256": "f771fa0e5938f474de80e3c934c38864abf309a2ffe6fa7b8e2f8a4c3032649c",
+      "parameters": {
+        "expected_source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+        "solver_tag": "sol1",
+        "time_points_s": [
+          0.0,
+          0.001953125,
+          0.00390625,
+          0.005859375,
+          0.0078125,
+          0.009765625,
+          0.01171875
+        ],
+        "bdf_steps_per_interval": 16,
+        "bdf_initial_step_s": 3.90625e-06,
+        "timeout_sec": 160,
+        "checkpoint_every": 6,
+        "transient_mode": "restart",
+        "min_available_memory_bytes": 4294967296,
+        "solver_backend": "cudss",
+        "model_check": "off",
+        "reference_job_id": "e1797f2db462444ebd0616955324b896",
+        "reference_mode": "backend",
+        "quality_checks": [
+          {
+            "name": "pressure_drop",
+            "method": "AvSurface",
+            "expression": "p",
+            "unit": "Pa",
+            "component": "duct",
+            "selection": "upstream",
+            "reference_selection": "downstream",
+            "min": -0.01,
+            "max": 0.35,
+            "max_abs_error": 1e-10
+          }
+        ],
+        "min_free_gpu_memory_bytes": 268435456
+      },
+      "preflight": {
+        "ready": true,
+        "blockers": [],
+        "solver_backend_selected": "cudss"
+      },
+      "checkpoint": {
+        "index": 1,
+        "saved_frames": 7,
+        "start_time_s": 0.0,
+        "time_s": 0.01171875,
+        "target_time_s": 0.01171875,
+        "solver_dofs": 1957,
+        "logged_steps": 101,
+        "first_accepted_step_s": 3.9063e-06,
+        "max_step_s": 0.0001220703125,
+        "initial_step_s": 3.90625e-06,
+        "solver_backend_evidence": "cudss_log_and_settings",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "solver_backend_sha256": "579a401038934b7871a723a7ff640862df9589c28298a284df323c62adf2409b",
+        "acceptance_sha256": "6d49e9f5ae969de637d17e11fd522be2bc2d0bc4fe547a47aa90bd89a5f86a0b",
+        "series_sha256": "d24ce347c20ebef2d485315ad140bcaf5529bcbdf249beff2dfcc0efb44e927f"
+      },
+      "rows": [
+        {
+          "frame": 1,
+          "global_frame": 1,
+          "time_s": 0.0,
+          "value": 0.0,
+          "reference_value": 0.0,
+          "signed_error": 0.0
+        },
+        {
+          "frame": 2,
+          "global_frame": 2,
+          "time_s": 0.001953125,
+          "value": 0.0388005606146162,
+          "reference_value": 0.03880056061461617,
+          "signed_error": 3.469446951953614e-17
+        },
+        {
+          "frame": 3,
+          "global_frame": 3,
+          "time_s": 0.00390625,
+          "value": 0.06922703520025385,
+          "reference_value": 0.06922703520025372,
+          "signed_error": 1.249000902703301e-16
+        },
+        {
+          "frame": 4,
+          "global_frame": 4,
+          "time_s": 0.005859375,
+          "value": 0.11055745031970625,
+          "reference_value": 0.11055745031973539,
+          "signed_error": -2.914335439641036e-14
+        },
+        {
+          "frame": 5,
+          "global_frame": 5,
+          "time_s": 0.0078125,
+          "value": 0.14941654580978456,
+          "reference_value": 0.14941654580976363,
+          "signed_error": 2.09277040141842e-14
+        },
+        {
+          "frame": 6,
+          "global_frame": 6,
+          "time_s": 0.009765625,
+          "value": 0.18563563124027085,
+          "reference_value": 0.18563563124026852,
+          "signed_error": 2.3314683517128287e-15
+        },
+        {
+          "frame": 7,
+          "global_frame": 7,
+          "time_s": 0.01171875,
+          "value": 0.21726681603355963,
+          "reference_value": 0.21726681603355996,
+          "signed_error": -3.3306690738754696e-16
+        }
+      ],
+      "comparison": {
+        "passed": true,
+        "failures": [],
+        "max_abs_error": 2.914335439641036e-14,
+        "max_abs_error_frame": 4,
+        "max_abs_error_time_s": 0.005859375,
+        "worst_value": 0.11055745031970625,
+        "worst_reference_value": 0.11055745031973539,
+        "first_new_signed_error": null,
+        "first_new_time_s": null,
+        "first_new_value": null,
+        "first_new_reference_value": null,
+        "peak_reference": 0.21726681603355996,
+        "max_error_fraction_of_peak": 1.3413624283935174e-13
+      }
+    }
+  },
+  "cpu_time_step_comparisons": [
+    {
+      "baseline": "cpu",
+      "changed": "fixed_cpu",
+      "final_change_percent": 11.699049282671796,
+      "max_abs_change_Pa": 0.02464257285445816,
+      "frame": 4,
+      "time_s": 0.005859375,
+      "signed_changes_Pa": [
+        0.0,
+        -0.007221924165001663,
+        -0.01602743674514759,
+        -0.02464257285445816,
+        -0.01950383492374133,
+        0.002349137161323539,
+        0.02268964482392813
+      ]
+    },
+    {
+      "baseline": "fixed_cpu",
+      "changed": "half_cpu",
+      "final_change_percent": 0.28005705872420367,
+      "max_abs_change_Pa": 0.0066662878842623785,
+      "frame": 3,
+      "time_s": 0.00390625,
+      "signed_changes_Pa": [
+        0.0,
+        -0.0012481979099407195,
+        -0.0066662878842623785,
+        -0.0013059621547447386,
+        0.0024725345521454944,
+        0.001460841781642963,
+        0.0006066987877921537
+      ]
+    },
+    {
+      "baseline": "half_cpu",
+      "changed": "fine_cpu",
+      "final_change_percent": 0.07775712620250616,
+      "max_abs_change_Pa": 0.0036945437120082317,
+      "frame": 2,
+      "time_s": 0.001953125,
+      "signed_changes_Pa": [
+        0.0,
+        -0.0036945437120082317,
+        0.0008309376839985699,
+        0.0007429834550296277,
+        -0.00012275436276157348,
+        0.00010673292040844218,
+        0.0001689201185433309
+      ]
+    },
+    {
+      "baseline": "cpu",
+      "changed": "tight_cpu",
+      "final_change_percent": 12.025340545888497,
+      "max_abs_change_Pa": 0.025378881831866193,
+      "frame": 4,
+      "time_s": 0.005859375,
+      "signed_changes_Pa": [
+        0.0,
+        -0.00841276581971167,
+        -0.024793389960106813,
+        -0.025378881831866193,
+        -0.017128563583304307,
+        0.004018254614960554,
+        0.023322468286130604
+      ]
+    },
+    {
+      "baseline": "tight_cpu",
+      "changed": "fine_cpu",
+      "final_change_percent": 0.06572354063998087,
+      "max_abs_change_Pa": 0.0037518999672389447,
+      "frame": 2,
+      "time_s": 0.001953125,
+      "signed_changes_Pa": [
+        0.0,
+        -0.0037518999672389447,
+        0.0029306030146954154,
+        0.00017333027769292353,
+        -2.5491151053103067e-05,
+        -0.00010154275158560933,
+        0.00014279544413300926
+      ]
+    }
+  ]
+}

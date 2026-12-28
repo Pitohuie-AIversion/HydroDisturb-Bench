@@ -11,7 +11,7 @@
 | 开发线 | 本次核实的提交 | 处理状态 |
 | --- | --- | --- |
 | `main` | 实验基线 `195d613`；局部体力入口 `a91a2e2`；C04 3D 基准与观测算子体系已合入 | 数值结果保留；包含 C04 窗口索引、时空基线、观测算子、移动扰动源与概率评测 |
-| [COMSOL MCP](#comsol-mcp) | 服务和插件模板已进入 `main` | 注册 31 个工具，其中 6 个用于后台求解和检查点管理 |
+| [COMSOL MCP](#comsol-mcp) | 服务和插件模板已进入 `main` | 当前工作区注册 40 个工具，其中 14 个用于后台求解、检查点和结果比较，另有 `read_response_chunk` 用于完整读取大响应 |
 | `codex/m3-pulse-amplitudes` | 本次核查时与实验提交 `195d613` 相同 | 已完成工作的工作分支，不是另一套实验结果 |
 | `codex/m3-pulse-full-local` | `6ab889cc160d74cf779dee85fcfee442bdb2f5d7` | 保留的历史大型归档方案，不属于 `main` 当前交付 |
 
@@ -157,7 +157,47 @@ python -X utf8 docs/evidence/m3_pulse_amplitude_series_20261106/audit_delivery.p
 
 在服务端安装 `python -m pip install -e ".[mcp]"`，将客户端的 `hydro_comsol` 服务配置为通过同一环境的 `python -m hydro_disturb_bench.mcp` 启动。默认传输方式为 stdio。[服务源码](../src/hydro_disturb_bench/mcp/server.py)和 [Universal Software MCP Builder 模板](../.agents/plugins/universal-software-mcp-builder/)均在当前仓库。
 
-已有模型先通过 `inspect_model` 查明节点标签，修改和求解使用新的输出路径。长任务使用 `submit_solve` 提交，通过 `get_job_status` 查看 `state`。返回中的 `status` 仅表示工具调用结果。任务列表、检查点、取消和恢复见[长任务指南](hydro_comsol_jobs.md)。
+已有模型先通过 `inspect_model` 查明节点标签，修改和求解使用新的输出路径。长任务使用 `submit_solve` 提交，通过 `get_job_status` 查看 `state`。返回中的 `status` 仅表示工具调用结果。
+
+用 `list_checkpoints` 查找已验收的瞬态检查点，将其 `index` 作为 `checkpoint_index`，并将 `quality_checks` 中的指标名作为 `metric_name` 传给 `read_checkpoint_series`。检查点列表和指标时序分别分页，每次将返回的 `next_offset` 作为下一页的 `offset`，直到返回 `null`。详情见[长任务指南](hydro_comsol_jobs.md)。
+
+[`read_restart_trial_series`](hydro_comsol_jobs.md#查看拒收候选的压力时序) 复核停止作业的拒收记录，读取原始指标日志并对齐连续参考。修改时运行[拒收时序测试](../tests/test_mcp_restart_trial_series.py)，确认读取不会改变作业或登记检查点。固定步重启还须核对 `fixed_step_sampling`，见[启动阶段实测](evidence/comsol-20261227-restart-sampling/README.md)。
+
+[`bdf_startup_sampling`](hydro_comsol_jobs.md#自动加密断点后的输出) 在分段后插入观测时刻。改动时间表、候选换算或恢复流程时，请运行[采样回归](../tests/test_mcp_startup_sampling.py)，并比较连续、续算、回放三种请求的 `output_grid_sha256`。逐段保存的帧数上限可以不同。参见[自动加密与手工时间表对照](evidence/comsol-20261228-startup-sampling/README.md)。
+
+[`bdf_fixed_order`](hydro_comsol_jobs.md#固定内部步长与验收) 只用于手动步长。显式选择阶数时，求解后须回读一次 `HYDRO_BDF_FIXED_ORDER`，再逐行核对步进表。回归覆盖[阶数与恢复](../tests/test_mcp_fixed_bdf_order.py)、[对比工具](../tests/test_mcp_order_comparison.py)及[触发硬性限值后的只读诊断](../tests/test_mcp_terminal_trial_series.py)。参见[本机一阶与二阶对照](evidence/comsol-20261228-bdf-order/README.md)。
+
+[`estimate_restart_timescale`](hydro_comsol_jobs.md#从检查点的场变量估算初始化时间尺度) 通过 MCP 的 `execute_java` 只读访问真实检查点末帧。离线回归覆盖参数、摘要、时间与自由度校验。修改 Java 片段后需用本机 MCP 实测，核对 `isRealU(n)`、`isRealUDot(n)` 和 `isRealPVals()` 与当前版本的接口一致。见[速度时间尺度实测](evidence/comsol-20261227-restart-timescale/README.md)。
+
+[`restart_probe_fields`](hydro_comsol_jobs.md#比较接缝两侧的自由度) 在续算完成并核对时间表后比较共享帧。修改诊断时，请用 [离线测试](../tests/test_mcp_restart_field_probes.py) 检查普通拒收、候选复用、选优和分页，再通过本机 MCP 分别验证已验收和未验收的段。检查点和试算记录必须与各自求解日志中的 `HYDRO_RESTART_FIELDS` 一致。见[三段诊断与对照](evidence/comsol-20261227-restart-fields/README.md)。
+
+[`restart_field_limits`](hydro_comsol_jobs.md#按接缝场量拒收) 将场值和导数的接缝限值绑定到各段，含未测接缝的首段。用[场量验收测试](../tests/test_mcp_restart_field_limits.py)检查无标量作业、候选择优中途超限、拒收曲线复核、未获选记录和按页核验获选日志。修改 `_page` 时应在分页确定后、写入大响应缓存前核验本页，避免误读下一页。参见[原生续算与场量拒收实测](evidence/comsol-20261228-restart-guard/README.md)。
+
+[`max_abs_jump_from_zero`](hydro_comsol_jobs.md#检查种子中为零的位置) 由本段限值决定记录格式。旧格式每字段 12 项，新格式 16 项，包含名称和自由度数。禁止按缺失数据推断零跳变。用[零值验收测试](../tests/test_mcp_restart_zero_limits.py)复核两种格式、只改变原零值位置的输入，以及拒收与恢复。参见[单元响应及本机作业回执](evidence/comsol-20261228-state-history/README.md)。
+
+要检查时间步细化对某项指标的影响，请按时间步从粗到细的顺序，将 3 至 8 个已完成作业的 ID 作为 `job_ids` 传给 `assess_time_step_convergence`。用 `metric_name` 指定指标，用 `max_abs_change` 限制所有输出帧的绝对变化。可另设 `max_first_new_change` 检查首个新帧。工具按最后两次相邻细化的结果判断是否满足容差。
+
+要检查网格加密对同一指标的影响，请保留每档原始 MPH，固定 BDF 控制和分段位置，用 [`assess_mesh_convergence`](hydro_comsol_jobs.md#比较多档网格) 指定组件和网格标签。工具核对单元数、求解自由度和可见模型结构。仍需核实各档实际使用的网格和物理条件。参见[本机固定步长压差对照](evidence/comsol-20261227-mesh-assessment/README.md)。
+
+已有两个相同步长设置的成功作业时，用 [`compare_solver_runs`](hydro_comsol_jobs.md#比较两次求解) 检查同一后端重复运行的差异，或比较 CPU 与 cuDSS。先核对 `within_tolerance`，再用 `first_violation` 和 `worst` 定位超差帧。
+
+每个后端有多份独立结果时，用 [`assess_solver_repeatability`](hydro_comsol_jobs.md#检查重复求解的波动) 区分同一后端的波动与跨后端差值。各组结果范围是否重叠单独报告，不改变误差限值。参见[本机重复求解实测](evidence/comsol-20261227-repeatability/README.md)。
+
+在重复求解或比较不同后端时，可以用 [`solver_cores`](hydro_comsol_jobs.md#固定每段的-cpu-核数) 固定每段报告的 CPU 核数。仅调整 JVM 的处理器数量时，本机 COMSOL 仍可能使用不同核数。验收需要同时核实求解进程设置和原生日志。参见[本机核数与压差实测](evidence/comsol-20261227-solver-cores/README.md)。
+
+续算首个新增时刻的误差超限时，可在 `bdf_restart_candidates` 中用 `restart_variables_interval_factor` 按每个断点后的输出间隔换算初始化尺度。选做[二分试算](hydro_comsol_jobs.md#用首个新时刻的有符号误差做二分试算)时，以同一指标的有符号误差确定下一次初始化尺度，每个断点最多试算六次。参见[本机恢复过程与手动常量核验](evidence/comsol-20261227-restart-search/README.md)。
+
+若需比较多个达标候选，可选用 [`minimize_restart_error`](hydro_comsol_jobs.md#同时优化首帧和全段偏差)。每个断点先核验所有指标，再按首个新增时刻和全段偏差各自占限值的比例择优。通过 `accepted_trial` 定位实际获选的解和日志。参见[三段联合选优和逐帧复核](evidence/comsol-20261227-restart-minimization/README.md)。
+
+在同一输出时间表上，可用 [`checkpoint_times_s`](hydro_comsol_jobs.md#自定义断点时刻) 移动断点，用 `restart_variables_interval_factors` 分别指定各段的初始化倍数。用 [`assess_restart_accuracy`](hydro_comsol_jobs.md#按连续参考核验断点误差) 对照每个作业自己的连续参考。参见[移动断点、切换后端与细化网格的本机实测](evidence/comsol-20261227-restart-accuracy/README.md)。
+
+需要按断点分配不同的试算次数时，用 [`by_restart`](hydro_comsol_jobs.md#为各断点单独设置试算方案) 单独配置每组。可选择 [`interpolate_first_new_error`](hydro_comsol_jobs.md#在变号区间内插值试算) 在实测异号区间内提出新的初始化尺度。参见[本机插值试算与恢复验证](evidence/comsol-20261227-restart-interpolation/README.md)。
+
+分离求解器的 [`bdf_segregated_tolerance_factor`](hydro_comsol_jobs.md#指定分离迭代的容差系数) 与时间相对容差分别绑定。修改任一项时，检查参考匹配、种子读回、完整日志、恢复发布与跨作业比较。参考 [CPU 和 cuDSS 重复求解记录](evidence/comsol-20261227-solver-reproducibility/README.md) 及 `tests/test_mcp_tolerance_publication.py` 中不指定核心数的故障用例。
+
+对 [`bdf_segregated_jacobian_update`](hydro_comsol_jobs.md#指定分离步骤的雅可比更新策略)，逐个核对活动分离步骤的 `subdtech` 和 `subjtech`。只检查可选值会漏掉阻尼方法使选项失效的情况。参见[本机结构预检与三段断点对照](evidence/comsol-20261227-jacobian/README.md)。
+
+中断后用 [`continue_restart_trials`](hydro_comsol_jobs.md#从中断的候选搜索继续) 从原计划的下一候选继续。原额度耗尽时，可预检 `recovery.restart_search_extensions` 提示的 `extend_restart_search` 策略。检查点、原计划、拒收测量及其日志摘要在每次登记时一并绑定。恢复时先核验原计划，再绑定追加额度后的计划。旧作业没有登记摘要，首次恢复仍会逐项重读原日志，入队时补上绑定。参见[进程中断实测](evidence/comsol-20261227-trial-resume/README.md)和[追加搜索实测](evidence/comsol-20261227-extend-search/README.md)。
 
 运行[离线注册测试](../tests/test_comsol_mcp_toolbox.py)需要安装 `mcp` 可选依赖。缺少该依赖时，pytest 会跳过服务注册检查。
 

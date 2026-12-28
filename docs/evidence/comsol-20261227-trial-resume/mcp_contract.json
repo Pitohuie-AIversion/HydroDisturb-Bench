@@ -1,0 +1,17 @@
+{
+  "server_version": "0.1.0+0cec80c1dbe7",
+  "tool_count": 38,
+  "continue_restart_trials": {
+    "default": false,
+    "title": "Continue Restart Trials",
+    "type": "boolean"
+  },
+  "worker_source_sha256": "0cec80c1dbe72231612d60f88303716e3b134fa4ef3ca196dd63c392f30d3c00",
+  "disk_source_sha256": "0cec80c1dbe72231612d60f88303716e3b134fa4ef3ca196dd63c392f30d3c00",
+  "restart_required": false,
+  "gpu_capability": {
+    "ready": true,
+    "visible_device_count": 1,
+    "warnings": []
+  }
+}

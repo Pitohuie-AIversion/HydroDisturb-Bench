@@ -1,0 +1,170 @@
+{
+  "whole_8_16_0_0": {
+    "version": "0.1.0+d7a9c2c345bf",
+    "submit_solve": {
+      "solver_tag": "sol1",
+      "time_points_s": [
+        0.0,
+        0.001953125,
+        0.00390625,
+        0.005859375,
+        0.0078125,
+        0.009765625,
+        0.01171875,
+        0.013671875,
+        0.015625,
+        0.017578125,
+        0.01953125,
+        0.021484375,
+        0.0234375,
+        0.025390625,
+        0.02734375,
+        0.029296875,
+        0.03125
+      ],
+      "checkpoint_every": 16,
+      "transient_mode": "restart",
+      "bdf_steps_per_interval": 8,
+      "expected_source_sha256": "034619853B11225973533431C5B03E684F2ABD4354E19CE60CE2EE7127E0BD9D",
+      "timeout_sec": 180,
+      "min_available_memory_bytes": 2147483648
+    }
+  },
+  "resume_8_8_64_0": {
+    "version": "0.1.0+51438617d94e",
+    "submit_solve": {
+      "solver_tag": "sol1",
+      "time_points_s": [
+        0.0,
+        0.001953125,
+        0.00390625,
+        0.005859375,
+        0.0078125,
+        0.009765625,
+        0.01171875,
+        0.013671875,
+        0.015625,
+        0.017578125,
+        0.01953125,
+        0.021484375,
+        0.0234375,
+        0.025390625,
+        0.02734375,
+        0.029296875,
+        0.03125
+      ],
+      "checkpoint_every": 8,
+      "transient_mode": "restart",
+      "bdf_steps_per_interval": 8,
+      "expected_source_sha256": "034619853B11225973533431C5B03E684F2ABD4354E19CE60CE2EE7127E0BD9D",
+      "timeout_sec": 180,
+      "min_available_memory_bytes": 2147483648
+    },
+    "resume_job": {
+      "job_id": "8eaa86f21b4c4c45aa445bada5823e4e",
+      "bdf_restart_refinement": 64
+    }
+  },
+  "resume_8_8_64_4": {
+    "version": "0.1.0+35ca4cc35f72",
+    "submit_solve": {
+      "solver_tag": "sol1",
+      "time_points_s": [
+        0.0,
+        0.001953125,
+        0.00390625,
+        0.005859375,
+        0.0078125,
+        0.009765625,
+        0.01171875,
+        0.013671875,
+        0.015625,
+        0.017578125,
+        0.01953125,
+        0.021484375,
+        0.0234375,
+        0.025390625,
+        0.02734375,
+        0.029296875,
+        0.03125
+      ],
+      "checkpoint_every": 8,
+      "transient_mode": "restart",
+      "bdf_steps_per_interval": 8,
+      "expected_source_sha256": "034619853B11225973533431C5B03E684F2ABD4354E19CE60CE2EE7127E0BD9D",
+      "timeout_sec": 180,
+      "min_available_memory_bytes": 2147483648
+    },
+    "resume_job": {
+      "job_id": "ffb6ca28c0ac4659a79f8f4b9493adfe",
+      "bdf_restart_refinement": 64,
+      "bdf_restart_window_s": 0.00048828125
+    }
+  },
+  "check_8_6_64_4": {
+    "version": "0.1.0+35ca4cc35f72",
+    "submit_solve": {
+      "solver_tag": "sol1",
+      "time_points_s": [
+        0.0,
+        0.001953125,
+        0.00390625,
+        0.005859375,
+        0.0078125,
+        0.009765625,
+        0.01171875,
+        0.013671875,
+        0.015625,
+        0.017578125,
+        0.01953125,
+        0.021484375,
+        0.0234375,
+        0.025390625,
+        0.02734375,
+        0.029296875,
+        0.03125
+      ],
+      "checkpoint_every": 6,
+      "transient_mode": "restart",
+      "bdf_steps_per_interval": 8,
+      "expected_source_sha256": "034619853B11225973533431C5B03E684F2ABD4354E19CE60CE2EE7127E0BD9D",
+      "timeout_sec": 180,
+      "min_available_memory_bytes": 2147483648,
+      "bdf_restart_refinement": 64,
+      "bdf_restart_window_s": 0.00048828125
+    }
+  },
+  "check_8_6_64_8": {
+    "version": "0.1.0+2deab0602bc2",
+    "submit_solve": {
+      "solver_tag": "sol1",
+      "time_points_s": [
+        0.0,
+        0.001953125,
+        0.00390625,
+        0.005859375,
+        0.0078125,
+        0.009765625,
+        0.01171875,
+        0.013671875,
+        0.015625,
+        0.017578125,
+        0.01953125,
+        0.021484375,
+        0.0234375,
+        0.025390625,
+        0.02734375,
+        0.029296875,
+        0.03125
+      ],
+      "checkpoint_every": 6,
+      "transient_mode": "restart",
+      "bdf_steps_per_interval": 8,
+      "expected_source_sha256": "034619853B11225973533431C5B03E684F2ABD4354E19CE60CE2EE7127E0BD9D",
+      "timeout_sec": 180,
+      "min_available_memory_bytes": 2147483648,
+      "bdf_restart_refinement": 64,
+      "bdf_restart_window_s": 0.000244140625
+    }
+  }
+}

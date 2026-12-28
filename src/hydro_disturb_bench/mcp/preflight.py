@@ -11,7 +11,8 @@ from pathlib import Path
 from typing import Any
 
 from ..comsol_java.bridge import java_temp_roots
-from . import identity, license_probe
+from . import gpu, gpu_memory, identity, license_probe
+from . import solver_cores as core_control
 from .license_probe import LicenseMode
 from .memory_estimate import estimate_peak_memory
 from .safety import ERR_INSUFFICIENT_RESOURCES, ERR_MCP_VERSION_MISMATCH, format_error
@@ -41,10 +42,12 @@ def validate_limits(
     *,
     min_free_disk_bytes: int | None = None,
     min_available_memory_bytes: int | None = None,
+    min_free_gpu_memory_bytes: int | None = None,
 ) -> None:
     for name, value in (
         ("min_free_disk_bytes", min_free_disk_bytes),
         ("min_available_memory_bytes", min_available_memory_bytes),
+        ("min_free_gpu_memory_bytes", min_free_gpu_memory_bytes),
     ):
         if value is not None and (type(value) is not int or not 0 <= value < 2**63):
             raise ValueError(f"{name} must be a nonnegative signed 64-bit integer")
@@ -135,6 +138,10 @@ def check_resources(
     memory_profile: dict[str, Any] | None = None,
     license_check: LicenseMode = "off",
     license_products: list[str] | None = None,
+    solver_backend: gpu.SolverBackend = "cpu",
+    solver_cores: int | None = None,
+    min_free_gpu_memory_bytes: int | None = None,
+    gpu_memory_profile: dict[str, Any] | None = None,
     process_runner=None,
 ) -> dict[str, Any]:
     """Check available resources without reserving capacity.
@@ -146,11 +153,42 @@ def check_resources(
     validate_limits(
         min_free_disk_bytes=min_free_disk_bytes,
         min_available_memory_bytes=min_available_memory_bytes,
+        min_free_gpu_memory_bytes=min_free_gpu_memory_bytes,
     )
+    gpu.validate_backend(solver_backend)
     blockers: list[str] = []
     warnings: list[str] = []
+    core_info = {}
+    if solver_cores is not None:
+        if not core_control.valid(solver_cores):
+            raise ValueError("solver_cores must be a positive integer below 1000000000")
+        core_info["solver_cores"] = solver_cores
+        if not publish_only:
+            available = core_control.capacity()
+            core_info["available_logical_cpus"] = available
+            if available is None or solver_cores > available:
+                blockers.append(f"solver_cores={solver_cores} exceeds known logical CPU capacity ({available})")
     estimate = None
     memory_floor = min_available_memory_bytes or 0
+    gpu_floor = None
+    gpu_estimate = None
+    if not publish_only and solver_backend != "cpu":
+        gpu_floor = min_free_gpu_memory_bytes or 0
+        if gpu_memory_profile is not None:
+            gpu_estimate = gpu_memory.estimate(gpu_memory_profile)
+            warnings.extend(f"GPU: {w}" for w in gpu_estimate["warnings"])
+            gpu_floor = max(gpu_floor, gpu_estimate["recommended_available_bytes"])
+    backend = (
+        {"selected": solver_backend, "ready": True,
+         "capability": {"ready": False, "runtime_probe": "skipped", "reason": "publish_only"}}
+        if publish_only else gpu.select(solver_backend)
+    )
+    if gpu_floor:
+        gpu_memory.apply_limit(backend, gpu_floor)
+    if not backend["ready"]:
+        blockers.append(str(backend.get("reason", "Requested solver backend is unavailable")))
+    elif backend.get("reason"):
+        warnings.append(f"solver_backend_auto_fallback:{backend['reason']}")
     if not publish_only:
         license_probe.validate_request(source, license_check, license_products)
         if memory_profile is not None:
@@ -255,6 +293,14 @@ def check_resources(
         "min_available_memory_bytes": min_available_memory_bytes,
         "min_free_disk_bytes": min_free_disk_bytes,
         "volumes": list(volumes.values()),
+        "gpu_capability": backend["capability"],
+        "gpu_memory_estimate": gpu_estimate,
+        "required_gpu_memory_bytes": gpu_floor,
+        "min_free_gpu_memory_bytes": min_free_gpu_memory_bytes,
+        "solver_backend": solver_backend,
+        **core_info,
+        "solver_backend_selected": backend.get("selected"),
+        "solver_backend_reason": backend.get("reason"),
     }
 
 

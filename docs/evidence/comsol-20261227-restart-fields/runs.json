@@ -1,0 +1,403 @@
+{
+  "settings": {
+    "time_points_s": [
+      0.0,
+      0.001953125,
+      0.00390625,
+      0.005859375,
+      0.0078125,
+      0.009765625,
+      0.01171875
+    ],
+    "checkpoint_times_s": [
+      0.001953125,
+      0.0078125
+    ],
+    "solver_tag": "sol1",
+    "solver_backend": "cpu",
+    "solver_cores": 1,
+    "bdf_relative_tolerance": 1e-05,
+    "bdf_fixed_step_s": 1.52587890625e-05,
+    "bdf_segregated_tolerance_factor": 0.0001,
+    "bdf_segregated_jacobian_update": "once",
+    "min_available_memory_bytes": 4294967296,
+    "model_check": "off",
+    "quality_checks": [
+      {
+        "name": "pressure_drop",
+        "method": "AvSurface",
+        "expression": "p",
+        "unit": "Pa",
+        "component": "duct",
+        "selection": "upstream",
+        "reference_selection": "downstream",
+        "min": -0.01,
+        "max": 0.35,
+        "max_abs_error": 9.5e-07,
+        "max_first_new_error": 5e-07,
+        "max_seam_gap": 1e-09
+      }
+    ]
+  },
+  "jobs": {
+    "ref128": {
+      "job_id": "0886e0a184784878a59ce2409947eac3",
+      "source_sha256": "A62AC86530C806F797792F3917E92E94604DE378358E549778342549FB1DA26A",
+      "state": "succeeded",
+      "attempt": 1,
+      "completed": 1,
+      "total": 1,
+      "mcp_version": "0.1.0+07bb3c67232b",
+      "worker_version": "0.1.0+07bb3c67232b",
+      "worker_version_match": true,
+      "output_sha256": "D9856C839898A188B14E3CC3C459E9FFBDC26948E7BD1D90D88C3A3A2B3EA2D9",
+      "job_error_code": null,
+      "checkpoints": [
+        {
+          "index": 1,
+          "attempt": 1,
+          "worker_version": "0.1.0+07bb3c67232b",
+          "sha256": "D9856C839898A188B14E3CC3C459E9FFBDC26948E7BD1D90D88C3A3A2B3EA2D9",
+          "saved_frames": 7,
+          "start_time_s": 0.0,
+          "time_s": 0.01171875,
+          "solver_dofs": 3525,
+          "fixed_step_verified": true,
+          "bdf1_startup_steps": 2,
+          "bdf2_steps": 766,
+          "logged_steps": 768,
+          "solver_cores": 1
+        }
+      ]
+    },
+    "early": {
+      "job_id": "c82d2524599a49a19e9029141d1968e8",
+      "source_sha256": "A62AC86530C806F797792F3917E92E94604DE378358E549778342549FB1DA26A",
+      "reference_job_id": "0886e0a184784878a59ce2409947eac3",
+      "state": "failed",
+      "attempt": 1,
+      "completed": 1,
+      "total": 3,
+      "mcp_version": "0.1.0+5aeee6101932",
+      "worker_version": "0.1.0+5aeee6101932",
+      "worker_version_match": true,
+      "job_error_code": "RESULT_QUALITY_FAILED",
+      "checkpoints": [
+        {
+          "index": 1,
+          "attempt": 1,
+          "worker_version": "0.1.0+5aeee6101932",
+          "sha256": "C01FF8E8A5B9FE457DAE43F5A7D111C2833AFBE4391FB046A045A42D01D0F964",
+          "saved_frames": 2,
+          "start_time_s": 0.0,
+          "time_s": 0.001953125,
+          "solver_dofs": 3525,
+          "fixed_step_verified": true,
+          "bdf1_startup_steps": 2,
+          "bdf2_steps": 126,
+          "logged_steps": 128,
+          "solver_cores": 1
+        }
+      ]
+    },
+    "dyn": {
+      "job_id": "b69cb00d5f8a46aab1d4d78f044704a2",
+      "source_sha256": "A62AC86530C806F797792F3917E92E94604DE378358E549778342549FB1DA26A",
+      "reference_job_id": "0886e0a184784878a59ce2409947eac3",
+      "state": "failed",
+      "attempt": 1,
+      "completed": 1,
+      "total": 3,
+      "mcp_version": "0.1.0+dcc0f8aa696f",
+      "worker_version": "0.1.0+dcc0f8aa696f",
+      "worker_version_match": true,
+      "job_error_code": "INVALID_PARAMETER",
+      "checkpoints": [
+        {
+          "index": 1,
+          "attempt": 1,
+          "worker_version": "0.1.0+dcc0f8aa696f",
+          "sha256": "DF86C6AA58DD9C265076228B8414398C07DF7B5B123A9813C92BD62AC0160C77",
+          "saved_frames": 2,
+          "start_time_s": 0.0,
+          "time_s": 0.001953125,
+          "solver_dofs": 3525,
+          "fixed_step_verified": true,
+          "bdf1_startup_steps": 2,
+          "bdf2_steps": 126,
+          "logged_steps": 128,
+          "solver_cores": 1
+        }
+      ]
+    },
+    "retried": {
+      "job_id": "b69cb00d5f8a46aab1d4d78f044704a2",
+      "source_sha256": "A62AC86530C806F797792F3917E92E94604DE378358E549778342549FB1DA26A",
+      "reference_job_id": "0886e0a184784878a59ce2409947eac3",
+      "state": "failed",
+      "attempt": 2,
+      "completed": 1,
+      "total": 3,
+      "mcp_version": "0.1.0+7742757b4a4b",
+      "worker_version": "0.1.0+7742757b4a4b",
+      "worker_version_match": true,
+      "job_error_code": "RESULT_QUALITY_FAILED",
+      "checkpoints": [
+        {
+          "index": 1,
+          "attempt": 1,
+          "worker_version": "0.1.0+dcc0f8aa696f",
+          "sha256": "DF86C6AA58DD9C265076228B8414398C07DF7B5B123A9813C92BD62AC0160C77",
+          "saved_frames": 2,
+          "start_time_s": 0.0,
+          "time_s": 0.001953125,
+          "solver_dofs": 3525,
+          "fixed_step_verified": true,
+          "bdf1_startup_steps": 2,
+          "bdf2_steps": 126,
+          "logged_steps": 128,
+          "solver_cores": 1
+        }
+      ]
+    },
+    "fit": {
+      "job_id": "b69cb00d5f8a46aab1d4d78f044704a2",
+      "source_sha256": "A62AC86530C806F797792F3917E92E94604DE378358E549778342549FB1DA26A",
+      "reference_job_id": "0886e0a184784878a59ce2409947eac3",
+      "state": "failed",
+      "attempt": 3,
+      "completed": 1,
+      "total": 3,
+      "mcp_version": "0.1.0+2963db0e6d26",
+      "worker_version": "0.1.0+2963db0e6d26",
+      "worker_version_match": true,
+      "job_error_code": "RESULT_QUALITY_FAILED",
+      "checkpoints": [
+        {
+          "index": 1,
+          "attempt": 1,
+          "worker_version": "0.1.0+dcc0f8aa696f",
+          "sha256": "DF86C6AA58DD9C265076228B8414398C07DF7B5B123A9813C92BD62AC0160C77",
+          "saved_frames": 2,
+          "start_time_s": 0.0,
+          "time_s": 0.001953125,
+          "solver_dofs": 3525,
+          "fixed_step_verified": true,
+          "bdf1_startup_steps": 2,
+          "bdf2_steps": 126,
+          "logged_steps": 128,
+          "solver_cores": 1
+        }
+      ]
+    },
+    "single": {
+      "job_id": "34aa152f7816483f9a7a9da4d34ed6ce",
+      "source_sha256": "A62AC86530C806F797792F3917E92E94604DE378358E549778342549FB1DA26A",
+      "reference_job_id": "0886e0a184784878a59ce2409947eac3",
+      "state": "failed",
+      "attempt": 1,
+      "completed": 1,
+      "total": 3,
+      "mcp_version": "0.1.0+2963db0e6d26",
+      "worker_version": "0.1.0+2963db0e6d26",
+      "worker_version_match": true,
+      "job_error_code": "RESULT_QUALITY_FAILED",
+      "checkpoints": [
+        {
+          "index": 1,
+          "attempt": 1,
+          "worker_version": "0.1.0+2963db0e6d26",
+          "sha256": "9E5CED6C5DB8356B8849FAF6E59A8A0214E9EB4F89B82DA74321AA956A9DD8A5",
+          "saved_frames": 2,
+          "start_time_s": 0.0,
+          "time_s": 0.001953125,
+          "solver_dofs": 3525,
+          "fixed_step_verified": true,
+          "bdf1_startup_steps": 2,
+          "bdf2_steps": 126,
+          "logged_steps": 128,
+          "solver_cores": 1
+        }
+      ]
+    },
+    "static_ref128": {
+      "job_id": "2b9bd008472d401bb9791add82bba295",
+      "source_sha256": "5839BEAA81409A3EC3D6DDDA7EC64F9AF82433A1D702E155BC7BC6E786C61705",
+      "state": "succeeded",
+      "attempt": 1,
+      "completed": 1,
+      "total": 1,
+      "mcp_version": "0.1.0+5aeee6101932",
+      "worker_version": "0.1.0+5aeee6101932",
+      "worker_version_match": true,
+      "output_sha256": "2143BFA9585836DFAA8A8FE65179867E797BD1F4C0391F8180F9D5CCC236DB3D",
+      "job_error_code": null,
+      "checkpoints": [
+        {
+          "index": 1,
+          "attempt": 1,
+          "worker_version": "0.1.0+5aeee6101932",
+          "sha256": "2143BFA9585836DFAA8A8FE65179867E797BD1F4C0391F8180F9D5CCC236DB3D",
+          "saved_frames": 7,
+          "start_time_s": 0.0,
+          "time_s": 0.01171875,
+          "solver_dofs": 3025,
+          "fixed_step_verified": true,
+          "bdf1_startup_steps": 2,
+          "bdf2_steps": 766,
+          "logged_steps": 768,
+          "solver_cores": 1
+        }
+      ]
+    },
+    "nodyn": {
+      "job_id": "cf621491342f4d19abd048e0fbe42152",
+      "source_sha256": "5839BEAA81409A3EC3D6DDDA7EC64F9AF82433A1D702E155BC7BC6E786C61705",
+      "reference_job_id": "2b9bd008472d401bb9791add82bba295",
+      "state": "succeeded",
+      "attempt": 1,
+      "completed": 3,
+      "total": 3,
+      "mcp_version": "0.1.0+7742757b4a4b",
+      "worker_version": "0.1.0+7742757b4a4b",
+      "worker_version_match": true,
+      "output_sha256": "2F084B3D8C2A7CF11EBCE6F6B88213D5AA461F11E88E677AD26F4AA70D1C8CA0",
+      "job_error_code": null,
+      "checkpoints": [
+        {
+          "index": 1,
+          "attempt": 1,
+          "worker_version": "0.1.0+7742757b4a4b",
+          "sha256": "DCC36FF406DDD8AAE42F6B558599E96DE3579AF6FBA78E0E173F5B0C0FDEABC4",
+          "saved_frames": 2,
+          "start_time_s": 0.0,
+          "time_s": 0.001953125,
+          "solver_dofs": 3025,
+          "fixed_step_verified": true,
+          "bdf1_startup_steps": 2,
+          "bdf2_steps": 126,
+          "logged_steps": 128,
+          "solver_cores": 1
+        },
+        {
+          "index": 2,
+          "attempt": 1,
+          "worker_version": "0.1.0+7742757b4a4b",
+          "sha256": "2FA344AFB2A511BE378A99E811F7F05B75991924A8F0542015217BBE157B8547",
+          "saved_frames": 4,
+          "start_time_s": 0.001953125,
+          "time_s": 0.0078125,
+          "solver_dofs": 3025,
+          "fixed_step_verified": true,
+          "bdf1_startup_steps": 2,
+          "bdf2_steps": 382,
+          "logged_steps": 384,
+          "solver_cores": 1,
+          "seed_verified": true
+        },
+        {
+          "index": 3,
+          "attempt": 1,
+          "worker_version": "0.1.0+7742757b4a4b",
+          "sha256": "2F084B3D8C2A7CF11EBCE6F6B88213D5AA461F11E88E677AD26F4AA70D1C8CA0",
+          "saved_frames": 3,
+          "start_time_s": 0.0078125,
+          "time_s": 0.01171875,
+          "solver_dofs": 3025,
+          "fixed_step_verified": true,
+          "bdf1_startup_steps": 2,
+          "bdf2_steps": 254,
+          "logged_steps": 256,
+          "solver_cores": 1,
+          "seed_verified": true
+        }
+      ]
+    }
+  },
+  "settings_delta": [
+    [
+      "StreamlineDiffusion",
+      "1",
+      "1"
+    ],
+    [
+      "CrosswindDiffusion",
+      "1",
+      "1"
+    ],
+    [
+      "useDynamicSubgridTimescale",
+      "1",
+      "0"
+    ],
+    [
+      "limitTimeStepInStabilization",
+      "0",
+      "0"
+    ]
+  ],
+  "preflight_errors": {
+    "duplicate_fields": "INVALID_PARAMETER",
+    "different_source": "MODEL_VALIDATION_FAILED"
+  },
+  "rejected_series_errors": {
+    "fit": "INVALID_PARAMETER",
+    "single": "INVALID_PARAMETER"
+  },
+  "original_controls_identical": true,
+  "final_readback": {
+    "identity": {
+      "version": "0.1.0+2963db0e6d26",
+      "source_sha256": "2963db0e6d26ab6cdd24e106432e15a8cf6f5e1f521ad22471dc47ef0e438700",
+      "disk_source_sha256": "2963db0e6d26ab6cdd24e106432e15a8cf6f5e1f521ad22471dc47ef0e438700",
+      "restart_required": false
+    },
+    "tools": 39,
+    "reread": {
+      "fit": {
+        "job_id": "b69cb00d5f8a46aab1d4d78f044704a2",
+        "state": "failed",
+        "checkpoints": 1,
+        "rows": 2,
+        "same_readback": true
+      },
+      "single": {
+        "job_id": "34aa152f7816483f9a7a9da4d34ed6ce",
+        "state": "failed",
+        "checkpoints": 1,
+        "rows": 2,
+        "same_readback": true
+      },
+      "nodyn": {
+        "job_id": "cf621491342f4d19abd048e0fbe42152",
+        "state": "succeeded",
+        "checkpoints": 3,
+        "rows": 9,
+        "same_readback": true
+      },
+      "static_ref128": {
+        "job_id": "2b9bd008472d401bb9791add82bba295",
+        "state": "succeeded",
+        "checkpoints": 1,
+        "rows": 7,
+        "same_readback": true
+      },
+      "ref128": {
+        "job_id": "0886e0a184784878a59ce2409947eac3",
+        "state": "succeeded",
+        "checkpoints": 1,
+        "rows": 7,
+        "same_readback": true
+      }
+    }
+  },
+  "accepted": {
+    "within_tolerance": true,
+    "max_abs_error": 4.752165688737264e-08,
+    "max_first_new_error": 4.752165688737264e-08,
+    "max_seam_gap": 5.551115123125783e-17,
+    "restarts": 2,
+    "compared_frames": 9,
+    "violating_frames": 0
+  }
+}

@@ -6,9 +6,13 @@ from unittest.mock import Mock
 
 import pytest
 
-from hydro_disturb_bench.comsol_java.errors import ComsolError, SolverFailedError
+from hydro_disturb_bench.comsol_java.errors import (
+    ComsolError,
+    ModelValidationError,
+    SolverFailedError,
+)
 from hydro_disturb_bench.mcp import job_worker, jobs, model_guard, quality_reader
-from hydro_disturb_bench.mcp.quality import validate_checks
+from hydro_disturb_bench.mcp.quality import assess, validate_checks
 
 GRID = [0.0, 0.1, 0.2]
 CHECK = dict(
@@ -184,7 +188,9 @@ def test_quality_failure_does_not_commit_bad_stage_or_publish(submit, tmp_path):
         return dict(
             source_sha256=jobs.compute_file_hash(source_model),
             output_sha256=jobs.compute_file_hash(output_model),
-            log=f"HYDRO_CHECKPOINT_TIMES=2 {a} {b}\n" + metric(values),
+            log=f"HYDRO_SOLVER_ROUTES=1 1 0 0 0 1 {'a' * 64} -\n"
+            f"HYDRO_SOLVER_BACKEND=cpu direct_nodes=1\nHYDRO_CHECKPOINT_TIMES=2 {a} {b}\n"
+            + metric(values),
         )
 
     job_worker.execute_java.side_effect = solve
@@ -205,7 +211,37 @@ def test_quality_failure_does_not_commit_bad_stage_or_publish(submit, tmp_path):
     assert job_worker.execute_java.call_count == 3
 
 
-@pytest.mark.parametrize("damage", ["missing", "unit", "passed", "last", "name", "frames"])
+def test_legacy_seam_is_recomputed_only_for_time_restarts():
+    checks = validate_checks([CHECK])
+    first = assess(checks, [[0, 1]])
+    second = assess(checks, [[1.0001, 1.5]], first)
+    job = dict(
+        plan=[dict(solver="sol1", times=[0, 1]), dict(solver="sol1", times=[1, 2], seed=True)],
+        quality_checks=checks, checkpoints=[dict(quality=first), dict(quality=second)],
+    )
+    jobs.verify_accepted_results(job)
+    item = second["checks"][0]
+    original_gap = item["seam_gap"]
+    item["seam_gap"] = 0.0
+    with pytest.raises(ModelValidationError, match="quality evidence"):
+        jobs.verify_accepted_results(job)
+    item["seam_gap"] = original_gap
+    checks[0]["max_seam_gap"] = 1e-6
+    with pytest.raises(ModelValidationError, match="quality evidence"):
+        jobs.verify_accepted_results(job)
+
+    # Each stationary batch evaluates one scalar per metric without a shared time.
+    del checks[0]["max_seam_gap"]
+    job["plan"] = [dict(solver="sol1", iterations=6, seed=seed) for seed in (False, True)]
+    job["checkpoints"] = [dict(quality=assess(checks, [[x]])) for x in (0, 1)]
+    jobs.verify_accepted_results(job)
+
+
+@pytest.mark.parametrize("damage", [
+    "missing", "unit", "passed", "last", "name", "frames",
+    "max_changed", "min_changed", "threshold", "expression", "drop_digest", "drop_checks",
+    "legacy_max", "legacy_threshold", "legacy_gap", "legacy_step", "legacy_first_step",
+])
 def test_corrupt_acceptance_evidence_stops_before_retry(submit, damage):
     def solve(code, source_model, output_model, **kwargs):
         if "hdseed" in code:
@@ -214,7 +250,9 @@ def test_corrupt_acceptance_evidence_stops_before_retry(submit, damage):
         return dict(
             source_sha256=jobs.compute_file_hash(source_model),
             output_sha256=jobs.compute_file_hash(output_model),
-            log="HYDRO_CHECKPOINT_TIMES=2 0 0.1\n" + metric([0, 1]),
+            log=f"HYDRO_SOLVER_ROUTES=1 1 0 0 0 1 {'a' * 64} -\n"
+            "HYDRO_SOLVER_BACKEND=cpu direct_nodes=1\nHYDRO_CHECKPOINT_TIMES=2 0 0.1\n"
+            + metric([0, 1]),
         )
 
     job_worker.execute_java.side_effect = solve
@@ -224,10 +262,33 @@ def test_corrupt_acceptance_evidence_stops_before_retry(submit, damage):
     j = jobs.read(d)
     assert j["state"] == "failed" and len(j["checkpoints"]) == 1
     cp = j["checkpoints"][0]
+    assert len(j["quality_checks_sha256"]) == len(cp["quality_sha256"]) == 64
+    item = cp["quality"]["checks"][0]
+    if damage.startswith("legacy_"):
+        del cp["quality_sha256"], j["quality_checks_sha256"]
+        jobs.verify_accepted_results(j)
     if damage == "missing":
         del cp["quality"]
+    elif damage in ("max_changed", "legacy_max"):
+        item["max"] = 99.0
+    elif damage == "min_changed":
+        item["min"] = -0.1
+    elif damage in ("threshold", "legacy_threshold"):
+        j["quality_checks"][0]["max"] = 0.02
+    elif damage == "expression":
+        j["quality_checks"][0]["expression"] = "2*p"
+    elif damage == "drop_checks":
+        del j["quality_checks"]
+    elif damage == "drop_digest":
+        del cp["quality_sha256"]
+    elif damage == "legacy_gap":
+        item["seam_gap"] = 0.001
+    elif damage == "legacy_step":
+        item["max_abs_step"] = 0
+    elif damage == "legacy_first_step":
+        item["first_abs_step"] = 0
     else:
-        cp["quality"]["checks"][0][damage] = None
+        item[damage] = None
     jobs.write(d, j)
     for preview in (True, False):
         assert (

@@ -1,0 +1,14 @@
+for(String tag:model.init().tags()){
+ var f=model.init(tag);
+ System.out.println("PROBE init "+tag+" "+f.label()+" "+java.util.Arrays.toString(f.varnames()));
+}
+for(String tag:model.elem().tags()){
+ if(tag.startsWith("svd"))continue;
+ var el=model.elem(tag);
+ System.out.println("PROBE elem "+tag+" "+java.util.Arrays.toString(el.geomdim().tags())+" src:"+java.util.Arrays.toString(el.src().tags()));
+ for(String g:el.geomdim().tags()){
+  var sub=el.geomdim(g);
+  System.out.println("PROBE sub "+g+" "+sub.label());
+ }
+}
+for(var m:com.comsol.model.ElemFeature.class.getDeclaredMethods())if(m.getName().startsWith("get") || m.getParameterCount()==0)System.out.println("PROBE fn "+m.toString());

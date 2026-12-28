@@ -1,0 +1,802 @@
+{
+  "mcp_version": "0.1.0+3080105eddac",
+  "source_sha256": "3080105eddac9a55609597a473483c9614150f798ec93aef7d868b226c6079e4",
+  "comsol_version": "6.4.0.429",
+  "original_model": "034619853B11225973533431C5B03E684F2ABD4354E19CE60CE2EE7127E0BD9D",
+  "static_model": "FAD008862ABF69734EA6B9D148C0DCBCCA06083157BCE00E1DC3E5AE8DBAD520",
+  "preflight": {
+    "dynamic": {
+      "mode": "physics",
+      "outcome": "checked",
+      "source_sha256": "034619853B11225973533431C5B03E684F2ABD4354E19CE60CE2EE7127E0BD9D",
+      "counts": {
+        "components": 1,
+        "meshes": 1,
+        "built_meshes": 1,
+        "materials": 1,
+        "active_physics": 1,
+        "boundary_selections": 3,
+        "errors": 0,
+        "warnings": 1
+      },
+      "errors": [],
+      "warnings": [
+        "dynamic_subgrid_restart_risk/duct/spf"
+      ]
+    },
+    "static": {
+      "mode": "physics",
+      "outcome": "checked",
+      "source_sha256": "FAD008862ABF69734EA6B9D148C0DCBCCA06083157BCE00E1DC3E5AE8DBAD520",
+      "counts": {
+        "components": 1,
+        "meshes": 1,
+        "built_meshes": 1,
+        "materials": 1,
+        "active_physics": 1,
+        "boundary_selections": 3,
+        "errors": 0,
+        "warnings": 0
+      },
+      "errors": [],
+      "warnings": []
+    }
+  },
+  "limits": {
+    "first_new_Pa": 5e-05,
+    "all_Pa": 0.0002,
+    "seam_Pa": 1e-09,
+    "flux_m3_s": 1e-16
+  },
+  "direct_internal_times_s": [
+    0.0,
+    0.000244140625,
+    0.00048828125,
+    0.000732421875,
+    0.0009765625,
+    0.001220703125,
+    0.00146484375,
+    0.001708984375,
+    0.001953125,
+    0.002197265625,
+    0.00244140625,
+    0.002685546875,
+    0.0029296875,
+    0.003173828125,
+    0.00341796875,
+    0.003662109375,
+    0.00390625
+  ],
+  "large_error": {
+    "expected_error": "SOLVER_FAILED",
+    "preview_detail_chars": 4024,
+    "recovered_detail_chars": 6481,
+    "blocks": 2,
+    "sha256": "73ef9e27b386777f17e4a481cbc93451036534de943d3ef9bf43be694eb8b930",
+    "json_bytes": 38099
+  },
+  "probes": [
+    {
+      "case": "1:0.001",
+      "reference_peak_Pa": 0.3009451005935512,
+      "restart_errors_Pa": [
+        -0.035085542745800585,
+        -0.06351280891718217
+      ],
+      "pressure_Pa": {
+        "control": [
+          0.0,
+          0.03857955578112925,
+          0.08006865793985403,
+          0.12566238937660473,
+          0.16926067210204776,
+          0.20919056555628293,
+          0.2447446251626519,
+          0.27063548159576856,
+          0.28920569405836366,
+          0.2998212807040137,
+          0.3009451005935512,
+          0.2926809975704966,
+          0.27496386230384734,
+          0.24867937605181073,
+          0.21516514729548247,
+          0.17545431763719785,
+          0.13102676618364067
+        ],
+        "stages": [
+          [
+            0.0,
+            0.03857955578112925,
+            0.08006865793985403,
+            0.12566238937660473,
+            0.16926067210204782,
+            0.20919056555628293,
+            0.2447446251626519
+          ],
+          [
+            0.24474462516265189,
+            0.23554993884996797,
+            0.28014971670692285,
+            0.29895554222935206,
+            0.30071313896812324,
+            0.2925092118664591,
+            0.27480452158410545
+          ],
+          [
+            0.2748045215841054,
+            0.18516656713462856,
+            0.2029944281198198,
+            0.17429686458536947,
+            0.13056374836133092
+          ]
+        ]
+      }
+    },
+    {
+      "case": "2:0.001",
+      "reference_peak_Pa": 0.300260660977102,
+      "restart_errors_Pa": [
+        -0.03613153579532097,
+        -0.0637151641472293
+      ],
+      "pressure_Pa": {
+        "control": [
+          0.0,
+          0.04102247507210038,
+          0.08225934155360415,
+          0.12788560368865046,
+          0.17125669810881317,
+          0.21088316925512945,
+          0.24605258196078478,
+          0.27156343001461647,
+          0.2894793843845338,
+          0.2996369078024166,
+          0.300260660977102,
+          0.2915573153896467,
+          0.27342016060259844,
+          0.2467038329273395,
+          0.2128828691457,
+          0.1729557930474897,
+          0.12840080704797502
+        ],
+        "stages": [
+          [
+            0.0,
+            0.04102247507210038,
+            0.08225934155360413,
+            0.12788560368865043,
+            0.17125669810881317,
+            0.2108831692551294,
+            0.24605258196078472
+          ],
+          [
+            0.24605258196078472,
+            0.2354318942192955,
+            0.2820797744866137,
+            0.29896312020711213,
+            0.300039389312301,
+            0.2913748851663311,
+            0.2732388153978104
+          ],
+          [
+            0.2732388153978104,
+            0.1829886687801102,
+            0.203474531414271,
+            0.17198944418088957,
+            0.12792555347785237
+          ]
+        ]
+      }
+    },
+    {
+      "case": "2:1e-7",
+      "reference_peak_Pa": 0.30028218513099564,
+      "restart_errors_Pa": [
+        -0.0361472982578743,
+        -0.06374412451626738
+      ],
+      "pressure_Pa": {
+        "control": [
+          0.0,
+          0.04102453727915095,
+          0.08225390780699521,
+          0.12788652643724502,
+          0.17125726533173732,
+          0.21089144934007836,
+          0.24605318508824264,
+          0.2715663688143425,
+          0.28948464751991687,
+          0.29965682303132923,
+          0.30028218513099564,
+          0.29157642443027915,
+          0.2734308944895659,
+          0.2467185050470327,
+          0.21289431524825916,
+          0.17296446930896459,
+          0.1284053881266673
+        ],
+        "stages": [
+          [
+            0.0,
+            0.041024537279150945,
+            0.08225390780699521,
+            0.12788652643724507,
+            0.17125726533173732,
+            0.21089144934007842,
+            0.2460531850882427
+          ],
+          [
+            0.2460531850882427,
+            0.23541907055646819,
+            0.2820863199468669,
+            0.298968304027857,
+            0.30004565124252786,
+            0.2913854754736409,
+            0.2732553332300616
+          ],
+          [
+            0.2732553332300616,
+            0.1829743805307653,
+            0.20349247816541877,
+            0.17199463680146196,
+            0.12792791272246257
+          ]
+        ]
+      }
+    },
+    {
+      "case": "2:0.001:0",
+      "reference_peak_Pa": 0.31365122796235995,
+      "restart_errors_Pa": [
+        -1.4406599786798147e-05,
+        5.256058793756679e-07
+      ],
+      "pressure_Pa": {
+        "control": [
+          0.0,
+          0.04505981556912503,
+          0.09305244921094226,
+          0.14054959507782708,
+          0.1854856586363729,
+          0.22593835245637076,
+          0.2602348830467249,
+          0.2869618234938702,
+          0.30501717727160615,
+          0.31365122796235995,
+          0.3124530285135008,
+          0.301511841913125,
+          0.28112501364050285,
+          0.2521348117353489,
+          0.21557327020218592,
+          0.17284891696734356,
+          0.12560637475238953
+        ],
+        "stages": [
+          [
+            0.0,
+            0.04505981556912505,
+            0.09305244921094219,
+            0.14055911946787863,
+            0.18548562813635378,
+            0.22593804340532897,
+            0.2602364842208309
+          ],
+          [
+            0.2602364842208309,
+            0.28694741689408343,
+            0.30500671734640017,
+            0.31364053781592227,
+            0.3124694184481188,
+            0.3015066008396571,
+            0.2811426126425889
+          ],
+          [
+            0.2811426126425889,
+            0.2521353373412283,
+            0.21556292706174524,
+            0.17285636225733042,
+            0.12560434501619047
+          ]
+        ]
+      }
+    },
+    {
+      "case": "2:0.001:1",
+      "reference_peak_Pa": 0.3002606609771022,
+      "restart_errors_Pa": [
+        -0.036131535795320746,
+        -0.06371516414722925
+      ],
+      "pressure_Pa": {
+        "control": [
+          0.0,
+          0.04102247507210008,
+          0.0822593415536042,
+          0.12788560368865048,
+          0.17125669810881317,
+          0.2108831692551293,
+          0.24605258196078478,
+          0.27156343001461625,
+          0.28947938438453363,
+          0.2996369078024167,
+          0.3002606609771022,
+          0.2915573153896467,
+          0.27342016060259833,
+          0.24670383292733944,
+          0.21288286914570026,
+          0.17295579304748995,
+          0.1284008070479752
+        ],
+        "stages": [
+          [
+            0.0,
+            0.04102247507210008,
+            0.0822593415536042,
+            0.12788560368865054,
+            0.1712566981088131,
+            0.21088316925512934,
+            0.24605258196078483
+          ],
+          [
+            0.24605258196078483,
+            0.2354318942192955,
+            0.2820797744866137,
+            0.29896312020711224,
+            0.30003938931230095,
+            0.2913748851663314,
+            0.27323881539781036
+          ],
+          [
+            0.2732388153978103,
+            0.1829886687801102,
+            0.20347453141427113,
+            0.1719894441808896,
+            0.1279255534778523
+          ]
+        ]
+      }
+    }
+  ],
+  "jobs": [
+    {
+      "mode": "replay",
+      "job_id": "208cb60a313d4e1d96fba34da54fdb2d",
+      "source_sha256": "034619853B11225973533431C5B03E684F2ABD4354E19CE60CE2EE7127E0BD9D",
+      "fixed_dt_s": 0.000244140625,
+      "reference_job_id": "0b05b4000a804335bf9ba9593d7fe647",
+      "reference_version": "0.1.0+02e732cf9488",
+      "reference_output_sha256": "A96DA2ED4EE2828CE30737C59CDE93465083530920659DE652F2F4473C0BC586",
+      "reference_steps": 128,
+      "expected_steps": 272,
+      "verified_cancellations_and_resumes": 0,
+      "stages": [
+        {
+          "index": 1,
+          "attempt": 1,
+          "sha256": "01AE4BC73A742592D67D25B54DEFAF8790E2B4F8B2436803AB414B4513D17314",
+          "start_time_s": 0.0,
+          "time_s": 0.01171875,
+          "saved_frames": 7,
+          "logged_steps": 48,
+          "bdf1_startup_steps": 2,
+          "bdf2_steps": 46,
+          "logged_min_step_s": 0.00024414,
+          "logged_max_step_s": 0.00024414,
+          "fixed_step_verified": true,
+          "solver_dofs": 5765,
+          "seam_gap_Pa": null,
+          "max_abs_flux_imbalance_m3_s": 5.169878828456423e-25,
+          "pressure_comparison_Pa": {
+            "passed": true,
+            "failures": [],
+            "max_abs_error": 5.551115123125783e-17,
+            "max_abs_error_frame": 6,
+            "max_abs_error_time_s": 0.009765625,
+            "worst_value": 0.21088316925512934,
+            "worst_reference_value": 0.2108831692551294,
+            "first_new_signed_error": null,
+            "first_new_time_s": null,
+            "first_new_value": null,
+            "first_new_reference_value": null,
+            "peak_reference": 0.30026066097710225,
+            "max_error_fraction_of_peak": 1.848765371081731e-16
+          }
+        },
+        {
+          "index": 2,
+          "attempt": 1,
+          "sha256": "94C4FCFFCEF5289D19E125B02BA09505B51B2D6C738BB5ED9A6D6FAAE52F0D4B",
+          "start_time_s": 0.0,
+          "time_s": 0.0234375,
+          "saved_frames": 13,
+          "logged_steps": 96,
+          "bdf1_startup_steps": 2,
+          "bdf2_steps": 94,
+          "logged_min_step_s": 0.00024414,
+          "logged_max_step_s": 0.00024414,
+          "fixed_step_verified": true,
+          "solver_dofs": 5765,
+          "seam_gap_Pa": null,
+          "max_abs_flux_imbalance_m3_s": 1.0339757656912846e-24,
+          "pressure_comparison_Pa": {
+            "passed": true,
+            "failures": [],
+            "max_abs_error": 2.7755575615628914e-16,
+            "max_abs_error_frame": 12,
+            "max_abs_error_time_s": 0.021484375,
+            "worst_value": 0.2915573153896466,
+            "worst_reference_value": 0.2915573153896463,
+            "first_new_signed_error": 0.0,
+            "first_new_time_s": 0.013671875,
+            "first_new_value": 0.27156343001461647,
+            "first_new_reference_value": 0.27156343001461647,
+            "peak_reference": 0.30026066097710225,
+            "max_error_fraction_of_peak": 9.243826855408655e-16
+          }
+        },
+        {
+          "index": 3,
+          "attempt": 1,
+          "sha256": "86217238ECC999E156A797D0FDBE7B9915F63AF173294C96F20E04FB7715F9F2",
+          "start_time_s": 0.0,
+          "time_s": 0.03125,
+          "saved_frames": 17,
+          "logged_steps": 128,
+          "bdf1_startup_steps": 2,
+          "bdf2_steps": 126,
+          "logged_min_step_s": 0.00024414,
+          "logged_max_step_s": 0.00024414,
+          "fixed_step_verified": true,
+          "solver_dofs": 5765,
+          "seam_gap_Pa": null,
+          "max_abs_flux_imbalance_m3_s": 1.0339757656912846e-24,
+          "pressure_comparison_Pa": {
+            "passed": true,
+            "failures": [],
+            "max_abs_error": 3.885780586188048e-16,
+            "max_abs_error_frame": 12,
+            "max_abs_error_time_s": 0.021484375,
+            "worst_value": 0.2915573153896467,
+            "worst_reference_value": 0.2915573153896463,
+            "first_new_signed_error": 2.7755575615628914e-16,
+            "first_new_time_s": 0.025390625,
+            "first_new_value": 0.24670383292733983,
+            "first_new_reference_value": 0.24670383292733955,
+            "peak_reference": 0.30026066097710225,
+            "max_error_fraction_of_peak": 1.2941357597572118e-15
+          }
+        }
+      ]
+    },
+    {
+      "mode": "restart",
+      "job_id": "c497373f626542c5841c50046e69c291",
+      "source_sha256": "FAD008862ABF69734EA6B9D148C0DCBCCA06083157BCE00E1DC3E5AE8DBAD520",
+      "fixed_dt_s": 0.000244140625,
+      "reference_job_id": "c44e8846097c4440ae8db2e550e05c96",
+      "reference_version": "0.1.0+3080105eddac",
+      "reference_output_sha256": "CB4404292E5B860398E0D3B4FF3519A3AF0BAAC3AEBD90E2601D50572D6ED04E",
+      "reference_steps": 128,
+      "expected_steps": 128,
+      "verified_cancellations_and_resumes": 0,
+      "stages": [
+        {
+          "index": 1,
+          "attempt": 1,
+          "sha256": "AAB0278B9335BA7C1C8BB4144685CFF636093DA47B0E7A69E51EA40215CA4B0D",
+          "start_time_s": 0.0,
+          "time_s": 0.01171875,
+          "saved_frames": 7,
+          "logged_steps": 48,
+          "bdf1_startup_steps": 2,
+          "bdf2_steps": 46,
+          "logged_min_step_s": 0.00024414,
+          "logged_max_step_s": 0.00024414,
+          "fixed_step_verified": true,
+          "solver_dofs": 4901,
+          "seam_gap_Pa": null,
+          "max_abs_flux_imbalance_m3_s": 3.360421238496675e-25,
+          "pressure_comparison_Pa": {
+            "passed": true,
+            "failures": [],
+            "max_abs_error": 9.52439005164063e-06,
+            "max_abs_error_frame": 4,
+            "max_abs_error_time_s": 0.005859375,
+            "worst_value": 0.1405591194678787,
+            "worst_reference_value": 0.14054959507782705,
+            "first_new_signed_error": null,
+            "first_new_time_s": null,
+            "first_new_value": null,
+            "first_new_reference_value": null,
+            "peak_reference": 0.31365122796236017,
+            "max_error_fraction_of_peak": 3.0366181294796677e-05
+          }
+        },
+        {
+          "index": 2,
+          "attempt": 1,
+          "sha256": "6EE3338EFEEEE81A4A0DDFB766D20224C20BC175A4243B74BE0712E25FF55E4F",
+          "start_time_s": 0.01171875,
+          "time_s": 0.0234375,
+          "saved_frames": 7,
+          "logged_steps": 48,
+          "bdf1_startup_steps": 2,
+          "bdf2_steps": 46,
+          "logged_min_step_s": 0.00024414,
+          "logged_max_step_s": 0.00024414,
+          "fixed_step_verified": true,
+          "solver_dofs": 4901,
+          "seam_gap_Pa": 0.0,
+          "max_abs_flux_imbalance_m3_s": 1.137373342260413e-24,
+          "pressure_comparison_Pa": {
+            "passed": true,
+            "failures": [],
+            "max_abs_error": 1.759900208597731e-05,
+            "max_abs_error_frame": 7,
+            "max_abs_error_time_s": 0.0234375,
+            "worst_value": 0.2811426126425891,
+            "worst_reference_value": 0.28112501364050313,
+            "first_new_signed_error": -1.4406599786576102e-05,
+            "first_new_time_s": 0.013671875,
+            "first_new_value": 0.28694741689408354,
+            "first_new_reference_value": 0.2869618234938701,
+            "peak_reference": 0.31365122796236017,
+            "max_error_fraction_of_peak": 5.611010101987959e-05
+          }
+        },
+        {
+          "index": 3,
+          "attempt": 1,
+          "sha256": "0C17EA006617B89562A19746A85290AB1D16222335E363A2EA18C051E873292C",
+          "start_time_s": 0.0234375,
+          "time_s": 0.03125,
+          "saved_frames": 5,
+          "logged_steps": 32,
+          "bdf1_startup_steps": 2,
+          "bdf2_steps": 30,
+          "logged_min_step_s": 0.00024414,
+          "logged_max_step_s": 0.00024414,
+          "fixed_step_verified": true,
+          "solver_dofs": 4901,
+          "seam_gap_Pa": 0.0,
+          "max_abs_flux_imbalance_m3_s": 2.1713491079516976e-24,
+          "pressure_comparison_Pa": {
+            "passed": true,
+            "failures": [],
+            "max_abs_error": 1.759900208597731e-05,
+            "max_abs_error_frame": 1,
+            "max_abs_error_time_s": 0.0234375,
+            "worst_value": 0.2811426126425891,
+            "worst_reference_value": 0.28112501364050313,
+            "first_new_signed_error": 5.256058784874895e-07,
+            "first_new_time_s": 0.025390625,
+            "first_new_value": 0.2521353373412277,
+            "first_new_reference_value": 0.25213481173534924,
+            "peak_reference": 0.31365122796236017,
+            "max_error_fraction_of_peak": 5.611010101987959e-05
+          }
+        }
+      ]
+    },
+    {
+      "mode": "restart",
+      "job_id": "10be78611fd94975afe792cef6514025",
+      "source_sha256": "FAD008862ABF69734EA6B9D148C0DCBCCA06083157BCE00E1DC3E5AE8DBAD520",
+      "fixed_dt_s": 0.000244140625,
+      "reference_job_id": "c44e8846097c4440ae8db2e550e05c96",
+      "reference_version": "0.1.0+3080105eddac",
+      "reference_output_sha256": "CB4404292E5B860398E0D3B4FF3519A3AF0BAAC3AEBD90E2601D50572D6ED04E",
+      "reference_steps": 128,
+      "expected_steps": 128,
+      "verified_cancellations_and_resumes": 2,
+      "stages": [
+        {
+          "index": 1,
+          "attempt": 1,
+          "sha256": "FF4A883F16AEC5B8315941BFA5F3CE1D8F92A17430500088A93A48CD326B63B0",
+          "start_time_s": 0.0,
+          "time_s": 0.013671875,
+          "saved_frames": 8,
+          "logged_steps": 56,
+          "bdf1_startup_steps": 2,
+          "bdf2_steps": 54,
+          "logged_min_step_s": 0.00024414,
+          "logged_max_step_s": 0.00024414,
+          "fixed_step_verified": true,
+          "solver_dofs": 4901,
+          "seam_gap_Pa": null,
+          "max_abs_flux_imbalance_m3_s": 3.101927297073854e-25,
+          "pressure_comparison_Pa": {
+            "passed": true,
+            "failures": [],
+            "max_abs_error": 9.524390051557363e-06,
+            "max_abs_error_frame": 4,
+            "max_abs_error_time_s": 0.005859375,
+            "worst_value": 0.1405591194678786,
+            "worst_reference_value": 0.14054959507782705,
+            "first_new_signed_error": null,
+            "first_new_time_s": null,
+            "first_new_value": null,
+            "first_new_reference_value": null,
+            "peak_reference": 0.31365122796236017,
+            "max_error_fraction_of_peak": 3.0366181294531203e-05
+          }
+        },
+        {
+          "index": 2,
+          "attempt": 2,
+          "sha256": "9E7C27A76B36978ADC439F6A472485701FA9139B6B7A675DCC02BFA6B4B2F199",
+          "start_time_s": 0.013671875,
+          "time_s": 0.02734375,
+          "saved_frames": 8,
+          "logged_steps": 56,
+          "bdf1_startup_steps": 2,
+          "bdf2_steps": 54,
+          "logged_min_step_s": 0.00024414,
+          "logged_max_step_s": 0.00024414,
+          "fixed_step_verified": true,
+          "solver_dofs": 4901,
+          "seam_gap_Pa": 0.0,
+          "max_abs_flux_imbalance_m3_s": 9.305781891221561e-25,
+          "pressure_comparison_Pa": {
+            "passed": true,
+            "failures": [],
+            "max_abs_error": 3.1941830267223636e-05,
+            "max_abs_error_frame": 2,
+            "max_abs_error_time_s": 0.015625,
+            "worst_value": 0.30498523544133926,
+            "worst_reference_value": 0.3050171772716065,
+            "first_new_signed_error": -3.1941830267223636e-05,
+            "first_new_time_s": 0.015625,
+            "first_new_value": 0.30498523544133926,
+            "first_new_reference_value": 0.3050171772716065,
+            "peak_reference": 0.31365122796236017,
+            "max_error_fraction_of_peak": 0.00010183869030175399
+          }
+        },
+        {
+          "index": 3,
+          "attempt": 3,
+          "sha256": "09E7DF27AA5D87CF524FD5A1C4B2017092DB10DC25C25A64ADFBC8B7AC0C3F52",
+          "start_time_s": 0.02734375,
+          "time_s": 0.03125,
+          "saved_frames": 3,
+          "logged_steps": 16,
+          "bdf1_startup_steps": 2,
+          "bdf2_steps": 14,
+          "logged_min_step_s": 0.00024414,
+          "logged_max_step_s": 0.00024414,
+          "fixed_step_verified": true,
+          "solver_dofs": 4901,
+          "seam_gap_Pa": 1.1102230246251565e-16,
+          "max_abs_flux_imbalance_m3_s": 4.1359030627651384e-25,
+          "pressure_comparison_Pa": {
+            "passed": true,
+            "failures": [],
+            "max_abs_error": 1.8610048928502376e-05,
+            "max_abs_error_frame": 2,
+            "max_abs_error_time_s": 0.029296875,
+            "worst_value": 0.17286752701627106,
+            "worst_reference_value": 0.17284891696734256,
+            "first_new_signed_error": 1.8610048928502376e-05,
+            "first_new_time_s": 0.029296875,
+            "first_new_value": 0.17286752701627106,
+            "first_new_reference_value": 0.17284891696734256,
+            "peak_reference": 0.31365122796236017,
+            "max_error_fraction_of_peak": 5.9333575861962454e-05
+          }
+        }
+      ]
+    },
+    {
+      "mode": "restart",
+      "job_id": "8c462a820d8a433d916befd92429e538",
+      "source_sha256": "FAD008862ABF69734EA6B9D148C0DCBCCA06083157BCE00E1DC3E5AE8DBAD520",
+      "fixed_dt_s": 0.0001220703125,
+      "reference_job_id": "2d11c871a7784a189323e28e65a617b8",
+      "reference_version": "0.1.0+3080105eddac",
+      "reference_output_sha256": "E5818FA64772177A2E7C7CD4FBEE4CBB92A890B73446D8EC4784250D905B05C8",
+      "reference_steps": 256,
+      "expected_steps": 256,
+      "verified_cancellations_and_resumes": 0,
+      "stages": [
+        {
+          "index": 1,
+          "attempt": 1,
+          "sha256": "5AF27B3C010289602C53873D9CDDACA1197C7A4395E87E0955802F7228ACF670",
+          "start_time_s": 0.0,
+          "time_s": 0.01171875,
+          "saved_frames": 7,
+          "logged_steps": 96,
+          "bdf1_startup_steps": 2,
+          "bdf2_steps": 94,
+          "logged_min_step_s": 0.00012207,
+          "logged_max_step_s": 0.00012207,
+          "fixed_step_verified": true,
+          "solver_dofs": 4901,
+          "seam_gap_Pa": null,
+          "max_abs_flux_imbalance_m3_s": 4.1359030627651384e-25,
+          "pressure_comparison_Pa": {
+            "passed": true,
+            "failures": [],
+            "max_abs_error": 8.881784197001252e-16,
+            "max_abs_error_frame": 6,
+            "max_abs_error_time_s": 0.009765625,
+            "worst_value": 0.22758371047426035,
+            "worst_reference_value": 0.22758371047425946,
+            "first_new_signed_error": null,
+            "first_new_time_s": null,
+            "first_new_value": null,
+            "first_new_reference_value": null,
+            "peak_reference": 0.31493130571889905,
+            "max_error_fraction_of_peak": 2.8202290581200406e-15
+          }
+        },
+        {
+          "index": 2,
+          "attempt": 1,
+          "sha256": "D6337B624BF010C1874D03DFA8BA961976DE2FCD2114EEA3C9AB840A6A61EAD7",
+          "start_time_s": 0.01171875,
+          "time_s": 0.0234375,
+          "saved_frames": 7,
+          "logged_steps": 96,
+          "bdf1_startup_steps": 2,
+          "bdf2_steps": 94,
+          "logged_min_step_s": 0.00012207,
+          "logged_max_step_s": 0.00012207,
+          "fixed_step_verified": true,
+          "solver_dofs": 4901,
+          "seam_gap_Pa": 0.0,
+          "max_abs_flux_imbalance_m3_s": 9.305781891221561e-25,
+          "pressure_comparison_Pa": {
+            "passed": true,
+            "failures": [],
+            "max_abs_error": 3.446379132576727e-06,
+            "max_abs_error_frame": 2,
+            "max_abs_error_time_s": 0.013671875,
+            "worst_value": 0.28855101985772874,
+            "worst_reference_value": 0.2885544662368613,
+            "first_new_signed_error": -3.446379132576727e-06,
+            "first_new_time_s": 0.013671875,
+            "first_new_value": 0.28855101985772874,
+            "first_new_reference_value": 0.2885544662368613,
+            "peak_reference": 0.31493130571889905,
+            "max_error_fraction_of_peak": 1.0943272612132409e-05
+          }
+        },
+        {
+          "index": 3,
+          "attempt": 1,
+          "sha256": "026017FCFE24AEE925EC581B1240A44400FD08A99E783210CC14C4F94F66F459",
+          "start_time_s": 0.0234375,
+          "time_s": 0.03125,
+          "saved_frames": 5,
+          "logged_steps": 64,
+          "bdf1_startup_steps": 2,
+          "bdf2_steps": 62,
+          "logged_min_step_s": 0.00012207,
+          "logged_max_step_s": 0.00012207,
+          "fixed_step_verified": true,
+          "solver_dofs": 4901,
+          "seam_gap_Pa": 5.551115123125783e-17,
+          "max_abs_flux_imbalance_m3_s": 2.0679515313825692e-24,
+          "pressure_comparison_Pa": {
+            "passed": true,
+            "failures": [],
+            "max_abs_error": 9.296367178834863e-07,
+            "max_abs_error_frame": 1,
+            "max_abs_error_time_s": 0.0234375,
+            "worst_value": 0.28160573234053266,
+            "worst_reference_value": 0.28160666197725054,
+            "first_new_signed_error": 5.397457142897188e-07,
+            "first_new_time_s": 0.025390625,
+            "first_new_value": 0.2522697590955237,
+            "first_new_reference_value": 0.2522692193498094,
+            "peak_reference": 0.31493130571889905,
+            "max_error_fraction_of_peak": 2.951871411326952e-06
+          }
+        }
+      ]
+    }
+  ]
+}

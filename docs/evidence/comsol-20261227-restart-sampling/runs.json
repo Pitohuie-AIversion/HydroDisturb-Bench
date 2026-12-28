@@ -1,0 +1,401 @@
+{
+  "mcp": {
+    "version": "0.1.0+121df2ae685f",
+    "source_sha256": "121df2ae685f249ab9474756706f2fefc6523ab741e91b1da41c0a8e2ff944ab",
+    "disk_source_sha256": "121df2ae685f249ab9474756706f2fefc6523ab741e91b1da41c0a8e2ff944ab",
+    "restart_required": false
+  },
+  "tools": 40,
+  "sparse": [
+    {
+      "job_id": "025102ff579043d4b4cbc12dbd29494c",
+      "sampling_preview": {
+        "first_new_solver_step": 128,
+        "unsaved_before_first_new": 127,
+        "consecutive_steps_saved": 0,
+        "warning": "The first new output skips internal solver steps. Pressure peaks before that output are not assessed."
+      },
+      "accepted_pages": [
+        {
+          "first_new_solver_step": 128,
+          "unsaved_before_first_new": 127,
+          "consecutive_steps_saved": 0,
+          "unsaved_bdf1_steps": 2,
+          "warning": "The first new output skips internal solver steps. Pressure peaks before that output are not assessed."
+        },
+        {
+          "first_new_solver_step": 128,
+          "unsaved_before_first_new": 127,
+          "consecutive_steps_saved": 0,
+          "unsaved_bdf1_steps": 2,
+          "warning": "The first new output skips internal solver steps. Pressure peaks before that output are not assessed."
+        }
+      ],
+      "sampling_report": {
+        "restarts_missing_first_step": 2,
+        "latest_first_new_solver_step": 128,
+        "min_consecutive_steps_saved": 0,
+        "unsaved_bdf1_steps": 4,
+        "warning": "Tolerance applies to saved outputs only. The first internal step is missing at one or more restarts."
+      },
+      "unchanged_limits": true,
+      "unchanged_assessment": true,
+      "invalid": "INVALID_PARAMETER"
+    },
+    {
+      "job_id": "cf621491342f4d19abd048e0fbe42152",
+      "sampling_preview": {
+        "first_new_solver_step": 128,
+        "unsaved_before_first_new": 127,
+        "consecutive_steps_saved": 0,
+        "warning": "The first new output skips internal solver steps. Pressure peaks before that output are not assessed."
+      },
+      "accepted_pages": [
+        {
+          "first_new_solver_step": 128,
+          "unsaved_before_first_new": 127,
+          "consecutive_steps_saved": 0,
+          "unsaved_bdf1_steps": 2,
+          "warning": "The first new output skips internal solver steps. Pressure peaks before that output are not assessed."
+        },
+        {
+          "first_new_solver_step": 128,
+          "unsaved_before_first_new": 127,
+          "consecutive_steps_saved": 0,
+          "unsaved_bdf1_steps": 2,
+          "warning": "The first new output skips internal solver steps. Pressure peaks before that output are not assessed."
+        }
+      ],
+      "sampling_report": {
+        "restarts_missing_first_step": 2,
+        "latest_first_new_solver_step": 128,
+        "min_consecutive_steps_saved": 0,
+        "unsaved_bdf1_steps": 4,
+        "warning": "Tolerance applies to saved outputs only. The first internal step is missing at one or more restarts."
+      },
+      "unchanged_limits": true,
+      "unchanged_assessment": true,
+      "invalid": "INVALID_PARAMETER"
+    }
+  ],
+  "cases": {
+    "later": {
+      "continuous": {
+        "job_id": "1fd3849d0c614ceda159e4c531d72510",
+        "source_sha256": "A62AC86530C806F797792F3917E92E94604DE378358E549778342549FB1DA26A",
+        "output_sha256": "1BF1FC157F7252D11F5BC35CE7861057AE6DD740ACDF5231827192B313B65F0C",
+        "mcp_version": "0.1.0+2963db0e6d26",
+        "worker_version": "0.1.0+2963db0e6d26",
+        "worker_version_match": true,
+        "state": "succeeded",
+        "attempt": 1,
+        "completed": 1,
+        "total": 1,
+        "job_error_code": null
+      },
+      "segmented": {
+        "job_id": "12a8529879584fd292d431f6f0e41c5d",
+        "source_sha256": "A62AC86530C806F797792F3917E92E94604DE378358E549778342549FB1DA26A",
+        "reference_job_id": "1fd3849d0c614ceda159e4c531d72510",
+        "mcp_version": "0.1.0+2963db0e6d26",
+        "worker_version": "0.1.0+2963db0e6d26",
+        "worker_version_match": true,
+        "state": "failed",
+        "attempt": 1,
+        "completed": 1,
+        "total": 3,
+        "job_error_code": "RESULT_QUALITY_FAILED"
+      },
+      "settings": {
+        "solver_backend": "cpu",
+        "solver_cores": 1,
+        "min_available_memory_bytes": 4294967296,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf_relative_tolerance": 1e-05,
+        "checkpoint_times_s": [
+          0.00390625,
+          0.009765625
+        ],
+        "quality_checks": [
+          {
+            "name": "pressure_drop",
+            "method": "AvSurface",
+            "expression": "p",
+            "unit": "Pa",
+            "component": "duct",
+            "selection": "upstream",
+            "reference_selection": "downstream",
+            "min": -0.01,
+            "max": 0.35,
+            "max_seam_gap": 1e-09,
+            "max_abs_error": 9.5e-07,
+            "max_first_new_error": 5e-07
+          }
+        ],
+        "restart_probe_fields": [
+          "duct.p",
+          "duct.u",
+          "duct.v",
+          "duct.w",
+          "duct.spf.dt2Inv_u"
+        ]
+      },
+      "solver_dofs": 3525,
+      "original_sparse_job": "025102ff579043d4b4cbc12dbd29494c",
+      "matched_continuous_outputs": 7,
+      "shared_sample_error_changes_Pa": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "trial": {
+        "stage_index": 2,
+        "trial_index": 1,
+        "accepted": false,
+        "passed": false,
+        "input_sha256": "0D7183399EC691B1DF78C5BA94D53FE41E33F79788EFEBF379B48AD4CA65294E",
+        "trial_log_sha256": "455547627AB520D2DE1A24D1A8447A1B15E6901F75DBD7AE3286FF84EED9C2F8",
+        "series_sha256": "dc0edbb1945d9ddf7194a924c6973650e00ce46aacda9a7f18b7737e90eeb633",
+        "reference_series_sha256": "c87cbaae7f33a77467202b6afa2aa6124e77f5b1a33803846687378249f1151e",
+        "total": 131,
+        "time_basis": "requested_grid",
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 382,
+        "logged_steps": 384,
+        "fixed_step_verified": true,
+        "restart_variables_timestep_s": 0.0015380859375,
+        "fixed_step_sampling": {
+          "first_new_solver_step": 1,
+          "unsaved_before_first_new": 0,
+          "consecutive_steps_saved": 128,
+          "unsaved_bdf1_steps": 0
+        }
+      },
+      "peak": {
+        "frame": 2,
+        "global_frame": 4,
+        "time_s": 0.0039215087890625,
+        "value": 0.08696241893570175,
+        "reference_value": 0.07894047377132139,
+        "signed_error": 0.008021945164380359,
+        "solver_step": 1,
+        "bdf_order": 1
+      },
+      "steps_over_segment_limit_in_first_interval": 111,
+      "last_step_over_segment_limit_in_first_interval": 127
+    },
+    "sooner": {
+      "continuous": {
+        "job_id": "2a9facbbd09b4c578a8aff4b563671f4",
+        "source_sha256": "A62AC86530C806F797792F3917E92E94604DE378358E549778342549FB1DA26A",
+        "output_sha256": "2F1B0476DC52BFBC06772BB2DC3E62DDE1F9F455554FE87CD50E220C5D78482C",
+        "mcp_version": "0.1.0+121df2ae685f",
+        "worker_version": "0.1.0+121df2ae685f",
+        "worker_version_match": true,
+        "state": "succeeded",
+        "attempt": 1,
+        "completed": 1,
+        "total": 1,
+        "job_error_code": null
+      },
+      "segmented": {
+        "job_id": "091d446d48214a208c68d90fa5b307bd",
+        "source_sha256": "A62AC86530C806F797792F3917E92E94604DE378358E549778342549FB1DA26A",
+        "reference_job_id": "2a9facbbd09b4c578a8aff4b563671f4",
+        "mcp_version": "0.1.0+121df2ae685f",
+        "worker_version": "0.1.0+121df2ae685f",
+        "worker_version_match": true,
+        "state": "failed",
+        "attempt": 1,
+        "completed": 1,
+        "total": 3,
+        "job_error_code": "RESULT_QUALITY_FAILED"
+      },
+      "settings": {
+        "solver_backend": "cpu",
+        "solver_cores": 1,
+        "min_available_memory_bytes": 4294967296,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf_relative_tolerance": 1e-05,
+        "bdf_segregated_tolerance_factor": 0.0001,
+        "bdf_segregated_jacobian_update": "once",
+        "checkpoint_times_s": [
+          0.001953125,
+          0.0078125
+        ],
+        "quality_checks": [
+          {
+            "name": "pressure_drop",
+            "method": "AvSurface",
+            "expression": "p",
+            "unit": "Pa",
+            "component": "duct",
+            "selection": "upstream",
+            "reference_selection": "downstream",
+            "min": -0.01,
+            "max": 0.35,
+            "max_abs_error": 9.5e-07,
+            "max_first_new_error": 5e-07,
+            "max_seam_gap": 1e-09
+          }
+        ],
+        "restart_probe_fields": [
+          "duct.p",
+          "duct.u",
+          "duct.v",
+          "duct.w",
+          "duct.spf.dt2Inv_u"
+        ]
+      },
+      "solver_dofs": 3525,
+      "original_sparse_job": "b69cb00d5f8a46aab1d4d78f044704a2",
+      "matched_continuous_outputs": 7,
+      "shared_sample_error_changes_Pa": [
+        0.0
+      ],
+      "trial": {
+        "stage_index": 2,
+        "trial_index": 1,
+        "accepted": false,
+        "passed": false,
+        "input_sha256": "4914555ECE55FCBB7DBF368698F1C892A74F4E502BB06B2C14102D04D858D26D",
+        "trial_log_sha256": "D49DF4AC12A192FAF35A272DAB6FA1A0BA80B141425CEDEFD821AF768712EC33",
+        "series_sha256": "b50367b6613d1763dd582a7955aa76ed21d7f41827fdb1828423dd9f1d33da7d",
+        "reference_series_sha256": "dfb33a46fa93089a4e79437688533e7b0be50974f121343f3105ab31175ac5d2",
+        "total": 131,
+        "time_basis": "requested_grid",
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 382,
+        "logged_steps": 384,
+        "fixed_step_verified": true,
+        "restart_variables_timestep_s": 0.0009774244377924498,
+        "fixed_step_sampling": {
+          "first_new_solver_step": 1,
+          "unsaved_before_first_new": 0,
+          "consecutive_steps_saved": 128,
+          "unsaved_bdf1_steps": 0
+        }
+      },
+      "peak": {
+        "frame": 30,
+        "global_frame": 31,
+        "time_s": 0.0023956298828125,
+        "value": 0.04624318510054015,
+        "reference_value": 0.04633705638175922,
+        "signed_error": -9.387128121907118e-05,
+        "solver_step": 29,
+        "bdf_order": 2
+      },
+      "steps_over_segment_limit_in_first_interval": 125,
+      "last_step_over_segment_limit_in_first_interval": 128
+    },
+    "static": {
+      "continuous": {
+        "job_id": "55a6a4f51f1b46c99322e1e9dd62b48c",
+        "source_sha256": "5839BEAA81409A3EC3D6DDDA7EC64F9AF82433A1D702E155BC7BC6E786C61705",
+        "output_sha256": "12BB6C79D29C54E294073656C271DF7FD9A39A16A9DD84D09DB7A365B73E6BB2",
+        "mcp_version": "0.1.0+121df2ae685f",
+        "worker_version": "0.1.0+121df2ae685f",
+        "worker_version_match": true,
+        "state": "succeeded",
+        "attempt": 1,
+        "completed": 1,
+        "total": 1,
+        "job_error_code": null
+      },
+      "segmented": {
+        "job_id": "bfb953d1550b4622a56fef8cb945ba6f",
+        "source_sha256": "5839BEAA81409A3EC3D6DDDA7EC64F9AF82433A1D702E155BC7BC6E786C61705",
+        "reference_job_id": "55a6a4f51f1b46c99322e1e9dd62b48c",
+        "mcp_version": "0.1.0+121df2ae685f",
+        "worker_version": "0.1.0+121df2ae685f",
+        "worker_version_match": true,
+        "state": "failed",
+        "attempt": 1,
+        "completed": 1,
+        "total": 3,
+        "job_error_code": "RESULT_QUALITY_FAILED"
+      },
+      "settings": {
+        "solver_backend": "cpu",
+        "solver_cores": 1,
+        "min_available_memory_bytes": 4294967296,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf_relative_tolerance": 1e-05,
+        "bdf_segregated_tolerance_factor": 0.0001,
+        "bdf_segregated_jacobian_update": "once",
+        "checkpoint_times_s": [
+          0.001953125,
+          0.0078125
+        ],
+        "quality_checks": [
+          {
+            "name": "pressure_drop",
+            "method": "AvSurface",
+            "expression": "p",
+            "unit": "Pa",
+            "component": "duct",
+            "selection": "upstream",
+            "reference_selection": "downstream",
+            "min": -0.01,
+            "max": 0.35,
+            "max_abs_error": 9.5e-07,
+            "max_first_new_error": 5e-07,
+            "max_seam_gap": 1e-09
+          }
+        ],
+        "restart_probe_fields": [
+          "duct.p",
+          "duct.u",
+          "duct.v",
+          "duct.w"
+        ]
+      },
+      "solver_dofs": 3025,
+      "original_sparse_job": "cf621491342f4d19abd048e0fbe42152",
+      "matched_continuous_outputs": 7,
+      "shared_sample_error_changes_Pa": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "trial": {
+        "stage_index": 2,
+        "trial_index": 1,
+        "accepted": false,
+        "passed": false,
+        "input_sha256": "AC042C4B443D16281D8359263B243B10D6B3B326EC3E0A6FB361452CD678B975",
+        "trial_log_sha256": "D8D193AEFEF8349DC67BF777D2755EC40A37A699DAF04F643F50B91EFFEED28A",
+        "series_sha256": "4ab6eb4e565a595df00b6bafd1046cdc3ad6abd1b99fbe5825425f5618071f36",
+        "reference_series_sha256": "4f35e64903cf9332cf289ba85dd77be627a8145afa4d213defaf820d5b299eb5",
+        "total": 131,
+        "time_basis": "requested_grid",
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 382,
+        "logged_steps": 384,
+        "fixed_step_verified": true,
+        "restart_variables_timestep_s": 0.0009774244377924498,
+        "fixed_step_sampling": {
+          "first_new_solver_step": 1,
+          "unsaved_before_first_new": 0,
+          "consecutive_steps_saved": 128,
+          "unsaved_bdf1_steps": 0
+        }
+      },
+      "peak": {
+        "frame": 3,
+        "global_frame": 4,
+        "time_s": 0.001983642578125,
+        "value": 0.04793887470813155,
+        "reference_value": 0.048106698640487715,
+        "signed_error": -0.000167823932356162,
+        "solver_step": 2,
+        "bdf_order": 1
+      },
+      "steps_over_segment_limit_in_first_interval": 6,
+      "last_step_over_segment_limit_in_first_interval": 6
+    }
+  }
+}

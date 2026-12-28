@@ -2046,7 +2046,8 @@ def _render_dynamic_executor_java(java_snippet: str, *, is_graphics: bool) -> st
             NativeLibrary kernel = NativeLibrary.getInstance("kernel32");
             Function add = kernel.getFunction("AddDllDirectory");
             for (String sub : new String[]{"bin/win64", "lib/win64", "java/win64/jre/bin",
-                    "ext/cadimport/win64", "ext/dcm/win64", "ext/dnn/win64"}) {
+                    "ext/cadimport/win64", "ext/dcm/win64", "ext/dnn/win64",
+                    "ext/cuda/win64", "ext/cudss/win64"}) {
                 if (sub.startsWith("ext/") && !new java.io.File(rootPath, sub).isDirectory()) continue;
                 if (add.invoke(Pointer.class, new Object[]{new WString(rootPath + "/" + sub)}) == null) {
                     throw new IllegalStateException("AddDllDirectory failed: " + sub);
@@ -2076,6 +2077,11 @@ def _render_dynamic_executor_java(java_snippet: str, *, is_graphics: bool) -> st
 """
     else:
         standalone_init = """
+                String privatePrefs = System.getenv("HYDROBENCH_SOLVER_PREFS");
+                if (privatePrefs != null && (!privatePrefs.equals(System.getProperty("cs.prefsdir"))
+                        || !new File(privatePrefs).isDirectory())) {
+                    throw new IllegalStateException("Isolated solver preference directory mismatch");
+                }
                 ModelUtil.initStandalone(false);
                 ModelUtil.showProgress((String) null);
 """
@@ -2296,7 +2302,7 @@ def execute_java(
         classpath = _bridge._compile_classpath(root, work)
         compile_kwargs: dict[str, Any] = {
             "cwd": str(work),
-            **_bridge._java_temp_options(work),
+            **_bridge._java_process_options(root, work),
             "capture_output": True,
             "text": True,
             "encoding": "utf-8",
@@ -2384,7 +2390,7 @@ def execute_java(
 
             try:
                 if use_standalone:
-                    run_kwargs.update(_bridge._java_temp_options(work))
+                    run_kwargs.update(_bridge._java_process_options(root, work))
                     proc = run_process(exec_cmd, **run_kwargs)
                 else:
                     proc = _bridge._run_batch(root, process_runner, exec_cmd, **run_kwargs)
@@ -2412,7 +2418,9 @@ def execute_java(
                     is_graphics=False,
                 )
                 try:
-                    proc = run_process(fallback_cmd, **run_kwargs, **_bridge._java_temp_options(work))
+                    proc = run_process(
+                        fallback_cmd, **run_kwargs, **_bridge._java_process_options(root, work)
+                    )
                     launch_mode = "standalone_java_api"
                 except subprocess.TimeoutExpired as exc:
                     if staging_path is not None and out_path is not None and stage_id is not None:

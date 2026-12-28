@@ -1,0 +1,208 @@
+{
+  "mcp": {
+    "version": "0.1.0+4499dd00efb4",
+    "source_sha256": "4499dd00efb46f285e344857b51d73af401379eb4558f4fae19b2e6a4888710d",
+    "tool_count": 37
+  },
+  "final_mcp": {
+    "version": "0.1.0+96c49f512c32",
+    "source_sha256": "96c49f512c32d38729e4a2926d65dafc3a213503509366fbcec7867224383237",
+    "tool_count": 37
+  },
+  "solver_cores_schema": {
+    "anyOf": [
+      {
+        "type": "integer"
+      },
+      {
+        "type": "null"
+      }
+    ],
+    "default": null,
+    "title": "Solver Cores"
+  },
+  "probes": {
+    "coreinfo": {
+      "jvm": 2,
+      "processor_count": "2",
+      "processor_count_active": "off",
+      "comsol_cores": []
+    },
+    "test1": {
+      "jvm": 2,
+      "processor_count": "1",
+      "processor_count_active": "on",
+      "comsol_cores": [
+        2,
+        2
+      ]
+    },
+    "testauto": {
+      "jvm": 2,
+      "processor_count": "1",
+      "processor_count_active": "on",
+      "comsol_cores": [
+        1,
+        1
+      ]
+    },
+    "restore": {
+      "jvm": null,
+      "processor_count": "2",
+      "processor_count_active": "off",
+      "comsol_cores": []
+    },
+    "confirm": {
+      "jvm": null,
+      "processor_count": "2",
+      "processor_count_active": "off",
+      "comsol_cores": []
+    },
+    "testenv1": {
+      "jvm": 1,
+      "processor_count": "2",
+      "processor_count_active": "off",
+      "comsol_cores": [
+        2,
+        2
+      ]
+    },
+    "testenvall1": {
+      "jvm": 1,
+      "processor_count": "1",
+      "processor_count_active": "off",
+      "comsol_cores": [
+        1,
+        1
+      ]
+    },
+    "confirmfinal": {
+      "jvm": null,
+      "processor_count": "2",
+      "processor_count_active": "off",
+      "comsol_cores": []
+    },
+    "confirmend": {
+      "jvm": null,
+      "processor_count": "2",
+      "processor_count_active": "off",
+      "comsol_cores": []
+    },
+    "finalprefs": {
+      "jvm": null,
+      "processor_count": "2",
+      "processor_count_active": "off",
+      "comsol_cores": []
+    }
+  },
+  "requests": {
+    "preview_legacy": {
+      "status": "SUCCESS",
+      "expected_steps": 768,
+      "ready": true,
+      "blockers": [],
+      "solver_backend_selected": "cpu",
+      "reference_solver_cores": null
+    },
+    "preview_single": {
+      "status": "SUCCESS",
+      "solver_cores": 1,
+      "expected_steps": 768,
+      "ready": true,
+      "available_logical_cpus": 28,
+      "blockers": [],
+      "solver_backend_selected": "cpu",
+      "reference_solver_cores": null
+    },
+    "preview_ceiling": {
+      "status": "SUCCESS",
+      "solver_cores": 28,
+      "expected_steps": 768,
+      "ready": true,
+      "available_logical_cpus": 28,
+      "blockers": [],
+      "solver_backend_selected": "cpu",
+      "reference_solver_cores": null
+    },
+    "preview_blocked": {
+      "status": "SUCCESS",
+      "solver_cores": 29,
+      "expected_steps": 768,
+      "ready": false,
+      "available_logical_cpus": 28,
+      "blockers": [
+        "solver_cores=29 exceeds known logical CPU capacity (28)"
+      ],
+      "solver_backend_selected": "cpu",
+      "reference_solver_cores": null
+    },
+    "preview_zero": {
+      "status": "ERROR",
+      "error_code": "INVALID_PARAMETER",
+      "message": "solver_cores must be a positive integer below 1000000000",
+      "reference_solver_cores": null
+    },
+    "preview_negative": {
+      "status": "ERROR",
+      "error_code": "INVALID_PARAMETER",
+      "message": "solver_cores must be a positive integer below 1000000000",
+      "reference_solver_cores": null
+    },
+    "reference_segmentation_1": {
+      "status": "SUCCESS",
+      "solver_cores": 1,
+      "expected_steps": 768,
+      "ready": true,
+      "available_logical_cpus": 28,
+      "blockers": [],
+      "solver_backend_selected": "cpu",
+      "reference_solver_cores": 1
+    },
+    "reference_segmentation_2": {
+      "status": "ERROR",
+      "error_code": "MODEL_VALIDATION_FAILED",
+      "message": "Reference solver, full time grid or base step controls differ",
+      "reference_solver_cores": null
+    },
+    "reference_segmentation_None": {
+      "status": "ERROR",
+      "error_code": "MODEL_VALIDATION_FAILED",
+      "message": "Reference solver, full time grid or base step controls differ",
+      "reference_solver_cores": null
+    },
+    "reference_backend_1": {
+      "status": "SUCCESS",
+      "solver_cores": 1,
+      "expected_steps": 768,
+      "ready": true,
+      "available_logical_cpus": 28,
+      "blockers": [],
+      "solver_backend_selected": "cudss",
+      "reference_solver_cores": 1
+    },
+    "reference_backend_2": {
+      "status": "ERROR",
+      "error_code": "MODEL_VALIDATION_FAILED",
+      "message": "Reference solver, full time grid or base step controls differ",
+      "reference_solver_cores": null
+    },
+    "reference_backend_None": {
+      "status": "ERROR",
+      "error_code": "MODEL_VALIDATION_FAILED",
+      "message": "Reference solver, full time grid or base step controls differ",
+      "reference_solver_cores": null
+    },
+    "mismatch_compare_solver_runs": {
+      "status": "ERROR",
+      "error_code": "MODEL_VALIDATION_FAILED",
+      "code": "MODEL_VALIDATION_FAILED",
+      "message": "solver_cores differs between runs"
+    },
+    "mismatch_assess_solver_repeatability": {
+      "status": "ERROR",
+      "error_code": "MODEL_VALIDATION_FAILED",
+      "code": "MODEL_VALIDATION_FAILED",
+      "message": "solver_cores differs between runs"
+    }
+  }
+}

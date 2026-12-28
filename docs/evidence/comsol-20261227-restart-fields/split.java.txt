@@ -1,0 +1,12 @@
+double scale=0.5004413121497343;
+setup.accept(scale);
+s.run("v1");
+System.out.println("PROBE variables "+s.isEmpty());
+if(!s.isEmpty()){
+ System.out.println("PROBE times "+java.util.Arrays.toString(s.getPVals()));
+ report.accept("variables",current.get());
+}
+s.runFrom("v1");
+if(!java.util.Arrays.equals(s.getPVals(),new double[]{H,H+dt,H+2*dt}))throw new IllegalStateException("unexpected times");
+report.accept("split",current.get());
+if(!java.util.Arrays.equals(desired,field.apply(src.getU(2))))throw new IllegalStateException("seed changed");

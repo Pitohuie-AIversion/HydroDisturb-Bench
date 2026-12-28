@@ -1,0 +1,196 @@
+{
+  "mcp": {
+    "version": "0.1.0+906939773bba",
+    "source_sha256": "906939773bba0dcb018502bb10c4fa740c224d539a72f7edf36a2d09738ccb69",
+    "tool_count": 38
+  },
+  "hidden_device_previews": {
+    "auto": {
+      "ready": true,
+      "solver_backend": "auto",
+      "solver_backend_selected": "cpu",
+      "solver_backend_reason": "CUDA/cuDSS host prerequisites are unavailable",
+      "blockers": [],
+      "warnings": [
+        "solver_backend_auto_fallback:CUDA/cuDSS host prerequisites are unavailable"
+      ]
+    },
+    "cudss": {
+      "ready": false,
+      "solver_backend": "cudss",
+      "solver_backend_selected": null,
+      "solver_backend_reason": "CUDA/cuDSS host prerequisites are unavailable",
+      "blockers": [
+        "CUDA/cuDSS host prerequisites are unavailable"
+      ],
+      "warnings": []
+    }
+  },
+  "gpu": {
+    "platform": "win32",
+    "visible_device_count": 1,
+    "gpus": [
+      {
+        "name": "NVIDIA GeForce RTX 5060",
+        "driver_version": "621.47",
+        "memory_mib": "8151"
+      }
+    ],
+    "driver_version": "621.47",
+    "device_memory": {
+      "device": 0,
+      "free_bytes": 7372537856,
+      "total_bytes": 8518369280,
+      "error": null
+    },
+    "ready": true,
+    "runtime_probe": "cudaGetDeviceCount",
+    "cuda_runtime": {
+      "present": true,
+      "loadable": true,
+      "runtime_version": 12090,
+      "driver_api_version": 13050,
+      "device_count": 1
+    },
+    "cudss": {
+      "present": true,
+      "loadable": true
+    }
+  },
+  "request": {
+    "solver_tag": "sol1",
+    "solver_backend": "auto",
+    "time_points_s": [
+      0.0,
+      0.001953125,
+      0.00390625
+    ],
+    "checkpoint_every": 2,
+    "bdf_initial_step_s": 1.52587890625e-05,
+    "bdf_steps_per_interval": 16,
+    "min_free_gpu_memory_bytes": 268435456,
+    "solver_cores": 1,
+    "quality_checks": [
+      {
+        "name": "pressure_drop",
+        "method": "AvSurface",
+        "expression": "p",
+        "unit": "Pa",
+        "component": "duct",
+        "selection": "upstream",
+        "reference_selection": "downstream",
+        "min": -0.01,
+        "max": 0.35
+      }
+    ],
+    "bdf_segregated_tolerance_factor": 0.01
+  },
+  "structure_preview": {
+    "ready": true,
+    "solver_backend": "auto",
+    "solver_backend_selected": "cudss",
+    "solver_backend_reason": null,
+    "model": {
+      "mode": "structure",
+      "outcome": "checked",
+      "source_sha256": "A62AC86530C806F797792F3917E92E94604DE378358E549778342549FB1DA26A",
+      "counts": {
+        "components": 1,
+        "meshes": 1,
+        "built_meshes": 1,
+        "materials": 1,
+        "errors": 0,
+        "warnings": 0
+      },
+      "errors": [],
+      "warnings": []
+    },
+    "required_gpu_memory_bytes": 268435456,
+    "min_free_gpu_memory_bytes": 268435456
+  },
+  "run": {
+    "job_id": "c1f9291a52c04a9bb3cb4a727aebcde5",
+    "source_sha256": "A62AC86530C806F797792F3917E92E94604DE378358E549778342549FB1DA26A",
+    "state": "succeeded",
+    "worker_version": "0.1.0+906939773bba",
+    "worker_version_match": true,
+    "solver_backend_requested": "auto",
+    "solver_backend": "cudss",
+    "completed": 1,
+    "total": 1,
+    "output_sha256": "D15CF255D7E5B232CEDD5F2EB5BEF894A6DF7993D973AA1B0F65638F97B8E9F8"
+  },
+  "checkpoint": {
+    "index": 1,
+    "sha256": "D15CF255D7E5B232CEDD5F2EB5BEF894A6DF7993D973AA1B0F65638F97B8E9F8",
+    "saved_frames": 3,
+    "worker_version": "0.1.0+906939773bba",
+    "solver_cores": 1,
+    "solver_cores_evidence": "jvm_and_comsol_log",
+    "solver_backend": "cudss",
+    "solver_backend_evidence": "cudss_log_and_settings",
+    "solver_backend_routes": {
+      "references": 1,
+      "direct": 1,
+      "iterative": 0,
+      "unresolved": 0,
+      "segregated_steps": 1,
+      "direct_nodes": 1,
+      "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+      "assignments": [
+        {
+          "caller": "sol1/t1/sg2/ssDef",
+          "target": "sol1/t1/d1",
+          "kind": "direct"
+        }
+      ]
+    },
+    "solver_dofs": 3525,
+    "logged_steps": 35,
+    "max_step_s": 0.0001220703125,
+    "quality_sha256": "b4849ab7e85b2c3182a9cb88674d7f6a1eb007292ffc6ba22e90f2e2f4172885",
+    "quality": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "pressure_drop",
+          "unit": "Pa",
+          "passed": true,
+          "frames": 3,
+          "finite_frames": 3,
+          "first": 0.0,
+          "last": 0.07884548078327816,
+          "min": 0.0,
+          "max": 0.07884548078327816,
+          "first_abs_step": 0.03742590737681196,
+          "max_abs_step": 0.0414195734064662,
+          "max_abs_step_frame": 3,
+          "seam_gap": null,
+          "failures": []
+        }
+      ],
+      "series_sha256": "878f67179026636a29cdef3f0b50c8e2dc5ed0696689b6b9031dce55cd66f207"
+    },
+    "bdf_segregated_tolerance_factor": 0.01
+  },
+  "rows": [
+    {
+      "frame": 1,
+      "global_frame": 1,
+      "time_s": 0.0,
+      "value": 0.0
+    },
+    {
+      "frame": 2,
+      "global_frame": 2,
+      "time_s": 0.001953125,
+      "value": 0.03742590737681196
+    },
+    {
+      "frame": 3,
+      "global_frame": 3,
+      "time_s": 0.00390625,
+      "value": 0.07884548078327816
+    }
+  ]
+}

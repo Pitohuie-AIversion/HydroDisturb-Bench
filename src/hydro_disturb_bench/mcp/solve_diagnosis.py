@@ -12,6 +12,7 @@ from .safety import (
     ERR_LICENSE_CHECK_FAILED,
     ERR_LICENSE_UNAVAILABLE,
     ERR_MCP_VERSION_MISMATCH,
+    ERR_MODEL_VALIDATION_FAILED,
     ERR_SOLVER_FAILED,
     ERR_TIMEOUT_EXCEEDED,
 )
@@ -25,6 +26,61 @@ class _Rule(NamedTuple):
 
 # Earlier entries take precedence when a later solver failure is also reported.
 _RULES = {
+    "solver_core_conflict": _Rule(
+        r"Solver processor or private preference settings differ from request"
+        r"|Solver JVM core count mismatch|Isolated solver preference directory mismatch"
+        r"|solver_cores=[0-9]+ exceeds known logical CPU capacity"
+        r"|Requested [0-9]+ cores, COMSOL used [0-9]+|Solver core evidence mismatch"
+        r"|(?:Duplicate|Oversized) solver readback HYDRO_SOLVER_CORES",
+        "check_solver_cores",
+        "Check available logical CPUs, inherited JVM options (including _JAVA_OPTIONS), "
+        "the private preference directory and native COMSOL core-count log. Restore the "
+        "original settings before previewing resume_job. A different core count needs a new job.",
+    ),
+    "gpu_memory_preflight": _Rule(
+        r"Free GPU memory (?:unknown|[0-9]+ bytes below required)",
+        "check_gpu_memory",
+        "Check visible CUDA device memory and the requested GPU memory floor. "
+        "Free device memory before previewing recovery on the original backend.",
+    ),
+    "gpu_memory_exhausted": _Rule(
+        r"cudaErrorMemoryAllocation|CUDA_ERROR_OUT_OF_MEMORY|(?:GPU|CUDA|cuDSS) (?:out of memory|memory exhausted)"
+        r"|out of (?:GPU|CUDA|device) memory|显存不足|GPU\s*(?:设备)?内存不足",
+        "check_gpu_memory",
+        "Check free device memory and competing GPU workloads. Retry the same backend "
+        "after freeing memory. A CPU solve needs a new job.",
+    ),
+    "cuda_unavailable": _Rule(
+        r"no CUDA runtime found|cudaError(?:NoDevice|InsufficientDriver|InitializationError)"
+        r"|no CUDA-capable device|CUDA/cuDSS host prerequisites are unavailable"
+        r"|未找到\s*CUDA\s*运行时|找不到\s*CUDA\s*运行时",
+        "check_cuda_environment",
+        "Check gpu_capability in inspect_environment, the visible device count and the "
+        "bundled CUDA and cuDSS libraries. Preview resume_job after restoring availability.",
+    ),
+    "restart_variables_conflict": _Rule(
+        r"Restart Variables (?:initialization (?:readback mismatch|restore failed)|override changed)",
+        "review_solver",
+        "Review Variables initialization and replace the pending restart candidates before resuming.",
+    ),
+    "bdf_tolerance_conflict": _Rule(
+        r"BDF (?:relative tolerance|segregated tolerance factor) (?:readback mismatch|setting rejected)",
+        "review_solver",
+        "Check the Time solver relative tolerance, Segregated tolerance factor and checkpoint. "
+        "To change a pinned tolerance, submit a new job.",
+    ),
+    "bdf_jacobian_conflict": _Rule(
+        r"BDF segregated Jacobian update (?:readback mismatch|setting rejected)",
+        "review_solver",
+        "Check subjtech on each active Segregated step. It requires constant damping or backtracking. "
+        "To change the pinned Jacobian update, submit a new job.",
+    ),
+    "no_selected_direct_solver": _Rule(
+        r"No selected Direct solver for cuDSS",
+        "check_direct_solver",
+        "Use model_check='structure' to verify the attached sequence and selected Direct "
+        "solver. Submit a new CPU job for an iterative model.",
+    ),
     "disk_full": _Rule(
         r"\b(?:no space left on device|disk (?:is )?full|not enough (?:free )?space on "
         r"(?:the )?disk|insufficient disk space)\b|\[(?:Errno 28|WinError 112)\]"
@@ -113,14 +169,19 @@ def diagnose(code: str, message: str) -> dict[str, Any] | None:
         return {"symptoms": ["jvm_startup_failure"]}
     elif code == ERR_SOLVER_FAILED:
         symptoms = [k for k, p in _SOLVER_PATTERNS.items() if re.search(p, message, re.I)]
-    elif code == ERR_COMSOL_CONNECTION_FAILED:
+    elif code in (ERR_COMSOL_CONNECTION_FAILED, ERR_MODEL_VALIDATION_FAILED):
         symptoms = []
     else:
         return None
 
     suggestions = []
     for key, rule in _RULES.items():
-        if code != ERR_SOLVER_FAILED and key != "disk_full":
+        if code == ERR_MODEL_VALIDATION_FAILED and key != "solver_core_conflict":
+            continue
+        if code != ERR_SOLVER_FAILED and key not in (
+            "disk_full", "cuda_unavailable", "gpu_memory_exhausted", "gpu_memory_preflight",
+            "no_selected_direct_solver", "solver_core_conflict",
+        ):
             continue
         if re.search(rule.pattern, message, re.I):
             symptoms.append(key)

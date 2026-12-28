@@ -48,12 +48,18 @@ def test_peak_recorded_per_stage_excluding_compiler_and_counter_failures(tmp_pat
     monkeypatch.setattr(jobs, "threading", Mock())
 
     def simulated(code, *, source_model, output_model, process_runner, **kwargs):
+        process.stdout = io.BytesIO()
         process_runner(["javac.exe"], cwd=tmp_path)
-        process_runner([r"C:\应用程序\JAVA.exe"], cwd=tmp_path)
+        process.stdout = io.BytesIO(
+            (f"HYDRO_SOLVER_ROUTES=1 1 0 0 0 1 {'a' * 64} -\n"
+             "HYDRO_SOLVER_BACKEND=cpu direct_nodes=1\n").encode()
+        )
+        result = process_runner([r"C:\应用程序\JAVA.exe"], cwd=tmp_path)
         output_model.write_bytes(source_model.read_bytes() + b"+stage")
         return {
             "source_sha256": jobs.compute_file_hash(source_model),
             "output_sha256": jobs.compute_file_hash(output_model),
+            "log": result.stdout,
         }
 
     monkeypatch.setattr(job_worker, "execute_java", simulated)

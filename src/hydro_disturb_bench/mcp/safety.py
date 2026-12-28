@@ -39,6 +39,7 @@ from ..comsol_java.errors import (
     NodeNotFoundError,
     SolverFailedError,
 )
+from . import response_chunks
 
 # Additional MCP-level error codes (SPEC.md §5.1)
 ERR_COW_VIOLATION = "COW_VIOLATION"
@@ -96,6 +97,10 @@ _CORE_SCALAR_KEYS: frozenset[str] = frozenset(
         "job_id",
         "state",
         "job_error_code",
+        "solver_backend",
+        "solver_cores",
+        "solver_backend_requested",
+        "solver_backend_reason",
         "elapsed_ms",
         "model_tag",
     }
@@ -181,15 +186,20 @@ def format_error(
         "message": str(message),
     }
     if details:
-        text = str(details).strip()
-        if len(text) > 4000:
-            text = text[:4000] + "\n... [details truncated]"
-        resp["details"] = text
+        resp["details"] = str(details).strip()
     if extra:
         for k, v in extra.items():
             if k not in ("status", "error_code", "code", "message"):
                 resp[k] = v
-    return downsample_payload(resp)
+    # Workers persist only the bounded details string. Keep the complete error in
+    # the issuing process, including diagnostics that fit the wire limit but
+    # exceed the shorter error preview.
+    text = resp.get("details")
+    if isinstance(text, str) and len(text) > 4000:
+        preview = {**resp, "details": text[:4000] + "\n... [details truncated]"}
+        _set_truncation_meta(preview, ["details"], "Error details limited to 4000 characters.")
+        return _bounded_reply(resp, MAX_MCP_PAYLOAD_BYTES, preview=preview)
+    return _bounded_reply(resp, MAX_MCP_PAYLOAD_BYTES)
 
 
 def validate_cow_paths(
@@ -655,6 +665,21 @@ def _to_plain_dict(result: Any) -> dict[str, Any]:
     return {"status": "SUCCESS", "result": result}
 
 
+def _bounded_reply(result: dict, max_bytes: int, *, preview: dict | None = None) -> dict:
+    if preview is None and measure_json_bytes(result) <= max_bytes:
+        return result
+    if preview is None:
+        preview = result
+    if max_bytes < 2048:
+        return downsample_payload(preview, max_bytes=max_bytes)
+    # format_error may already have captured the original before run_guarded
+    # applies a tighter budget. Never replace its handle with a preview snapshot.
+    handle = result.get("_full_response") or response_chunks.keep(result)
+    reserve = measure_json_bytes({"_full_response": handle})
+    bounded = downsample_payload(preview, max_bytes=max_bytes - reserve)
+    return {**bounded, "_full_response": handle}
+
+
 def run_guarded(
     tool_name: str,
     fn: Callable[..., Any],
@@ -670,7 +695,7 @@ def run_guarded(
         result = _to_plain_dict(raw)
         if "status" not in result:
             result["status"] = "SUCCESS"
-        bounded = downsample_payload(result, max_bytes=max_bytes)
+        bounded = _bounded_reply(result, max_bytes)
         elapsed_ms = int((time.monotonic() - started) * 1000)
         logger.info(
             "tool=%s outcome=%s elapsed_ms=%d",
@@ -683,13 +708,12 @@ def run_guarded(
         err_resp = exception_to_error_response(exc)
         elapsed_ms = int((time.monotonic() - started) * 1000)
         logger.warning(
-            "tool=%s outcome=ERROR code=%s elapsed_ms=%d msg=%s",
+            "tool=%s outcome=ERROR code=%s elapsed_ms=%d",
             tool_name,
             err_resp.get("error_code"),
             elapsed_ms,
-            err_resp.get("message"),
         )
-        return downsample_payload(err_resp, max_bytes=max_bytes)
+        return _bounded_reply(err_resp, max_bytes)
 
 
 __all__ = [

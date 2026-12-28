@@ -30,11 +30,12 @@ def evaluation_code(checks: list[dict], *, study: bool = False) -> str:
     if study:
         sequence = """
         String hdSolver=null;
-        for (String key:study.getSolverSequences("SolverSequence")) {
-            if (model.sol(key).isEmpty()) continue;
+        for (String key:study.getSolverSequences("All")) {
+            if (!model.sol(key).isAttached() || model.sol(key).isEmpty()) continue;
             if (hdSolver!=null) throw new IllegalStateException("Ambiguous study results, specify solver_tag");
             hdSolver=key;
         }
+        if (hdSolver==null) throw new IllegalStateException("Missing attached study result");
         """
     return (
         """
@@ -129,8 +130,9 @@ def check_result(
         else:
             rows = read_metrics(log.encode().splitlines(), len(checks), frames)
         report = assess(checks, rows, previous)
-        if stage and stage.get("transient_mode") == "restart" and report["passed"]:
+        if stage and stage.get("transient_mode") in ("restart", "replay") and report["passed"]:
             report["series_sha256"] = series_digest(stage, checks, rows)
+        first_new_frame = None
         if reference:
             if not stage or "times" not in stage:
                 raise ValueError("Missing transient stage for reference comparison")
@@ -138,6 +140,21 @@ def check_result(
             offset = bisect_left(times, stage["times"][0])
             if times[offset : offset + len(stage["times"])] != stage["times"]:
                 raise ValueError("Reference is not on the requested output grid")
+            if stage.get("transient_mode") == "replay":
+                # Free BDF may cross a target before the stop condition fires.
+                # Verify every frame actually saved, including any beyond the target.
+                required = offset + len(stage["times"])
+                if "bdf_steps_per_interval" in stage:
+                    valid = (
+                        type(frames) is int and required <= frames <= len(times)
+                        and stage.get("timeline") == times
+                    )
+                else:
+                    valid = frames == required and stage.get("timeline") == times[:required]
+                if not valid:
+                    raise ValueError("Replay does not cover the requested reference prefix")
+                first_new_frame = offset + 2 if offset else None
+                offset = 0
         for check, row, item in zip(checks, rows, report["checks"], strict=True):
             if "max_abs_error" not in check:
                 continue
@@ -151,6 +168,7 @@ def check_result(
                 times,
                 offset=offset,
                 restart=stage["seed"],
+                first_new_frame=first_new_frame,
                 max_abs_error=check["max_abs_error"],
                 max_first_new_error=check.get("max_first_new_error"),
             )

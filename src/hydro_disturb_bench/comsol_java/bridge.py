@@ -152,11 +152,20 @@ def to_safe_path(p: Path | str) -> str:
     return str(path)
 
 
+def _safe_java_temp(path: Path) -> bool:
+    # Windows can expand an ASCII 8.3 name or junction to a non-BMP cwd.
+    # The bundled JVM cannot decode surrogate pairs in the resulting file URL.
+    if not str(path).isascii():
+        return False
+    try:
+        return all(ord(c) <= 0xFFFF for c in str(path.resolve(strict=True)))
+    except (OSError, RuntimeError, ValueError):
+        return False
+
+
 def java_temp_roots(base: Path) -> Iterator[Path]:
     """Read-only selection shared by resource checks and JVM launches."""
-    # The bundled JVM expands "." to a file URL. Its URLClassPath loader
-    # cannot decode surrogate pairs in the cwd, even with ASCII arguments.
-    if sys.platform != "win32" or str(base).isascii():
+    if sys.platform != "win32":
         yield base
         return
 
@@ -170,7 +179,7 @@ def java_temp_roots(base: Path) -> Iterator[Path]:
                 continue
             alias = parent if str(parent).isascii() else Path(to_safe_path(parent))
             if (
-                str(alias).isascii()
+                _safe_java_temp(alias)
                 and alias.samefile(parent)
                 and os.access(alias, os.W_OK | os.X_OK)
             ):
@@ -245,9 +254,10 @@ def record_launcher_root(result: dict[str, Any], configured: Path, used: Path) -
 
 
 def _needs_private_temp() -> bool:
-    return sys.platform == "win32" and (
-        not tempfile.gettempdir().isascii() or any(not os.getenv(k, "").isascii() for k in _TEMP_KEYS)
-    )
+    if sys.platform != "win32":
+        return False
+    paths = {tempfile.gettempdir(), *(os.getenv(k) for k in _TEMP_KEYS)}
+    return any(path and not _safe_java_temp(Path(path)) for path in paths)
 
 
 def _java_temp_options(work: Path) -> dict[str, Any]:
@@ -256,6 +266,43 @@ def _java_temp_options(work: Path) -> dict[str, Any]:
     if _needs_private_temp():
         return {"env": {**os.environ, **dict.fromkeys(_TEMP_KEYS, str(work))}}
     return {}
+
+
+def _comsol_cuda_env(root: Path, base: dict[str, str] | None = None) -> dict[str, str]:
+    """Add COMSOL's bundled CUDA and cuDSS directories to one child process.
+
+    COMSOL's Java solver does not inherit Python's ``os.add_dll_directory``
+    registrations.  The directories therefore have to be present in the
+    environment of every compiler, batch, and standalone Java child process.
+    Existing caller variables are preserved and the change is process-local.
+    """
+    env = dict(os.environ if base is None else base)
+    if sys.platform != "win32":
+        return env
+    directories = [
+        root / "ext" / "cuda" / "win64",
+        root / "ext" / "cudss" / "win64",
+    ]
+    present = [str(directory) for directory in directories if directory.is_dir()]
+    if present:
+        existing = env.get("PATH", "")
+        entries = present + ([existing] if existing else [])
+        env["PATH"] = os.pathsep.join(entries)
+    return env
+
+
+def _has_bundled_cuda_dirs(root: Path) -> bool:
+    return any(
+        (root / "ext" / name / "win64").is_dir()
+        for name in ("cuda", "cudss")
+    ) if sys.platform == "win32" else False
+
+
+def _java_process_options(root: Path, work: Path) -> dict[str, Any]:
+    options = _java_temp_options(work)
+    if "env" in options or _has_bundled_cuda_dirs(root):
+        options["env"] = _comsol_cuda_env(root, options.get("env"))
+    return options
 
 
 @contextmanager
@@ -472,7 +519,10 @@ def _run_batch(
     if sys.platform != "win32":
         return run_process(cmd, **kwargs)
     with _native_temp_options() as options:
-        return _run_windows_batch(root, process_runner, cmd, **kwargs, **options)
+        merged = dict(kwargs)
+        if "env" in options or "env" in kwargs or _has_bundled_cuda_dirs(root):
+            merged["env"] = _comsol_cuda_env(root, options.get("env", kwargs.get("env")))
+        return _run_windows_batch(root, process_runner, cmd, **merged)
 
 
 def _run_windows_batch(
@@ -612,7 +662,7 @@ def _compile_bundled_java(root, sources, required_classes, run_process):
                 *(source.name for source in sources),
             ],
             cwd=work,
-            **_java_temp_options(work),
+            **_java_process_options(root, work),
             capture_output=True,
             text=True,
             encoding="utf-8",
@@ -827,7 +877,7 @@ def _run_standalone(
         compiled = run_process(
             [str(java_bin / "javac.exe"), "-cp", classpath, _java_work_arg(source)],
             cwd=work,
-            **_java_temp_options(work),
+            **_java_process_options(root, work),
             capture_output=True,
             text=True,
             encoding="utf-8",
@@ -868,7 +918,7 @@ def _run_standalone(
         cp_args = _runtime_classpath(root, work, classpath)
         run_kwargs: dict[str, Any] = {
             "cwd": work,
-            **_java_temp_options(work),
+            **_java_process_options(root, work),
             "capture_output": True,
             "text": True,
             "encoding": "utf-8",

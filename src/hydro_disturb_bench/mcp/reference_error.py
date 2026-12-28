@@ -23,12 +23,14 @@ def evaluate_reference(
     restart: bool,
     max_abs_error: float,
     max_first_new_error: float | None = None,
+    first_new_frame: int | None = None,
 ) -> dict:
     """Use the full reference grid and a zero-based offset into it, without interpolation.
 
     The caller must verify the solver's output grid. Frames are one-based within
     the segment. A restart includes the shared frame, so frame 2 is the first
-    new time. The error sign is segment minus reference.
+    new time. For cumulative replay the caller supplies the one-based frame
+    after the previous target. The error sign is segment minus reference.
     """
     if not all(isinstance(row, list) and row for row in (values, reference, times)):
         raise ValueError("values, reference and times must be nonempty lists")
@@ -38,6 +40,12 @@ def evaluate_reference(
         raise ValueError("Segment falls outside the reference grid")
     if type(restart) is not bool or (restart and len(values) < 2):
         raise ValueError("restart must be boolean and a restart must include a new frame")
+    if restart:
+        first_new_frame = 2
+    if first_new_frame is not None and (
+        type(first_new_frame) is not int or not 2 <= first_new_frame <= len(values)
+    ):
+        raise ValueError("First new frame falls outside the segment")
     limit = _finite(max_abs_error, "max_abs_error")
     first_limit = (
         None if max_first_new_error is None else _finite(max_first_new_error, "max_first_new_error")
@@ -74,7 +82,7 @@ def evaluate_reference(
                 signed_error=delta,
                 time_s=t,
             )
-        if restart and frame == 2:
+        if frame == first_new_frame:
             first_error, first_time = delta, t
             if first_limit is not None and error > first_limit:
                 failures["max_first_new_error"] = dict(
@@ -96,8 +104,8 @@ def evaluate_reference(
         "worst_reference_value": reference[offset + worst_frame - 1],
         "first_new_signed_error": first_error,
         "first_new_time_s": first_time,
-        "first_new_value": values[1] if restart else None,
-        "first_new_reference_value": reference[offset + 1] if restart else None,
+        "first_new_value": values[first_new_frame - 1] if first_new_frame else None,
+        "first_new_reference_value": reference[offset + first_new_frame - 1] if first_new_frame else None,
         "peak_reference": peak,
         "max_error_fraction_of_peak": fraction,
     }

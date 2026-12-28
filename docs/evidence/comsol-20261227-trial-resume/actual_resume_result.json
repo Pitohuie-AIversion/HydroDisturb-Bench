@@ -1,0 +1,14 @@
+{
+  "job": "fixed-step three-segment local case",
+  "execution": "local hydro_comsol MCP",
+  "state": "failed",
+  "error": "RESULT_QUALITY_FAILED",
+  "completed_checkpoints": 1,
+  "rejected_trials": 3,
+  "third_trial_logged_steps": 384,
+  "third_trial_first_new_signed_error_pa": 0.00001704750727921089,
+  "third_trial_max_abs_error_pa": 0.00001704750727921089,
+  "post_exhaustion_continue_preflight": "INVALID_PARAMETER",
+  "checkpoint_pages": 1,
+  "server_execution": false
+}

@@ -1,0 +1,685 @@
+{
+  "mcp": {
+    "version": "0.1.0+76614e44bc54",
+    "source_sha256": "76614e44bc542fb3a0a6969a727d87336ce16e404330703ab6ae9195ba0db105",
+    "tool_count": 36
+  },
+  "controls": {
+    "wrongorder": {
+      "request": {
+        "metric_name": "pressure_drop",
+        "component_tag": "duct",
+        "mesh_tag": "grid",
+        "max_abs_change": 0.0002,
+        "max_first_new_change": 5e-05,
+        "max_change_fraction_of_peak": 0.01,
+        "job_ids": [
+          "b9409f2abe794be0b1b0a2c3361ac6d8",
+          "887df815310f43f28604712734b6760d",
+          "9f07c0f8163b46eaaf652476ad2ecf4e",
+          "ef6b2b97c6004ee1bc04e9cce9109f7b",
+          "ed302377b29a4fa9919e9090dfb91447"
+        ]
+      },
+      "response": {
+        "status": "ERROR",
+        "error_code": "MODEL_VALIDATION_FAILED",
+        "code": "MODEL_VALIDATION_FAILED",
+        "message": "Require constant solver DOFs per job, increasing from coarse to fine"
+      }
+    },
+    "mixed": {
+      "request": {
+        "metric_name": "pressure_drop",
+        "component_tag": "duct",
+        "mesh_tag": "grid",
+        "max_abs_change": 0.0002,
+        "max_first_new_change": 5e-05,
+        "max_change_fraction_of_peak": 0.01,
+        "job_ids": [
+          "ed302377b29a4fa9919e9090dfb91447",
+          "927d3c37ad05437ba12e5df121748d70",
+          "822382ab18ab44f4a38a79d6607665ed"
+        ]
+      },
+      "response": {
+        "status": "ERROR",
+        "error_code": "MODEL_VALIDATION_FAILED",
+        "code": "MODEL_VALIDATION_FAILED",
+        "message": "Model, backend, time grid, metric or adaptive initial step differs"
+      }
+    },
+    "backend": {
+      "request": {
+        "metric_name": "pressure_drop",
+        "component_tag": "duct",
+        "mesh_tag": "grid",
+        "max_abs_change": 0.0002,
+        "max_first_new_change": 5e-05,
+        "max_change_fraction_of_peak": 0.01,
+        "job_ids": [
+          "9fa2765177b144b8932674ba6020cf11",
+          "ef6b2b97c6004ee1bc04e9cce9109f7b",
+          "9f07c0f8163b46eaaf652476ad2ecf4e",
+          "887df815310f43f28604712734b6760d",
+          "b9409f2abe794be0b1b0a2c3361ac6d8"
+        ]
+      },
+      "response": {
+        "status": "ERROR",
+        "error_code": "MODEL_VALIDATION_FAILED",
+        "code": "MODEL_VALIDATION_FAILED",
+        "message": "Model, backend, time grid, metric or adaptive initial step differs"
+      }
+    },
+    "duplicate": {
+      "request": {
+        "metric_name": "pressure_drop",
+        "component_tag": "duct",
+        "mesh_tag": "grid",
+        "max_abs_change": 0.0002,
+        "max_first_new_change": 5e-05,
+        "max_change_fraction_of_peak": 0.01,
+        "job_ids": [
+          "ed302377b29a4fa9919e9090dfb91447",
+          "ef6b2b97c6004ee1bc04e9cce9109f7b",
+          "ed302377b29a4fa9919e9090dfb91447"
+        ]
+      },
+      "response": {
+        "status": "ERROR",
+        "error_code": "INVALID_PARAMETER",
+        "code": "INVALID_PARAMETER",
+        "message": "Provide 3..8 distinct job IDs from coarse to fine"
+      }
+    },
+    "badlimit": {
+      "request": {
+        "metric_name": "pressure_drop",
+        "component_tag": "duct",
+        "mesh_tag": "grid",
+        "max_abs_change": -1.0,
+        "max_first_new_change": 5e-05,
+        "max_change_fraction_of_peak": 0.01,
+        "job_ids": [
+          "ed302377b29a4fa9919e9090dfb91447",
+          "ef6b2b97c6004ee1bc04e9cce9109f7b",
+          "9f07c0f8163b46eaaf652476ad2ecf4e"
+        ]
+      },
+      "response": {
+        "status": "ERROR",
+        "error_code": "INVALID_PARAMETER",
+        "code": "INVALID_PARAMETER",
+        "message": "Comparison limits must be finite nonnegative numbers"
+      }
+    },
+    "wrongtag": {
+      "request": {
+        "metric_name": "pressure_drop",
+        "component_tag": "duct",
+        "mesh_tag": "missing",
+        "max_abs_change": 0.0002,
+        "max_first_new_change": 5e-05,
+        "max_change_fraction_of_peak": 0.01,
+        "job_ids": [
+          "ed302377b29a4fa9919e9090dfb91447",
+          "ef6b2b97c6004ee1bc04e9cce9109f7b",
+          "9f07c0f8163b46eaaf652476ad2ecf4e",
+          "887df815310f43f28604712734b6760d",
+          "b9409f2abe794be0b1b0a2c3361ac6d8"
+        ]
+      },
+      "response": {
+        "status": "ERROR",
+        "error_code": "MODEL_VALIDATION_FAILED",
+        "code": "MODEL_VALIDATION_FAILED",
+        "message": "Selected component or mesh not found in every source model"
+      }
+    },
+    "equal": {
+      "request": {
+        "metric_name": "pressure_drop",
+        "component_tag": "duct",
+        "mesh_tag": "grid",
+        "max_abs_change": 1.0,
+        "max_first_new_change": null,
+        "max_change_fraction_of_peak": 0.019196234917659816,
+        "job_ids": [
+          "ed302377b29a4fa9919e9090dfb91447",
+          "ef6b2b97c6004ee1bc04e9cce9109f7b",
+          "9f07c0f8163b46eaaf652476ad2ecf4e",
+          "887df815310f43f28604712734b6760d",
+          "b9409f2abe794be0b1b0a2c3361ac6d8"
+        ]
+      },
+      "response": {
+        "metric_name": "pressure_drop",
+        "unit": "Pa",
+        "solver_backend": "cpu",
+        "solver_tag": "sol1",
+        "transient_mode": "restart",
+        "step_control": "fixed",
+        "bdf_relative_tolerance": 1e-05,
+        "checkpoints_per_job": 1,
+        "unique_times": 7,
+        "compared_frames_per_pair": 7,
+        "max_abs_change": 1.0,
+        "max_first_new_change": null,
+        "levels": [
+          {
+            "job_id": "ed302377b29a4fa9919e9090dfb91447",
+            "output_sha256": "2435D10D3A335D9F3076AE7C145C821A943BBCA567B2B85A2002E999617C08CD",
+            "step_s": 1.52587890625e-05,
+            "initial_step_s": 1.52587890625e-05,
+            "logged_steps": 768,
+            "bdf_steps_per_interval": null,
+            "source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+            "elements": 256,
+            "vertices": 425,
+            "solver_dofs": 1957,
+            "inspection_reused": true
+          },
+          {
+            "job_id": "ef6b2b97c6004ee1bc04e9cce9109f7b",
+            "output_sha256": "73F57448237A96E1336EAE2E978EADDD3289D63F54FEE4EC0B0CBC178FB0CB39",
+            "step_s": 1.52587890625e-05,
+            "initial_step_s": 1.52587890625e-05,
+            "logged_steps": 768,
+            "bdf_steps_per_interval": null,
+            "source_sha256": "A62AC86530C806F797792F3917E92E94604DE378358E549778342549FB1DA26A",
+            "elements": 500,
+            "vertices": 756,
+            "solver_dofs": 3525,
+            "inspection_reused": true
+          },
+          {
+            "job_id": "9f07c0f8163b46eaaf652476ad2ecf4e",
+            "output_sha256": "73DE6D79D96F5832DAE343FC1172F12A268022F546A37FDA7172D097CB55579E",
+            "step_s": 1.52587890625e-05,
+            "initial_step_s": 1.52587890625e-05,
+            "logged_steps": 768,
+            "bdf_steps_per_interval": null,
+            "source_sha256": "0D25581F4A7CFE8C69FAFC55515C4F155519DB500066B3E74DE58B529D52384D",
+            "elements": 864,
+            "vertices": 1225,
+            "solver_dofs": 5765,
+            "inspection_reused": true
+          },
+          {
+            "job_id": "887df815310f43f28604712734b6760d",
+            "output_sha256": "AFA302F930EB04E79243130FF17A49222CA89BE489078F46852162C1A19E5FFE",
+            "step_s": 1.52587890625e-05,
+            "initial_step_s": 1.52587890625e-05,
+            "logged_steps": 768,
+            "bdf_steps_per_interval": null,
+            "source_sha256": "6EABD89501A6961CECEE57E66E8B822EF88D983AFA9BBE5B81EA18086869066E",
+            "elements": 1372,
+            "vertices": 1856,
+            "solver_dofs": 8797,
+            "inspection_reused": true
+          },
+          {
+            "job_id": "b9409f2abe794be0b1b0a2c3361ac6d8",
+            "output_sha256": "2D97C3831C2A6F0BDE83CD1A560D713FBFA9D180A924F4B20A77D2BF1807319C",
+            "step_s": 1.52587890625e-05,
+            "initial_step_s": 1.52587890625e-05,
+            "logged_steps": 768,
+            "bdf_steps_per_interval": null,
+            "source_sha256": "4F24DDA20C2DEDC365033C466603348825EB26E1709BF0E9257597BDB0BBACC5",
+            "elements": 2048,
+            "vertices": 2673,
+            "solver_dofs": 12741,
+            "inspection_reused": true
+          }
+        ],
+        "comparisons": [
+          {
+            "coarse_job_id": "ed302377b29a4fa9919e9090dfb91447",
+            "fine_job_id": "ef6b2b97c6004ee1bc04e9cce9109f7b",
+            "max_abs_change": 0.017756264046465048,
+            "max_first_new_change": 0.0025569569393132097,
+            "finer_abs_peak": 0.2352380819584202,
+            "final_signed_change": 0.017756264046465048,
+            "worst": {
+              "checkpoint_index": 1,
+              "frame": 7,
+              "global_frame": 7,
+              "time_s": 0.01171875,
+              "coarse_value": 0.21748181791195514,
+              "fine_value": 0.2352380819584202,
+              "signed_change": 0.017756264046465048
+            },
+            "first_new": {
+              "checkpoint_index": 1,
+              "frame": 2,
+              "global_frame": 2,
+              "time_s": 0.001953125,
+              "coarse_value": 0.034675532570061715,
+              "fine_value": 0.037232489509374925,
+              "signed_change": 0.0025569569393132097
+            },
+            "first_after_start": {
+              "checkpoint_index": 1,
+              "frame": 2,
+              "global_frame": 2,
+              "time_s": 0.001953125,
+              "coarse_value": 0.034675532570061715,
+              "fine_value": 0.037232489509374925,
+              "signed_change": 0.0025569569393132097
+            },
+            "coarse_final_value": 0.21748181791195514,
+            "fine_final_value": 0.2352380819584202,
+            "change_fraction_of_peak": 0.07548209838576893,
+            "within_tolerance": false,
+            "peak_limit_met": false
+          },
+          {
+            "coarse_job_id": "ef6b2b97c6004ee1bc04e9cce9109f7b",
+            "fine_job_id": "9f07c0f8163b46eaaf652476ad2ecf4e",
+            "max_abs_change": 0.011059317792589785,
+            "max_first_new_change": 0.001840351190971104,
+            "finer_abs_peak": 0.24629739975100998,
+            "final_signed_change": 0.011059317792589785,
+            "worst": {
+              "checkpoint_index": 1,
+              "frame": 7,
+              "global_frame": 7,
+              "time_s": 0.01171875,
+              "coarse_value": 0.2352380819584202,
+              "fine_value": 0.24629739975100998,
+              "signed_change": 0.011059317792589785
+            },
+            "first_new": {
+              "checkpoint_index": 1,
+              "frame": 2,
+              "global_frame": 2,
+              "time_s": 0.001953125,
+              "coarse_value": 0.037232489509374925,
+              "fine_value": 0.03907284070034603,
+              "signed_change": 0.001840351190971104
+            },
+            "first_after_start": {
+              "checkpoint_index": 1,
+              "frame": 2,
+              "global_frame": 2,
+              "time_s": 0.001953125,
+              "coarse_value": 0.037232489509374925,
+              "fine_value": 0.03907284070034603,
+              "signed_change": 0.001840351190971104
+            },
+            "coarse_final_value": 0.2352380819584202,
+            "fine_final_value": 0.24629739975100998,
+            "change_fraction_of_peak": 0.04490229212232857,
+            "within_tolerance": false,
+            "peak_limit_met": false
+          },
+          {
+            "coarse_job_id": "9f07c0f8163b46eaaf652476ad2ecf4e",
+            "fine_job_id": "887df815310f43f28604712734b6760d",
+            "max_abs_change": 0.00479633156499551,
+            "max_first_new_change": 0.001412399015393799,
+            "finer_abs_peak": 0.24985793232729533,
+            "final_signed_change": 0.003560532576285358,
+            "worst": {
+              "checkpoint_index": 1,
+              "frame": 5,
+              "global_frame": 5,
+              "time_s": 0.0078125,
+              "coarse_value": 0.17146675589872643,
+              "fine_value": 0.17626308746372193,
+              "signed_change": 0.00479633156499551
+            },
+            "first_new": {
+              "checkpoint_index": 1,
+              "frame": 2,
+              "global_frame": 2,
+              "time_s": 0.001953125,
+              "coarse_value": 0.03907284070034603,
+              "fine_value": 0.04048523971573983,
+              "signed_change": 0.001412399015393799
+            },
+            "first_after_start": {
+              "checkpoint_index": 1,
+              "frame": 2,
+              "global_frame": 2,
+              "time_s": 0.001953125,
+              "coarse_value": 0.03907284070034603,
+              "fine_value": 0.04048523971573983,
+              "signed_change": 0.001412399015393799
+            },
+            "coarse_final_value": 0.24629739975100998,
+            "fine_final_value": 0.24985793232729533,
+            "change_fraction_of_peak": 0.019196234917659816,
+            "within_tolerance": true,
+            "peak_limit_met": true
+          },
+          {
+            "coarse_job_id": "887df815310f43f28604712734b6760d",
+            "fine_job_id": "b9409f2abe794be0b1b0a2c3361ac6d8",
+            "max_abs_change": 0.0035600999301829417,
+            "max_first_new_change": 0.0010660942050071051,
+            "finer_abs_peak": 0.2534180322574783,
+            "final_signed_change": 0.0035600999301829417,
+            "worst": {
+              "checkpoint_index": 1,
+              "frame": 7,
+              "global_frame": 7,
+              "time_s": 0.01171875,
+              "coarse_value": 0.24985793232729533,
+              "fine_value": 0.2534180322574783,
+              "signed_change": 0.0035600999301829417
+            },
+            "first_new": {
+              "checkpoint_index": 1,
+              "frame": 2,
+              "global_frame": 2,
+              "time_s": 0.001953125,
+              "coarse_value": 0.04048523971573983,
+              "fine_value": 0.04155133392074693,
+              "signed_change": 0.0010660942050071051
+            },
+            "first_after_start": {
+              "checkpoint_index": 1,
+              "frame": 2,
+              "global_frame": 2,
+              "time_s": 0.001953125,
+              "coarse_value": 0.04048523971573983,
+              "fine_value": 0.04155133392074693,
+              "signed_change": 0.0010660942050071051
+            },
+            "coarse_final_value": 0.24985793232729533,
+            "fine_final_value": 0.2534180322574783,
+            "change_fraction_of_peak": 0.014048329151912134,
+            "within_tolerance": true,
+            "peak_limit_met": true
+          }
+        ],
+        "required_final_pairs": 2,
+        "within_tolerance": true,
+        "last_change_decreased": true,
+        "component_tag": "duct",
+        "mesh_tag": "grid",
+        "space_dimension": 3,
+        "inspection_structure_sha256": "a35f23738eceea5f59275144c8bbb05342642ca539d2c4ae32a4fe19bb6ef276",
+        "max_change_fraction_of_peak": 0.019196234917659816,
+        "comparison_basis": "inspected_structure_and_solver_logs",
+        "physics_equivalence_verified": false,
+        "scope": "Sampled metric sensitivity only. Confirm the selected mesh is used and geometry, materials, loads, boundary values and discretization are unchanged. Inspection omits some settings.",
+        "status": "SUCCESS"
+      }
+    },
+    "below": {
+      "request": {
+        "metric_name": "pressure_drop",
+        "component_tag": "duct",
+        "mesh_tag": "grid",
+        "max_abs_change": 1.0,
+        "max_first_new_change": null,
+        "max_change_fraction_of_peak": 0.019196234917659812,
+        "job_ids": [
+          "ed302377b29a4fa9919e9090dfb91447",
+          "ef6b2b97c6004ee1bc04e9cce9109f7b",
+          "9f07c0f8163b46eaaf652476ad2ecf4e",
+          "887df815310f43f28604712734b6760d",
+          "b9409f2abe794be0b1b0a2c3361ac6d8"
+        ]
+      },
+      "response": {
+        "metric_name": "pressure_drop",
+        "unit": "Pa",
+        "solver_backend": "cpu",
+        "solver_tag": "sol1",
+        "transient_mode": "restart",
+        "step_control": "fixed",
+        "bdf_relative_tolerance": 1e-05,
+        "checkpoints_per_job": 1,
+        "unique_times": 7,
+        "compared_frames_per_pair": 7,
+        "max_abs_change": 1.0,
+        "max_first_new_change": null,
+        "levels": [
+          {
+            "job_id": "ed302377b29a4fa9919e9090dfb91447",
+            "output_sha256": "2435D10D3A335D9F3076AE7C145C821A943BBCA567B2B85A2002E999617C08CD",
+            "step_s": 1.52587890625e-05,
+            "initial_step_s": 1.52587890625e-05,
+            "logged_steps": 768,
+            "bdf_steps_per_interval": null,
+            "source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+            "elements": 256,
+            "vertices": 425,
+            "solver_dofs": 1957,
+            "inspection_reused": true
+          },
+          {
+            "job_id": "ef6b2b97c6004ee1bc04e9cce9109f7b",
+            "output_sha256": "73F57448237A96E1336EAE2E978EADDD3289D63F54FEE4EC0B0CBC178FB0CB39",
+            "step_s": 1.52587890625e-05,
+            "initial_step_s": 1.52587890625e-05,
+            "logged_steps": 768,
+            "bdf_steps_per_interval": null,
+            "source_sha256": "A62AC86530C806F797792F3917E92E94604DE378358E549778342549FB1DA26A",
+            "elements": 500,
+            "vertices": 756,
+            "solver_dofs": 3525,
+            "inspection_reused": true
+          },
+          {
+            "job_id": "9f07c0f8163b46eaaf652476ad2ecf4e",
+            "output_sha256": "73DE6D79D96F5832DAE343FC1172F12A268022F546A37FDA7172D097CB55579E",
+            "step_s": 1.52587890625e-05,
+            "initial_step_s": 1.52587890625e-05,
+            "logged_steps": 768,
+            "bdf_steps_per_interval": null,
+            "source_sha256": "0D25581F4A7CFE8C69FAFC55515C4F155519DB500066B3E74DE58B529D52384D",
+            "elements": 864,
+            "vertices": 1225,
+            "solver_dofs": 5765,
+            "inspection_reused": true
+          },
+          {
+            "job_id": "887df815310f43f28604712734b6760d",
+            "output_sha256": "AFA302F930EB04E79243130FF17A49222CA89BE489078F46852162C1A19E5FFE",
+            "step_s": 1.52587890625e-05,
+            "initial_step_s": 1.52587890625e-05,
+            "logged_steps": 768,
+            "bdf_steps_per_interval": null,
+            "source_sha256": "6EABD89501A6961CECEE57E66E8B822EF88D983AFA9BBE5B81EA18086869066E",
+            "elements": 1372,
+            "vertices": 1856,
+            "solver_dofs": 8797,
+            "inspection_reused": true
+          },
+          {
+            "job_id": "b9409f2abe794be0b1b0a2c3361ac6d8",
+            "output_sha256": "2D97C3831C2A6F0BDE83CD1A560D713FBFA9D180A924F4B20A77D2BF1807319C",
+            "step_s": 1.52587890625e-05,
+            "initial_step_s": 1.52587890625e-05,
+            "logged_steps": 768,
+            "bdf_steps_per_interval": null,
+            "source_sha256": "4F24DDA20C2DEDC365033C466603348825EB26E1709BF0E9257597BDB0BBACC5",
+            "elements": 2048,
+            "vertices": 2673,
+            "solver_dofs": 12741,
+            "inspection_reused": true
+          }
+        ],
+        "comparisons": [
+          {
+            "coarse_job_id": "ed302377b29a4fa9919e9090dfb91447",
+            "fine_job_id": "ef6b2b97c6004ee1bc04e9cce9109f7b",
+            "max_abs_change": 0.017756264046465048,
+            "max_first_new_change": 0.0025569569393132097,
+            "finer_abs_peak": 0.2352380819584202,
+            "final_signed_change": 0.017756264046465048,
+            "worst": {
+              "checkpoint_index": 1,
+              "frame": 7,
+              "global_frame": 7,
+              "time_s": 0.01171875,
+              "coarse_value": 0.21748181791195514,
+              "fine_value": 0.2352380819584202,
+              "signed_change": 0.017756264046465048
+            },
+            "first_new": {
+              "checkpoint_index": 1,
+              "frame": 2,
+              "global_frame": 2,
+              "time_s": 0.001953125,
+              "coarse_value": 0.034675532570061715,
+              "fine_value": 0.037232489509374925,
+              "signed_change": 0.0025569569393132097
+            },
+            "first_after_start": {
+              "checkpoint_index": 1,
+              "frame": 2,
+              "global_frame": 2,
+              "time_s": 0.001953125,
+              "coarse_value": 0.034675532570061715,
+              "fine_value": 0.037232489509374925,
+              "signed_change": 0.0025569569393132097
+            },
+            "coarse_final_value": 0.21748181791195514,
+            "fine_final_value": 0.2352380819584202,
+            "change_fraction_of_peak": 0.07548209838576893,
+            "within_tolerance": false,
+            "peak_limit_met": false
+          },
+          {
+            "coarse_job_id": "ef6b2b97c6004ee1bc04e9cce9109f7b",
+            "fine_job_id": "9f07c0f8163b46eaaf652476ad2ecf4e",
+            "max_abs_change": 0.011059317792589785,
+            "max_first_new_change": 0.001840351190971104,
+            "finer_abs_peak": 0.24629739975100998,
+            "final_signed_change": 0.011059317792589785,
+            "worst": {
+              "checkpoint_index": 1,
+              "frame": 7,
+              "global_frame": 7,
+              "time_s": 0.01171875,
+              "coarse_value": 0.2352380819584202,
+              "fine_value": 0.24629739975100998,
+              "signed_change": 0.011059317792589785
+            },
+            "first_new": {
+              "checkpoint_index": 1,
+              "frame": 2,
+              "global_frame": 2,
+              "time_s": 0.001953125,
+              "coarse_value": 0.037232489509374925,
+              "fine_value": 0.03907284070034603,
+              "signed_change": 0.001840351190971104
+            },
+            "first_after_start": {
+              "checkpoint_index": 1,
+              "frame": 2,
+              "global_frame": 2,
+              "time_s": 0.001953125,
+              "coarse_value": 0.037232489509374925,
+              "fine_value": 0.03907284070034603,
+              "signed_change": 0.001840351190971104
+            },
+            "coarse_final_value": 0.2352380819584202,
+            "fine_final_value": 0.24629739975100998,
+            "change_fraction_of_peak": 0.04490229212232857,
+            "within_tolerance": false,
+            "peak_limit_met": false
+          },
+          {
+            "coarse_job_id": "9f07c0f8163b46eaaf652476ad2ecf4e",
+            "fine_job_id": "887df815310f43f28604712734b6760d",
+            "max_abs_change": 0.00479633156499551,
+            "max_first_new_change": 0.001412399015393799,
+            "finer_abs_peak": 0.24985793232729533,
+            "final_signed_change": 0.003560532576285358,
+            "worst": {
+              "checkpoint_index": 1,
+              "frame": 5,
+              "global_frame": 5,
+              "time_s": 0.0078125,
+              "coarse_value": 0.17146675589872643,
+              "fine_value": 0.17626308746372193,
+              "signed_change": 0.00479633156499551
+            },
+            "first_new": {
+              "checkpoint_index": 1,
+              "frame": 2,
+              "global_frame": 2,
+              "time_s": 0.001953125,
+              "coarse_value": 0.03907284070034603,
+              "fine_value": 0.04048523971573983,
+              "signed_change": 0.001412399015393799
+            },
+            "first_after_start": {
+              "checkpoint_index": 1,
+              "frame": 2,
+              "global_frame": 2,
+              "time_s": 0.001953125,
+              "coarse_value": 0.03907284070034603,
+              "fine_value": 0.04048523971573983,
+              "signed_change": 0.001412399015393799
+            },
+            "coarse_final_value": 0.24629739975100998,
+            "fine_final_value": 0.24985793232729533,
+            "change_fraction_of_peak": 0.019196234917659816,
+            "within_tolerance": false,
+            "peak_limit_met": false
+          },
+          {
+            "coarse_job_id": "887df815310f43f28604712734b6760d",
+            "fine_job_id": "b9409f2abe794be0b1b0a2c3361ac6d8",
+            "max_abs_change": 0.0035600999301829417,
+            "max_first_new_change": 0.0010660942050071051,
+            "finer_abs_peak": 0.2534180322574783,
+            "final_signed_change": 0.0035600999301829417,
+            "worst": {
+              "checkpoint_index": 1,
+              "frame": 7,
+              "global_frame": 7,
+              "time_s": 0.01171875,
+              "coarse_value": 0.24985793232729533,
+              "fine_value": 0.2534180322574783,
+              "signed_change": 0.0035600999301829417
+            },
+            "first_new": {
+              "checkpoint_index": 1,
+              "frame": 2,
+              "global_frame": 2,
+              "time_s": 0.001953125,
+              "coarse_value": 0.04048523971573983,
+              "fine_value": 0.04155133392074693,
+              "signed_change": 0.0010660942050071051
+            },
+            "first_after_start": {
+              "checkpoint_index": 1,
+              "frame": 2,
+              "global_frame": 2,
+              "time_s": 0.001953125,
+              "coarse_value": 0.04048523971573983,
+              "fine_value": 0.04155133392074693,
+              "signed_change": 0.0010660942050071051
+            },
+            "coarse_final_value": 0.24985793232729533,
+            "fine_final_value": 0.2534180322574783,
+            "change_fraction_of_peak": 0.014048329151912134,
+            "within_tolerance": true,
+            "peak_limit_met": true
+          }
+        ],
+        "required_final_pairs": 2,
+        "within_tolerance": false,
+        "last_change_decreased": true,
+        "component_tag": "duct",
+        "mesh_tag": "grid",
+        "space_dimension": 3,
+        "inspection_structure_sha256": "a35f23738eceea5f59275144c8bbb05342642ca539d2c4ae32a4fe19bb6ef276",
+        "max_change_fraction_of_peak": 0.019196234917659812,
+        "comparison_basis": "inspected_structure_and_solver_logs",
+        "physics_equivalence_verified": false,
+        "scope": "Sampled metric sensitivity only. Confirm the selected mesh is used and geometry, materials, loads, boundary values and discretization are unchanged. Inspection omits some settings.",
+        "status": "SUCCESS"
+      }
+    }
+  }
+}

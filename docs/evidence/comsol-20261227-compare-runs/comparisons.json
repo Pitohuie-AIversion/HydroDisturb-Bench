@@ -1,0 +1,1127 @@
+{
+  "pairs": {
+    "cpu__gpu": {
+      "left": {
+        "job_id": "3dcaaaa60d924dec8a0419f82161d468",
+        "output_sha256": "8BB1C7826352A5704222944A533351B6594B5087A2053EB8FCFBC14487D0A958",
+        "step_s": 0.00048828125,
+        "initial_step_s": 3.90625e-06,
+        "logged_steps": 31,
+        "bdf_steps_per_interval": 4,
+        "solver_backend": "cpu",
+        "reference_job_id": null,
+        "mcp_version": "0.1.0+30452abd55c7"
+      },
+      "right": {
+        "job_id": "adba0bc0f44a4b3ab0f7f5041cce166a",
+        "output_sha256": "9878073C22BA4237ED7E28402FC07816F9F9E8BE35F52BE713B80987ACE8598E",
+        "step_s": 0.00048828125,
+        "initial_step_s": 3.90625e-06,
+        "logged_steps": 31,
+        "bdf_steps_per_interval": 4,
+        "solver_backend": "cudss",
+        "reference_job_id": "3dcaaaa60d924dec8a0419f82161d468",
+        "mcp_version": "0.1.0+30452abd55c7"
+      },
+      "cross_backend": true,
+      "metric_name": "pressure_drop",
+      "unit": "Pa",
+      "source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+      "solver_tag": "sol1",
+      "transient_mode": "restart",
+      "step_control": "adaptive_max",
+      "bdf_relative_tolerance": null,
+      "checkpoints_per_job": 1,
+      "unique_times": 7,
+      "compared_frames": 7,
+      "different_frames": 3,
+      "violating_frames": 0,
+      "limits": {
+        "max_abs_error": 1e-10,
+        "max_first_new_error": 1e-10
+      },
+      "max_abs_error": 9.159339953157541e-16,
+      "max_first_new_error": 6.938893903907228e-18,
+      "first_difference": {
+        "checkpoint_index": 1,
+        "frame": 2,
+        "global_frame": 2,
+        "time_s": 0.001953125,
+        "left_value": 0.04721332643432784,
+        "right_value": 0.047213326434327844,
+        "signed_error": 6.938893903907228e-18
+      },
+      "first_violation": null,
+      "worst": {
+        "checkpoint_index": 1,
+        "frame": 7,
+        "global_frame": 7,
+        "time_s": 0.01171875,
+        "left_value": 0.19394434774742936,
+        "right_value": 0.19394434774743027,
+        "signed_error": 9.159339953157541e-16
+      },
+      "first_new": {
+        "checkpoint_index": 1,
+        "frame": 2,
+        "global_frame": 2,
+        "time_s": 0.001953125,
+        "left_value": 0.04721332643432784,
+        "right_value": 0.047213326434327844,
+        "signed_error": 6.938893903907228e-18
+      },
+      "within_tolerance": true,
+      "status": "SUCCESS"
+    },
+    "cuda_128__fresh_128": {
+      "left": {
+        "job_id": "89a0baff9ab84f949613564d455dda98",
+        "output_sha256": "06DBE6400485724AB3D65FF90CE1B9062BD1CFCED07D7C87CB270CC098F2838C",
+        "step_s": 1.52587890625e-05,
+        "initial_step_s": 3.90625e-06,
+        "logged_steps": 774,
+        "bdf_steps_per_interval": 128,
+        "solver_backend": "cudss",
+        "reference_job_id": "9d6dde018b2448b48b140f0855d440e3",
+        "mcp_version": "0.1.0+4d46a3d0fa09"
+      },
+      "right": {
+        "job_id": "09ad561a22014e38b0e7b2ffbe93c7bf",
+        "output_sha256": "241FCAC40CC587731E819BBFB3CF14BF1F991F88A3424EDB66A1D546FD9258DD",
+        "step_s": 1.52587890625e-05,
+        "initial_step_s": 3.90625e-06,
+        "logged_steps": null,
+        "step_log_issue": {
+          "checkpoint_index": 2,
+          "reason": "unexpected_step",
+          "contiguous_rows": 56,
+          "step": 58,
+          "columns": 11
+        },
+        "bdf_steps_per_interval": 128,
+        "solver_backend": "cpu",
+        "reference_job_id": "2c854cc08357484d9ea75eabaf5bba8a",
+        "mcp_version": "0.1.0+8b9698c00b41"
+      },
+      "cross_backend": true,
+      "metric_name": "pressure_drop",
+      "unit": "Pa",
+      "source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+      "solver_tag": "sol1",
+      "transient_mode": "restart",
+      "step_control": "adaptive_max",
+      "bdf_relative_tolerance": 1e-05,
+      "checkpoints_per_job": 3,
+      "unique_times": 7,
+      "compared_frames": 9,
+      "different_frames": 8,
+      "violating_frames": 0,
+      "limits": {
+        "max_abs_error": 1e-10,
+        "max_first_new_error": 1e-10
+      },
+      "max_abs_error": 1.2526285564362638e-11,
+      "max_first_new_error": 4.4825254619240695e-15,
+      "first_difference": {
+        "checkpoint_index": 1,
+        "frame": 2,
+        "global_frame": 2,
+        "time_s": 0.001953125,
+        "left_value": 0.03467282576982596,
+        "right_value": 0.03467282576983044,
+        "signed_error": 4.4825254619240695e-15
+      },
+      "first_violation": null,
+      "worst": {
+        "checkpoint_index": 3,
+        "frame": 3,
+        "global_frame": 7,
+        "time_s": 0.01171875,
+        "left_value": 0.21748190726875638,
+        "right_value": 0.2174819072562301,
+        "signed_error": -1.2526285564362638e-11
+      },
+      "first_new": {
+        "checkpoint_index": 1,
+        "frame": 2,
+        "global_frame": 2,
+        "time_s": 0.001953125,
+        "left_value": 0.03467282576982596,
+        "right_value": 0.03467282576983044,
+        "signed_error": 4.4825254619240695e-15
+      },
+      "within_tolerance": true,
+      "status": "SUCCESS"
+    },
+    "cudaRef_128__m4_gpu2": {
+      "left": {
+        "job_id": "9d6dde018b2448b48b140f0855d440e3",
+        "output_sha256": "D354B421844AC95147E082BB499C132454470DDC5BCF815AD8CFBF5DFDD7D5CB",
+        "step_s": 1.52587890625e-05,
+        "initial_step_s": 3.90625e-06,
+        "logged_steps": 770,
+        "bdf_steps_per_interval": 128,
+        "solver_backend": "cudss",
+        "reference_job_id": null,
+        "mcp_version": "0.1.0+4d46a3d0fa09"
+      },
+      "right": {
+        "job_id": "62158cf98fe84cb6b85d4d055f33543f",
+        "output_sha256": "7F0D92351E0B7BDDA8A1D614DCEA3F8818878F522F9372E8E4DEC278680D9AE3",
+        "step_s": 1.52587890625e-05,
+        "initial_step_s": 3.90625e-06,
+        "logged_steps": 770,
+        "bdf_steps_per_interval": 128,
+        "solver_backend": "cudss",
+        "reference_job_id": null,
+        "mcp_version": "0.1.0+80c410455da1"
+      },
+      "cross_backend": false,
+      "metric_name": "pressure_drop",
+      "unit": "Pa",
+      "source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+      "solver_tag": "sol1",
+      "transient_mode": "restart",
+      "step_control": "adaptive_max",
+      "bdf_relative_tolerance": 1e-05,
+      "checkpoints_per_job": 1,
+      "unique_times": 7,
+      "compared_frames": 7,
+      "different_frames": 6,
+      "violating_frames": 3,
+      "limits": {
+        "max_abs_error": 1e-10,
+        "max_first_new_error": 1e-10
+      },
+      "max_abs_error": 2.2969612426260166e-06,
+      "max_first_new_error": 4.808653475407709e-15,
+      "first_difference": {
+        "checkpoint_index": 1,
+        "frame": 2,
+        "global_frame": 2,
+        "time_s": 0.001953125,
+        "left_value": 0.03467282576983868,
+        "right_value": 0.034672825769833875,
+        "signed_error": -4.808653475407709e-15
+      },
+      "first_violation": {
+        "checkpoint_index": 1,
+        "frame": 5,
+        "global_frame": 5,
+        "time_s": 0.0078125,
+        "left_value": 0.14941375772459825,
+        "right_value": 0.1494140809283981,
+        "signed_error": 3.2320379986239267e-07
+      },
+      "worst": {
+        "checkpoint_index": 1,
+        "frame": 7,
+        "global_frame": 7,
+        "time_s": 0.01171875,
+        "left_value": 0.21748181951162632,
+        "right_value": 0.21748411647286894,
+        "signed_error": 2.2969612426260166e-06
+      },
+      "first_new": {
+        "checkpoint_index": 1,
+        "frame": 2,
+        "global_frame": 2,
+        "time_s": 0.001953125,
+        "left_value": 0.03467282576983868,
+        "right_value": 0.034672825769833875,
+        "signed_error": -4.808653475407709e-15
+      },
+      "within_tolerance": false,
+      "status": "SUCCESS"
+    },
+    "fixed_cpu__fixed_gpu": {
+      "left": {
+        "job_id": "3cc846b4f5684a63be66930d85c036e4",
+        "output_sha256": "FEDF8FB90BB437954482D111C2D5353E26DF7CD3120C533672D4EABF2722A960",
+        "step_s": 0.00048828125,
+        "initial_step_s": 0.00048828125,
+        "logged_steps": 24,
+        "bdf_steps_per_interval": null,
+        "solver_backend": "cpu",
+        "reference_job_id": null,
+        "mcp_version": "0.1.0+30452abd55c7"
+      },
+      "right": {
+        "job_id": "21fec0529fc2498490edbaec40336dec",
+        "output_sha256": "9A81D75EDD63202B071EDAA4D056CA51FFF60B73FDBB708713FB08ADF0D3042D",
+        "step_s": 0.00048828125,
+        "initial_step_s": 0.00048828125,
+        "logged_steps": 24,
+        "bdf_steps_per_interval": null,
+        "solver_backend": "cudss",
+        "reference_job_id": "3cc846b4f5684a63be66930d85c036e4",
+        "mcp_version": "0.1.0+30452abd55c7"
+      },
+      "cross_backend": true,
+      "metric_name": "pressure_drop",
+      "unit": "Pa",
+      "source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+      "solver_tag": "sol1",
+      "transient_mode": "restart",
+      "step_control": "fixed",
+      "bdf_relative_tolerance": null,
+      "checkpoints_per_job": 1,
+      "unique_times": 7,
+      "compared_frames": 7,
+      "different_frames": 5,
+      "violating_frames": 0,
+      "limits": {
+        "max_abs_error": 1e-10,
+        "max_first_new_error": 1e-10
+      },
+      "max_abs_error": 2.7755575615628914e-16,
+      "max_first_new_error": 0.0,
+      "first_difference": {
+        "checkpoint_index": 1,
+        "frame": 3,
+        "global_frame": 3,
+        "time_s": 0.00390625,
+        "left_value": 0.07799298841521295,
+        "right_value": 0.0779929884152129,
+        "signed_error": -4.163336342344337e-17
+      },
+      "first_violation": null,
+      "worst": {
+        "checkpoint_index": 1,
+        "frame": 7,
+        "global_frame": 7,
+        "time_s": 0.01171875,
+        "left_value": 0.2166339925713575,
+        "right_value": 0.21663399257135776,
+        "signed_error": 2.7755575615628914e-16
+      },
+      "first_new": {
+        "checkpoint_index": 1,
+        "frame": 2,
+        "global_frame": 2,
+        "time_s": 0.001953125,
+        "left_value": 0.039991402269326175,
+        "right_value": 0.039991402269326175,
+        "signed_error": 0.0
+      },
+      "within_tolerance": true,
+      "status": "SUCCESS"
+    },
+    "fresh_128__cuda_128": {
+      "left": {
+        "job_id": "09ad561a22014e38b0e7b2ffbe93c7bf",
+        "output_sha256": "241FCAC40CC587731E819BBFB3CF14BF1F991F88A3424EDB66A1D546FD9258DD",
+        "step_s": 1.52587890625e-05,
+        "initial_step_s": 3.90625e-06,
+        "logged_steps": null,
+        "step_log_issue": {
+          "checkpoint_index": 2,
+          "reason": "unexpected_step",
+          "contiguous_rows": 56,
+          "step": 58,
+          "columns": 11
+        },
+        "bdf_steps_per_interval": 128,
+        "solver_backend": "cpu",
+        "reference_job_id": "2c854cc08357484d9ea75eabaf5bba8a",
+        "mcp_version": "0.1.0+8b9698c00b41"
+      },
+      "right": {
+        "job_id": "89a0baff9ab84f949613564d455dda98",
+        "output_sha256": "06DBE6400485724AB3D65FF90CE1B9062BD1CFCED07D7C87CB270CC098F2838C",
+        "step_s": 1.52587890625e-05,
+        "initial_step_s": 3.90625e-06,
+        "logged_steps": 774,
+        "bdf_steps_per_interval": 128,
+        "solver_backend": "cudss",
+        "reference_job_id": "9d6dde018b2448b48b140f0855d440e3",
+        "mcp_version": "0.1.0+4d46a3d0fa09"
+      },
+      "cross_backend": true,
+      "metric_name": "pressure_drop",
+      "unit": "Pa",
+      "source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+      "solver_tag": "sol1",
+      "transient_mode": "restart",
+      "step_control": "adaptive_max",
+      "bdf_relative_tolerance": 1e-05,
+      "checkpoints_per_job": 3,
+      "unique_times": 7,
+      "compared_frames": 9,
+      "different_frames": 8,
+      "violating_frames": 0,
+      "limits": {
+        "max_abs_error": 1e-10,
+        "max_first_new_error": 1e-10
+      },
+      "max_abs_error": 1.2526285564362638e-11,
+      "max_first_new_error": 4.4825254619240695e-15,
+      "first_difference": {
+        "checkpoint_index": 1,
+        "frame": 2,
+        "global_frame": 2,
+        "time_s": 0.001953125,
+        "left_value": 0.03467282576983044,
+        "right_value": 0.03467282576982596,
+        "signed_error": -4.4825254619240695e-15
+      },
+      "first_violation": null,
+      "worst": {
+        "checkpoint_index": 3,
+        "frame": 3,
+        "global_frame": 7,
+        "time_s": 0.01171875,
+        "left_value": 0.2174819072562301,
+        "right_value": 0.21748190726875638,
+        "signed_error": 1.2526285564362638e-11
+      },
+      "first_new": {
+        "checkpoint_index": 1,
+        "frame": 2,
+        "global_frame": 2,
+        "time_s": 0.001953125,
+        "left_value": 0.03467282576983044,
+        "right_value": 0.03467282576982596,
+        "signed_error": -4.4825254619240695e-15
+      },
+      "within_tolerance": true,
+      "status": "SUCCESS"
+    },
+    "m4_cpu2__m4_cpu3": {
+      "left": {
+        "job_id": "c19d412e0e44458380f98ca5d7cbcff5",
+        "output_sha256": "32F8ADAA527118492A8D9A232E0F8BF825F6D01DAE9565B02DBE992DB98A6F11",
+        "step_s": 1.52587890625e-05,
+        "initial_step_s": 3.90625e-06,
+        "logged_steps": 770,
+        "bdf_steps_per_interval": 128,
+        "solver_backend": "cpu",
+        "reference_job_id": null,
+        "mcp_version": "0.1.0+80c410455da1"
+      },
+      "right": {
+        "job_id": "e30333919b8d4c54a709841be36f3515",
+        "output_sha256": "57BCF310AF11D4CBA185D46D23B06C18AD65A73CE853FBF663D749D9B2C168F2",
+        "step_s": 1.52587890625e-05,
+        "initial_step_s": 3.90625e-06,
+        "logged_steps": 770,
+        "bdf_steps_per_interval": 128,
+        "solver_backend": "cpu",
+        "reference_job_id": null,
+        "mcp_version": "0.1.0+80c410455da1"
+      },
+      "cross_backend": false,
+      "metric_name": "pressure_drop",
+      "unit": "Pa",
+      "source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+      "solver_tag": "sol1",
+      "transient_mode": "restart",
+      "step_control": "adaptive_max",
+      "bdf_relative_tolerance": 1e-05,
+      "checkpoints_per_job": 1,
+      "unique_times": 7,
+      "compared_frames": 7,
+      "different_frames": 6,
+      "violating_frames": 3,
+      "limits": {
+        "max_abs_error": 1e-10,
+        "max_first_new_error": 1e-10
+      },
+      "max_abs_error": 2.3129782428243928e-07,
+      "max_first_new_error": 7.147060721024445e-16,
+      "first_difference": {
+        "checkpoint_index": 1,
+        "frame": 2,
+        "global_frame": 2,
+        "time_s": 0.001953125,
+        "left_value": 0.03467282576982958,
+        "right_value": 0.034672825769830294,
+        "signed_error": 7.147060721024445e-16
+      },
+      "first_violation": {
+        "checkpoint_index": 1,
+        "frame": 5,
+        "global_frame": 5,
+        "time_s": 0.0078125,
+        "left_value": 0.1494137763798152,
+        "right_value": 0.14941383389548005,
+        "signed_error": 5.751566484191173e-08
+      },
+      "worst": {
+        "checkpoint_index": 1,
+        "frame": 7,
+        "global_frame": 7,
+        "time_s": 0.01171875,
+        "left_value": 0.21748200894772976,
+        "right_value": 0.21748224024555404,
+        "signed_error": 2.3129782428243928e-07
+      },
+      "first_new": {
+        "checkpoint_index": 1,
+        "frame": 2,
+        "global_frame": 2,
+        "time_s": 0.001953125,
+        "left_value": 0.03467282576982958,
+        "right_value": 0.034672825769830294,
+        "signed_error": 7.147060721024445e-16
+      },
+      "within_tolerance": false,
+      "status": "SUCCESS"
+    },
+    "m4_cpu2__m4_fixcpu": {
+      "status": "ERROR",
+      "error_code": "MODEL_VALIDATION_FAILED",
+      "code": "MODEL_VALIDATION_FAILED",
+      "message": "Solver runs must use identical BDF step controls"
+    },
+    "m4_cpu2__m4_gpu2": {
+      "left": {
+        "job_id": "c19d412e0e44458380f98ca5d7cbcff5",
+        "output_sha256": "32F8ADAA527118492A8D9A232E0F8BF825F6D01DAE9565B02DBE992DB98A6F11",
+        "step_s": 1.52587890625e-05,
+        "initial_step_s": 3.90625e-06,
+        "logged_steps": 770,
+        "bdf_steps_per_interval": 128,
+        "solver_backend": "cpu",
+        "reference_job_id": null,
+        "mcp_version": "0.1.0+80c410455da1"
+      },
+      "right": {
+        "job_id": "62158cf98fe84cb6b85d4d055f33543f",
+        "output_sha256": "7F0D92351E0B7BDDA8A1D614DCEA3F8818878F522F9372E8E4DEC278680D9AE3",
+        "step_s": 1.52587890625e-05,
+        "initial_step_s": 3.90625e-06,
+        "logged_steps": 770,
+        "bdf_steps_per_interval": 128,
+        "solver_backend": "cudss",
+        "reference_job_id": null,
+        "mcp_version": "0.1.0+80c410455da1"
+      },
+      "cross_backend": true,
+      "metric_name": "pressure_drop",
+      "unit": "Pa",
+      "source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+      "solver_tag": "sol1",
+      "transient_mode": "restart",
+      "step_control": "adaptive_max",
+      "bdf_relative_tolerance": 1e-05,
+      "checkpoints_per_job": 1,
+      "unique_times": 7,
+      "compared_frames": 7,
+      "different_frames": 6,
+      "violating_frames": 3,
+      "limits": {
+        "max_abs_error": 1e-10,
+        "max_first_new_error": 1e-10
+      },
+      "max_abs_error": 2.1075251391833305e-06,
+      "max_first_new_error": 4.295175326518574e-15,
+      "first_difference": {
+        "checkpoint_index": 1,
+        "frame": 2,
+        "global_frame": 2,
+        "time_s": 0.001953125,
+        "left_value": 0.03467282576982958,
+        "right_value": 0.034672825769833875,
+        "signed_error": 4.295175326518574e-15
+      },
+      "first_violation": {
+        "checkpoint_index": 1,
+        "frame": 5,
+        "global_frame": 5,
+        "time_s": 0.0078125,
+        "left_value": 0.1494137763798152,
+        "right_value": 0.1494140809283981,
+        "signed_error": 3.045485829078487e-07
+      },
+      "worst": {
+        "checkpoint_index": 1,
+        "frame": 7,
+        "global_frame": 7,
+        "time_s": 0.01171875,
+        "left_value": 0.21748200894772976,
+        "right_value": 0.21748411647286894,
+        "signed_error": 2.1075251391833305e-06
+      },
+      "first_new": {
+        "checkpoint_index": 1,
+        "frame": 2,
+        "global_frame": 2,
+        "time_s": 0.001953125,
+        "left_value": 0.03467282576982958,
+        "right_value": 0.034672825769833875,
+        "signed_error": 4.295175326518574e-15
+      },
+      "within_tolerance": false,
+      "status": "SUCCESS"
+    },
+    "m4_cpu3__m4_gpu3": {
+      "left": {
+        "job_id": "e30333919b8d4c54a709841be36f3515",
+        "output_sha256": "57BCF310AF11D4CBA185D46D23B06C18AD65A73CE853FBF663D749D9B2C168F2",
+        "step_s": 1.52587890625e-05,
+        "initial_step_s": 3.90625e-06,
+        "logged_steps": 770,
+        "bdf_steps_per_interval": 128,
+        "solver_backend": "cpu",
+        "reference_job_id": null,
+        "mcp_version": "0.1.0+80c410455da1"
+      },
+      "right": {
+        "job_id": "fad76738d73e4249949dcc1bed0f4b8a",
+        "output_sha256": "4AA359BB74402394CE6F34DB3E78887731B02690CEC173CAF8EFBD2324D464BD",
+        "step_s": 1.52587890625e-05,
+        "initial_step_s": 3.90625e-06,
+        "logged_steps": 770,
+        "bdf_steps_per_interval": 128,
+        "solver_backend": "cudss",
+        "reference_job_id": null,
+        "mcp_version": "0.1.0+80c410455da1"
+      },
+      "cross_backend": true,
+      "metric_name": "pressure_drop",
+      "unit": "Pa",
+      "source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+      "solver_tag": "sol1",
+      "transient_mode": "restart",
+      "step_control": "adaptive_max",
+      "bdf_relative_tolerance": 1e-05,
+      "checkpoints_per_job": 1,
+      "unique_times": 7,
+      "compared_frames": 7,
+      "different_frames": 6,
+      "violating_frames": 3,
+      "limits": {
+        "max_abs_error": 1e-10,
+        "max_first_new_error": 1e-10
+      },
+      "max_abs_error": 1.0421533711002517e-06,
+      "max_first_new_error": 7.306655280814311e-15,
+      "first_difference": {
+        "checkpoint_index": 1,
+        "frame": 2,
+        "global_frame": 2,
+        "time_s": 0.001953125,
+        "left_value": 0.034672825769830294,
+        "right_value": 0.03467282576982299,
+        "signed_error": -7.306655280814311e-15
+      },
+      "first_violation": {
+        "checkpoint_index": 1,
+        "frame": 5,
+        "global_frame": 5,
+        "time_s": 0.0078125,
+        "left_value": 0.14941383389548005,
+        "right_value": 0.14941381630139874,
+        "signed_error": -1.759408130297402e-08
+      },
+      "worst": {
+        "checkpoint_index": 1,
+        "frame": 6,
+        "global_frame": 6,
+        "time_s": 0.009765625,
+        "left_value": 0.18563828364999746,
+        "right_value": 0.18563932580336856,
+        "signed_error": 1.0421533711002517e-06
+      },
+      "first_new": {
+        "checkpoint_index": 1,
+        "frame": 2,
+        "global_frame": 2,
+        "time_s": 0.001953125,
+        "left_value": 0.034672825769830294,
+        "right_value": 0.03467282576982299,
+        "signed_error": -7.306655280814311e-15
+      },
+      "within_tolerance": false,
+      "status": "SUCCESS"
+    },
+    "m4_fixcpu__m4_fixgpu": {
+      "left": {
+        "job_id": "ed302377b29a4fa9919e9090dfb91447",
+        "output_sha256": "2435D10D3A335D9F3076AE7C145C821A943BBCA567B2B85A2002E999617C08CD",
+        "step_s": 1.52587890625e-05,
+        "initial_step_s": 1.52587890625e-05,
+        "logged_steps": 768,
+        "bdf_steps_per_interval": null,
+        "solver_backend": "cpu",
+        "reference_job_id": null,
+        "mcp_version": "0.1.0+80c410455da1"
+      },
+      "right": {
+        "job_id": "9fa2765177b144b8932674ba6020cf11",
+        "output_sha256": "41C9F09A6B9D2F78C4C39F53B647D26A3470A7906106E45BB0B82A27157A2172",
+        "step_s": 1.52587890625e-05,
+        "initial_step_s": 1.52587890625e-05,
+        "logged_steps": 768,
+        "bdf_steps_per_interval": null,
+        "solver_backend": "cudss",
+        "reference_job_id": null,
+        "mcp_version": "0.1.0+80c410455da1"
+      },
+      "cross_backend": true,
+      "metric_name": "pressure_drop",
+      "unit": "Pa",
+      "source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+      "solver_tag": "sol1",
+      "transient_mode": "restart",
+      "step_control": "fixed",
+      "bdf_relative_tolerance": 1e-05,
+      "checkpoints_per_job": 1,
+      "unique_times": 7,
+      "compared_frames": 7,
+      "different_frames": 6,
+      "violating_frames": 3,
+      "limits": {
+        "max_abs_error": 1e-10,
+        "max_first_new_error": 1e-10
+      },
+      "max_abs_error": 1.1694051926802729e-07,
+      "max_first_new_error": 2.3592239273284576e-16,
+      "first_difference": {
+        "checkpoint_index": 1,
+        "frame": 2,
+        "global_frame": 2,
+        "time_s": 0.001953125,
+        "left_value": 0.034675532570061715,
+        "right_value": 0.03467553257006148,
+        "signed_error": -2.3592239273284576e-16
+      },
+      "first_violation": {
+        "checkpoint_index": 1,
+        "frame": 5,
+        "global_frame": 5,
+        "time_s": 0.0078125,
+        "left_value": 0.14941363080826361,
+        "right_value": 0.14941374774878288,
+        "signed_error": 1.1694051926802729e-07
+      },
+      "worst": {
+        "checkpoint_index": 1,
+        "frame": 5,
+        "global_frame": 5,
+        "time_s": 0.0078125,
+        "left_value": 0.14941363080826361,
+        "right_value": 0.14941374774878288,
+        "signed_error": 1.1694051926802729e-07
+      },
+      "first_new": {
+        "checkpoint_index": 1,
+        "frame": 2,
+        "global_frame": 2,
+        "time_s": 0.001953125,
+        "left_value": 0.034675532570061715,
+        "right_value": 0.03467553257006148,
+        "signed_error": -2.3592239273284576e-16
+      },
+      "within_tolerance": false,
+      "status": "SUCCESS"
+    },
+    "m4_gpu2__m4_gpu3": {
+      "left": {
+        "job_id": "62158cf98fe84cb6b85d4d055f33543f",
+        "output_sha256": "7F0D92351E0B7BDDA8A1D614DCEA3F8818878F522F9372E8E4DEC278680D9AE3",
+        "step_s": 1.52587890625e-05,
+        "initial_step_s": 3.90625e-06,
+        "logged_steps": 770,
+        "bdf_steps_per_interval": 128,
+        "solver_backend": "cudss",
+        "reference_job_id": null,
+        "mcp_version": "0.1.0+80c410455da1"
+      },
+      "right": {
+        "job_id": "fad76738d73e4249949dcc1bed0f4b8a",
+        "output_sha256": "4AA359BB74402394CE6F34DB3E78887731B02690CEC173CAF8EFBD2324D464BD",
+        "step_s": 1.52587890625e-05,
+        "initial_step_s": 3.90625e-06,
+        "logged_steps": 770,
+        "bdf_steps_per_interval": 128,
+        "solver_backend": "cudss",
+        "reference_job_id": null,
+        "mcp_version": "0.1.0+80c410455da1"
+      },
+      "cross_backend": false,
+      "metric_name": "pressure_drop",
+      "unit": "Pa",
+      "source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+      "solver_tag": "sol1",
+      "transient_mode": "restart",
+      "step_control": "adaptive_max",
+      "bdf_relative_tolerance": 1e-05,
+      "checkpoints_per_job": 1,
+      "unique_times": 7,
+      "compared_frames": 7,
+      "different_frames": 6,
+      "violating_frames": 3,
+      "limits": {
+        "max_abs_error": 1e-10,
+        "max_first_new_error": 1e-10
+      },
+      "max_abs_error": 1.9272721051843966e-06,
+      "max_first_new_error": 1.0887124535230441e-14,
+      "first_difference": {
+        "checkpoint_index": 1,
+        "frame": 2,
+        "global_frame": 2,
+        "time_s": 0.001953125,
+        "left_value": 0.034672825769833875,
+        "right_value": 0.03467282576982299,
+        "signed_error": -1.0887124535230441e-14
+      },
+      "first_violation": {
+        "checkpoint_index": 1,
+        "frame": 5,
+        "global_frame": 5,
+        "time_s": 0.0078125,
+        "left_value": 0.1494140809283981,
+        "right_value": 0.14941381630139874,
+        "signed_error": -2.64626999368911e-07
+      },
+      "worst": {
+        "checkpoint_index": 1,
+        "frame": 7,
+        "global_frame": 7,
+        "time_s": 0.01171875,
+        "left_value": 0.21748411647286894,
+        "right_value": 0.21748218920076376,
+        "signed_error": -1.9272721051843966e-06
+      },
+      "first_new": {
+        "checkpoint_index": 1,
+        "frame": 2,
+        "global_frame": 2,
+        "time_s": 0.001953125,
+        "left_value": 0.034672825769833875,
+        "right_value": 0.03467282576982299,
+        "signed_error": -1.0887124535230441e-14
+      },
+      "within_tolerance": false,
+      "status": "SUCCESS"
+    },
+    "m5_cpu__m5_cpu2": {
+      "left": {
+        "job_id": "241d30704da448cea713678c1b5e6548",
+        "output_sha256": "3D41219A90A64EC6534F9F64353988DD5B72CA39EF5108C63B2832B207E7A94D",
+        "step_s": 1.52587890625e-05,
+        "initial_step_s": 3.90625e-06,
+        "logged_steps": 1572,
+        "bdf_steps_per_interval": 128,
+        "solver_backend": "cpu",
+        "reference_job_id": null,
+        "mcp_version": "0.1.0+80c410455da1"
+      },
+      "right": {
+        "job_id": "4068ba0eba6840e29e3aea110cd2eba7",
+        "output_sha256": "FEDE677546FC2D7FB0CB5C26CC1541CF7CEB7F70B8C4A9F521173135783C6DE4",
+        "step_s": 1.52587890625e-05,
+        "initial_step_s": 3.90625e-06,
+        "logged_steps": 1645,
+        "bdf_steps_per_interval": 128,
+        "solver_backend": "cpu",
+        "reference_job_id": null,
+        "mcp_version": "0.1.0+80c410455da1"
+      },
+      "cross_backend": false,
+      "metric_name": "pressure_drop",
+      "unit": "Pa",
+      "source_sha256": "A62AC86530C806F797792F3917E92E94604DE378358E549778342549FB1DA26A",
+      "solver_tag": "sol1",
+      "transient_mode": "restart",
+      "step_control": "adaptive_max",
+      "bdf_relative_tolerance": 1e-05,
+      "checkpoints_per_job": 1,
+      "unique_times": 7,
+      "compared_frames": 7,
+      "different_frames": 6,
+      "violating_frames": 6,
+      "limits": {
+        "max_abs_error": 1e-10,
+        "max_first_new_error": 1e-10
+      },
+      "max_abs_error": 5.832776125176686e-05,
+      "max_first_new_error": 3.83757204528018e-05,
+      "first_difference": {
+        "checkpoint_index": 1,
+        "frame": 2,
+        "global_frame": 2,
+        "time_s": 0.001953125,
+        "left_value": 0.03738791420275189,
+        "right_value": 0.03734953848229909,
+        "signed_error": -3.83757204528018e-05
+      },
+      "first_violation": {
+        "checkpoint_index": 1,
+        "frame": 2,
+        "global_frame": 2,
+        "time_s": 0.001953125,
+        "left_value": 0.03738791420275189,
+        "right_value": 0.03734953848229909,
+        "signed_error": -3.83757204528018e-05
+      },
+      "worst": {
+        "checkpoint_index": 1,
+        "frame": 3,
+        "global_frame": 3,
+        "time_s": 0.00390625,
+        "left_value": 0.07866417312585927,
+        "right_value": 0.0786058453646075,
+        "signed_error": -5.832776125176686e-05
+      },
+      "first_new": {
+        "checkpoint_index": 1,
+        "frame": 2,
+        "global_frame": 2,
+        "time_s": 0.001953125,
+        "left_value": 0.03738791420275189,
+        "right_value": 0.03734953848229909,
+        "signed_error": -3.83757204528018e-05
+      },
+      "within_tolerance": false,
+      "status": "SUCCESS"
+    },
+    "m5_cpu__m5_seg": {
+      "status": "ERROR",
+      "error_code": "MODEL_VALIDATION_FAILED",
+      "code": "MODEL_VALIDATION_FAILED",
+      "message": "Use completed transient solver jobs without preliminary studies"
+    },
+    "m5_cpu__m6_cpu": {
+      "status": "ERROR",
+      "error_code": "MODEL_VALIDATION_FAILED",
+      "code": "MODEL_VALIDATION_FAILED",
+      "message": "Model, backend, time grid, metric or adaptive initial step differs"
+    },
+    "m6_cpu__m6_seg": {
+      "status": "ERROR",
+      "error_code": "MODEL_VALIDATION_FAILED",
+      "code": "MODEL_VALIDATION_FAILED",
+      "message": "Model, backend, time grid, metric or adaptive initial step differs"
+    },
+    "recover_256__fresh_256": {
+      "status": "ERROR",
+      "error_code": "MODEL_VALIDATION_FAILED",
+      "code": "MODEL_VALIDATION_FAILED",
+      "message": "Solver, saved frames or restart settings differ at stage 2"
+    },
+    "rt_5_128__cudaRef_128": {
+      "left": {
+        "job_id": "2c854cc08357484d9ea75eabaf5bba8a",
+        "output_sha256": "4E9B8693C0BE9ACE958F4FCAC8F70FB5035D2132D34BB7E9C3E638664C56D870",
+        "step_s": 1.52587890625e-05,
+        "initial_step_s": 3.90625e-06,
+        "logged_steps": null,
+        "step_log_issue": {
+          "checkpoint_index": 1,
+          "reason": "unexpected_step",
+          "contiguous_rows": 328,
+          "step": 330,
+          "columns": 11
+        },
+        "bdf_steps_per_interval": 128,
+        "solver_backend": "cpu",
+        "reference_job_id": null,
+        "mcp_version": "0.1.0+2f63b8c447be"
+      },
+      "right": {
+        "job_id": "9d6dde018b2448b48b140f0855d440e3",
+        "output_sha256": "D354B421844AC95147E082BB499C132454470DDC5BCF815AD8CFBF5DFDD7D5CB",
+        "step_s": 1.52587890625e-05,
+        "initial_step_s": 3.90625e-06,
+        "logged_steps": 770,
+        "bdf_steps_per_interval": 128,
+        "solver_backend": "cudss",
+        "reference_job_id": null,
+        "mcp_version": "0.1.0+4d46a3d0fa09"
+      },
+      "cross_backend": true,
+      "metric_name": "pressure_drop",
+      "unit": "Pa",
+      "source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+      "solver_tag": "sol1",
+      "transient_mode": "restart",
+      "step_control": "adaptive_max",
+      "bdf_relative_tolerance": 1e-05,
+      "checkpoints_per_job": 1,
+      "unique_times": 7,
+      "compared_frames": 7,
+      "different_frames": 6,
+      "violating_frames": 3,
+      "limits": {
+        "max_abs_error": 1e-10,
+        "max_first_new_error": 1e-10
+      },
+      "max_abs_error": 1.1687489581690969e-07,
+      "max_first_new_error": 8.500145032286355e-15,
+      "first_difference": {
+        "checkpoint_index": 1,
+        "frame": 2,
+        "global_frame": 2,
+        "time_s": 0.001953125,
+        "left_value": 0.03467282576983018,
+        "right_value": 0.03467282576983868,
+        "signed_error": 8.500145032286355e-15
+      },
+      "first_violation": {
+        "checkpoint_index": 1,
+        "frame": 5,
+        "global_frame": 5,
+        "time_s": 0.0078125,
+        "left_value": 0.149413776379742,
+        "right_value": 0.14941375772459825,
+        "signed_error": -1.8655143763091075e-08
+      },
+      "worst": {
+        "checkpoint_index": 1,
+        "frame": 7,
+        "global_frame": 7,
+        "time_s": 0.01171875,
+        "left_value": 0.2174817026367305,
+        "right_value": 0.21748181951162632,
+        "signed_error": 1.1687489581690969e-07
+      },
+      "first_new": {
+        "checkpoint_index": 1,
+        "frame": 2,
+        "global_frame": 2,
+        "time_s": 0.001953125,
+        "left_value": 0.03467282576983018,
+        "right_value": 0.03467282576983868,
+        "signed_error": 8.500145032286355e-15
+      },
+      "within_tolerance": false,
+      "status": "SUCCESS"
+    },
+    "rt_5_128__gpu_5_128": {
+      "status": "ERROR",
+      "error_code": "MODEL_VALIDATION_FAILED",
+      "code": "MODEL_VALIDATION_FAILED",
+      "message": "Use completed transient solver jobs without preliminary studies"
+    },
+    "rt_5_128__m4_cpu2": {
+      "left": {
+        "job_id": "2c854cc08357484d9ea75eabaf5bba8a",
+        "output_sha256": "4E9B8693C0BE9ACE958F4FCAC8F70FB5035D2132D34BB7E9C3E638664C56D870",
+        "step_s": 1.52587890625e-05,
+        "initial_step_s": 3.90625e-06,
+        "logged_steps": null,
+        "step_log_issue": {
+          "checkpoint_index": 1,
+          "reason": "unexpected_step",
+          "contiguous_rows": 328,
+          "step": 330,
+          "columns": 11
+        },
+        "bdf_steps_per_interval": 128,
+        "solver_backend": "cpu",
+        "reference_job_id": null,
+        "mcp_version": "0.1.0+2f63b8c447be"
+      },
+      "right": {
+        "job_id": "c19d412e0e44458380f98ca5d7cbcff5",
+        "output_sha256": "32F8ADAA527118492A8D9A232E0F8BF825F6D01DAE9565B02DBE992DB98A6F11",
+        "step_s": 1.52587890625e-05,
+        "initial_step_s": 3.90625e-06,
+        "logged_steps": 770,
+        "bdf_steps_per_interval": 128,
+        "solver_backend": "cpu",
+        "reference_job_id": null,
+        "mcp_version": "0.1.0+80c410455da1"
+      },
+      "cross_backend": false,
+      "metric_name": "pressure_drop",
+      "unit": "Pa",
+      "source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+      "solver_tag": "sol1",
+      "transient_mode": "restart",
+      "step_control": "adaptive_max",
+      "bdf_relative_tolerance": 1e-05,
+      "checkpoints_per_job": 1,
+      "unique_times": 7,
+      "compared_frames": 7,
+      "different_frames": 6,
+      "violating_frames": 1,
+      "limits": {
+        "max_abs_error": 1e-10,
+        "max_first_new_error": 1e-10
+      },
+      "max_abs_error": 3.063109992595958e-07,
+      "max_first_new_error": 6.036837696399289e-16,
+      "first_difference": {
+        "checkpoint_index": 1,
+        "frame": 2,
+        "global_frame": 2,
+        "time_s": 0.001953125,
+        "left_value": 0.03467282576983018,
+        "right_value": 0.03467282576982958,
+        "signed_error": -6.036837696399289e-16
+      },
+      "first_violation": {
+        "checkpoint_index": 1,
+        "frame": 7,
+        "global_frame": 7,
+        "time_s": 0.01171875,
+        "left_value": 0.2174817026367305,
+        "right_value": 0.21748200894772976,
+        "signed_error": 3.063109992595958e-07
+      },
+      "worst": {
+        "checkpoint_index": 1,
+        "frame": 7,
+        "global_frame": 7,
+        "time_s": 0.01171875,
+        "left_value": 0.2174817026367305,
+        "right_value": 0.21748200894772976,
+        "signed_error": 3.063109992595958e-07
+      },
+      "first_new": {
+        "checkpoint_index": 1,
+        "frame": 2,
+        "global_frame": 2,
+        "time_s": 0.001953125,
+        "left_value": 0.03467282576983018,
+        "right_value": 0.03467282576982958,
+        "signed_error": -6.036837696399289e-16
+      },
+      "within_tolerance": false,
+      "status": "SUCCESS"
+    },
+    "rt_5_128__rt_5_128": {
+      "status": "ERROR",
+      "error_code": "INVALID_PARAMETER",
+      "code": "INVALID_PARAMETER",
+      "message": "Provide two distinct job IDs"
+    },
+    "rt_5_128__rt_5_256": {
+      "status": "ERROR",
+      "error_code": "MODEL_VALIDATION_FAILED",
+      "code": "MODEL_VALIDATION_FAILED",
+      "message": "Solver runs must use identical BDF step controls"
+    }
+  },
+  "limits_check": {
+    "rt_5_128__cudaRef_128": {
+      "equal": {
+        "limit": 1.1687489581690969e-07,
+        "within_tolerance": true,
+        "violating_frames": 0
+      },
+      "below": {
+        "limit": 1.1687489581690967e-07,
+        "within_tolerance": false,
+        "violating_frames": 1
+      }
+    },
+    "rt_5_128__m4_cpu2": {
+      "equal": {
+        "limit": 3.063109992595958e-07,
+        "within_tolerance": true,
+        "violating_frames": 0
+      },
+      "below": {
+        "limit": 3.0631099925959576e-07,
+        "within_tolerance": false,
+        "violating_frames": 1
+      }
+    }
+  }
+}

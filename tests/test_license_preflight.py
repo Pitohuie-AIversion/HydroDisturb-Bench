@@ -168,10 +168,13 @@ def test_recheck_after_lock_then_recover_and_capture_dofs(fake, monkeypatch):
         return dict(
             source_sha256=jobs.compute_file_hash(source_model),
             output_sha256=jobs.compute_file_hash(output_model),
-            log="HYDRO_SOLVER_DOFS=4321\r\n",
+            log=f"HYDRO_SOLVER_ROUTES=1 1 0 0 0 1 {'a' * 64} -\n"
+            "HYDRO_SOLVER_BACKEND=cpu direct_nodes=1\nHYDRO_SOLVER_DOFS=4321\r\n",
         )
 
-    def runner(*args, measurements=None):
+    def runner(*args, measurements=None, measure_gpu=False, cores=None):
+        assert cores is None  # The probe and the default solve both keep the inherited CPU settings.
+        assert measure_gpu is False  # Neither a license probe nor a CPU solve samples GPU counters.
         if measurements is not None:
             measurements.update(peak_working_set_bytes=3210)
 

@@ -1,0 +1,95 @@
+var hex=src.xmeshInfo().elements("hex");
+int[][] elem=hex.dofs();
+var comps=java.util.Arrays.asList("duct.u","duct.v","duct.w");
+double[][] coords=map.coords();
+int[] colors=new int[fi.length];java.util.Arrays.fill(colors,-1);
+for(int d=0;d<3;d++){
+ java.util.TreeSet<Long> distinct=new java.util.TreeSet<>();
+ for(int i=0;i<fi.length;i++)if(comps.contains(names[fi[i]]))distinct.add(Math.round(coords[d][i]*1e10));
+ var axis=new java.util.ArrayList<>(distinct);
+ System.out.println("PROBE axis "+d+" "+axis.size());
+ for(int i=0;i<fi.length;i++)if(comps.contains(names[fi[i]]))colors[i]=Math.max(0,colors[i])+((axis.indexOf(Math.round(coords[d][i]*1e10))%2)<<d);
+}
+if(elem.length!=33||elem[0].length!=500)throw new IllegalStateException("unexpected mesh");
+int[][] nodes=new int[500][24];int[] where=new int[500];
+for(int e=0;e<500;e++){
+ java.util.Arrays.fill(nodes[e],-1);where[e]=-1;
+ for(int r=0;r<elem.length;r++){
+  int i=elem[r][e];if(i<0)continue;
+  if(fi[i]==aux)where[e]=ix[i];
+  int c=comps.indexOf(names[fi[i]]);
+  if(c>=0)nodes[e][c*8+colors[i]]=ix[i];
+ }
+ if(where[e]<0||java.util.Arrays.stream(nodes[e]).min().getAsInt()<0)throw new IllegalStateException("unexpected mapping: "+e);
+}
+double[][] saved={{},src.getU(1),src.getU(2)}, rates={{},src.getUDot(1),src.getUDot(2)};
+System.out.println("PROBE seednames "+java.util.Arrays.toString(src.getPNames())+" "+java.util.Arrays.toString(src.getPVals())+" "+src.getType());
+int solved=java.util.Arrays.asList(names).indexOf("duct.spf.isFluidHasBeenSolved");
+java.util.function.Consumer<double[]> construct=(yd)->{
+ double[] y=saved[2].clone();
+ s.setPNames(new String[]{"t"});
+ for(int j=1;j<=2;j++){
+   s.setU(j,j==1?saved[1]:y);
+   s.setUDot(j,j==1?rates[1]:yd);
+   s.setPVals(j,new double[]{j==1?0:H});
+ }
+ s.createSolution();
+ if(!java.util.Arrays.equals(s.getU(2),y) || !java.util.Arrays.equals(s.getUDot(2),yd) || !java.util.Arrays.equals(s.getPVals(),new double[]{0,H}))throw new IllegalStateException("write failed");
+ model.sol().remove(seed);
+ s.copySolution(seed);
+ if(!java.util.Arrays.equals(model.sol(seed).getU(2),y)||!java.util.Arrays.equals(model.sol(seed).getUDot(2),yd))throw new IllegalStateException("copy failed");
+
+};
+
+java.util.function.Function<double[],double[]> extract=(vec)->{
+ double[] res=new double[500];
+ for(int e=0;e<500;e++)res[e]=vec[where[e]];
+ return res;
+};
+double[] original=extract.apply(saved[2]);
+double[] zero=rates[2].clone();
+for(int i=0;i<fi.length;i++)if(colors[i]>=0)zero[ix[i]]=0;
+double shift0=.65/(H*H);
+java.util.function.Function<double[],double[]> run=(yd)->{
+ construct.accept(yd);
+ setup.accept(1.);
+ t.set("tlist",new double[]{H,H+dt});
+ s.runAll();
+ if(!java.util.Arrays.equals(s.getPVals(),new double[]{H,H+dt}))throw new IllegalStateException("steps");
+ current.get();
+ double[] response=extract.apply(s.getU(1));
+ for(int j=0;j<500;j++)response[j]-=shift0;
+ return response;
+};
+java.util.function.BiConsumer<String,double[]> dump=(label,data)->{
+ var bin=java.nio.ByteBuffer.allocate(data.length*8);
+ for(double x:data)bin.putDouble(x);
+ System.out.println("PROBE data "+label+" "+java.util.Base64.getEncoder().encodeToString(bin.array()));
+};
+java.util.function.BiConsumer<String,double[]> stats=(label,data)->{
+ var vals=java.util.Arrays.stream(data).summaryStatistics();
+ System.out.println("PROBE stat "+label+" "+vals.getMin()+" "+vals.getMax()+" "+vals.getAverage());
+};
+for(int c=1;c<=2;c++){
+ double test=0.00005;
+ double[][][] mat=new double[500][8][8];
+ for(int delta=0;delta<8;delta++)for(int a=0;a+delta<8;a++){
+  int b=a+delta;
+  double[] yd=zero.clone();
+  for(int j=0;j<fi.length;j++)if(names[fi[j]].equals(comps.get(c))&&(colors[j]==a||colors[j]==b))yd[ix[j]]=test;
+  double[] vq=run.apply(yd);
+  for(int e=0;e<500;e++){
+    double q=vq[e]/(test*test);
+    mat[e][a][b]=mat[e][b][a]=a==b?q:(q-mat[e][a][a]-mat[e][b][b])/2;
+  }
+ }
+ for(int i=0;i<8;i++)for(int j=i;j<8;j++){
+  double[] col=new double[500];
+  for(int e=0;e<500;e++)col[e]=mat[e][i][j];
+  dump.accept("M"+c+i+j,col);
+ }
+}
+double[] pert=rates[2].clone();
+for(int i=0;i<fi.length;i++)if(colors[i]>=0)pert[ix[i]]+=0.00002*Math.sin(ix[i]*0.31);
+dump.accept("pert",run.apply(pert));dump.accept("base",run.apply(rates[2]));dump.accept("target",original);
+dump.accept("yd",rates[2]);dump.accept("u",saved[2]);

@@ -1,0 +1,928 @@
+{
+  "m4_cpu2": {
+    "case": "adaptive",
+    "job_id": "c19d412e0e44458380f98ca5d7cbcff5",
+    "output_sha256": "32F8ADAA527118492A8D9A232E0F8BF825F6D01DAE9565B02DBE992DB98A6F11",
+    "step_s": 1.52587890625e-05,
+    "initial_step_s": 3.90625e-06,
+    "logged_steps": 770,
+    "bdf_steps_per_interval": 128,
+    "solver_backend": "cpu",
+    "reference_job_id": null,
+    "mcp_version": "0.1.0+80c410455da1",
+    "checkpoints": [
+      {
+        "index": 1,
+        "attempt": 1,
+        "worker_version": "0.1.0+80c410455da1",
+        "solver_dofs": 1957,
+        "solver_backend": "cpu",
+        "solver_backend_evidence": "settings_only",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "logged_steps": 770,
+        "bdf_relative_tolerance": 1e-05,
+        "quality_binding_version": 2
+      }
+    ]
+  },
+  "m4_gpu2": {
+    "case": "adaptive",
+    "job_id": "62158cf98fe84cb6b85d4d055f33543f",
+    "output_sha256": "7F0D92351E0B7BDDA8A1D614DCEA3F8818878F522F9372E8E4DEC278680D9AE3",
+    "step_s": 1.52587890625e-05,
+    "initial_step_s": 3.90625e-06,
+    "logged_steps": 770,
+    "bdf_steps_per_interval": 128,
+    "solver_backend": "cudss",
+    "reference_job_id": null,
+    "mcp_version": "0.1.0+80c410455da1",
+    "checkpoints": [
+      {
+        "index": 1,
+        "attempt": 1,
+        "worker_version": "0.1.0+80c410455da1",
+        "solver_dofs": 1957,
+        "solver_backend": "cudss",
+        "solver_backend_evidence": "cudss_log_and_settings",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "logged_steps": 770,
+        "bdf_relative_tolerance": 1e-05,
+        "quality_binding_version": 2
+      }
+    ]
+  },
+  "m4_cpu3": {
+    "case": "adaptive",
+    "job_id": "e30333919b8d4c54a709841be36f3515",
+    "output_sha256": "57BCF310AF11D4CBA185D46D23B06C18AD65A73CE853FBF663D749D9B2C168F2",
+    "step_s": 1.52587890625e-05,
+    "initial_step_s": 3.90625e-06,
+    "logged_steps": 770,
+    "bdf_steps_per_interval": 128,
+    "solver_backend": "cpu",
+    "reference_job_id": null,
+    "mcp_version": "0.1.0+80c410455da1",
+    "checkpoints": [
+      {
+        "index": 1,
+        "attempt": 1,
+        "worker_version": "0.1.0+80c410455da1",
+        "solver_dofs": 1957,
+        "solver_backend": "cpu",
+        "solver_backend_evidence": "settings_only",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "logged_steps": 770,
+        "bdf_relative_tolerance": 1e-05,
+        "quality_binding_version": 2
+      }
+    ]
+  },
+  "m4_gpu3": {
+    "case": "adaptive",
+    "job_id": "fad76738d73e4249949dcc1bed0f4b8a",
+    "output_sha256": "4AA359BB74402394CE6F34DB3E78887731B02690CEC173CAF8EFBD2324D464BD",
+    "step_s": 1.52587890625e-05,
+    "initial_step_s": 3.90625e-06,
+    "logged_steps": 770,
+    "bdf_steps_per_interval": 128,
+    "solver_backend": "cudss",
+    "reference_job_id": null,
+    "mcp_version": "0.1.0+80c410455da1",
+    "checkpoints": [
+      {
+        "index": 1,
+        "attempt": 1,
+        "worker_version": "0.1.0+80c410455da1",
+        "solver_dofs": 1957,
+        "solver_backend": "cudss",
+        "solver_backend_evidence": "cudss_log_and_settings",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "logged_steps": 770,
+        "bdf_relative_tolerance": 1e-05,
+        "quality_binding_version": 2
+      }
+    ]
+  },
+  "m5_fixcpu": {
+    "case": "fixed",
+    "job_id": "ef6b2b97c6004ee1bc04e9cce9109f7b",
+    "output_sha256": "73F57448237A96E1336EAE2E978EADDD3289D63F54FEE4EC0B0CBC178FB0CB39",
+    "step_s": 1.52587890625e-05,
+    "initial_step_s": 1.52587890625e-05,
+    "logged_steps": 768,
+    "bdf_steps_per_interval": null,
+    "solver_backend": "cpu",
+    "reference_job_id": null,
+    "mcp_version": "0.1.0+a44f115dc584",
+    "checkpoints": [
+      {
+        "index": 1,
+        "attempt": 1,
+        "worker_version": "0.1.0+a44f115dc584",
+        "solver_dofs": 3525,
+        "solver_backend": "cpu",
+        "solver_backend_evidence": "settings_only",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "fixed_step_verified": true,
+        "logged_steps": 768,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 766,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf_relative_tolerance": 1e-05,
+        "quality_binding_version": 2
+      }
+    ]
+  },
+  "g5": {
+    "case": "fixed",
+    "job_id": "0bd49347e6474b5a97dffe51c82f8a3f",
+    "output_sha256": "E0D039C603FF2CB5FBA74D1714CE9FBAC532C8EB0E9987EA1A4317D46E1FBDE7",
+    "step_s": 1.52587890625e-05,
+    "initial_step_s": 1.52587890625e-05,
+    "logged_steps": 768,
+    "bdf_steps_per_interval": null,
+    "solver_backend": "cudss",
+    "reference_job_id": null,
+    "mcp_version": "0.1.0+526ea143f945",
+    "checkpoints": [
+      {
+        "index": 1,
+        "attempt": 1,
+        "worker_version": "0.1.0+526ea143f945",
+        "solver_dofs": 3525,
+        "solver_backend": "cudss",
+        "solver_backend_evidence": "cudss_log_and_settings",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "fixed_step_verified": true,
+        "logged_steps": 768,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 766,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf_relative_tolerance": 1e-05,
+        "quality_binding_version": 2
+      }
+    ]
+  },
+  "cpu2": {
+    "case": "fixed",
+    "job_id": "f1d4080f58a347d5b61c02a00e4fbb99",
+    "output_sha256": "8A115ADAB43552605B2FE9C47858F0EB3B3AB99588811E495BECAAF856137DE9",
+    "step_s": 1.52587890625e-05,
+    "initial_step_s": 1.52587890625e-05,
+    "logged_steps": 768,
+    "bdf_steps_per_interval": null,
+    "solver_backend": "cpu",
+    "reference_job_id": null,
+    "mcp_version": "0.1.0+bb72ce72ad6b",
+    "checkpoints": [
+      {
+        "index": 1,
+        "attempt": 1,
+        "worker_version": "0.1.0+bb72ce72ad6b",
+        "solver_dofs": 3525,
+        "solver_backend": "cpu",
+        "solver_backend_evidence": "settings_only",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "fixed_step_verified": true,
+        "logged_steps": 768,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 766,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf_relative_tolerance": 1e-05,
+        "quality_binding_version": 2
+      }
+    ]
+  },
+  "gpu2": {
+    "case": "fixed",
+    "job_id": "087e9d97ef584b529818b5805405b8fb",
+    "output_sha256": "C94BA7F542608BB1C077FF0085EB19DAF2EF9909A855626D77B33DE33FBDD55F",
+    "step_s": 1.52587890625e-05,
+    "initial_step_s": 1.52587890625e-05,
+    "logged_steps": 768,
+    "bdf_steps_per_interval": null,
+    "solver_backend": "cudss",
+    "reference_job_id": null,
+    "mcp_version": "0.1.0+bb72ce72ad6b",
+    "checkpoints": [
+      {
+        "index": 1,
+        "attempt": 1,
+        "worker_version": "0.1.0+bb72ce72ad6b",
+        "solver_dofs": 3525,
+        "solver_backend": "cudss",
+        "solver_backend_evidence": "cudss_log_and_settings",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "fixed_step_verified": true,
+        "logged_steps": 768,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 766,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf_relative_tolerance": 1e-05,
+        "quality_binding_version": 2
+      }
+    ]
+  },
+  "gpu3": {
+    "case": "fixed",
+    "job_id": "50e6e7fe126e4c7ebe61f9bebd11d3e9",
+    "output_sha256": "C77E0146A3C9F8D9C01DDB8CACD35DA7CD65FB2B48F80495617C67963CB8E041",
+    "step_s": 1.52587890625e-05,
+    "initial_step_s": 1.52587890625e-05,
+    "logged_steps": 768,
+    "bdf_steps_per_interval": null,
+    "solver_backend": "cudss",
+    "reference_job_id": null,
+    "mcp_version": "0.1.0+bb72ce72ad6b",
+    "checkpoints": [
+      {
+        "index": 1,
+        "attempt": 1,
+        "worker_version": "0.1.0+bb72ce72ad6b",
+        "solver_dofs": 3525,
+        "solver_backend": "cudss",
+        "solver_backend_evidence": "cudss_log_and_settings",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "fixed_step_verified": true,
+        "logged_steps": 768,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 766,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf_relative_tolerance": 1e-05,
+        "quality_binding_version": 2
+      }
+    ]
+  },
+  "cpu3": {
+    "case": "fixed",
+    "job_id": "038ca1fb718144ca96f6e2e8d6aa3686",
+    "output_sha256": "6AB6516C89C65183FEB80EFA667800EE79C0614490556E78041283402B903833",
+    "step_s": 1.52587890625e-05,
+    "initial_step_s": 1.52587890625e-05,
+    "logged_steps": 768,
+    "bdf_steps_per_interval": null,
+    "solver_backend": "cpu",
+    "reference_job_id": null,
+    "mcp_version": "0.1.0+bb72ce72ad6b",
+    "checkpoints": [
+      {
+        "index": 1,
+        "attempt": 1,
+        "worker_version": "0.1.0+bb72ce72ad6b",
+        "solver_dofs": 3525,
+        "solver_backend": "cpu",
+        "solver_backend_evidence": "settings_only",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "fixed_step_verified": true,
+        "logged_steps": 768,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 766,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf_relative_tolerance": 1e-05,
+        "quality_binding_version": 2
+      }
+    ]
+  },
+  "cpu4": {
+    "case": "fixed",
+    "job_id": "90caebe08b9f45aca2fdba57257e8317",
+    "output_sha256": "166D6B20FCE9A72B2A83A7CEBB5EA44CC2AFD59E6D41CD763E3A6F31A98CA0C3",
+    "step_s": 1.52587890625e-05,
+    "initial_step_s": 1.52587890625e-05,
+    "logged_steps": 768,
+    "bdf_steps_per_interval": null,
+    "solver_backend": "cpu",
+    "reference_job_id": null,
+    "mcp_version": "0.1.0+bb72ce72ad6b",
+    "checkpoints": [
+      {
+        "index": 1,
+        "attempt": 1,
+        "worker_version": "0.1.0+bb72ce72ad6b",
+        "solver_dofs": 3525,
+        "solver_backend": "cpu",
+        "solver_backend_evidence": "settings_only",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "fixed_step_verified": true,
+        "logged_steps": 768,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 766,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf_relative_tolerance": 1e-05,
+        "quality_binding_version": 2
+      }
+    ]
+  },
+  "gpu4": {
+    "case": "fixed",
+    "job_id": "b599a4f76b7847078afa5b795604a6d9",
+    "output_sha256": "3A1FFB14D87279DD682B7F04EEC33B294FC849E9E65C219B4BE4C9DBB5A626C9",
+    "step_s": 1.52587890625e-05,
+    "initial_step_s": 1.52587890625e-05,
+    "logged_steps": 768,
+    "bdf_steps_per_interval": null,
+    "solver_backend": "cudss",
+    "reference_job_id": null,
+    "mcp_version": "0.1.0+bb72ce72ad6b",
+    "checkpoints": [
+      {
+        "index": 1,
+        "attempt": 1,
+        "worker_version": "0.1.0+bb72ce72ad6b",
+        "solver_dofs": 3525,
+        "solver_backend": "cudss",
+        "solver_backend_evidence": "cudss_log_and_settings",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "fixed_step_verified": true,
+        "logged_steps": 768,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 766,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf_relative_tolerance": 1e-05,
+        "quality_binding_version": 2
+      }
+    ]
+  },
+  "resume5": {
+    "case": "segmented",
+    "job_id": "927d3c37ad05437ba12e5df121748d70",
+    "output_sha256": "4360A8C5371E7B7F42FC2D9DDAEB2E6998B72213795C6458E1335AF470855FE9",
+    "step_s": 1.52587890625e-05,
+    "initial_step_s": 1.52587890625e-05,
+    "logged_steps": 768,
+    "bdf_steps_per_interval": null,
+    "solver_backend": "cpu",
+    "reference_job_id": "ef6b2b97c6004ee1bc04e9cce9109f7b",
+    "mcp_version": "0.1.0+7e5a8b7b90d9",
+    "checkpoints": [
+      {
+        "index": 1,
+        "attempt": 1,
+        "worker_version": "0.1.0+a44f115dc584",
+        "solver_dofs": 3525,
+        "solver_backend": "cpu",
+        "solver_backend_evidence": "settings_only",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "fixed_step_verified": true,
+        "logged_steps": 256,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 254,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf_relative_tolerance": 1e-05,
+        "quality_binding_version": 2
+      },
+      {
+        "index": 2,
+        "attempt": 2,
+        "worker_version": "0.1.0+7e5a8b7b90d9",
+        "solver_dofs": 3525,
+        "solver_backend": "cpu",
+        "solver_backend_evidence": "settings_only",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "fixed_step_verified": true,
+        "logged_steps": 256,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 254,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf_relative_tolerance": 1e-05,
+        "quality_binding_version": 2,
+        "restart_variables_timestep_s": 0.00390625,
+        "seed_verified": true
+      },
+      {
+        "index": 3,
+        "attempt": 2,
+        "worker_version": "0.1.0+7e5a8b7b90d9",
+        "solver_dofs": 3525,
+        "solver_backend": "cpu",
+        "solver_backend_evidence": "settings_only",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "fixed_step_verified": true,
+        "logged_steps": 256,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 254,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf_relative_tolerance": 1e-05,
+        "quality_binding_version": 2,
+        "restart_variables_timestep_s": 0.00390625,
+        "seed_verified": true
+      }
+    ]
+  },
+  "fresh5": {
+    "case": "segmented",
+    "job_id": "8b2ab137d781499f8692cae2a123a0bd",
+    "output_sha256": "E1A8F9BD201AC1E59793F2EBFFE204A411EC7F2FC5FEE0A71EC4BD73573029F1",
+    "step_s": 1.52587890625e-05,
+    "initial_step_s": 1.52587890625e-05,
+    "logged_steps": 768,
+    "bdf_steps_per_interval": null,
+    "solver_backend": "cpu",
+    "reference_job_id": "ef6b2b97c6004ee1bc04e9cce9109f7b",
+    "mcp_version": "0.1.0+ba6bc09028e6",
+    "checkpoints": [
+      {
+        "index": 1,
+        "attempt": 1,
+        "worker_version": "0.1.0+ba6bc09028e6",
+        "solver_dofs": 3525,
+        "solver_backend": "cpu",
+        "solver_backend_evidence": "settings_only",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "fixed_step_verified": true,
+        "logged_steps": 256,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 254,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf_relative_tolerance": 1e-05,
+        "quality_binding_version": 2
+      },
+      {
+        "index": 2,
+        "attempt": 1,
+        "worker_version": "0.1.0+ba6bc09028e6",
+        "solver_dofs": 3525,
+        "solver_backend": "cpu",
+        "solver_backend_evidence": "settings_only",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "fixed_step_verified": true,
+        "logged_steps": 256,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 254,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf_relative_tolerance": 1e-05,
+        "quality_binding_version": 2,
+        "restart_variables_timestep_s": 0.00390625,
+        "seed_verified": true
+      },
+      {
+        "index": 3,
+        "attempt": 1,
+        "worker_version": "0.1.0+ba6bc09028e6",
+        "solver_dofs": 3525,
+        "solver_backend": "cpu",
+        "solver_backend_evidence": "settings_only",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "fixed_step_verified": true,
+        "logged_steps": 256,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 254,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf_relative_tolerance": 1e-05,
+        "quality_binding_version": 2,
+        "restart_variables_timestep_s": 0.00390625,
+        "seed_verified": true
+      }
+    ]
+  },
+  "cputight1": {
+    "case": "tightened",
+    "job_id": "41d304238bcf4754aa97f37e031259c0",
+    "output_sha256": "CE0F468DF0FD3A684EA33E1DCDF07E1D4CBD64C379062B1DBDB3C336168B8E68",
+    "step_s": 1.52587890625e-05,
+    "initial_step_s": 1.52587890625e-05,
+    "logged_steps": 768,
+    "bdf_steps_per_interval": null,
+    "solver_backend": "cpu",
+    "reference_job_id": null,
+    "mcp_version": "0.1.0+bb72ce72ad6b",
+    "checkpoints": [
+      {
+        "index": 1,
+        "attempt": 1,
+        "worker_version": "0.1.0+bb72ce72ad6b",
+        "solver_dofs": 3525,
+        "solver_backend": "cpu",
+        "solver_backend_evidence": "settings_only",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "fixed_step_verified": true,
+        "logged_steps": 768,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 766,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf_relative_tolerance": 1e-06,
+        "quality_binding_version": 2
+      }
+    ]
+  },
+  "gputight1": {
+    "case": "tightened",
+    "job_id": "3897a7922d564fc0957152643013d1fb",
+    "output_sha256": "F4917BE088B15CC7B9EDD7EC36D0232363A540BDDF7357F6066B392526CC3E18",
+    "step_s": 1.52587890625e-05,
+    "initial_step_s": 1.52587890625e-05,
+    "logged_steps": 768,
+    "bdf_steps_per_interval": null,
+    "solver_backend": "cudss",
+    "reference_job_id": null,
+    "mcp_version": "0.1.0+bb72ce72ad6b",
+    "checkpoints": [
+      {
+        "index": 1,
+        "attempt": 1,
+        "worker_version": "0.1.0+bb72ce72ad6b",
+        "solver_dofs": 3525,
+        "solver_backend": "cudss",
+        "solver_backend_evidence": "cudss_log_and_settings",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "fixed_step_verified": true,
+        "logged_steps": 768,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 766,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf_relative_tolerance": 1e-06,
+        "quality_binding_version": 2
+      }
+    ]
+  },
+  "gputight2": {
+    "case": "tightened",
+    "job_id": "0c00d8fd54bd418e8c7da40960baf383",
+    "output_sha256": "F2745F75EA2EF2BA413C0DA2FACD53F75201BC7A997025A8B66D2DDA796580A2",
+    "step_s": 1.52587890625e-05,
+    "initial_step_s": 1.52587890625e-05,
+    "logged_steps": 768,
+    "bdf_steps_per_interval": null,
+    "solver_backend": "cudss",
+    "reference_job_id": null,
+    "mcp_version": "0.1.0+bb72ce72ad6b",
+    "checkpoints": [
+      {
+        "index": 1,
+        "attempt": 1,
+        "worker_version": "0.1.0+bb72ce72ad6b",
+        "solver_dofs": 3525,
+        "solver_backend": "cudss",
+        "solver_backend_evidence": "cudss_log_and_settings",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "fixed_step_verified": true,
+        "logged_steps": 768,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 766,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf_relative_tolerance": 1e-06,
+        "quality_binding_version": 2
+      }
+    ]
+  },
+  "cputight2": {
+    "case": "tightened",
+    "job_id": "525734d75a634305beb5ffd9dfe35a60",
+    "output_sha256": "1381EE038C9D4A4767EADD47C529E62576854F534BBF9F081B25099C38B38AC5",
+    "step_s": 1.52587890625e-05,
+    "initial_step_s": 1.52587890625e-05,
+    "logged_steps": 768,
+    "bdf_steps_per_interval": null,
+    "solver_backend": "cpu",
+    "reference_job_id": null,
+    "mcp_version": "0.1.0+bb72ce72ad6b",
+    "checkpoints": [
+      {
+        "index": 1,
+        "attempt": 1,
+        "worker_version": "0.1.0+bb72ce72ad6b",
+        "solver_dofs": 3525,
+        "solver_backend": "cpu",
+        "solver_backend_evidence": "settings_only",
+        "solver_backend_routes": {
+          "references": 1,
+          "direct": 1,
+          "iterative": 0,
+          "unresolved": 0,
+          "segregated_steps": 1,
+          "direct_nodes": 1,
+          "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+          "assignments": [
+            {
+              "caller": "sol1/t1/sg2/ssDef",
+              "target": "sol1/t1/d1",
+              "kind": "direct"
+            }
+          ]
+        },
+        "fixed_step_verified": true,
+        "logged_steps": 768,
+        "bdf1_startup_steps": 2,
+        "bdf2_steps": 766,
+        "bdf_fixed_step_s": 1.52587890625e-05,
+        "bdf_relative_tolerance": 1e-06,
+        "quality_binding_version": 2
+      }
+    ]
+  }
+}

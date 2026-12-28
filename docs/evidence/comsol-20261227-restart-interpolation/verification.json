@@ -1,0 +1,99 @@
+{
+  "mcp": {
+    "version": "0.1.0+2eb4dd4ad3d3",
+    "source_sha256": "2eb4dd4ad3d3ff148502c64e1443e9d18bd7c270d944398edf275150827376ae",
+    "tool_count": 38
+  },
+  "local_serial": true,
+  "page_limits": {
+    "checkpoints": 1,
+    "series": 2
+  },
+  "verified_runs": {
+    "early": {
+      "state": "failed",
+      "attempt": 3,
+      "earlier_accepted_steps_not_rerun": 128,
+      "internal_steps_this_attempt": 2304,
+      "expected_steps": 640,
+      "max_steps_with_retries": 2560,
+      "actual_trials": [
+        6
+      ],
+      "interpolations_checked": 4,
+      "accepted_checkpoints": 1,
+      "accepted_frames": 2
+    },
+    "late": {
+      "state": "succeeded",
+      "attempt": 1,
+      "earlier_accepted_steps_not_rerun": 0,
+      "internal_steps_this_attempt": 1280,
+      "expected_steps": 768,
+      "max_steps_with_retries": 1408,
+      "actual_trials": [
+        1,
+        5
+      ],
+      "interpolations_checked": 3,
+      "accepted_checkpoints": 3,
+      "accepted_frames": 9
+    },
+    "mesh": {
+      "state": "failed",
+      "attempt": 1,
+      "earlier_accepted_steps_not_rerun": 0,
+      "internal_steps_this_attempt": 768,
+      "expected_steps": 768,
+      "max_steps_with_retries": 3328,
+      "actual_trials": [
+        2
+      ],
+      "interpolations_checked": 0,
+      "accepted_checkpoints": 1,
+      "accepted_frames": 3
+    },
+    "retry": {
+      "state": "succeeded",
+      "attempt": 2,
+      "earlier_accepted_steps_not_rerun": 256,
+      "internal_steps_this_attempt": 1536,
+      "expected_steps": 512,
+      "max_steps_with_retries": 2560,
+      "actual_trials": [
+        3,
+        3
+      ],
+      "interpolations_checked": 0,
+      "accepted_checkpoints": 3,
+      "accepted_frames": 9
+    },
+    "repeat": {
+      "state": "succeeded",
+      "attempt": 1,
+      "earlier_accepted_steps_not_rerun": 0,
+      "internal_steps_this_attempt": 768,
+      "expected_steps": 768,
+      "max_steps_with_retries": 768,
+      "actual_trials": [
+        1,
+        1
+      ],
+      "interpolations_checked": 0,
+      "accepted_checkpoints": 3,
+      "accepted_frames": 9
+    }
+  },
+  "successful_previews": 3,
+  "rejected_previews": 17,
+  "windows_offline_regression": {
+    "passed": 3816,
+    "skipped": 13,
+    "deselected": 102,
+    "tests_by_new_file": {
+      "test_mcp_restart_interpolation": 55,
+      "test_mcp_restart_stage_plans": 25
+    },
+    "filter": "not integration and not artifact"
+  }
+}

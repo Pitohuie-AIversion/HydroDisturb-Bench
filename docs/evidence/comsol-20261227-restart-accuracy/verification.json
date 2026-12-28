@@ -1,0 +1,185 @@
+{
+  "mcp": {
+    "version": "0.1.0+4703db272df3",
+    "source_sha256": "4703db272df38fe4c93c09cfb69a90c7287b78cb4ecdf777152f01750db41d62",
+    "tool_count": 38
+  },
+  "workflow": "HydroDisturb COMSOL MCP stdio on local Windows",
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 5060",
+    "driver_version": "621.47",
+    "memory_mib": "8151"
+  },
+  "pages": {
+    "list_checkpoints": 1,
+    "read_checkpoint_series": 2,
+    "followed_to_null": true
+  },
+  "verified_jobs": 10,
+  "verified_rows": 84,
+  "verified_checkpoints": 24,
+  "rechecked": {
+    "cpu11": {
+      "job_id": "486068d01eee4b49936be96802d2e0f9",
+      "verified_rows": 7,
+      "verified_checkpoints": 1
+    },
+    "gpu11": {
+      "job_id": "9023da66505646b299db2cff4e3532d4",
+      "verified_rows": 7,
+      "verified_checkpoints": 1
+    },
+    "control": {
+      "job_id": "b516bcc5467845bb93599c81517ec630",
+      "verified_rows": 7,
+      "verified_checkpoints": 1
+    },
+    "same": {
+      "job_id": "c58cdeafde7d4d0da8f5f640c80c42a0",
+      "verified_rows": 9,
+      "verified_checkpoints": 3
+    },
+    "early": {
+      "job_id": "b648de8a45b74ef59ca565d53a905f96",
+      "verified_rows": 9,
+      "verified_checkpoints": 3
+    },
+    "late": {
+      "job_id": "0a98afe0e751478aba5f9fc029b61671",
+      "verified_rows": 9,
+      "verified_checkpoints": 3
+    },
+    "gpu": {
+      "job_id": "2b9dac4663e04e0ea979226291735f07",
+      "verified_rows": 9,
+      "verified_checkpoints": 3
+    },
+    "mesh": {
+      "job_id": "5d344538e7ef48adb8c25cd85e610d32",
+      "verified_rows": 9,
+      "verified_checkpoints": 3
+    },
+    "tuned": {
+      "job_id": "e8f23c7065c44021bc15d200af8b2b8e",
+      "verified_rows": 9,
+      "verified_checkpoints": 3
+    },
+    "direct": {
+      "job_id": "3855598ee6d84f24af22ebe419f0a050",
+      "verified_rows": 9,
+      "verified_checkpoints": 3
+    }
+  },
+  "previous_repeat_logged_steps": 1024,
+  "independent_check": {
+    "recomputed": {
+      "same": {
+        "max_abs_error": 3.2250894942131847e-07,
+        "max_first_new_error": 3.2250894942131847e-07,
+        "max_seam_gap": 1.3877787807814457e-17,
+        "violating_frames": 0,
+        "within_tolerance": true
+      },
+      "early": {
+        "max_abs_error": 5.0937472586415344e-06,
+        "max_first_new_error": 5.0937472586415344e-06,
+        "max_seam_gap": 2.7755575615628914e-17,
+        "violating_frames": 3,
+        "within_tolerance": false
+      },
+      "late": {
+        "max_abs_error": 5.974643472517194e-06,
+        "max_first_new_error": 5.974643472517194e-06,
+        "max_seam_gap": 2.7755575615628914e-17,
+        "violating_frames": 1,
+        "within_tolerance": false
+      },
+      "gpu": {
+        "max_abs_error": 1.0489729647580881e-05,
+        "max_first_new_error": 8.258051663878607e-07,
+        "max_seam_gap": 0.0,
+        "violating_frames": 3,
+        "within_tolerance": false
+      },
+      "mesh": {
+        "max_abs_error": 1.2116242569804037e-06,
+        "max_first_new_error": 1.2116242569804037e-06,
+        "max_seam_gap": 1.3877787807814457e-17,
+        "violating_frames": 2,
+        "within_tolerance": false
+      },
+      "tuned": {
+        "max_abs_error": 3.2250894942131847e-07,
+        "max_first_new_error": 3.2250894942131847e-07,
+        "max_seam_gap": 2.7755575615628914e-17,
+        "violating_frames": 0,
+        "within_tolerance": true
+      },
+      "direct": {
+        "max_abs_error": 3.2250894942131847e-07,
+        "max_first_new_error": 3.2250894942131847e-07,
+        "max_seam_gap": 2.7755575615628914e-17,
+        "violating_frames": 0,
+        "within_tolerance": true
+      }
+    },
+    "reverse_matches": true,
+    "broad_limits": {
+      "max_abs_error": 0.0002,
+      "max_first_new_error": 5e-05,
+      "max_seam_gap": 1e-09
+    },
+    "all_within_broad_limits": true,
+    "threshold_checks": {
+      "equal": {
+        "limits": {
+          "metric_name": "pressure_drop",
+          "max_abs_error": 3.2250894942131847e-07,
+          "max_first_new_error": 3.2250894942131847e-07,
+          "max_seam_gap": 1.3877787807814457e-17
+        },
+        "within_tolerance": true
+      },
+      "max_abs_error": {
+        "limits": {
+          "metric_name": "pressure_drop",
+          "max_abs_error": 3.225089494213184e-07,
+          "max_first_new_error": 3.2250894942131847e-07,
+          "max_seam_gap": 1.3877787807814457e-17
+        },
+        "within_tolerance": false
+      },
+      "max_first_new_error": {
+        "limits": {
+          "metric_name": "pressure_drop",
+          "max_abs_error": 3.2250894942131847e-07,
+          "max_first_new_error": 3.225089494213184e-07,
+          "max_seam_gap": 1.3877787807814457e-17
+        },
+        "within_tolerance": false
+      },
+      "max_seam_gap": {
+        "limits": {
+          "metric_name": "pressure_drop",
+          "max_abs_error": 3.2250894942131847e-07,
+          "max_first_new_error": 3.2250894942131847e-07,
+          "max_seam_gap": 1.3877787807814455e-17
+        },
+        "within_tolerance": false
+      }
+    },
+    "different_cuts_compare": "MODEL_VALIDATION_FAILED"
+  },
+  "offline_regression": {
+    "passed": 3736,
+    "skipped": 13,
+    "deselected": 102,
+    "tests_by_new_file": {
+      "test_mcp_checkpoint_times": 42,
+      "test_mcp_restart_factors": 32,
+      "test_mcp_restart_accuracy": 33
+    },
+    "filter": "not integration and not artifact",
+    "command": "pytest -q -p no:cacheprovider --strict-markers -m 'not integration and not artifact' -n 3 --dist=loadfile"
+  }
+}

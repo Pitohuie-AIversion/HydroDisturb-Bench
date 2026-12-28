@@ -1,0 +1,292 @@
+{
+  "date": "2026-12-25",
+  "comsol": "6.4.0.429",
+  "method": "hydro_comsol local stdio",
+  "mcp": "0.1.0+200983cc1fc5",
+  "source_sha256": "034619853B11225973533431C5B03E684F2ABD4354E19CE60CE2EE7127E0BD9D",
+  "job_settings": {
+    "solver_tag": "sol1",
+    "time_points_s": [
+      0.0,
+      0.001953125,
+      0.00390625,
+      0.005859375,
+      0.0078125,
+      0.009765625,
+      0.01171875,
+      0.013671875,
+      0.015625,
+      0.017578125,
+      0.01953125,
+      0.021484375,
+      0.0234375,
+      0.025390625,
+      0.02734375,
+      0.029296875,
+      0.03125
+    ],
+    "checkpoint_every": 8,
+    "bdf_steps_per_interval": 8,
+    "quality_checks": [
+      {
+        "name": "pressure_drop",
+        "method": "AvSurface",
+        "expression": "p",
+        "unit": "Pa",
+        "component": "duct",
+        "selection": "upstream",
+        "reference_selection": "downstream",
+        "min": -0.01,
+        "max": 0.35,
+        "max_seam_gap": 1e-09,
+        "max_abs_error": 0.0002,
+        "max_first_new_error": 5e-05
+      },
+      {
+        "name": "flux_imbalance",
+        "method": "IntSurface",
+        "expression": "u",
+        "unit": "m^3/s",
+        "component": "duct",
+        "selection": "upstream",
+        "reference_selection": "downstream",
+        "min": -1e-16,
+        "max": 1e-16
+      }
+    ]
+  },
+  "control": {
+    "solver_dofs": 5765,
+    "logged_steps": 131,
+    "saved_frames": 17
+  },
+  "series_sha256": "c31d323aab090f3765a388078908c792e3aa569162eca8f730b7adf644c6d829",
+  "mismatched_step_setting": "MODEL_VALIDATION_FAILED",
+  "before": {
+    "first": 0.28947883186209206,
+    "last": 0.12833024815910013,
+    "first_abs_step": 0.020528361775310366,
+    "seam_gap": 0.0,
+    "passed": false,
+    "failures": [
+      {
+        "reason": "max_abs_error",
+        "frame": 2,
+        "value": 0.030683216885817877,
+        "limit": 0.0002,
+        "signed_error": -0.030683216885817877,
+        "time_s": 0.017578125
+      },
+      {
+        "reason": "max_first_new_error",
+        "frame": 2,
+        "value": 0.030683216885817877,
+        "limit": 5e-05,
+        "signed_error": -0.030683216885817877,
+        "time_s": 0.017578125
+      }
+    ],
+    "max_abs_error": 0.030683216885817877,
+    "max_abs_error_frame": 2,
+    "max_abs_error_time_s": 0.017578125,
+    "worst_value": 0.2689504700867817,
+    "worst_reference_value": 0.29963368697259957,
+    "first_new_signed_error": -0.030683216885817877,
+    "first_new_time_s": 0.017578125,
+    "first_new_value": 0.2689504700867817,
+    "first_new_reference_value": 0.29963368697259957,
+    "peak_reference": 0.3002568090074122,
+    "max_error_fraction_of_peak": 0.10218991198651027
+  },
+  "rejected_code": "RESULT_QUALITY_FAILED",
+  "recovery": {
+    "bdf_restart_refinement": 64,
+    "bdf_restart_window_s": 0.00048828125
+  },
+  "after": {
+    "first": 0.28947883186209206,
+    "last": 0.12838009633753444,
+    "first_abs_step": 0.010119352748584998,
+    "seam_gap": 0.0,
+    "passed": true,
+    "failures": [],
+    "max_abs_error": 0.00012811422871683575,
+    "max_abs_error_frame": 3,
+    "max_abs_error_time_s": 0.01953125,
+    "worst_value": 0.30012869477869536,
+    "worst_reference_value": 0.3002568090074122,
+    "first_new_signed_error": -3.550236192251255e-05,
+    "first_new_time_s": 0.017578125,
+    "first_new_value": 0.29959818461067705,
+    "first_new_reference_value": 0.29963368697259957,
+    "peak_reference": 0.3002568090074122,
+    "max_error_fraction_of_peak": 0.000426682176302197
+  },
+  "checkpoint_unchanged": true,
+  "same_job": true,
+  "output_matches_checkpoint": true,
+  "stages": [
+    {
+      "index": 1,
+      "attempt": 1,
+      "start_time_s": 0.0,
+      "time_s": 0.015625,
+      "saved_frames": 9,
+      "logged_steps": 67,
+      "solver_dofs": 5765
+    },
+    {
+      "index": 2,
+      "attempt": 2,
+      "start_time_s": 0.015625,
+      "time_s": 0.03125,
+      "saved_frames": 9,
+      "logged_steps": 196,
+      "solver_dofs": 5765,
+      "bdf_restart_diagnostics": {
+        "first_accepted_step_s": 3.8147e-06,
+        "max_order": 2,
+        "time_step_failures": 0,
+        "nonlinear_failures": 0,
+        "first_order_ge_2_step": 3
+      }
+    }
+  ],
+  "reduction_factor": 864.2584668813603,
+  "native_probes": [
+    {
+      "kind": "MPH",
+      "steps_per_interval": 4,
+      "restored_frames": 9,
+      "last_stored_time_s": 0.015625,
+      "continued_frames": 17,
+      "first_logged_time_s": 0.015629,
+      "first_logged_order": 1,
+      "first_new_time_s": 0.017578125,
+      "first_new_signed_error_pa": -0.02428350953812425,
+      "measurement_mcp": "0.1.0+032896ac172f"
+    },
+    {
+      "kind": "recovery_stopped",
+      "steps_per_interval": 4,
+      "restored_frames": 9,
+      "last_stored_time_s": 0.015625,
+      "continued_frames": 17,
+      "first_logged_time_s": 0.015629,
+      "first_logged_order": 1,
+      "first_new_time_s": 0.017578125,
+      "first_new_signed_error_pa": -0.02428350953812425,
+      "measurement_mcp": "0.1.0+dc8df1f3ca7c"
+    },
+    {
+      "kind": "recovery_in_progress",
+      "steps_per_interval": 4,
+      "restored_frames": 1,
+      "last_stored_time_s": 0.0,
+      "continued_frames": 17,
+      "first_logged_time_s": 3.125e-05,
+      "first_logged_order": 1,
+      "first_new_time_s": 0.001953125,
+      "first_new_signed_error_pa": 0.0,
+      "measurement_mcp": "0.1.0+7659ab2451bb",
+      "capture_log_time_s": 0.015148,
+      "stop_conditions": 0
+    },
+    {
+      "kind": "recovery_in_progress",
+      "steps_per_interval": 8,
+      "restored_frames": 8,
+      "last_stored_time_s": 0.013671875,
+      "continued_frames": 17,
+      "first_logged_time_s": 0.013676,
+      "first_logged_order": 1,
+      "first_new_time_s": 0.015625,
+      "first_new_signed_error_pa": -0.030955501044958367,
+      "measurement_mcp": "0.1.0+dbaa5c474d22",
+      "capture_log_time_s": 0.021002,
+      "stop_conditions": 0
+    }
+  ],
+  "three_segments": {
+    "checkpoint_every": 6,
+    "criterion": {
+      "name": "pressure_drop",
+      "method": "AvSurface",
+      "expression": "p",
+      "unit": "Pa",
+      "component": "duct",
+      "selection": "upstream",
+      "reference_selection": "downstream",
+      "min": -0.01,
+      "max": 0.35,
+      "max_seam_gap": 1e-09,
+      "max_abs_error": 0.0006,
+      "max_first_new_error": 0.00055
+    },
+    "results": [
+      {
+        "stage": 1,
+        "frames": 7,
+        "start_time_s": 0.0,
+        "end_time_s": 0.01171875,
+        "logged_steps": 51,
+        "seam_gap": null,
+        "passed": true,
+        "failures": [],
+        "max_abs_error": 1.3877787807814457e-16,
+        "max_abs_error_frame": 7,
+        "max_abs_error_time_s": 0.01171875,
+        "worst_value": 0.24604572168667482,
+        "worst_reference_value": 0.24604572168667468,
+        "first_new_signed_error": null,
+        "first_new_time_s": null,
+        "first_new_value": null,
+        "first_new_reference_value": null,
+        "peak_reference": 0.3002568090074122,
+        "max_error_fraction_of_peak": 4.621972721848206e-16
+      },
+      {
+        "stage": 2,
+        "frames": 7,
+        "start_time_s": 0.01171875,
+        "end_time_s": 0.0234375,
+        "logged_steps": 180,
+        "seam_gap": 5.551115123125783e-17,
+        "passed": true,
+        "failures": [],
+        "max_abs_error": 0.0004994630147765466,
+        "max_abs_error_frame": 2,
+        "max_abs_error_time_s": 0.013671875,
+        "worst_value": 0.27203586273616576,
+        "worst_reference_value": 0.2715363997213892,
+        "first_new_signed_error": 0.0004994630147765466,
+        "first_new_time_s": 0.013671875,
+        "first_new_value": 0.27203586273616576,
+        "first_new_reference_value": 0.2715363997213892,
+        "peak_reference": 0.3002568090074122,
+        "max_error_fraction_of_peak": 0.0016634527504227783
+      },
+      {
+        "stage": 3,
+        "frames": 5,
+        "start_time_s": 0.0234375,
+        "end_time_s": 0.03125,
+        "logged_steps": 164,
+        "seam_gap": 1.1102230246251565e-16,
+        "passed": true,
+        "failures": [],
+        "max_abs_error": 0.0002846998940657375,
+        "max_abs_error_frame": 2,
+        "max_abs_error_time_s": 0.025390625,
+        "worst_value": 0.24698588346904143,
+        "worst_reference_value": 0.2467011835749757,
+        "first_new_signed_error": 0.0002846998940657375,
+        "first_new_time_s": 0.025390625,
+        "first_new_value": 0.24698588346904143,
+        "first_new_reference_value": 0.2467011835749757,
+        "peak_reference": 0.3002568090074122,
+        "max_error_fraction_of_peak": 0.0009481879695148206
+      }
+    ]
+  }
+}

@@ -1,0 +1,576 @@
+{
+  "date": "2026-12-27",
+  "comsol": "6.4.0.429",
+  "gpu": "RTX 5060",
+  "model_elements": 256,
+  "metric_name": "pressure_drop",
+  "page_limit": 2,
+  "mcp_version": "0.1.0+ab2d5d0da0aa",
+  "tools": 33,
+  "source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+  "cases": {
+    "continuous": {
+      "job_id": "922e6857cb8a429e9bc063638d9c8eee",
+      "checkpoints": [
+        {
+          "total": 7,
+          "checkpoint_index": 1,
+          "attempt": 1,
+          "accepted_trial": null,
+          "metric_name": "pressure_drop",
+          "unit": "Pa",
+          "solver_backend": "cudss",
+          "transient_mode": "restart",
+          "first_new_frame": null,
+          "shared_first_frame": false,
+          "target_time_s": 0.01171875,
+          "time_basis": "requested_grid",
+          "checkpoint_sha256": "A7925C6ABE58B02288A024B561F56AB33D5EEC8D7BBA65AC4C2EB3CEA794C8C8",
+          "series_sha256": "d38ef4c318f4a572cece5dc875263097e8dfaf7129c7575c88864607f9a0623c",
+          "solver_backend_evidence": "cudss_log_and_settings",
+          "pages": 4,
+          "rows": [
+            {
+              "frame": 1,
+              "global_frame": 1,
+              "time_s": 0.0,
+              "value": 0.0
+            },
+            {
+              "frame": 2,
+              "global_frame": 2,
+              "time_s": 0.001953125,
+              "value": 0.04721332643432784
+            },
+            {
+              "frame": 3,
+              "global_frame": 3,
+              "time_s": 0.00390625,
+              "value": 0.09402042516036054
+            },
+            {
+              "frame": 4,
+              "global_frame": 4,
+              "time_s": 0.005859375,
+              "value": 0.13593633215160153
+            },
+            {
+              "frame": 5,
+              "global_frame": 5,
+              "time_s": 0.0078125,
+              "value": 0.16654510939306796
+            },
+            {
+              "frame": 6,
+              "global_frame": 6,
+              "time_s": 0.009765625,
+              "value": 0.18161737662530797
+            },
+            {
+              "frame": 7,
+              "global_frame": 7,
+              "time_s": 0.01171875,
+              "value": 0.1939443477474298
+            }
+          ],
+          "max_difference_to_archived_MPH_Pa": 0.0
+        }
+      ]
+    },
+    "restart": {
+      "job_id": "11a3b26fb7084b198ce488838951135c",
+      "checkpoints": [
+        {
+          "total": 3,
+          "checkpoint_index": 1,
+          "attempt": 1,
+          "accepted_trial": null,
+          "metric_name": "pressure_drop",
+          "unit": "Pa",
+          "solver_backend": "cudss",
+          "transient_mode": "restart",
+          "first_new_frame": null,
+          "shared_first_frame": false,
+          "target_time_s": 0.00390625,
+          "time_basis": "requested_grid",
+          "checkpoint_sha256": "886988DFFABE7862458B6E6DEF4AFEF2C00E919BADDCD5F5D5362441C19A5A42",
+          "series_sha256": "6beb60568042f4a64c36f116b8ff5a049c9df4ace0745a0cbbb40b10ae12d7bb",
+          "reference_job_id": "922e6857cb8a429e9bc063638d9c8eee",
+          "reference_series_sha256": "d38ef4c318f4a572cece5dc875263097e8dfaf7129c7575c88864607f9a0623c",
+          "solver_backend_evidence": "cudss_log_and_settings",
+          "pages": 2,
+          "rows": [
+            {
+              "frame": 1,
+              "global_frame": 1,
+              "time_s": 0.0,
+              "value": 0.0,
+              "reference_value": 0.0,
+              "signed_error": 0.0
+            },
+            {
+              "frame": 2,
+              "global_frame": 2,
+              "time_s": 0.001953125,
+              "value": 0.04721332643432785,
+              "reference_value": 0.04721332643432784,
+              "signed_error": 1.3877787807814457e-17
+            },
+            {
+              "frame": 3,
+              "global_frame": 3,
+              "time_s": 0.00390625,
+              "value": 0.09402042516036055,
+              "reference_value": 0.09402042516036054,
+              "signed_error": 1.3877787807814457e-17
+            }
+          ],
+          "max_difference_to_archived_MPH_Pa": 0.0
+        },
+        {
+          "total": 3,
+          "checkpoint_index": 2,
+          "attempt": 2,
+          "accepted_trial": 2,
+          "metric_name": "pressure_drop",
+          "unit": "Pa",
+          "solver_backend": "cudss",
+          "transient_mode": "restart",
+          "first_new_frame": 2,
+          "shared_first_frame": true,
+          "target_time_s": 0.0078125,
+          "time_basis": "requested_grid",
+          "checkpoint_sha256": "65DC88F6267984D029E17D6FE2C014138C9243BC132ECA94A85F8CF23999779B",
+          "series_sha256": "014d03bdff83e5c33eb5baf8b53d7c2ef83960b4302df830e7de7253c40ccae0",
+          "reference_job_id": "922e6857cb8a429e9bc063638d9c8eee",
+          "reference_series_sha256": "d38ef4c318f4a572cece5dc875263097e8dfaf7129c7575c88864607f9a0623c",
+          "solver_backend_evidence": "cudss_log_and_settings",
+          "pages": 2,
+          "rows": [
+            {
+              "frame": 1,
+              "global_frame": 3,
+              "time_s": 0.00390625,
+              "value": 0.09402042516036052,
+              "reference_value": 0.09402042516036054,
+              "signed_error": -1.3877787807814457e-17
+            },
+            {
+              "frame": 2,
+              "global_frame": 4,
+              "time_s": 0.005859375,
+              "value": 0.1359102777567126,
+              "reference_value": 0.13593633215160153,
+              "signed_error": -2.6054394888924692e-05
+            },
+            {
+              "frame": 3,
+              "global_frame": 5,
+              "time_s": 0.0078125,
+              "value": 0.1665897906078348,
+              "reference_value": 0.16654510939306796,
+              "signed_error": 4.4681214766834065e-05
+            }
+          ],
+          "max_difference_to_archived_MPH_Pa": 0.0
+        },
+        {
+          "total": 3,
+          "checkpoint_index": 3,
+          "attempt": 3,
+          "accepted_trial": 1,
+          "metric_name": "pressure_drop",
+          "unit": "Pa",
+          "solver_backend": "cudss",
+          "transient_mode": "restart",
+          "first_new_frame": 2,
+          "shared_first_frame": true,
+          "target_time_s": 0.01171875,
+          "time_basis": "requested_grid",
+          "checkpoint_sha256": "4CC98C997F83399EEFD6F5BC475E63A749F25F799AE4E7B21E2D3C5D76DE43DD",
+          "series_sha256": "ef9f506b32bf269e7e143923ea8c25ebbb2711596617748d3d662b3752d86b3d",
+          "reference_job_id": "922e6857cb8a429e9bc063638d9c8eee",
+          "reference_series_sha256": "d38ef4c318f4a572cece5dc875263097e8dfaf7129c7575c88864607f9a0623c",
+          "solver_backend_evidence": "cudss_log_and_settings",
+          "pages": 2,
+          "rows": [
+            {
+              "frame": 1,
+              "global_frame": 5,
+              "time_s": 0.0078125,
+              "value": 0.16658979060783485,
+              "reference_value": 0.16654510939306796,
+              "signed_error": 4.4681214766889576e-05
+            },
+            {
+              "frame": 2,
+              "global_frame": 6,
+              "time_s": 0.009765625,
+              "value": 0.18164202439928195,
+              "reference_value": 0.18161737662530797,
+              "signed_error": 2.4647773973984766e-05
+            },
+            {
+              "frame": 3,
+              "global_frame": 7,
+              "time_s": 0.01171875,
+              "value": 0.19393131887867848,
+              "reference_value": 0.1939443477474298,
+              "signed_error": -1.3028868751319145e-05
+            }
+          ],
+          "max_difference_to_archived_MPH_Pa": 0.0
+        }
+      ]
+    },
+    "replay": {
+      "job_id": "74c5a0693dba4eac8fbc056c9098b400",
+      "checkpoints": [
+        {
+          "total": 3,
+          "checkpoint_index": 1,
+          "attempt": 1,
+          "accepted_trial": null,
+          "metric_name": "pressure_drop",
+          "unit": "Pa",
+          "solver_backend": "cudss",
+          "transient_mode": "replay",
+          "first_new_frame": null,
+          "shared_first_frame": false,
+          "target_time_s": 0.00390625,
+          "time_basis": "requested_grid",
+          "checkpoint_sha256": "588960B0BCCAB00EEA991CC6A791C1F02FAEA0A22ED01081C5F535624BF992E3",
+          "series_sha256": "6d8dd0b69c77e2d74729a034f5ed1fffa66f006f829bac9da6e7aacadcf17977",
+          "reference_job_id": "922e6857cb8a429e9bc063638d9c8eee",
+          "reference_series_sha256": "d38ef4c318f4a572cece5dc875263097e8dfaf7129c7575c88864607f9a0623c",
+          "solver_backend_evidence": "cudss_log_and_settings",
+          "pages": 2,
+          "rows": [
+            {
+              "frame": 1,
+              "global_frame": 1,
+              "time_s": 0.0,
+              "value": 0.0,
+              "reference_value": 0.0,
+              "signed_error": 0.0
+            },
+            {
+              "frame": 2,
+              "global_frame": 2,
+              "time_s": 0.001953125,
+              "value": 0.04721332643432785,
+              "reference_value": 0.04721332643432784,
+              "signed_error": 1.3877787807814457e-17
+            },
+            {
+              "frame": 3,
+              "global_frame": 3,
+              "time_s": 0.00390625,
+              "value": 0.09402042516036052,
+              "reference_value": 0.09402042516036054,
+              "signed_error": -1.3877787807814457e-17
+            }
+          ],
+          "max_difference_to_archived_MPH_Pa": 1.3877787807814457e-17
+        },
+        {
+          "total": 5,
+          "checkpoint_index": 2,
+          "attempt": 1,
+          "accepted_trial": null,
+          "metric_name": "pressure_drop",
+          "unit": "Pa",
+          "solver_backend": "cudss",
+          "transient_mode": "replay",
+          "first_new_frame": 4,
+          "shared_first_frame": false,
+          "target_time_s": 0.0078125,
+          "time_basis": "requested_grid",
+          "checkpoint_sha256": "4364A695494A91623D07C929757BC5DEE2346FB743454FE51B35D3D405B0A239",
+          "series_sha256": "5ceb8b28c3ecb587e96be6352e14030550d2c6d934c810f763d1d0476368a980",
+          "reference_job_id": "922e6857cb8a429e9bc063638d9c8eee",
+          "reference_series_sha256": "d38ef4c318f4a572cece5dc875263097e8dfaf7129c7575c88864607f9a0623c",
+          "solver_backend_evidence": "cudss_log_and_settings",
+          "pages": 3,
+          "rows": [
+            {
+              "frame": 1,
+              "global_frame": 1,
+              "time_s": 0.0,
+              "value": 0.0,
+              "reference_value": 0.0,
+              "signed_error": 0.0
+            },
+            {
+              "frame": 2,
+              "global_frame": 2,
+              "time_s": 0.001953125,
+              "value": 0.047213326434327844,
+              "reference_value": 0.04721332643432784,
+              "signed_error": 6.938893903907228e-18
+            },
+            {
+              "frame": 3,
+              "global_frame": 3,
+              "time_s": 0.00390625,
+              "value": 0.09402042516036054,
+              "reference_value": 0.09402042516036054,
+              "signed_error": 0.0
+            },
+            {
+              "frame": 4,
+              "global_frame": 4,
+              "time_s": 0.005859375,
+              "value": 0.1359363321516016,
+              "reference_value": 0.13593633215160153,
+              "signed_error": 8.326672684688674e-17
+            },
+            {
+              "frame": 5,
+              "global_frame": 5,
+              "time_s": 0.0078125,
+              "value": 0.16654510939306788,
+              "reference_value": 0.16654510939306796,
+              "signed_error": -8.326672684688674e-17
+            }
+          ],
+          "max_difference_to_archived_MPH_Pa": 8.326672684688674e-17
+        },
+        {
+          "total": 7,
+          "checkpoint_index": 3,
+          "attempt": 1,
+          "accepted_trial": null,
+          "metric_name": "pressure_drop",
+          "unit": "Pa",
+          "solver_backend": "cudss",
+          "transient_mode": "replay",
+          "first_new_frame": 6,
+          "shared_first_frame": false,
+          "target_time_s": 0.01171875,
+          "time_basis": "requested_grid",
+          "checkpoint_sha256": "1BD8455E1F571CA3D63D11089DA76D89FC957799AF97CD4E4B8CDCE54DEC76D6",
+          "series_sha256": "28cc3f21bbab7c695197fd010c28f00c3387b642abf1795f469885bd02b63dac",
+          "reference_job_id": "922e6857cb8a429e9bc063638d9c8eee",
+          "reference_series_sha256": "d38ef4c318f4a572cece5dc875263097e8dfaf7129c7575c88864607f9a0623c",
+          "solver_backend_evidence": "cudss_log_and_settings",
+          "pages": 4,
+          "rows": [
+            {
+              "frame": 1,
+              "global_frame": 1,
+              "time_s": 0.0,
+              "value": 0.0,
+              "reference_value": 0.0,
+              "signed_error": 0.0
+            },
+            {
+              "frame": 2,
+              "global_frame": 2,
+              "time_s": 0.001953125,
+              "value": 0.047213326434327844,
+              "reference_value": 0.04721332643432784,
+              "signed_error": 6.938893903907228e-18
+            },
+            {
+              "frame": 3,
+              "global_frame": 3,
+              "time_s": 0.00390625,
+              "value": 0.09402042516036054,
+              "reference_value": 0.09402042516036054,
+              "signed_error": 0.0
+            },
+            {
+              "frame": 4,
+              "global_frame": 4,
+              "time_s": 0.005859375,
+              "value": 0.13593633215160159,
+              "reference_value": 0.13593633215160153,
+              "signed_error": 5.551115123125783e-17
+            },
+            {
+              "frame": 5,
+              "global_frame": 5,
+              "time_s": 0.0078125,
+              "value": 0.16654510939306788,
+              "reference_value": 0.16654510939306796,
+              "signed_error": -8.326672684688674e-17
+            },
+            {
+              "frame": 6,
+              "global_frame": 6,
+              "time_s": 0.009765625,
+              "value": 0.18161737662530797,
+              "reference_value": 0.18161737662530797,
+              "signed_error": 0.0
+            },
+            {
+              "frame": 7,
+              "global_frame": 7,
+              "time_s": 0.01171875,
+              "value": 0.19394434774742947,
+              "reference_value": 0.1939443477474298,
+              "signed_error": -3.3306690738754696e-16
+            }
+          ],
+          "max_difference_to_archived_MPH_Pa": 3.3306690738754696e-16
+        }
+      ]
+    }
+  },
+  "legacy_replay": {
+    "job_id": "c6764c9aaa6a4b2dbcebecb11abf6d90",
+    "checkpoints_rejected": 3,
+    "error_code": "MODEL_VALIDATION_FAILED",
+    "message": "Checkpoint has no verified series digest. Run a new job with quality_checks"
+  },
+  "preflight_only": {
+    "visible": {
+      "visible_device_count": 1,
+      "ready": true,
+      "options": [
+        {
+          "requested": "default",
+          "ready": true,
+          "solver_backend_selected": "cpu",
+          "solver_backend_reason": null,
+          "blockers": []
+        },
+        {
+          "requested": "cpu",
+          "ready": true,
+          "solver_backend_selected": "cpu",
+          "solver_backend_reason": null,
+          "blockers": []
+        },
+        {
+          "requested": "auto",
+          "ready": true,
+          "solver_backend_selected": "cudss",
+          "solver_backend_reason": null,
+          "blockers": []
+        },
+        {
+          "requested": "cudss",
+          "ready": true,
+          "solver_backend_selected": "cudss",
+          "solver_backend_reason": null,
+          "blockers": []
+        }
+      ]
+    },
+    "masked": {
+      "visible_device_count": 0,
+      "ready": false,
+      "options": [
+        {
+          "requested": "default",
+          "ready": true,
+          "solver_backend_selected": "cpu",
+          "solver_backend_reason": null,
+          "blockers": []
+        },
+        {
+          "requested": "cpu",
+          "ready": true,
+          "solver_backend_selected": "cpu",
+          "solver_backend_reason": null,
+          "blockers": []
+        },
+        {
+          "requested": "auto",
+          "ready": true,
+          "solver_backend_selected": "cpu",
+          "solver_backend_reason": "CUDA/cuDSS host prerequisites are unavailable",
+          "blockers": []
+        },
+        {
+          "requested": "cudss",
+          "ready": false,
+          "solver_backend_selected": null,
+          "solver_backend_reason": "CUDA/cuDSS host prerequisites are unavailable",
+          "blockers": [
+            "CUDA/cuDSS host prerequisites are unavailable"
+          ]
+        }
+      ]
+    }
+  },
+  "replay_run": {
+    "worker_version": "0.1.0+ab2d5d0da0aa",
+    "worker_version_match": true,
+    "mcp_source_sha256": "ab2d5d0da0aaefea2374daa8630140a6bfdc6528e57bd4e5fb6de9a1d09ab242",
+    "solver_backend_requested": "cudss",
+    "solver_backend": "cudss",
+    "source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+    "output_sha256": "1BD8455E1F571CA3D63D11089DA76D89FC957799AF97CD4E4B8CDCE54DEC76D6",
+    "state": "succeeded",
+    "completed": 3,
+    "quality_checks_sha256": "09eee4543fdefac80cf92d69972838d39b8fc608c745d2683503178e5b6b963e",
+    "final_checkpoint": {
+      "solver_dofs": 1957,
+      "logged_steps": 31,
+      "solver_backend_routes": {
+        "references": 1,
+        "direct": 1,
+        "iterative": 0,
+        "unresolved": 0,
+        "segregated_steps": 1,
+        "direct_nodes": 1,
+        "sha256": "a73b4624c2caa5e0e11e992888d0347e192098d462e8382b5ed3a435a37fcd1f",
+        "assignments": [
+          {
+            "caller": "sol1/t1/sg2/ssDef",
+            "target": "sol1/t1/d1",
+            "kind": "direct"
+          }
+        ]
+      },
+      "solver_backend_sha256": "40209139b4191ea65d823838ac55d791fa07bec6195b7f7dcb74ded15f799325",
+      "acceptance_sha256": "d2942ae5cf997ae806649de06c9bbf71dc3dc30336f59716893319c58f667511",
+      "bdf_initial_step_s": 3.90625e-06,
+      "first_accepted_step_s": 3.9063e-06,
+      "max_step_s": 0.00048828125,
+      "gpu_memory_sampled_peak_bytes": 123219968,
+      "gpu_memory_sample_scope": "windows_java_process_dedicated_all_adapters"
+    }
+  },
+  "replay_request_template": {
+    "source_model": "<local_source.mph>",
+    "output_model": "<new_local_replay.mph>",
+    "expected_source_sha256": "E0137D3EA10D29918B2A54EF42DC11651E5D05A5CE92D30F95C8473E592A46D5",
+    "solver_tag": "sol1",
+    "timeout_sec": 160,
+    "time_points_s": [
+      0.0,
+      0.001953125,
+      0.00390625,
+      0.005859375,
+      0.0078125,
+      0.009765625,
+      0.01171875
+    ],
+    "checkpoint_every": 2,
+    "bdf_steps_per_interval": 4,
+    "quality_checks": [
+      {
+        "name": "pressure_drop",
+        "method": "AvSurface",
+        "expression": "p",
+        "unit": "Pa",
+        "component": "duct",
+        "selection": "upstream",
+        "reference_selection": "downstream",
+        "min": -0.01,
+        "max": 0.35,
+        "max_first_new_error": 1e-10,
+        "max_abs_error": 1e-10
+      }
+    ],
+    "solver_backend": "cudss",
+    "transient_mode": "replay",
+    "bdf_initial_step_s": 3.90625e-06,
+    "min_free_gpu_memory_bytes": 268435456,
+    "reference_job_id": "922e6857cb8a429e9bc063638d9c8eee"
+  }
+}

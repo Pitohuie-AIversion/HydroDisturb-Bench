@@ -1,0 +1,259 @@
+{
+  "diff": {
+    "source_sha256": "95D6E248CA70936EB4E174660B21FE3B13EC223C7667B8ACF476B25CF3415021",
+    "seam_difference": [
+      {
+        "vector": "U",
+        "field": "duct.p",
+        "count": 425,
+        "changed": 341,
+        "prior_abs_max": 0.15894638996388377,
+        "restarted_abs_max": 0.1589463899638837,
+        "max_abs_diff": 1.3877787807814457e-16
+      },
+      {
+        "vector": "UDot",
+        "field": "duct.p",
+        "count": 425,
+        "changed": 316,
+        "prior_abs_max": 20.523710678264287,
+        "restarted_abs_max": 20.523710678264283,
+        "max_abs_diff": 1.4210854715202004e-14
+      },
+      {
+        "vector": "U",
+        "field": "duct.spf.dt2Inv_u",
+        "count": 256,
+        "changed": 256,
+        "prior_abs_max": 117956.47076353803,
+        "restarted_abs_max": 42598440925.802284,
+        "max_abs_diff": 42598390265.668755
+      },
+      {
+        "vector": "UDot",
+        "field": "duct.spf.dt2Inv_u",
+        "count": 256,
+        "changed": 0,
+        "prior_abs_max": 0.0,
+        "restarted_abs_max": 0.0,
+        "max_abs_diff": 0.0
+      },
+      {
+        "vector": "U",
+        "field": "duct.spf.isFluidHasBeenSolved",
+        "count": 1,
+        "changed": 0,
+        "prior_abs_max": 1.0,
+        "restarted_abs_max": 1.0,
+        "max_abs_diff": 0.0
+      },
+      {
+        "vector": "UDot",
+        "field": "duct.spf.isFluidHasBeenSolved",
+        "count": 1,
+        "changed": 0,
+        "prior_abs_max": 0.0,
+        "restarted_abs_max": 0.0,
+        "max_abs_diff": 0.0
+      },
+      {
+        "vector": "U",
+        "field": "duct.u",
+        "count": 425,
+        "changed": 135,
+        "prior_abs_max": 0.0003295048711575273,
+        "restarted_abs_max": 0.0003295048711575275,
+        "max_abs_diff": 2.168404344971009e-19
+      },
+      {
+        "vector": "UDot",
+        "field": "duct.u",
+        "count": 425,
+        "changed": 133,
+        "prior_abs_max": 0.07997190534035956,
+        "restarted_abs_max": 0.07997190534035957,
+        "max_abs_diff": 4.163336342344337e-17
+      },
+      {
+        "vector": "U",
+        "field": "duct.v",
+        "count": 425,
+        "changed": 125,
+        "prior_abs_max": 3.112904981092861e-05,
+        "restarted_abs_max": 3.1129049810928595e-05,
+        "max_abs_diff": 2.371692252312041e-20
+      },
+      {
+        "vector": "UDot",
+        "field": "duct.v",
+        "count": 425,
+        "changed": 127,
+        "prior_abs_max": 0.0066067032596525575,
+        "restarted_abs_max": 0.006606703259652561,
+        "max_abs_diff": 3.469446951953614e-18
+      },
+      {
+        "vector": "U",
+        "field": "duct.w",
+        "count": 425,
+        "changed": 122,
+        "prior_abs_max": 3.1129049810961e-05,
+        "restarted_abs_max": 3.112904981096099e-05,
+        "max_abs_diff": 2.0328790734103208e-20
+      },
+      {
+        "vector": "UDot",
+        "field": "duct.w",
+        "count": 425,
+        "changed": 124,
+        "prior_abs_max": 0.006606703259633904,
+        "restarted_abs_max": 0.006606703259633909,
+        "max_abs_diff": 5.204170427930421e-18
+      }
+    ],
+    "HD_IN": "U0in 18*0.001[m/s]*(1-cos(pi*t/0.03125[s]))*(y/1[mm])*(1-y/1[mm])*(z/1[mm])*(1-z/1[mm])",
+    "HD_SIZE": "1957 1957 1957 1957",
+    "HD_PRIOR": "[0.00390625, 0.005859375, 0.0078125]",
+    "HD_LATER": "[0.0078125, 0.009765625, 0.01171875]",
+    "HD_MAP": "true",
+    "HD_PRESSURE": "[0.14941180667468984, 0.18530801819090134, 0.21746518277208707]",
+    "first_new_error_Pa": -0.000334065246903853
+  },
+  "clist": {
+    "source_sha256": "95D6E248CA70936EB4E174660B21FE3B13EC223C7667B8ACF476B25CF3415021",
+    "seam_difference": [
+      {
+        "vector": "U",
+        "field": "duct.p",
+        "count": 425,
+        "changed": 339,
+        "prior_abs_max": 0.15894638996388377,
+        "restarted_abs_max": 0.1589463899638837,
+        "max_abs_diff": 1.3877787807814457e-16
+      },
+      {
+        "vector": "U",
+        "field": "duct.spf.dt2Inv_u",
+        "count": 256,
+        "changed": 256,
+        "prior_abs_max": 117956.47076353803,
+        "restarted_abs_max": 42598440925.802284,
+        "max_abs_diff": 42598390265.668755
+      },
+      {
+        "vector": "U",
+        "field": "duct.spf.isFluidHasBeenSolved",
+        "count": 1,
+        "changed": 0,
+        "prior_abs_max": 1.0,
+        "restarted_abs_max": 1.0,
+        "max_abs_diff": 0.0
+      },
+      {
+        "vector": "U",
+        "field": "duct.u",
+        "count": 425,
+        "changed": 135,
+        "prior_abs_max": 0.0003295048711575273,
+        "restarted_abs_max": 0.0003295048711575275,
+        "max_abs_diff": 2.168404344971009e-19
+      },
+      {
+        "vector": "U",
+        "field": "duct.v",
+        "count": 425,
+        "changed": 125,
+        "prior_abs_max": 3.112904981092861e-05,
+        "restarted_abs_max": 3.1129049810928595e-05,
+        "max_abs_diff": 2.371692252312041e-20
+      },
+      {
+        "vector": "U",
+        "field": "duct.w",
+        "count": 425,
+        "changed": 122,
+        "prior_abs_max": 3.1129049810961e-05,
+        "restarted_abs_max": 3.112904981096099e-05,
+        "max_abs_diff": 2.0328790734103208e-20
+      }
+    ],
+    "HD_IN": "U0in 18*0.001[m/s]*(1-cos(pi*t/0.03125[s]))*(y/1[mm])*(1-y/1[mm])*(z/1[mm])*(1-z/1[mm])",
+    "HD_SIZE": "1957 1957 1957 1957",
+    "HD_PRIOR": "[0.00390625, 0.005859375, 0.0078125]",
+    "HD_PRE": "0.0078125; 0.00390625 3.90625e-06",
+    "HD_CS": "useDynamicSubgridTimescale 1",
+    "HD_POST": "0.0078125, 0.009765625, 0.01171875; 3.90625E-6 3.90625e-06",
+    "HD_LATER": "[0.0078125, 0.009765625, 0.01171875]",
+    "HD_MAP": "true",
+    "HD_PRESSURE": "[0.14941180667468984, 0.1853080181909068, 0.21746518277208338]",
+    "first_new_error_Pa": -0.0003340652468983851
+  },
+  "init": {
+    "source_sha256": "95D6E248CA70936EB4E174660B21FE3B13EC223C7667B8ACF476B25CF3415021",
+    "seam_difference": [
+      {
+        "vector": "U",
+        "field": "duct.p",
+        "count": 425,
+        "changed": 356,
+        "prior_abs_max": 0.15894638996388377,
+        "restarted_abs_max": 0.15894638996388372,
+        "max_abs_diff": 1.1102230246251565e-16
+      },
+      {
+        "vector": "U",
+        "field": "duct.spf.dt2Inv_u",
+        "count": 256,
+        "changed": 256,
+        "prior_abs_max": 117956.47076353803,
+        "restarted_abs_max": 83524.20228640508,
+        "max_abs_diff": 34432.26847713295
+      },
+      {
+        "vector": "U",
+        "field": "duct.spf.isFluidHasBeenSolved",
+        "count": 1,
+        "changed": 0,
+        "prior_abs_max": 1.0,
+        "restarted_abs_max": 1.0,
+        "max_abs_diff": 0.0
+      },
+      {
+        "vector": "U",
+        "field": "duct.u",
+        "count": 425,
+        "changed": 135,
+        "prior_abs_max": 0.0003295048711575273,
+        "restarted_abs_max": 0.00032950487115752735,
+        "max_abs_diff": 1.6263032587282567e-19
+      },
+      {
+        "vector": "U",
+        "field": "duct.v",
+        "count": 425,
+        "changed": 125,
+        "prior_abs_max": 3.112904981092861e-05,
+        "restarted_abs_max": 3.1129049810928595e-05,
+        "max_abs_diff": 2.710505431213761e-20
+      },
+      {
+        "vector": "U",
+        "field": "duct.w",
+        "count": 425,
+        "changed": 121,
+        "prior_abs_max": 3.1129049810961e-05,
+        "restarted_abs_max": 3.112904981096099e-05,
+        "max_abs_diff": 1.6940658945086007e-20
+      }
+    ],
+    "HD_IN": "U0in 18*0.001[m/s]*(1-cos(pi*t/0.03125[s]))*(y/1[mm])*(1-y/1[mm])*(z/1[mm])*(1-z/1[mm])",
+    "HD_SIZE": "1957 1957 1957 1957",
+    "HD_PRIOR": "[0.00390625, 0.005859375, 0.0078125]",
+    "HD_VINIT": "auto [auto, manual]",
+    "HD_POST": "0.0078125; 0.00390625 3.90625e-06",
+    "HD_LATER": "[0.0078125, 0.009765625, 0.01171875]",
+    "HD_MAP": "true",
+    "HD_PRESSURE": "[0.14941180667468984, 0.1856384725167555, 0.21747553998449914]",
+    "first_new_error_Pa": -3.6109210496959587e-06
+  }
+}

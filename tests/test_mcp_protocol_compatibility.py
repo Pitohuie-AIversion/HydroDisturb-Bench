@@ -14,6 +14,15 @@ TOOLS = {
     "get_job_status",
     "list_jobs",
     "list_checkpoints",
+    "read_checkpoint_series",
+    "read_restart_trial_series",
+    "estimate_restart_timescale",
+    "assess_mesh_convergence",
+    "assess_restart_accuracy",
+    "assess_solver_repeatability",
+    "assess_time_step_convergence",
+    "compare_solver_runs",
+    "read_response_chunk",
     "cancel_job",
     "resume_job",
     "inspect_environment",
@@ -112,8 +121,57 @@ def test_registration_across_optional_sdk_versions(monkeypatch, sdk):
     registry = server.create_server()
     assert type(registry) is (_MCPServer if modern else _FastMCP)
     assert registry.tools.keys() == TOOLS
+    scale = inspect.signature(registry.tools["estimate_restart_timescale"]).parameters
+    assert list(scale) == ["job_id", "checkpoint_index", "field_names", "timeout_sec"]
+    assert scale["timeout_sec"].default == 120
+    assert "estimate_restart_timescale" in server.SERVER_INSTRUCTIONS
+    trial = inspect.signature(registry.tools["read_restart_trial_series"]).parameters
+    assert list(trial) == ["job_id", "stage_index", "trial_index", "metric_name", "offset", "limit"]
+    assert trial["offset"].default == 0 and trial["limit"].default == 100
+    assert "read_restart_trial_series" in server.SERVER_INSTRUCTIONS
     for name in TOOLS:
         assert registry.tools[name] is getattr(server, name)
+    series = inspect.signature(registry.tools["read_checkpoint_series"]).parameters
+    assert list(series) == ["job_id", "checkpoint_index", "metric_name", "offset", "limit"]
+    assert series["offset"].default == 0 and series["limit"].default == 100
+    convergence = inspect.signature(registry.tools["assess_time_step_convergence"]).parameters
+    assert list(convergence) == ["job_ids", "metric_name", "max_abs_change", "max_first_new_change"]
+    assert convergence["max_first_new_change"].default is None
+    mesh = inspect.signature(registry.tools["assess_mesh_convergence"]).parameters
+    assert list(mesh) == [
+        "job_ids",
+        "metric_name",
+        "component_tag",
+        "mesh_tag",
+        "max_abs_change",
+        "max_first_new_change",
+        "max_change_fraction_of_peak",
+    ]
+    assert (
+        mesh["max_first_new_change"].default is mesh["max_change_fraction_of_peak"].default is None
+    )
+    accuracy = inspect.signature(registry.tools["assess_restart_accuracy"]).parameters
+    assert list(accuracy) == [
+        "job_ids",
+        "metric_name",
+        "max_abs_error",
+        "max_first_new_error",
+        "max_seam_gap",
+    ]
+    assert accuracy["max_first_new_error"].default is inspect.Parameter.empty
+    assert accuracy["max_seam_gap"].default is None
+    pair = inspect.signature(registry.tools["compare_solver_runs"]).parameters
+    assert list(pair) == [
+        "left_job_id",
+        "right_job_id",
+        "metric_name",
+        "max_abs_error",
+        "max_first_new_error",
+    ]
+    assert pair["max_first_new_error"].default is None
+    repeat = inspect.signature(registry.tools["assess_solver_repeatability"]).parameters
+    assert list(repeat) == ["job_ids", "metric_name", "max_abs_error", "max_first_new_error"]
+    assert repeat["max_first_new_error"].default is None
     for name in ("submit_solve", "resume_job"):
         parameters = inspect.signature(registry.tools[name]).parameters
         assert {"bdf_restart_refinement", "bdf_restart_window_s"} <= parameters.keys()
@@ -122,6 +180,33 @@ def test_registration_across_optional_sdk_versions(monkeypatch, sdk):
     submit = inspect.signature(registry.tools["submit_solve"]).parameters
     assert submit["model_check"].default == "off"
     assert submit["quality_checks"].default is None
+    assert submit["solver_cores"].default is None
+    assert submit["checkpoint_times_s"].default is None
+    ntol = "bdf_segregated_tolerance_factor"
+    jacobian = "bdf_segregated_jacobian_update"
+    assert list(submit)[-8:] == [
+        "checkpoint_times_s",
+        ntol,
+        jacobian,
+        "restart_probe_fields",
+        "bdf_startup_sampling",
+        "bdf_fixed_order",
+        "restart_field_limits",
+        "restart_history_field",
+    ]
+    assert submit["restart_history_field"].default is None
+    assert submit["restart_field_limits"].default is None
+    assert submit["bdf_fixed_order"].default is None
+    assert submit["bdf_startup_sampling"].default is None
+    assert submit["restart_probe_fields"].default is None
+    assert submit[ntol].default is None and submit[jacobian].default is None
+    resume = inspect.signature(registry.tools["resume_job"]).parameters
+    assert "restart_probe_fields" not in resume
+    assert "bdf_startup_sampling" not in resume
+    assert "bdf_fixed_order" not in resume
+    assert "restart_field_limits" not in resume
+    assert "restart_history_field" not in resume
+    assert {ntol, jacobian, "checkpoint_times_s", "solver_cores"}.isdisjoint(resume)
 
     assert registry.prompts["multiphysics-workflow-sop"] is server.multiphysics_workflow_sop
     assert {

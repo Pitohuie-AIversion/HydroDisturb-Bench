@@ -1,0 +1,17 @@
+var p=model.component("duct").physics("spf").prop("ConsistentStabilization");
+var s=model.sol("sol1");
+var v=s.feature("v1");
+String[] keys={"StreamlineDiffusion","CrosswindDiffusion","useDynamicSubgridTimescale","limitTimeStepInStabilization"};
+String[] old=new String[keys.length];
+for(int i=0;i<keys.length;i++)old[i]=p.getString(keys[i]);
+if(!"1".equals(old[2]))throw new IllegalStateException("Expected dynamic model");
+for(String k:new String[]{"notsolmethod","notsol","notsoluse","notsolnum","storesol"}){
+ String val=v.getString(k);
+ System.out.println("PROBE setting "+k+" "+val+" "+java.util.Arrays.toString(v.getAllowedPropertyValues(k)));
+}
+p.set("useDynamicSubgridTimescale",false);
+for(int i=0;i<keys.length;i++){
+ String val=p.getString(keys[i]);
+ if(!val.equals(i==2?"0":old[i]))throw new IllegalStateException("Setting changed "+keys[i]);
+ System.out.println("PROBE changed "+keys[i]+" "+old[i]+" "+val);
+}
