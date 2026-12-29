@@ -18,6 +18,7 @@ from .comsol_java.errors import InvalidParameterError, ModelValidationError
 from .field_sequence import FieldSequenceReader
 
 SPLITS = ("train", "validation", "test")
+_INDEX_MISMATCH = "Window index split, identity, count or window boundaries differ from its contract"
 _RECORD_FIELDS = (
     "trajectory_id", "family_id", "sequence_dir", "manifest_sha256",
     "root_model_sha256", "checkpoint_sha256", "native_state_sha256",
@@ -156,23 +157,36 @@ def _json_bytes(value):
         raise ModelValidationError("Window index must contain finite JSON values only") from exc
 
 
-def _assemble(catalog, assignments, spec):
-    windows = []
-    window_counts = dict.fromkeys(SPLITS, 0)
+def _assemble(catalog, assignments, spec, *, validate_copy=None):
     length = spec.history_frames + spec.forecast_frames
     for item in catalog:
         _input(item["frame_count"] >= length,
                f"Trajectory {item['trajectory_id']} is shorter than one complete window")
+
+    windows = [] if validate_copy is None else validate_copy.get("windows")
+    _require(isinstance(windows, list), _INDEX_MISMATCH)
+    window_counts = [0] * len(SPLITS)
+    offset = 0
+    for item in catalog:
         starts = range(0, item["frame_count"] - length + 1, spec.stride)
-        window_counts[item["split"]] += len(starts)
-        for start in starts:
+        window_counts[SPLITS.index(item["split"])] += len(starts)
+        for position, start in enumerate(starts, offset):
             middle = start + spec.history_frames
-            windows.append({
+            entry = {
                 "window_id": f"{item['trajectory_id']}:{start:08d}",
                 "trajectory_id": item["trajectory_id"], "family_id": item["family_id"],
                 "split": item["split"], "history_start": start, "history_stop": middle,
                 "future_start": middle, "future_stop": start + length,
-            })
+            }
+            if validate_copy is None:
+                windows.append(entry)
+            else:
+                # Reuse only the detached JSON copy. Install the canonical entry
+                # for the rebuilt digest: Python equality alone accepts 0 == False.
+                _require(position < len(windows) and windows[position] == entry, _INDEX_MISMATCH)
+                windows[position] = entry
+        offset += len(starts)
+    _require(offset == len(windows), _INDEX_MISMATCH)
     splits = _split_ids(catalog)
     result = {
         "schema_version": 1, "status": "PASS", "operation": "build_window_index",
@@ -181,8 +195,8 @@ def _assemble(catalog, assignments, spec):
         "trajectories": catalog, "splits": splits,
         "counts": {"trajectories": len(catalog), "windows": len(windows),
                    "by_split": {split: {"trajectories": len(splits[split]),
-                                        "windows": window_counts[split]}
-                                for split in SPLITS}},
+                                        "windows": window_counts[i]}
+                                for i, split in enumerate(SPLITS)}},
         "windows": windows,
     }
     result["payload_sha256"] = hashlib.sha256(_json_bytes(result)).hexdigest()
@@ -218,11 +232,10 @@ def validate_window_index(index):
         _require(isinstance(entries, list), "Invalid trajectory entries")
         records = [TrajectoryRecord(**{key: item[key] for key in _RECORD_FIELDS}) for item in entries]
         catalog, _ = _catalog(records, raw["family_assignments"])
-        rebuilt = _assemble(catalog, raw["family_assignments"], spec)
+        rebuilt = _assemble(catalog, raw["family_assignments"], spec, validate_copy=raw)
     except (KeyError, TypeError, ValueError, InvalidParameterError) as exc:
         raise ModelValidationError("Invalid window index contract") from exc
-    _require(rebuilt == {**raw, "payload_sha256": expected_sha},
-             "Window index split, identity, count or window boundaries differ from its contract")
+    _require(rebuilt == {**raw, "payload_sha256": expected_sha}, _INDEX_MISMATCH)
     return rebuilt
 
 

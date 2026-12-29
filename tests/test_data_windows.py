@@ -274,3 +274,39 @@ def test_streamed_index_keeps_exact_file_identity(sequence_factory, tmp_path):
     assert path.read_bytes() == expected
     digest = hashlib.sha256(expected).hexdigest()
     assert windows.load_window_index(path, expected_sha256=digest) == index
+
+
+def test_validation_detaches_windows_and_accepts_unhashable_split(sequence_factory):
+    class Split(str):
+        __hash__ = None
+
+    index = windows.build_window_index(
+        [sequence_factory()], {"one": Split("train")}, windows.WindowSpec(3, 2))
+    assert index["counts"]["by_split"]["train"]["windows"] == 6
+    original = deepcopy(index)
+    checked = windows.validate_window_index(index)
+    assert checked == original
+    checked["windows"][0]["history_start"] = 999
+    assert index == original
+
+
+@pytest.mark.parametrize("fault", ["missing", "short", "reordered", "wrong_type", "bool", "float"])
+def test_validation_checks_each_window_and_exact_json_types(sequence_factory, fault):
+    index = windows.build_window_index([sequence_factory()], {"one": "train"}, windows.WindowSpec(3, 2))
+    if fault == "missing":
+        del index["windows"]
+    elif fault == "short":
+        index["windows"].pop()
+    elif fault == "reordered":
+        index["windows"].reverse()
+    elif fault == "wrong_type":
+        index["windows"] = {}
+    elif fault == "bool":
+        index["windows"][0]["history_start"] = False
+    else:
+        index["windows"][-1]["future_stop"] = 10.0
+    _rehash(index)
+    original = deepcopy(index)
+    with pytest.raises(bridge.ModelValidationError, match="contract"):
+        windows.validate_window_index(index)
+    assert index == original
