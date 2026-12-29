@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "comsol55_mcp": {
+      "command": "C:\\Users\\senlien\\Desktop\\Python312\\python.exe",
+      "args": [
+        "-c",
+        "import runpy, sys; sys.path.insert(0, r'c:\\Users\\senlien\\Desktop\\HydroDisturb-Bench\\comsol55_mcp\\src'); runpy.run_module('comsol55_mcp', run_name='__main__', alter_sys=True)",
+        "--transport",
+        "stdio"
+      ],
+      "env": {
+        "COMSOL55_ROOT": "C:\\Program Files\\COMSOL\\COMSOL55\\Multiphysics",
+        "COMSOL55_MCP_LAUNCH_MODE": "auto",
+        "COMSOL55_MCP_JAVA_HEAP": "2g",
+        "KMP_AFFINITY": "disabled"
+      }
+    }
+  }
+}

@@ -1,0 +1,709 @@
+"""Filesystem leases, atomic publication, quarantine, and orphan recovery.
+
+Uses stdlib ``msvcrt`` on Windows and ``fcntl`` on POSIX systems with zero
+external locking dependencies.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import errno
+import hashlib
+import json
+import os
+import shutil
+import stat
+import sys
+import time
+import uuid
+from collections.abc import Iterator
+from pathlib import Path
+from typing import Any
+
+from .errors import ModelNotFoundError, ModelValidationError
+
+
+def compute_file_hash(path: Path | str) -> str:
+    """Compute uppercase SHA-256 hex digest of a file."""
+    p = Path(path)
+    if not p.is_file():
+        raise ModelNotFoundError(f"File not found: {p}")
+    h = hashlib.sha256()
+    with p.open("rb") as f:
+        while chunk := f.read(65536):
+            h.update(chunk)
+    return h.hexdigest().upper()
+
+
+def is_pid_alive(pid: int) -> bool:
+    """Check if process with given PID is currently alive on the host system."""
+    if pid <= 0:
+        return False
+    if sys.platform == "win32":
+        try:
+            import ctypes
+
+            kernel32 = ctypes.windll.kernel32
+            process_query_limited_information = 0x1000
+            handle = kernel32.OpenProcess(process_query_limited_information, False, pid)
+            if handle:
+                exit_code = ctypes.c_ulong()
+                kernel32.GetExitCodeProcess(handle, ctypes.byref(exit_code))
+                kernel32.CloseHandle(handle)
+                still_active = 259
+                return exit_code.value == still_active
+            return False
+        except Exception:
+            return False
+    else:
+        try:
+            os.kill(pid, 0)
+            return True
+        except OSError:
+            return False
+
+
+def is_task_active(lease_file: Path | str) -> bool:
+    """Check whether a staging lease file corresponds to a currently running task."""
+    lease_path = Path(lease_file)
+    if not lease_path.is_file():
+        return False
+    try:
+        f = open(lease_path, "a+b")
+    except OSError:
+        return True
+
+    try:
+        f.seek(0)
+        if sys.platform == "win32":
+            import msvcrt
+
+            msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+            msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(f.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            fcntl.flock(f.fileno(), fcntl.LOCK_UN)
+        try:
+            f.seek(0)
+            content = f.read().decode("utf-8", errors="ignore").strip()
+            if content:
+                meta = json.loads(content)
+                pid = meta.get("pid")
+                if pid and is_pid_alive(int(pid)):
+                    return True
+        except Exception:
+            pass
+        return False
+    except (OSError, BlockingIOError):
+        return True
+    finally:
+        try:
+            f.close()
+        except OSError:
+            pass
+
+
+@contextlib.contextmanager
+def task_staging_session(staging_path: Path | str, stage_id: str) -> Iterator[None]:
+    """Hold an exclusive non-blocking OS kernel lock on ``.lease_{stage_id}.lock``."""
+    staging_path = Path(staging_path)
+    staging_path.parent.mkdir(parents=True, exist_ok=True)
+    lease_file = staging_path.parent / f".lease_{stage_id}.lock"
+
+    f = open(lease_file, "a+b")
+    locked = False
+    try:
+        f.seek(0)
+        f.truncate(0)
+        meta = json.dumps({"pid": os.getpid(), "stage_id": stage_id, "start_time": time.time()})
+        f.write(meta.encode("utf-8"))
+        f.flush()
+        f.seek(0)
+        if sys.platform == "win32":
+            import msvcrt
+
+            msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(f.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        locked = True
+        yield
+    finally:
+        if locked:
+            try:
+                f.seek(0)
+                if sys.platform == "win32":
+                    import msvcrt
+
+                    msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+                else:
+                    import fcntl
+
+                    fcntl.flock(f.fileno(), fcntl.LOCK_UN)
+            except OSError:
+                pass
+        try:
+            f.close()
+        except OSError:
+            pass
+        try:
+            lease_file.unlink(missing_ok=True)
+        except OSError:
+            pass
+
+
+def _is_file_locked(file_path: Path) -> bool:
+    """Check if a file is currently open or locked by an active process."""
+    file_path = Path(file_path)
+    if not file_path.is_file():
+        return False
+    if sys.platform == "win32":
+        try:
+            with open(file_path, "r+b") as test_f:
+                import msvcrt
+
+                try:
+                    msvcrt.locking(test_f.fileno(), msvcrt.LK_NBLCK, 1)
+                    msvcrt.locking(test_f.fileno(), msvcrt.LK_UNLCK, 1)
+                except OSError:
+                    return True
+            return False
+        except OSError:
+            return True
+    else:
+        try:
+            with open(file_path, "r+b") as test_f:
+                import fcntl
+
+                try:
+                    fcntl.flock(test_f.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    fcntl.flock(test_f.fileno(), fcntl.LOCK_UN)
+                except OSError:
+                    return True
+            return False
+        except OSError:
+            return True
+
+
+def _posix_rename_noreplace(
+    staging_path: Path, output_path: Path, original_err: Exception | None = None
+) -> None:
+    """Linux kernel SYS_renameat2 with RENAME_NOREPLACE (flag 1), failing closed."""
+    if output_path.exists():
+        raise FileExistsError(f"Destination output file already exists: {output_path}")
+
+    try:
+        if sys.platform == "win32":
+            raise OSError("SYS_renameat2 is not supported on Windows")
+        import ctypes
+
+        libc = ctypes.CDLL(None, use_errno=True)
+        sys_renameat2 = 316 if sys.maxsize > 2**32 else 353
+        if hasattr(os, "uname") and os.uname().machine.startswith("aarch64"):
+            sys_renameat2 = 276
+        at_fdcwd = -100
+        rename_noreplace = 1
+        ret = libc.syscall(
+            sys_renameat2,
+            at_fdcwd,
+            os.fsencode(staging_path),
+            at_fdcwd,
+            os.fsencode(output_path),
+            rename_noreplace,
+        )
+        if ret != 0:
+            errno_val = ctypes.get_errno()
+            if errno_val == errno.EEXIST:
+                raise FileExistsError(f"Destination output file already exists: {output_path}")
+            raise OSError(errno_val, f"SYS_renameat2 failed: {os.strerror(errno_val)}")
+    except (AttributeError, OSError) as err:
+        if output_path.exists():
+            raise FileExistsError(f"Destination output file already exists: {output_path}") from (
+                original_err or err
+            )
+        raise FileExistsError(
+            f"Atomic no-overwrite publish failed or is unsupported on destination: {output_path} ({err})"
+        ) from (original_err or err)
+
+
+def _safe_quarantine_move(src_path: Path, quarantine_dir: Path, base_filename: str) -> Path:
+    """Move src_path into quarantine_dir under a unique name without overwriting."""
+    quarantine_dir = Path(quarantine_dir)
+    quarantine_dir.mkdir(parents=True, exist_ok=True)
+    src_path = Path(src_path)
+
+    path_obj = Path(base_filename)
+    stem = path_obj.stem
+    suffix = path_obj.suffix
+    timestamp = time.strftime("%Y%m%d_%H%M%S")
+
+    counter = 0
+    while True:
+        if counter == 0:
+            target = quarantine_dir / base_filename
+        else:
+            target = quarantine_dir / f"{stem}_{timestamp}_{counter}{suffix}"
+
+        if target.exists():
+            counter += 1
+            continue
+
+        try:
+            if sys.platform == "win32":
+                os.rename(src_path, target)
+            else:
+                try:
+                    os.link(src_path, target)
+                    src_path.unlink()
+                except OSError as err:
+                    if err.errno == errno.EEXIST or target.exists():
+                        counter += 1
+                        continue
+                    _posix_rename_noreplace(src_path, target, err)
+            return target
+        except FileExistsError:
+            counter += 1
+            continue
+
+
+def quarantine_staging_file(
+    staging_path: Path | str,
+    output_path: Path | str,
+    stage_id: str,
+    reason: str = "failed",
+) -> Path | None:
+    """Move a staging file into quarantine to isolate failures or conflicts."""
+    staging_path = Path(staging_path)
+    if not staging_path.is_file():
+        return None
+    quarantine_dir = Path(output_path).parent / "quarantine"
+    base_name = f"{reason}_{stage_id}_{Path(output_path).name}"
+    try:
+        return _safe_quarantine_move(staging_path, quarantine_dir, base_name)
+    except OSError as err:
+        sys.stderr.write(
+            f"[QUARANTINE_WARNING] Failed to quarantine staging file {staging_path} to "
+            f"{quarantine_dir / base_name}: {err}. Artifact retained in staging directory.\n"
+        )
+        return None
+
+
+def _safe_quarantine_move_dir(staging_dir: Path, quarantine_dir: Path, base_dirname: str) -> Path:
+    quarantine_dir = Path(quarantine_dir)
+    quarantine_dir.mkdir(parents=True, exist_ok=True)
+    staging_dir = Path(staging_dir)
+
+    timestamp = time.strftime("%Y%m%d_%H%M%S")
+    counter = 0
+    while True:
+        target = (
+            quarantine_dir / base_dirname
+            if counter == 0
+            else quarantine_dir / f"{base_dirname}_{timestamp}_{counter}"
+        )
+        if target.exists():
+            counter += 1
+            continue
+        try:
+            shutil.move(str(staging_dir), str(target))
+            return target
+        except OSError as err:
+            if target.exists():
+                counter += 1
+                continue
+            sys.stderr.write(
+                f"[QUARANTINE_WARNING] Failed to move staging dir {staging_dir} to {target}: {err}. "
+                "Directory retained in place.\n"
+            )
+            return staging_dir
+
+
+def quarantine_staging_dir(
+    staging_dir: Path | str,
+    output_dir: Path | str,
+    stage_id: str,
+    reason: str = "failed",
+) -> Path | None:
+    """Safely move a multi-file staging directory to quarantine without deletion."""
+    staging_dir = Path(staging_dir)
+    if not staging_dir.is_dir():
+        return None
+    quarantine_dir = Path(output_dir).parent / "quarantine"
+    base_name = f"{reason}_{stage_id}_{Path(output_dir).name}"
+    try:
+        return _safe_quarantine_move_dir(staging_dir, quarantine_dir, base_name)
+    except OSError as err:
+        sys.stderr.write(
+            f"[QUARANTINE_WARNING] Failed to quarantine staging dir {staging_dir}: {err}. "
+            "Directory retained in place.\n"
+        )
+        return None
+
+
+@contextlib.contextmanager
+def file_publish_lock(
+    lock_path: Path | str,
+    timeout_sec: float = 30.0,
+    poll_interval: float = 0.05,
+) -> Iterator[None]:
+    """Acquire a cross-process lock using ``msvcrt.locking`` (Windows) or ``fcntl.flock`` (POSIX)."""
+    lock_path = Path(lock_path)
+    if lock_path.is_dir() or (not lock_path.suffix and lock_path.exists()):
+        lock_file = lock_path.parent / f".publish_{lock_path.name}.lock"
+    else:
+        lock_file = lock_path
+    lock_file.parent.mkdir(parents=True, exist_ok=True)
+    f = open(lock_file, "a+b")
+    start_time = time.monotonic()
+    locked = False
+    try:
+        while True:
+            try:
+                f.seek(0)
+                if sys.platform == "win32":
+                    import msvcrt
+
+                    msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+                else:
+                    import fcntl
+
+                    fcntl.flock(f.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                locked = True
+                break
+            except (OSError, BlockingIOError):
+                if time.monotonic() - start_time >= timeout_sec:
+                    raise TimeoutError(
+                        f"Timed out after {timeout_sec:.1f}s waiting for publish lock on: {lock_path}"
+                    )
+                time.sleep(poll_interval)
+        yield
+    finally:
+        if locked:
+            try:
+                f.seek(0)
+                if sys.platform == "win32":
+                    import msvcrt
+
+                    msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+                else:
+                    import fcntl
+
+                    fcntl.flock(f.fileno(), fcntl.LOCK_UN)
+            except OSError:
+                pass
+        try:
+            f.close()
+        except OSError:
+            pass
+
+
+def _atomic_publish_new_file(staging_path: Path, output_path: Path, stage_id: str) -> None:
+    """Atomically publish staging_path to output_path if output_path does NOT exist."""
+    del stage_id
+    if sys.platform == "win32":
+        os.rename(staging_path, output_path)
+    else:
+        try:
+            os.link(staging_path, output_path)
+            staging_path.unlink()
+        except FileExistsError:
+            raise
+        except OSError as err:
+            if err.errno == errno.EEXIST or output_path.exists():
+                raise FileExistsError(
+                    f"Destination output file already exists: {output_path}"
+                ) from err
+            _posix_rename_noreplace(staging_path, output_path, err)
+
+
+def publish_staging_file(
+    staging_path: Path | str,
+    output_path: Path | str,
+    stage_id: str,
+    allow_overwrite: bool = False,
+    lock_timeout_sec: float = 30.0,
+) -> None:
+    """Atomically publish a verified staging file to final output_path."""
+    output_path = Path(output_path)
+    staging_path = Path(staging_path)
+
+    if output_path.is_symlink():
+        raise ModelValidationError(f"Refusing to write to symbolic link: {output_path}")
+
+    if not staging_path.is_file() or staging_path.stat().st_size == 0:
+        if staging_path.is_file():
+            quarantine_staging_file(staging_path, output_path, stage_id, reason="empty")
+        raise ModelValidationError(
+            f"Staging model file is missing or empty before publish: {staging_path}"
+        )
+
+    lock_dir = output_path.parent / ".locks"
+    lock_file = lock_dir / f"{output_path.name}.lock"
+
+    with file_publish_lock(lock_file, timeout_sec=lock_timeout_sec):
+        if output_path.is_symlink():
+            raise ModelValidationError(f"Refusing to write to symbolic link: {output_path}")
+
+        if output_path.exists():
+            if not allow_overwrite:
+                conflict_target = quarantine_staging_file(
+                    staging_path, output_path, stage_id, reason="conflict"
+                )
+                raise FileExistsError(
+                    f"Destination output file already exists and overwrite is forbidden: {output_path}. "
+                    f"Staging artifact preserved in quarantine at {conflict_target}"
+                )
+            staging_path.replace(output_path)
+        else:
+            try:
+                _atomic_publish_new_file(staging_path, output_path, stage_id)
+            except FileExistsError:
+                if not allow_overwrite:
+                    conflict_target = quarantine_staging_file(
+                        staging_path, output_path, stage_id, reason="conflict"
+                    )
+                    raise FileExistsError(
+                        f"Destination output file already exists and overwrite is forbidden: {output_path}. "
+                        f"Staging artifact preserved in quarantine at {conflict_target}"
+                    )
+                staging_path.replace(output_path)
+
+
+def _file_revision(path: Path) -> tuple[int, int, int, int] | None:
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return None
+    if not stat.S_ISREG(info.st_mode):
+        raise ModelValidationError(f"Expected a regular file, not a link or directory: {path}")
+    return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns
+
+
+def _backup_destination(target: Path, stage_dir: Path) -> Path:
+    backup = stage_dir / f".rollback_{uuid.uuid4().hex}_{target.name}"
+    try:
+        os.link(target, backup)
+    except FileExistsError:
+        raise
+    except OSError:
+        dst = backup.open("xb")
+        try:
+            with dst, target.open("rb") as src:
+                shutil.copyfileobj(src, dst)
+            shutil.copystat(target, backup)
+        except BaseException:
+            backup.unlink(missing_ok=True)
+            raise
+    return backup
+
+
+@contextlib.contextmanager
+def publish_staging_group(
+    files: tuple[tuple[Path, Path, str], ...],
+    *,
+    allow_overwrite: bool = False,
+    lock_timeout_sec: float = 30.0,
+) -> Iterator[None]:
+    """Publish (stage, target, stage ID) tuples, rolling back on a caught failure."""
+    targets = [target.parent.resolve() / target.name for _, target, _ in files]
+    stages = {stage.parent.resolve() / stage.name for stage, _, _ in files}
+    if len(stages.union(targets)) != 2 * len(files):
+        raise ModelValidationError("Duplicate stage or destination in workflow publication")
+
+    with contextlib.ExitStack() as locks:
+        for target in sorted(targets):
+            lock = target.parent / ".locks" / f"{target.name}.lock"
+            locks.enter_context(file_publish_lock(lock, timeout_sec=lock_timeout_sec))
+
+        staged: dict[Path, tuple[int, int, int, int]] = {}
+        previous: dict[Path, tuple[int, int, int, int] | None] = {}
+        for stage, target, _ in files:
+            revision = _file_revision(stage)
+            if revision is None or revision[2] == 0:
+                raise ModelValidationError(f"Staged workflow export is missing or empty: {stage}")
+            if revision[0] != target.parent.stat().st_dev:
+                raise ModelValidationError(f"Staging volume differs from destination: {target}")
+            staged[target] = revision
+            previous[target] = _file_revision(target)
+            if previous[target] == revision:
+                raise ModelValidationError(f"Staged output aliases its destination: {target}")
+            if previous[target] is not None and not allow_overwrite:
+                raise FileExistsError(
+                    f"Destination already exists and overwrite is forbidden: {target}"
+                )
+
+        backups: dict[Path, Path] = {}
+        attempted: list[tuple[Path, Path, str]] = []
+        try:
+            for stage, target, stage_id in files:
+                if previous[target] is not None:
+                    backups[target] = _backup_destination(target, stage.parent)
+                attempted.append((stage, target, stage_id))
+                if (
+                    _file_revision(target) != previous[target]
+                    or _file_revision(stage) != staged[target]
+                ):
+                    raise FileExistsError(f"Workflow publication input changed: {target}")
+                if target in backups:
+                    stage.replace(target)
+                else:
+                    _atomic_publish_new_file(stage, target, stage_id)
+            yield
+            for _, target, _ in files:
+                if _file_revision(target) != staged[target]:
+                    raise ModelValidationError(f"Workflow output changed during readback: {target}")
+        except BaseException as original:
+            failures: list[str] = []
+            for stage, target, stage_id in reversed(attempted):
+                try:
+                    current = _file_revision(target)
+                    if current == staged[target]:
+                        if _file_revision(stage) == current and stage.samefile(target):
+                            target.unlink()
+                        else:
+                            _atomic_publish_new_file(target, stage, stage_id)
+                        current = None
+                    if target in backups and current != previous[target]:
+                        if current is not None:
+                            raise FileExistsError("Destination changed during rollback")
+                        _atomic_publish_new_file(backups[target], target, stage_id)
+                except Exception as error:
+                    backup = backups.pop(target, None)
+                    failures.append(
+                        f"{target}: {error}" + (f" (backup: {backup})" if backup else "")
+                    )
+            if failures:
+                raise ModelValidationError(
+                    f"Workflow failed ({original}). Rollback incomplete: " + "; ".join(failures)
+                ) from original
+            raise
+        finally:
+            for backup in backups.values():
+                try:
+                    backup.unlink(missing_ok=True)
+                except OSError as error:
+                    sys.stderr.write(f"[RECOVER_WARNING] Retained backup {backup}: {error}\n")
+
+
+def list_quarantine_records(directory: Path | str) -> list[dict[str, Any]]:
+    """List all quarantined files in the given directory or its 'quarantine' subdirectory."""
+    p = Path(directory)
+    q_dir = p if p.name == "quarantine" else p / "quarantine"
+    if not q_dir.is_dir():
+        return []
+    records = []
+    for f in sorted(q_dir.iterdir()):
+        if f.is_file():
+            kind = (
+                "conflict"
+                if f.name.startswith("conflict_")
+                else ("orphan" if f.name.startswith("orphan_") else "failed")
+            )
+            records.append(
+                {
+                    "path": str(f.resolve()),
+                    "name": f.name,
+                    "kind": kind,
+                    "size_bytes": f.stat().st_size,
+                    "mtime": f.stat().st_mtime,
+                }
+            )
+    return records
+
+
+def recover_unclaimed_staging(
+    directory: Path | str,
+    min_age_sec: float = 30.0,
+    return_skipped: bool = False,
+) -> list[Path] | tuple[list[Path], list[dict[str, Any]]]:
+    """Identify and quarantine orphan staging files left behind by crashed/interrupted runs."""
+    p = Path(directory)
+    staging_dir = p if p.name == ".staging" else p / ".staging"
+    if not staging_dir.is_dir():
+        return ([], []) if return_skipped else []
+
+    quarantine_dir = staging_dir.parent / "quarantine"
+    quarantine_dir.mkdir(parents=True, exist_ok=True)
+    recovered: list[Path] = []
+    skipped_active: list[dict[str, Any]] = []
+    now = time.time()
+
+    for f in sorted(staging_dir.iterdir()):
+        if not f.is_file() or not f.name.startswith("stage_"):
+            continue
+
+        parts = f.name.split("_")
+        stage_id = parts[1] if len(parts) >= 2 else ""
+        lease_file = staging_dir / f".lease_{stage_id}.lock" if stage_id else None
+        has_lease = lease_file is not None and lease_file.is_file()
+
+        if has_lease and is_task_active(lease_file):
+            skipped_active.append(
+                {
+                    "path": str(f.resolve()),
+                    "stage_id": stage_id,
+                    "reason": "active_task_lease_held",
+                }
+            )
+            continue
+
+        try:
+            stat_res = f.stat()
+            file_age = now - stat_res.st_mtime
+        except OSError as stat_err:
+            skipped_active.append(
+                {
+                    "path": str(f.resolve()),
+                    "stage_id": stage_id,
+                    "reason": f"unconfirmed_stat_error: {stat_err}",
+                }
+            )
+            continue
+
+        if has_lease and min_age_sec > 0.0 and file_age < min_age_sec:
+            skipped_active.append(
+                {
+                    "path": str(f.resolve()),
+                    "stage_id": stage_id,
+                    "reason": f"recent_terminated_task (age {file_age:.1f}s < {min_age_sec}s)",
+                }
+            )
+            continue
+
+        if not has_lease and min_age_sec > 0.0 and file_age < min_age_sec:
+            skipped_active.append(
+                {
+                    "path": str(f.resolve()),
+                    "stage_id": stage_id,
+                    "reason": f"fresh_unleased_file (age {file_age:.1f}s < {min_age_sec}s)",
+                }
+            )
+            continue
+
+        if _is_file_locked(f):
+            skipped_active.append(
+                {
+                    "path": str(f.resolve()),
+                    "stage_id": stage_id,
+                    "reason": "file_currently_locked_or_in_use",
+                }
+            )
+            continue
+
+        base_name = f"orphan_{f.name}"
+        try:
+            target = _safe_quarantine_move(f, quarantine_dir, base_name)
+            recovered.append(target)
+            if has_lease and lease_file is not None and lease_file.is_file():
+                lease_file.unlink(missing_ok=True)
+        except OSError as err:
+            sys.stderr.write(
+                f"[RECOVER_WARNING] Failed to quarantine orphan staging file {f}: {err}\n"
+            )
+
+    if return_skipped:
+        return recovered, skipped_active
+    return recovered

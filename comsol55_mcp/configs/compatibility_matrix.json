@@ -1,0 +1,219 @@
+{
+  "schema_version": "1.0.0",
+  "target_comsol_version": "5.5",
+  "verified_build": "5.5.0.359",
+  "reference_comsol_version": "6.4",
+  "toolchain": {
+    "bundled_jre": "1.8.0_222",
+    "javac_present": false,
+    "compiler": {
+      "primary": "org.eclipse.jdt.internal.compiler.batch.Main",
+      "jdt_jar_pattern": "plugins/org.eclipse.jdt.core_*.jar",
+      "jdt_version": "3.8.2",
+      "source_target_compliance": "-1.7",
+      "flags": ["-1.7", "-proc:none", "-encoding", "UTF-8", "-nowarn"],
+      "wildcard_classpath_supported": false,
+      "fallback": "comsolcompile.exe (serialized via comsol55_compile.lock due to fixed OSGi workspace)"
+    },
+    "unsupported_jvm_flags": [
+      "-XX:+UseAllWindowsProcessorGroups"
+    ],
+    "missing_libraries": [
+      "com.sun.jna_*.jar",
+      "org.osgi.slf4j.osgi*.jar"
+    ],
+    "windows_dll_loading": "Prepend bin/win64, lib/win64, java/win64/jre/bin, ext/*/win64 to PATH and -Djava.library.path; enforce KMP_AFFINITY=disabled for Intel OpenMP on >64-CPU hosts",
+    "comsolbatch_security": "COMSOL 5.5 comsolbatch.ini enables -Declipse.security= which blocks external -inputfile classes from reading/writing recoveries/models; auto mode routes file-I/O commands to standalone_java_api and falls back on AccessControlException or OMP Error #114",
+    "graphics_prefs_seeding": "Seed from %USERPROFILE%/.comsol/v55 if present, else synthesize from <COMSOL55_ROOT>/comsol.prefs + minimal comsolserver.prefs with recoveries/ and tmp/ subdirs; pass cs.prefsdir, fl.prefsdir, cs.3drend=sw, cs.softwareimageexport=on, and enforce ModelUtil.setPreference('graphics.rendering.3drend', 'sw') after initStandalone(true)"
+  },
+  "java_language_restrictions": {
+    "max_source_level": "1.7",
+    "forbidden_syntax": [
+      "var",
+      "lambda (->)",
+      "method reference (::)",
+      "List.of / Set.of / Map.of",
+      "default/static interface methods",
+      "switch expressions",
+      "text blocks"
+    ],
+    "forbidden_jdk9_plus_apis": [
+      "java.lang.ProcessHandle",
+      "ClassLoader.getPlatformClassLoader()",
+      "Files.readString / Files.writeString",
+      "String.isBlank"
+    ]
+  },
+  "model_api_differences": [
+    {
+      "id": "list_has_tag",
+      "6.4_api": "ModelEntityList.hasTag(String) / Results.hasTag(String) / ResultFeatureList.hasTag(String)",
+      "5.5_status": "ABSENT",
+      "adaptation": "Use helper hasTag(list.tags(), tag)",
+      "behavior": "transparent_adaptation"
+    },
+    {
+      "id": "appl_mode_id_visibility",
+      "6.4_api": "ApplModeID.{isHiddenInModelWizard,isPubliclyHidden,isDeprecated,isReplaced,isDevelop,isPDE,isVisible}",
+      "5.5_status": "ABSENT (getReference() returns .mphphb or Java class name, not deprecation)",
+      "adaptation": "Default visibility flags to false / active (check descr for 'deprecated') and merge plugin.xml metadata",
+      "behavior": "transparent_adaptation"
+    },
+    {
+      "id": "multiphysics_coupling_id_extra",
+      "6.4_api": "MultiphysicsCouplingID.{isHiddenInModelWizard,optionalCouplingTypes}",
+      "5.5_status": "ABSENT",
+      "adaptation": "Default is_hidden_in_wizard=false, optional_physics=[], merge plugin.xml metadata",
+      "behavior": "transparent_adaptation"
+    },
+    {
+      "id": "model_metadata_extended",
+      "6.4_api": "Model.{title,description,excludeComputedDataInMph}",
+      "5.5_status": "ABSENT",
+      "adaptation": "Support label, author, version, comments; reject title/description/exclude_computed_data with API_UNSUPPORTED",
+      "behavior": "API_UNSUPPORTED"
+    },
+    {
+      "id": "model_get_entity_from_path",
+      "6.4_api": "Model.getEntityFromModelPath(String)",
+      "5.5_status": "ABSENT",
+      "adaptation": "Use resolveByCategory / resolveNodeTarget path traversal",
+      "behavior": "transparent_adaptation"
+    },
+    {
+      "id": "model_envmap",
+      "6.4_api": "Model.envmap()",
+      "5.5_status": "ABSENT",
+      "adaptation": "Reject envmap actions and node lookups with API_UNSUPPORTED",
+      "behavior": "API_UNSUPPORTED"
+    },
+    {
+      "id": "model_thermodynamics",
+      "6.4_api": "Model.thermodynamics() / ThermodynamicsFeature",
+      "5.5_status": "ABSENT",
+      "adaptation": "Reject thermodynamics actions and node lookups with API_UNSUPPORTED (capeopen/materials remain available)",
+      "behavior": "API_UNSUPPORTED"
+    },
+    {
+      "id": "model_external_interface",
+      "6.4_api": "Model.externalInterface() / ExternalInterfaceFeature",
+      "5.5_status": "ABSENT",
+      "adaptation": "Reject external_interfaces actions and node lookups with API_UNSUPPORTED",
+      "behavior": "API_UNSUPPORTED"
+    },
+    {
+      "id": "results_color_table",
+      "6.4_api": "Results.colorTable() / ColorTableFeature",
+      "5.5_status": "ABSENT",
+      "adaptation": "Reject color_table actions and node lookups with API_UNSUPPORTED",
+      "behavior": "API_UNSUPPORTED"
+    },
+    {
+      "id": "results_configuration",
+      "6.4_api": "Results.configuration() / ConfigurationFeature",
+      "5.5_status": "ABSENT",
+      "adaptation": "Reject configuration actions and node lookups with API_UNSUPPORTED",
+      "behavior": "API_UNSUPPORTED"
+    },
+    {
+      "id": "table_add_rows",
+      "6.4_api": "TableFeature.addRows(double[][])",
+      "5.5_status": "ABSENT (has addRow(double[]))",
+      "adaptation": "Loop over rows and call tf.addRow(row)",
+      "behavior": "transparent_adaptation"
+    },
+    {
+      "id": "report_templates",
+      "6.4_api": "ReportFeature.{exportTemplateFile,importTemplateFile}",
+      "5.5_status": "ABSENT",
+      "adaptation": "Reject export_template/import_template with API_UNSUPPORTED; keep create/add_feature/run/generate/remove",
+      "behavior": "API_UNSUPPORTED"
+    },
+    {
+      "id": "mesh_lock",
+      "6.4_api": "MeshSequence.{lockMesh,isLocked}",
+      "5.5_status": "ABSENT",
+      "adaptation": "Reject lock_mesh with API_UNSUPPORTED",
+      "behavior": "API_UNSUPPORTED"
+    },
+    {
+      "id": "multiphysics_nested_features",
+      "6.4_api": "MultiphysicsCoupling.{feature,create}",
+      "5.5_status": "ABSENT",
+      "adaptation": "Reject nested multiphysics feature/modify_feature/remove_feature with API_UNSUPPORTED",
+      "behavior": "API_UNSUPPORTED"
+    },
+    {
+      "id": "pair_contact_props",
+      "6.4_api": "Pair.{extTol,compatibleMeshesTol,contactSearchDist,contactSearchTol,contactSelectionType,elementwise,manualFrame,excludeSource,excludeDestination}",
+      "5.5_status": "ABSENT",
+      "adaptation": "Omit from Java bridge; reject those 9 properties with API_UNSUPPORTED",
+      "behavior": "API_UNSUPPORTED"
+    },
+    {
+      "id": "geom_measure_final",
+      "6.4_api": "GeomMeasureFinal.{getArea,getLength,getPerimeter}",
+      "5.5_status": "ABSENT (has getVolume, getBoundaryVolume, getBoundingBox, getNEntities)",
+      "adaptation": "Expose volume, boundary_volume, bounding_box, n_entities in geometry.measure",
+      "behavior": "transparent_adaptation"
+    },
+    {
+      "id": "view_clip",
+      "6.4_api": "View.clip(String)",
+      "5.5_status": "ABSENT",
+      "adaptation": "Reject view/.../clip/... target inspection with API_UNSUPPORTED",
+      "behavior": "API_UNSUPPORTED"
+    },
+    {
+      "id": "export_to_java_encoding",
+      "6.4_api": "Files.readAllLines(..., UTF_8) after model.save(path, 'java')",
+      "5.5_status": "May emit system/locale charset under zh_CN",
+      "adaptation": "Try UTF-8 decode, fallback cleanly to Charset.defaultCharset() / replacement decoding",
+      "behavior": "transparent_adaptation"
+    },
+    {
+      "id": "function_import_data_arg",
+      "6.4_api": "FunctionFeature.importData(String)",
+      "5.5_status": "ABSENT (has no-arg importData() only)",
+      "adaptation": "Set 'filename' property first and call fn.importData()",
+      "behavior": "transparent_adaptation"
+    },
+    {
+      "id": "selection_entities_no_arg",
+      "6.4_api": "Selection.entities()",
+      "5.5_status": "ABSENT (has inputEntities() and entities(int))",
+      "adaptation": "Use readSelectionEntities() trying inputEntities() then entities(inputDimension())",
+      "behavior": "transparent_adaptation"
+    },
+    {
+      "id": "geom_export_set_type",
+      "6.4_api": "GeomExport.setType(String)",
+      "5.5_status": "ABSENT",
+      "adaptation": "Reject explicit geometry.export 'type' override with API_UNSUPPORTED; infer format from extension",
+      "behavior": "API_UNSUPPORTED"
+    },
+    {
+      "id": "material_physicsprop_hierarchy",
+      "6.4_api": "MaterialModel / PhysicsProp extend ParameterEntity",
+      "5.5_status": "Implement ParameterContainer (not ParameterEntity)",
+      "adaptation": "Dedicated applyMaterialModelProperties() and applyPhysicsPropProperties() helpers",
+      "behavior": "transparent_adaptation"
+    },
+    {
+      "id": "ode_create_and_field",
+      "6.4_api": "OdeList.create(tag, refTag) and Ode.field(String)",
+      "5.5_status": "ABSENT (OdeList has 1-arg create(tag); Ode omits field())",
+      "adaptation": "Use 1-arg model.ode().create(tag); reject Ode.field() with API_UNSUPPORTED",
+      "behavior": "API_UNSUPPORTED"
+    }
+  ],
+  "environment_namespace": {
+    "root_env": "COMSOL55_ROOT",
+    "job_dir_env": "COMSOL55_MCP_JOB_DIR",
+    "default_job_dir": "~/.comsol55_mcp/jobs",
+    "lock_dir_env": "COMSOL55_MCP_LOCK_DIR",
+    "launch_mode_env": "COMSOL55_MCP_LAUNCH_MODE",
+    "java_heap_env": "COMSOL55_MCP_JAVA_HEAP",
+    "batch_args_env": "COMSOL55_MCP_BATCH_ARGS"
+  }
+}
