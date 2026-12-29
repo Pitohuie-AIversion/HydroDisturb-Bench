@@ -1,0 +1,7 @@
+id,x_m,y_m,z_m,region
+P1,-30,0,0.5,upstream
+P2,-10,0,0.5,upstream
+P3,-3,0,0.5,upstream
+P4,1,0,0.5,wake
+P5,2,0,0.5,wake
+P6,4,0,0.5,wake

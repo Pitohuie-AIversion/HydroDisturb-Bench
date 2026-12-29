@@ -50,3 +50,12 @@ render_pdf.ps1
 .agents/teamwork/
 output/
 test-results/
+
+# Editor backups and COMSOL CLI artifacts
+*.backup
+*.bak
+-configuration
+
+# Scratch report runs (preserve tracked reports/ media & e2e report)
+reports/*/
+reports/mcp_*.txt

@@ -1,0 +1,12 @@
+﻿{
+    "project":  "HydroDisturb-Bench",
+    "deployed_at":  "2026-12-18T18:22:43.4509925Z",
+    "source_archive_sha256":  "7159816EE100A376B0C7D5CDE95BBAD22A6407595AB09C6D09BF204EA6FC37BB",
+    "project_root":  "C:\\Users\\senlien\\Desktop\\HydroDisturb-Bench",
+    "comsol_version":  "6.4.0.429",
+    "python_path":  "C:\\Users\\senlien\\Desktop\\Python312\\python.exe",
+    "python_version":  "3.12.8 embeddable",
+    "python_available":  true,
+    "dependency_check":  "pydantic numpy scipy matplotlib pytest ruff installed",
+    "notes":  "Repository deployed via QEMU guest agent. Python 3.12.8 embeddable and project dependencies installed."
+}
