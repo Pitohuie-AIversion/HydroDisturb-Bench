@@ -1,0 +1,11 @@
+.ruff_cache/
+__pycache__/
+*.py[cod]
+*.class
+*.class.recovery
+*.status
+*.console
+.pytest_cache/
+*.egg-info/
+build/
+dist/

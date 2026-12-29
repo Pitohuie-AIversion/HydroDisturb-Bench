@@ -1,0 +1,252 @@
+{
+  "schema_version": "1.0.0",
+  "target_comsol_version": "6.0",
+  "verified_build": "6.0.0.318",
+  "reference_comsol_version": "6.4",
+  "toolchain": {
+    "bundled_jre": "11.0.13",
+    "javac_present": true,
+    "compiler": {
+      "primary": "javac.exe",
+      "source_target_compliance": "11",
+      "flags": ["-encoding", "UTF-8", "-proc:none", "@compile_cp.args"],
+      "wildcard_classpath_supported": false,
+      "jdt_supported": false,
+      "fallback": "comsolcompile.exe (serialized via comsol60_compile.lock)"
+    },
+    "unsupported_jvm_flags": [
+      "-XX:+UseAllWindowsProcessorGroups"
+    ],
+    "present_libraries": [
+      "com.sun.jna_5.8.0.v20210503-0343.jar",
+      "com.sun.jna.platform_5.8.0.v20210406-1004.jar"
+    ],
+    "excluded_libraries": [
+      "org.osgi.slf4j.osgi*.jar"
+    ],
+    "ext_native_dirs": [
+      "ext/cadimport/win64",
+      "ext/dcm/win64",
+      "ext/graphicsmagick/win64",
+      "ext/sqlite/win64"
+    ],
+    "windows_dll_loading": "Use JNA kernel32 AddDllDirectory + SetDefaultDllDirectories(0x1000) in ComsolStandalone60 AND prepend bin/win64, lib/win64, java/win64/jre/bin, existing ext/*/win64 to PATH and -Djava.library.path; enforce KMP_AFFINITY=disabled for Intel OpenMP",
+    "comsolbatch_security": "COMSOL 6.0 comsolbatch.ini enables -Declipse.security= which blocks external -inputfile classes from reading/writing recoveries/models; auto mode routes file-I/O commands (!= inspect-api) to standalone_java_api and falls back on AccessControlException, OMP Error #114, or FlNativeException/UnsatisfiedLinkError",
+    "graphics_prefs_seeding": "Seed from %USERPROFILE%/.comsol/v60 only if BOTH comsol.prefs and comsolserver.prefs exist there; else synthesize from <COMSOL60_ROOT>/comsol.prefs + minimal comsolserver.prefs with recoveries/ and tmp/ subdirs; pass cs.prefsdir, fl.prefsdir, cs.3drend=sw, cs.softwareimageexport=on, and enforce ModelUtil.setPreference('graphics.rendering.3drend', 'sw') + ModelUtil.setPreference('graphics.image.softwareimageexport', 'on') after initStandalone(true)"
+  },
+  "model_api_differences": [
+    {
+      "id": "model_metadata_extended",
+      "6.4_api": "Model.{title,description,excludeComputedDataInMph}",
+      "6.0_status": "PRESENT",
+      "adaptation": "Supported transparently in set_metadata and inspectEntity",
+      "behavior": "supported"
+    },
+    {
+      "id": "model_get_entity_from_path",
+      "6.4_api": "Model.getEntityFromModelPath(String)",
+      "6.0_status": "PRESENT",
+      "adaptation": "Supported as path lookup fallback in resolveNodeTarget",
+      "behavior": "supported"
+    },
+    {
+      "id": "model_thermodynamics",
+      "6.4_api": "Model.thermodynamics() / ThermodynamicsFeature",
+      "6.0_status": "PRESENT",
+      "adaptation": "Full thermodynamics subsystem enabled",
+      "behavior": "supported"
+    },
+    {
+      "id": "model_external_interface",
+      "6.4_api": "Model.externalInterface() / ExternalInterfaceFeature",
+      "6.0_status": "PRESENT",
+      "adaptation": "Full external_interfaces subsystem enabled",
+      "behavior": "supported"
+    },
+    {
+      "id": "table_add_rows",
+      "6.4_api": "TableFeature.addRows(double[][])",
+      "6.0_status": "PRESENT",
+      "adaptation": "Use tf.addRows(double[][]) directly",
+      "behavior": "supported"
+    },
+    {
+      "id": "report_templates",
+      "6.4_api": "ReportFeature.{exportTemplateFile,importTemplateFile}",
+      "6.0_status": "PRESENT",
+      "adaptation": "Enable export_template and import_template actions",
+      "behavior": "supported"
+    },
+    {
+      "id": "view_clip",
+      "6.4_api": "View.clip(String)",
+      "6.0_status": "PRESENT",
+      "adaptation": "Enable view/.../clip/... target inspection",
+      "behavior": "supported"
+    },
+    {
+      "id": "function_import_data_arg",
+      "6.4_api": "FunctionFeature.importData(String)",
+      "6.0_status": "PRESENT",
+      "adaptation": "Call fn.importData(filePath) when file_path is supplied",
+      "behavior": "supported"
+    },
+    {
+      "id": "selection_entities_no_arg",
+      "6.4_api": "Selection.entities()",
+      "6.0_status": "PRESENT",
+      "adaptation": "Supported in readSelectionEntities() alongside inputEntities() and entities(int)",
+      "behavior": "supported"
+    },
+    {
+      "id": "material_model_parameter_entity",
+      "6.4_api": "MaterialModel implements ParameterEntity (.set(...))",
+      "6.0_status": "PRESENT",
+      "adaptation": "Supported via applyParamEntityProperties(MaterialModel, ...)",
+      "behavior": "supported"
+    },
+    {
+      "id": "multiphysics_coupling_id_extra",
+      "6.4_api": "MultiphysicsCouplingID.{isHiddenInModelWizard,isPubliclyHidden,isDeprecated,isReplaced,isDevelop,optionalCouplingTypes,requiredCouplingTypes}",
+      "6.0_status": "PRESENT",
+      "adaptation": "All 7 metadata methods read directly from MultiphysicsCouplingID",
+      "behavior": "supported"
+    },
+    {
+      "id": "appl_mode_id_is_pde",
+      "6.4_api": "ApplModeID.isPDE()",
+      "6.0_status": "PRESENT",
+      "adaptation": "Call mode.isPDE() directly",
+      "behavior": "supported"
+    },
+    {
+      "id": "pair_elementwise",
+      "6.4_api": "Pair.elementwise",
+      "6.0_status": "PRESENT",
+      "adaptation": "Supported on Pair nodes",
+      "behavior": "supported"
+    },
+    {
+      "id": "model_extended_collections",
+      "6.4_api": "Model.{reduced,massProp,extraDim,ode,common,view}",
+      "6.0_status": "PRESENT",
+      "adaptation": "All 6 collections supported",
+      "behavior": "supported"
+    },
+    {
+      "id": "model_util_license_file",
+      "6.4_api": "ModelUtil.{hasProductForFile,checkoutLicenseForFile,checkoutLicense}",
+      "6.0_status": "PRESENT",
+      "adaptation": "Supported in license probes",
+      "behavior": "supported"
+    },
+    {
+      "id": "list_has_tag",
+      "6.4_api": "ModelEntityList.hasTag(String) / Results.hasTag(String) / ResultFeatureList.hasTag(String)",
+      "6.0_status": "ABSENT",
+      "adaptation": "Use helper hasTag(list.tags(), tag)",
+      "behavior": "transparent_adaptation"
+    },
+    {
+      "id": "appl_mode_id_visibility",
+      "6.4_api": "ApplModeID.{isHiddenInModelWizard,isPubliclyHidden,isDeprecated,isReplaced,isDevelop,isVisible}",
+      "6.0_status": "ABSENT",
+      "adaptation": "Infer is_deprecated from getDescr()/plugin.xml and default missing visibility flags cleanly while preserving mode.isPDE()",
+      "behavior": "transparent_adaptation"
+    },
+    {
+      "id": "geom_measure_final",
+      "6.4_api": "GeomMeasureFinal.{getArea,getLength,getPerimeter}",
+      "6.0_status": "ABSENT (has getVolume, getBoundaryVolume, getBoundingBox, getNEntities)",
+      "adaptation": "Expose volume, boundary_volume, bounding_box, n_entities in geometry.measure",
+      "behavior": "transparent_adaptation"
+    },
+    {
+      "id": "physics_prop_hierarchy",
+      "6.4_api": "PhysicsProp extends ParameterEntity",
+      "6.0_status": "Implements ParameterContainer (not ParameterEntity)",
+      "adaptation": "Dedicated applyPhysicsPropProperties() helper",
+      "behavior": "transparent_adaptation"
+    },
+    {
+      "id": "ode_create",
+      "6.4_api": "OdeList.create(tag, refTag)",
+      "6.0_status": "ABSENT (only 1-arg create(tag))",
+      "adaptation": "Use 1-arg model.ode().create(tag)",
+      "behavior": "transparent_adaptation"
+    },
+    {
+      "id": "ode_field",
+      "6.4_api": "Ode.field(String)",
+      "6.0_status": "ABSENT",
+      "adaptation": "Reject Ode.field() with API_UNSUPPORTED",
+      "behavior": "API_UNSUPPORTED"
+    },
+    {
+      "id": "model_envmap",
+      "6.4_api": "Model.envmap()",
+      "6.0_status": "ABSENT",
+      "adaptation": "Reject envmap actions and node lookups with API_UNSUPPORTED",
+      "behavior": "API_UNSUPPORTED"
+    },
+    {
+      "id": "results_color_table",
+      "6.4_api": "Results.colorTable() / ColorTableFeature",
+      "6.0_status": "ABSENT",
+      "adaptation": "Reject color_table actions and node lookups with API_UNSUPPORTED",
+      "behavior": "API_UNSUPPORTED"
+    },
+    {
+      "id": "results_configuration",
+      "6.4_api": "Results.configuration() / ConfigurationFeature",
+      "6.0_status": "ABSENT",
+      "adaptation": "Reject configuration actions and node lookups with API_UNSUPPORTED",
+      "behavior": "API_UNSUPPORTED"
+    },
+    {
+      "id": "mesh_lock",
+      "6.4_api": "MeshSequence.{lockMesh,isLocked}",
+      "6.0_status": "ABSENT",
+      "adaptation": "Reject lock_mesh with API_UNSUPPORTED",
+      "behavior": "API_UNSUPPORTED"
+    },
+    {
+      "id": "multiphysics_nested_features",
+      "6.4_api": "MultiphysicsCoupling.{feature,create}",
+      "6.0_status": "ABSENT",
+      "adaptation": "Reject nested multiphysics feature/modify_feature/remove_feature with API_UNSUPPORTED",
+      "behavior": "API_UNSUPPORTED"
+    },
+    {
+      "id": "pair_contact_props",
+      "6.4_api": "Pair.{extTol,compatibleMeshesTol,contactSearchDist,contactSearchTol,contactSelectionType,manualFrame,excludeSource,excludeDestination}",
+      "6.0_status": "ABSENT (elementwise IS present)",
+      "adaptation": "Omit those 8 properties from Java bridge; reject with API_UNSUPPORTED",
+      "behavior": "API_UNSUPPORTED"
+    },
+    {
+      "id": "geom_export_set_type",
+      "6.4_api": "GeomExport.setType(String)",
+      "6.0_status": "ABSENT",
+      "adaptation": "Reject explicit geometry.export 'type' override with API_UNSUPPORTED; infer format from extension",
+      "behavior": "API_UNSUPPORTED"
+    },
+    {
+      "id": "export_to_java_encoding",
+      "6.4_api": "Files.readAllLines(..., UTF_8) after model.save(path, 'java')",
+      "6.0_status": "May emit system/locale charset under zh_CN",
+      "adaptation": "Try UTF-8 decode, fallback cleanly to Charset.defaultCharset() / replacement decoding",
+      "behavior": "transparent_adaptation"
+    }
+  ],
+  "environment_namespace": {
+    "root_env": "COMSOL60_ROOT",
+    "job_dir_env": "COMSOL60_MCP_JOB_DIR",
+    "default_job_dir": "~/.comsol60_mcp/jobs",
+    "lock_dir_env": "COMSOL60_MCP_LOCK_DIR",
+    "launch_mode_env": "COMSOL60_MCP_LAUNCH_MODE",
+    "compiler_env": "COMSOL60_MCP_COMPILER",
+    "java_heap_env": "COMSOL60_MCP_JAVA_HEAP",
+    "batch_args_env": "COMSOL60_MCP_BATCH_ARGS"
+  }
+}
