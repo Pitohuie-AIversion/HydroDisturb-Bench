@@ -194,7 +194,10 @@ def repeatability(
     ids = [level.job["job_id"] for level in levels]
     groups: dict[str, list[int]] = {}
     for i, level in enumerate(levels):
-        groups.setdefault(level.job.get("solver_backend", "cpu"), []).append(i)
+        group = groups.setdefault(level.job.get("solver_backend", "cpu"), [])
+        if group and levels[group[0]].job.get("gpu_options") != level.job.get("gpu_options"):
+            raise ModelValidationError("Repeatability requires matching GPU options within each backend")
+        group.append(i)
     stats = {key: _Differences(limit, first_limit) for key in groups}
     cross = _Differences(limit, first_limit) if len(groups) == 2 else None
     count = disjoint = 0

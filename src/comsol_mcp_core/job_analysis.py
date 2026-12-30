@@ -14,6 +14,7 @@ from . import (
     bdf_tolerance,
     checkpoint_schedule,
     checkpoint_series,
+    cudss_options,
     fixed_bdf,
     mesh_convergence,
     quality_reader,
@@ -173,7 +174,13 @@ def verify_restart_logs_impl(
         )
         controls = sampled or any(
             k in cp
-            for k in (*bdf_tolerance.KEYS, restart_variables.KEY, core_control.KEY, restart_fields.KEY)
+            for k in (
+                *bdf_tolerance.KEYS,
+                restart_variables.KEY,
+                core_control.KEY,
+                cudss_options.KEY,
+                restart_fields.KEY,
+            )
         )
         if not fixed and not controls:
             continue
@@ -263,6 +270,7 @@ def verify_accepted_results_v2_impl(
     if any(not isinstance(cp, dict) for cp in j["checkpoints"]):
         raise ModelValidationError("Malformed checkpoint record")
     core_control.verify_plan(j)
+    cudss_options.verify_plan(j)
     fixed_bdf.verify_plan(j)
     restart_fields.verify_plan(j)
     restart_history.verify_plan(j)

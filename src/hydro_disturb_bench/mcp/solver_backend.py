@@ -19,12 +19,12 @@ from . import solver_cores
 _CONTROL_LINES = _core.control_lines(PROFILE_64)
 
 
-def configure(backend: str, *, study: bool) -> str:
-    return _core.configure(backend, study=study, profile=PROFILE_64)
+def configure(backend: str, *, study: bool, options: dict | None = None) -> str:
+    return _core.configure(backend, study=study, options=options, profile=PROFILE_64)
 
 
-def readback(*, study: bool) -> str:
-    return _core.readback(study=study, profile=PROFILE_64)
+def readback(*, study: bool, options: dict | None = None) -> str:
+    return _core.readback(study=study, options=options, profile=PROFILE_64)
 
 
 def route_report(log: str) -> dict:

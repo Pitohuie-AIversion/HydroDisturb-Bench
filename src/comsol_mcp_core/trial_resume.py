@@ -14,6 +14,7 @@ from . import (
     bdf_steps,
     bdf_tolerance,
     checkpoint_series,
+    cudss_options,
     fixed_bdf,
     quality_reader,
     reference_run,
@@ -156,6 +157,7 @@ def _verify_sample(
             raise ModelValidationError("Inconsistent restart trial solver route")
         solver_backend.check_assignment(j, stage, routes, previous)
     bdf_tolerance.verify_marker(stage, controls, profile=profile)
+    cudss_options.verify_marker(stage, controls, profile=profile)
     restart_variables.verify_marker(stage, controls, profile=profile)
     record = checkpoint_series.checkpoint_times(stage, controls, profile=profile)
     record.update(restart_history.readback(stage, controls, profile=profile))

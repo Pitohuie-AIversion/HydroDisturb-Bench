@@ -12,6 +12,7 @@ _BDF_FIELDS = (
     "restart_history_field",
     "solver_backend",
     "solver_cores",
+    "gpu_options",
     "bdf_fixed_step_s",
     "bdf_fixed_order",
     "bdf_steps_per_interval",

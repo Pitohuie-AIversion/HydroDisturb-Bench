@@ -196,7 +196,11 @@ def test_registration_across_optional_sdk_versions(monkeypatch, sdk):
     assert submit["checkpoint_times_s"].default is None
     ntol = "bdf_segregated_tolerance_factor"
     jacobian = "bdf_segregated_jacobian_update"
-    assert list(submit)[-8:] == [
+    gpu_controls = [
+        "gpu_ids", "use_multiple_gpus", "hybrid_compute", "hybrid_memory_mode",
+        "gpu_memory_fraction", "precision",
+    ]
+    assert list(submit)[-14:] == [
         "checkpoint_times_s",
         ntol,
         jacobian,
@@ -205,7 +209,9 @@ def test_registration_across_optional_sdk_versions(monkeypatch, sdk):
         "bdf_fixed_order",
         "restart_field_limits",
         "restart_history_field",
+        *gpu_controls,
     ]
+    assert all(submit[key].default is None for key in gpu_controls)
     assert submit["restart_history_field"].default is None
     assert submit["restart_field_limits"].default is None
     assert submit["bdf_fixed_order"].default is None
@@ -213,6 +219,7 @@ def test_registration_across_optional_sdk_versions(monkeypatch, sdk):
     assert submit["restart_probe_fields"].default is None
     assert submit[ntol].default is None and submit[jacobian].default is None
     resume = inspect.signature(registry.tools["resume_job"]).parameters
+    assert set(gpu_controls).isdisjoint(resume)
     assert "restart_probe_fields" not in resume
     assert "bdf_startup_sampling" not in resume
     assert "bdf_fixed_order" not in resume

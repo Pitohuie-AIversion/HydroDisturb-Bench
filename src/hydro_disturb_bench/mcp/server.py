@@ -124,6 +124,8 @@ SERVER_INSTRUCTIONS = (
     "submit_solve accepts solver_backend='cpu', 'cudss', or 'auto'. The local CUDA/cuDSS preflight "
     "fails closed for explicit cudss and selects CPU with a warning for auto when cuDSS is unavailable. "
     "Use model_check='structure' to check selected Direct nodes. Resume keeps the chosen backend. "
+    "With explicit cudss, use gpu_ids (CUDA-visible indices), use_multiple_gpus, hybrid_compute, "
+    "hybrid_memory_mode and gpu_memory_fraction (auto mode only). Inspect gpu_options on checkpoints. "
     "Optional solver_cores pins CPU count per solver JVM with mandatory native log verification. "
     "Use identical core settings for reference and comparison jobs. "
     "Use min_free_gpu_memory_bytes or gpu_memory_profile to require measured free CUDA memory. "

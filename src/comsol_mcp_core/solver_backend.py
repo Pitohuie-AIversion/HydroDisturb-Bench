@@ -11,6 +11,7 @@ from typing import Any
 
 from . import (
     bdf_tolerance,
+    cudss_options,
     fixed_bdf,
     restart_fields,
     restart_history,
@@ -156,15 +157,20 @@ def configure(
     backend: str,
     *,
     study: bool,
+    options: dict | None = None,
     profile: ComsolVersionProfile = PROFILE_64,
 ) -> str:
     _require_64(profile)
     if backend not in ("cpu", "cudss"):
         raise ModelValidationError(f"Unsupported resolved solver backend {backend!r}")
-    return DIRECT_LOOKUP + f"""
+    return (
+        DIRECT_LOOKUP
+        + f"""
     boolean hdGpu={str(backend == "cudss").lower()};
     var hdNodes=new java.util.LinkedHashMap<String,com.comsol.model.SolverFeature>();
-    """ + _targets(study) + """
+    """
+        + _targets(study)
+        + """
     var hdConfigured=new java.util.HashSet<>(hdNodes.keySet());
     String hdBefore=hdRouteReport.get();
     if (hdGpu && hdKinds.containsValue("unresolved"))
@@ -174,39 +180,49 @@ def configure(
     for (var hdNode:hdNodes.values()) {
         if (hdGpu) {
             hdNode.set("linsolver", "cudss");
-            hdNode.set("cudssprecision", "double");
-            hdNode.set("cudssusehybridcompute", "off");
-            hdNode.set("cudssmultigpusinglenode", "off");
+            """
+        + cudss_options.java(options, verify=False)
+        + """
         } else if ("cudss".equals(hdNode.getString("linsolver"))) {
             hdNode.set("linsolver", "pardiso");
         }
     }
-    """ + _VERIFY
+    """
+        + _verify(options)
+    )
 
 
-_VERIFY = """
+def _verify(options: dict | None) -> str:
+    return (
+        """
     for (var hdNode:hdNodes.values()) {
         if (hdGpu) {
-            if (!"cudss".equals(hdNode.getString("linsolver")) ||
-                !"double".equals(hdNode.getString("cudssprecision")) ||
-                !"off".equals(hdNode.getString("cudssusehybridcompute")) ||
-                !"off".equals(hdNode.getString("cudssmultigpusinglenode")))
+            if (!"cudss".equals(hdNode.getString("linsolver")))
                 throw new IllegalStateException("cuDSS linsolver readback mismatch");
+            """
+        + cudss_options.java(options, verify=True)
+        + """
         } else if ("cudss".equals(hdNode.getString("linsolver"))) {
             throw new IllegalStateException("CPU linsolver readback mismatch");
         }
     }
 """
+    )
 
 
-def readback(*, study: bool, profile: ComsolVersionProfile = PROFILE_64) -> str:
+def readback(
+    *,
+    study: bool,
+    options: dict | None = None,
+    profile: ComsolVersionProfile = PROFILE_64,
+) -> str:
     _require_64(profile)
     r_marker = route_marker(profile)
     b_marker = backend_marker(profile)
     return (
         "hdNodes.clear(); hdRoutes.clear(); hdKinds.clear();\n"
         + _targets(study)
-        + _VERIFY
+        + _verify(options)
         + f"""
     String hdAfter=hdRouteReport.get();
     if (hdGpu && (!hdConfigured.equals(hdNodes.keySet()) || !hdBefore.equals(hdAfter)))
@@ -214,6 +230,7 @@ def readback(*, study: bool, profile: ComsolVersionProfile = PROFILE_64) -> str:
     System.out.println("{r_marker}"+hdAfter);
     System.out.println("{b_marker}"+(hdGpu?"cudss":"cpu")+" direct_nodes="+hdNodes.size());
     """
+        + cudss_options.marker(options, profile=profile)
     )
 
 
@@ -308,6 +325,8 @@ def evidence_digest(cp: dict) -> str:
         )
     if solver_cores.KEY in cp:
         keys += (solver_cores.KEY, "solver_cores_evidence")
+    if cudss_options.KEY in cp:
+        keys += (cudss_options.KEY,)
     if restart_variables.KEY in cp:
         keys += (restart_variables.KEY,)
     if restart_fields.KEY in cp or restart_fields.RESULT in cp:
@@ -408,6 +427,7 @@ def control_lines(profile: ComsolVersionProfile = PROFILE_64) -> tuple[bytes, ..
         restart_fields.marker(profile).encode("ascii"),
         restart_history.marker(profile).encode("ascii"),
         solver_cores.marker(profile).encode("ascii"),
+        cudss_options.marker_prefix(profile).encode("ascii"),
     )
 
 
@@ -550,6 +570,7 @@ def verify_saved_log(
         solver_cores_mod=solver_cores_mod,
     )
     bdf_tolerance.verify_marker(cp, controls, profile=profile)
+    cudss_options.verify_marker(cp, controls, profile=profile)
     order_prefix = fixed_bdf.order_marker(profile)
     orders = [s for s in controls.splitlines() if s.startswith(order_prefix)]
     expected_orders = (

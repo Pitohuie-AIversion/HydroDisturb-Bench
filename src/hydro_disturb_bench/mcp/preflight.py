@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from ..comsol_java.bridge import java_temp_roots
-from . import gpu, gpu_memory, identity, license_probe
+from . import cudss_options, gpu, gpu_memory, identity, license_probe
 from . import solver_cores as core_control
 from .license_probe import LicenseMode
 from .memory_estimate import estimate_peak_memory
@@ -140,6 +140,7 @@ def check_resources(
     license_products: list[str] | None = None,
     solver_backend: gpu.SolverBackend = "cpu",
     solver_cores: int | None = None,
+    gpu_options: dict[str, Any] | None = None,
     min_free_gpu_memory_bytes: int | None = None,
     gpu_memory_profile: dict[str, Any] | None = None,
     process_runner=None,
@@ -158,14 +159,14 @@ def check_resources(
     gpu.validate_backend(solver_backend)
     blockers: list[str] = []
     warnings: list[str] = []
-    core_info = {}
+    solver_info = {}
     if solver_cores is not None:
         if not core_control.valid(solver_cores):
             raise ValueError("solver_cores must be a positive integer below 1000000000")
-        core_info["solver_cores"] = solver_cores
+        solver_info["solver_cores"] = solver_cores
         if not publish_only:
             available = core_control.capacity()
-            core_info["available_logical_cpus"] = available
+            solver_info["available_logical_cpus"] = available
             if available is None or solver_cores > available:
                 blockers.append(f"solver_cores={solver_cores} exceeds known logical CPU capacity ({available})")
     estimate = None
@@ -183,6 +184,10 @@ def check_resources(
          "capability": {"ready": False, "runtime_probe": "skipped", "reason": "publish_only"}}
         if publish_only else gpu.select(solver_backend)
     )
+    if gpu_options is not None:
+        solver_info[cudss_options.KEY] = cudss_options.normalize(gpu_options, solver_backend)
+        if not publish_only:
+            cudss_options.check_devices(backend, solver_info[cudss_options.KEY], gpu_floor)
     if gpu_floor:
         gpu_memory.apply_limit(backend, gpu_floor)
     if not backend["ready"]:
@@ -298,7 +303,7 @@ def check_resources(
         "required_gpu_memory_bytes": gpu_floor,
         "min_free_gpu_memory_bytes": min_free_gpu_memory_bytes,
         "solver_backend": solver_backend,
-        **core_info,
+        **solver_info,
         "solver_backend_selected": backend.get("selected"),
         "solver_backend_reason": backend.get("reason"),
     }

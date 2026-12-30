@@ -220,6 +220,7 @@ def verified_values(
         or "startup_sampling_sha256" in stage
         or "restart_probe_fields" in stage
         or "solver_cores" in stage
+        or "gpu_options" in stage
         or "restart_variables_timestep_s" in cp
         or any(k in stage for k in bdf_tolerance.KEYS)
     ):
@@ -290,6 +291,8 @@ def read_window(
             solver_cores=cp["solver_cores"],
             solver_cores_evidence=cp["solver_cores_evidence"],
         )
+    if "gpu_options" in stage:
+        metadata["gpu_options"] = cp["gpu_options"]
     if "restart_variables_timestep_s" in cp:
         metadata["restart_variables_timestep_s"] = cp["restart_variables_timestep_s"]
     if "restart_field_diagnostics" in cp:
