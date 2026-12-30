@@ -17,6 +17,14 @@ from typing import Any, Literal
 
 from pydantic import StrictBool, StrictFloat, StrictInt
 
+from comsol_mcp_core.compatibility import PROFILE_64
+from comsol_mcp_core.jobs import (
+    apply_scheduler_numa_env,
+    check_scheduler_guardrails,
+    enforce_checkpoint_version_compat,
+    spawn_decoupled_worker,
+)
+
 from ..comsol_java.bridge import compute_file_hash
 from ..comsol_java.errors import ComsolConnectionError, ComsolError, ModelValidationError
 from ..comsol_java.file_transactions import file_publish_lock
@@ -314,6 +322,8 @@ def summary(d: Path, j: Job, detail: bool = True) -> Job:
 
 
 def launch(d: Path, j: Job) -> Job:
+    if blocked := check_scheduler_guardrails(j.get("output_model")):
+        return blocked
     attempt = j.get("attempt", 0) + 1
     continuation = j.get("restart_trial_resume")
     history = j.get("pending_restart_trials") or j.get("failed_restart_trials")
@@ -324,6 +334,7 @@ def launch(d: Path, j: Job) -> Job:
         phase="starting",
         attempt=attempt,
         launched_at=time.time(),
+        comsol_major_version=PROFILE_64.version,
         mcp_version=identity.SERVER_VERSION,
         mcp_source_sha256=identity.SOURCE_SHA256,
         worker_version=None,
@@ -354,16 +365,18 @@ def launch(d: Path, j: Job) -> Job:
             ),
         )
     )
+    apply_scheduler_numa_env(env, profile=PROFILE_64, job_id=d.name)
     try:
-        with (d / "worker.log").open("ab") as log:
-            proc = subprocess.Popen(
-                [sys.executable, "-m", "hydro_disturb_bench.mcp.job_worker", d.name, str(attempt)],
-                stdin=subprocess.DEVNULL,
-                stdout=log,
-                stderr=subprocess.STDOUT,
-                env=env,
-                **opts,
-            )
+        proc = spawn_decoupled_worker(
+            [sys.executable, "-m", "hydro_disturb_bench.mcp.job_worker", d.name, str(attempt)],
+            env=env,
+            log_path=d / "worker.log",
+            subprocess_mod=subprocess,
+            opts=opts,
+        )
+        bv = getattr(proc, "breakaway_verified", None)
+        if isinstance(bv, bool):
+            write(d, j, breakaway_verified=bv)
         threading.Thread(target=proc.wait, daemon=True).start()
     except OSError as exc:
         error = ComsolConnectionError("Could not start solve worker", details=str(exc))
@@ -546,6 +559,7 @@ def _submit(
     src, dst = Path(source).resolve(), Path(output).resolve()
     if any(p.suffix.lower() != ".mph" for p in (src, dst)) or dst.exists():
         raise ValueError("Expected source MPH and a new output MPH")
+    enforce_checkpoint_version_compat([src], PROFILE_64)
     if model_check not in ("off", "structure", "physics"):
         raise ValueError("model_check must be off, structure or physics")
     solver_backend = preflight.gpu.validate_backend(solver_backend)
@@ -741,6 +755,8 @@ def _submit(
         if checks:
             preview["quality_check_names"] = [c["name"] for c in checks]
         return preview
+    if blocked := check_scheduler_guardrails(dst):
+        return blocked
     d = root() / uuid.uuid4().hex
     d.mkdir(mode=0o700, parents=True)
     with control(d):
@@ -752,6 +768,7 @@ def _submit(
                 source_sha256=digest,
                 output_model=str(dst),
                 created_at=time.time(),
+                comsol_major_version=PROFILE_64.version,
                 plan=plan,
                 **schedule,
                 **sampling,
@@ -1259,6 +1276,14 @@ def _resume(
     # the worker after queueing. Replay reads a different input from the last checkpoint.
     src = Path(recovery["input_model"])
     already_published = publish_only and dest.exists()
+    compat_paths = [dest] if already_published else [src]
+    if not already_published and n:
+        compat_paths.append(Path(j["checkpoints"][-1]["path"]))
+    enforce_checkpoint_version_compat(
+        compat_paths,
+        PROFILE_64,
+        recorded_version=j.get("comsol_major_version"),
+    )
     if already_published:
         verify = {dest: j["checkpoints"][-1]["sha256"]}
     else:

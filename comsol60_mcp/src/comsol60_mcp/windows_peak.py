@@ -1,40 +1,17 @@
-"""Optional physical memory measurement for one Windows solver process."""
+"""Optional physical memory measurement for one Windows COMSOL 6.0 solver process."""
 
 from __future__ import annotations
 
-import ctypes
 import os
 import subprocess
-from pathlib import PureWindowsPath
 
+import comsol_mcp_core.windows_peak as _core
 
-class _ProcessMemoryCounters(ctypes.Structure):
-    _fields_ = [
-        ("cb", ctypes.c_uint32),
-        ("PageFaultCount", ctypes.c_uint32),
-        ("PeakWorkingSetSize", ctypes.c_size_t),
-        ("remaining", ctypes.c_size_t * 7),
-    ]
-
-
-def _peak_bytes(handle: int) -> int | None:
-    counters = _ProcessMemoryCounters(cb=ctypes.sizeof(_ProcessMemoryCounters))
-    query = ctypes.WinDLL("kernel32").K32GetProcessMemoryInfo
-    query.argtypes = [ctypes.c_void_p, ctypes.POINTER(_ProcessMemoryCounters), ctypes.c_uint32]
-    query.restype = ctypes.c_int
-    if query(handle, ctypes.byref(counters), counters.cb):
-        return counters.PeakWorkingSetSize or None
-    return None
+_peak_bytes = _core._peak_bytes
 
 
 def java_peak_working_set(child: subprocess.Popen, executable: str | os.PathLike) -> int | None:
-    """Lifetime peak resident bytes of java.exe itself, excluding any child processes."""
-    if os.name != "nt" or PureWindowsPath(executable).name.casefold() != "java.exe":
-        return None
-    handle = getattr(child, "_handle", None)
-    if not isinstance(handle, int) or handle <= 0:
-        return None
-    try:
-        return _peak_bytes(handle)
-    except (AttributeError, OSError, ValueError, TypeError, OverflowError, ctypes.ArgumentError):
-        return None
+    return _core.java_peak_working_set(child, executable, peak_bytes_fn=_peak_bytes, os_mod=os)
+
+
+__all__ = ["_peak_bytes", "java_peak_working_set"]

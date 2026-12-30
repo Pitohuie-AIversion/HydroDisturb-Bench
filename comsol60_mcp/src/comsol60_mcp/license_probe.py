@@ -10,6 +10,8 @@ import time
 from pathlib import Path
 from typing import Any, Literal
 
+from comsol_mcp_core.compatibility import PROFILE_60 as _PROFILE
+
 from .errors import ComsolError
 from .safety import ERR_LICENSE_CHECK_FAILED, ERR_LICENSE_UNAVAILABLE
 from .toolbox import execute_java
@@ -52,7 +54,7 @@ def _snippet(source: Path | None, products: list[str], checkout: bool) -> str:
             outcome = acquired ? "checked_out" : "checkout_denied";
         }
         """
-    return code + 'System.out.println("COMSOL60_LICENSE=" + outcome);'
+    return code + f'System.out.println("{_PROFILE.license_marker}" + outcome);'
 
 
 def probe(
@@ -80,7 +82,8 @@ def probe(
     except (ComsolError, OSError, subprocess.SubprocessError) as exc:
         result["reason"] = getattr(exc, "error_code", type(exc).__name__)
     else:
-        matches = re.findall(r"(?m)^COMSOL60_LICENSE=([a-z_]+)\r?$", response.get("log", ""))
+        marker = re.escape(_PROFILE.license_marker)
+        matches = re.findall(rf"(?m)^{marker}([a-z_]+)\r?$", response.get("log", ""))
         valid = (
             {"not_covered", "covered"}
             if mode == "entitlement"

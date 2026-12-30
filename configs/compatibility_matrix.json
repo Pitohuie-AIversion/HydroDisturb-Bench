@@ -1,0 +1,280 @@
+{
+  "schema_version": "2.0.0",
+  "reference_comsol_version": "6.4",
+  "versions": {
+    "5.5": {
+      "target_comsol_version": "5.5",
+      "verified_builds": ["5.5.0.359"],
+      "fileversion": 1406,
+      "toolchain": {
+        "bundled_jre": "1.8.0_222",
+        "javac_present": false,
+        "compiler": {
+          "primary": "org.eclipse.jdt.internal.compiler.batch.Main",
+          "jdt_jar_pattern": "plugins/org.eclipse.jdt.core_*.jar",
+          "jdt_version": "3.8.2",
+          "source_target_compliance": "-1.7",
+          "flags": ["-1.7", "-proc:none", "-encoding", "UTF-8", "-nowarn"],
+          "wildcard_classpath_supported": false,
+          "jdt_supported": true,
+          "fallback": "comsolcompile.exe (serialized via comsol55_compile.lock due to fixed OSGi workspace)"
+        },
+        "max_source_level": "1.7",
+        "wildcard_classpath_supported": false,
+        "jna_present": false,
+        "ext_native_dirs": [],
+        "unsupported_jvm_flags": [
+          "-XX:+UseAllWindowsProcessorGroups"
+        ],
+        "missing_libraries": [
+          "com.sun.jna_*.jar",
+          "org.osgi.slf4j.osgi*.jar"
+        ],
+        "excluded_libraries": [
+          "org.osgi.slf4j.osgi*.jar"
+        ],
+        "comsolbatch_security": "COMSOL 5.5 comsolbatch.ini enables -Declipse.security= which blocks external -inputfile classes from reading/writing recoveries/models; auto mode routes file-I/O commands to standalone_java_api and falls back on AccessControlException or OMP Error #114",
+        "graphics_prefs_seeding": "Seed from %USERPROFILE%/.comsol/v55 if present, else synthesize from <COMSOL55_ROOT>/comsol.prefs + minimal comsolserver.prefs with recoveries/ and tmp/ subdirs; pass cs.prefsdir, fl.prefsdir, cs.3drend=sw, cs.softwareimageexport=on, and enforce ModelUtil.setPreference('graphics.rendering.3drend', 'sw') after initStandalone(true)"
+      },
+      "environment_namespace": {
+        "root_env": "COMSOL55_ROOT",
+        "job_dir_env": "COMSOL55_MCP_JOB_DIR",
+        "default_job_dir": "~/.comsol55_mcp/jobs",
+        "lock_dir_env": "COMSOL55_MCP_LOCK_DIR",
+        "launch_mode_env": "COMSOL55_MCP_LAUNCH_MODE",
+        "java_heap_env": "COMSOL55_MCP_JAVA_HEAP",
+        "batch_args_env": "COMSOL55_MCP_BATCH_ARGS"
+      },
+      "unsupported_actions": {
+        "subsystems": ["thermodynamics", "external_interfaces"],
+        "actions": {
+          "model": [
+            "envmap",
+            "set_metadata(title, description, exclude_computed_data)"
+          ],
+          "geometry": ["export(type)"],
+          "pairs": [
+            "extTol",
+            "compatibleMeshesTol",
+            "contactSearchDist",
+            "contactSearchTol",
+            "contactSelectionType",
+            "elementwise",
+            "manualFrame",
+            "excludeSource",
+            "excludeDestination"
+          ],
+          "multiphysics": ["feature", "modify_feature", "remove_feature"],
+          "mesh": ["lock_mesh"],
+          "low_level_fem": ["ode(field)"],
+          "postprocess": [
+            "color_table",
+            "configuration",
+            "report(export_template, import_template)"
+          ],
+          "views": ["view/*/clip/*"]
+        },
+        "inspect_categories": [
+          "envmap",
+          "thermodynamics",
+          "externalInterface",
+          "colorTable",
+          "configuration"
+        ],
+        "error_code": "API_UNSUPPORTED"
+      },
+      "model_api_differences": [
+        {"id": "list_has_tag", "behavior": "transparent_adaptation"},
+        {"id": "appl_mode_id_visibility", "behavior": "transparent_adaptation"},
+        {"id": "multiphysics_coupling_id_extra", "behavior": "transparent_adaptation"},
+        {"id": "model_metadata_extended", "behavior": "API_UNSUPPORTED"},
+        {"id": "model_get_entity_from_path", "behavior": "transparent_adaptation"},
+        {"id": "model_envmap", "behavior": "API_UNSUPPORTED"},
+        {"id": "model_thermodynamics", "behavior": "API_UNSUPPORTED"},
+        {"id": "model_external_interface", "behavior": "API_UNSUPPORTED"},
+        {"id": "results_color_table", "behavior": "API_UNSUPPORTED"},
+        {"id": "results_configuration", "behavior": "API_UNSUPPORTED"},
+        {"id": "table_add_rows", "behavior": "transparent_adaptation"},
+        {"id": "report_templates", "behavior": "API_UNSUPPORTED"},
+        {"id": "mesh_lock", "behavior": "API_UNSUPPORTED"},
+        {"id": "multiphysics_nested_features", "behavior": "API_UNSUPPORTED"},
+        {"id": "pair_contact_props", "behavior": "API_UNSUPPORTED"},
+        {"id": "geom_measure_final", "behavior": "transparent_adaptation"},
+        {"id": "view_clip", "behavior": "API_UNSUPPORTED"},
+        {"id": "export_to_java_encoding", "behavior": "transparent_adaptation"},
+        {"id": "function_import_data_arg", "behavior": "transparent_adaptation"},
+        {"id": "selection_entities_no_arg", "behavior": "transparent_adaptation"},
+        {"id": "geom_export_set_type", "behavior": "API_UNSUPPORTED"},
+        {"id": "material_physicsprop_hierarchy", "behavior": "transparent_adaptation"},
+        {"id": "ode_create_and_field", "behavior": "API_UNSUPPORTED"}
+      ]
+    },
+    "6.0": {
+      "target_comsol_version": "6.0",
+      "verified_builds": ["6.0.0.318"],
+      "fileversion": 1651,
+      "toolchain": {
+        "bundled_jre": "11.0.13",
+        "javac_present": true,
+        "compiler": {
+          "primary": "javac.exe",
+          "source_target_compliance": "11",
+          "flags": ["-encoding", "UTF-8", "-proc:none", "@compile_cp.args"],
+          "wildcard_classpath_supported": false,
+          "jdt_supported": false,
+          "fallback": "comsolcompile.exe (serialized via comsol60_compile.lock)"
+        },
+        "max_source_level": "11",
+        "wildcard_classpath_supported": false,
+        "jna_present": true,
+        "ext_native_dirs": [
+          "ext/cadimport/win64",
+          "ext/dcm/win64",
+          "ext/graphicsmagick/win64",
+          "ext/sqlite/win64"
+        ],
+        "unsupported_jvm_flags": [
+          "-XX:+UseAllWindowsProcessorGroups"
+        ],
+        "excluded_libraries": [
+          "org.osgi.slf4j.osgi*.jar"
+        ],
+        "comsolbatch_security": "COMSOL 6.0 comsolbatch.ini enables -Declipse.security= which blocks external -inputfile classes from reading/writing recoveries/models; auto mode routes file-I/O commands (!= inspect-api) to standalone_java_api and falls back on AccessControlException, OMP Error #114, or FlNativeException/UnsatisfiedLinkError",
+        "graphics_prefs_seeding": "Seed from %USERPROFILE%/.comsol/v60 only if BOTH comsol.prefs and comsolserver.prefs exist there; else synthesize from <COMSOL60_ROOT>/comsol.prefs + minimal comsolserver.prefs with recoveries/ and tmp/ subdirs; pass cs.prefsdir, fl.prefsdir, cs.3drend=sw, cs.softwareimageexport=on, and enforce ModelUtil.setPreference('graphics.rendering.3drend', 'sw') + ModelUtil.setPreference('graphics.image.softwareimageexport', 'on') after initStandalone(true)"
+      },
+      "environment_namespace": {
+        "root_env": "COMSOL60_ROOT",
+        "job_dir_env": "COMSOL60_MCP_JOB_DIR",
+        "default_job_dir": "~/.comsol60_mcp/jobs",
+        "lock_dir_env": "COMSOL60_MCP_LOCK_DIR",
+        "launch_mode_env": "COMSOL60_MCP_LAUNCH_MODE",
+        "compiler_env": "COMSOL60_MCP_COMPILER",
+        "java_heap_env": "COMSOL60_MCP_JAVA_HEAP",
+        "batch_args_env": "COMSOL60_MCP_BATCH_ARGS"
+      },
+      "unsupported_actions": {
+        "subsystems": [],
+        "actions": {
+          "model": ["envmap"],
+          "geometry": ["export(type)"],
+          "pairs": [
+            "extTol",
+            "compatibleMeshesTol",
+            "contactSearchDist",
+            "contactSearchTol",
+            "contactSelectionType",
+            "manualFrame",
+            "excludeSource",
+            "excludeDestination"
+          ],
+          "multiphysics": ["feature", "modify_feature", "remove_feature"],
+          "mesh": ["lock_mesh"],
+          "low_level_fem": ["ode(field)"],
+          "postprocess": ["color_table", "configuration"]
+        },
+        "inspect_categories": ["envmap", "colorTable", "configuration"],
+        "error_code": "API_UNSUPPORTED"
+      },
+      "model_api_differences": [
+        {"id": "model_metadata_extended", "behavior": "supported"},
+        {"id": "model_get_entity_from_path", "behavior": "supported"},
+        {"id": "model_thermodynamics", "behavior": "supported"},
+        {"id": "model_external_interface", "behavior": "supported"},
+        {"id": "table_add_rows", "behavior": "supported"},
+        {"id": "report_templates", "behavior": "supported"},
+        {"id": "view_clip", "behavior": "supported"},
+        {"id": "function_import_data_arg", "behavior": "supported"},
+        {"id": "selection_entities_no_arg", "behavior": "supported"},
+        {"id": "material_model_parameter_entity", "behavior": "supported"},
+        {"id": "multiphysics_coupling_id_extra", "behavior": "supported"},
+        {"id": "appl_mode_id_is_pde", "behavior": "supported"},
+        {"id": "pair_elementwise", "behavior": "supported"},
+        {"id": "model_extended_collections", "behavior": "supported"},
+        {"id": "model_util_license_file", "behavior": "supported"},
+        {"id": "list_has_tag", "behavior": "transparent_adaptation"},
+        {"id": "appl_mode_id_visibility", "behavior": "transparent_adaptation"},
+        {"id": "geom_measure_final", "behavior": "transparent_adaptation"},
+        {"id": "physics_prop_hierarchy", "behavior": "transparent_adaptation"},
+        {"id": "ode_create", "behavior": "transparent_adaptation"},
+        {"id": "ode_field", "behavior": "API_UNSUPPORTED"},
+        {"id": "model_envmap", "behavior": "API_UNSUPPORTED"},
+        {"id": "results_color_table", "behavior": "API_UNSUPPORTED"},
+        {"id": "results_configuration", "behavior": "API_UNSUPPORTED"},
+        {"id": "mesh_lock", "behavior": "API_UNSUPPORTED"},
+        {"id": "multiphysics_nested_features", "behavior": "API_UNSUPPORTED"},
+        {"id": "pair_contact_props", "behavior": "API_UNSUPPORTED"},
+        {"id": "geom_export_set_type", "behavior": "API_UNSUPPORTED"},
+        {"id": "export_to_java_encoding", "behavior": "transparent_adaptation"}
+      ]
+    },
+    "6.4": {
+      "target_comsol_version": "6.4",
+      "verified_builds": ["6.4.0.429", "6.4.0.293"],
+      "fileversion": 2092,
+      "toolchain": {
+        "bundled_jre": "21.0.11",
+        "javac_present": true,
+        "compiler": {
+          "primary": "comsolcompile.exe",
+          "source_target_compliance": "21",
+          "flags": ["-encoding", "UTF-8", "-proc:none"],
+          "wildcard_classpath_supported": true,
+          "jdt_supported": false,
+          "fallback": "javac.exe (bundled OpenJDK 21)"
+        },
+        "max_source_level": "21",
+        "wildcard_classpath_supported": true,
+        "jna_present": true,
+        "ext_native_dirs": [
+          "ext/cadimport/win64",
+          "ext/cuda/win64",
+          "ext/cudss/win64",
+          "ext/dcm/win64",
+          "ext/graphicsmagick/win64",
+          "ext/sqlite/win64"
+        ],
+        "unsupported_jvm_flags": [],
+        "excluded_libraries": [
+          "org.osgi.slf4j.osgi*.jar"
+        ],
+        "comsolbatch_security": "COMSOL 6.4 supports native batch with HydroBatchLoader JNA DLL registration and standalone fallback on Windows",
+        "graphics_prefs_seeding": "Seed from COMSOL 6.4 profile directory with cs.3drend=sw and cs.softwareimageexport=on for offscreen rendering"
+      },
+      "environment_namespace": {
+        "root_env": "COMSOL_ROOT",
+        "job_dir_env": "HYDROBENCH_JOB_DIR",
+        "default_job_dir": "~/.hydrodisturb/jobs",
+        "lock_dir_env": "HYDROBENCH_COMSOL_LOCK_DIR",
+        "launch_mode_env": "HYDROBENCH_COMSOL_LAUNCH_MODE",
+        "java_heap_env": "HYDROBENCH_COMSOL_JAVA_HEAP",
+        "batch_args_env": "HYDROBENCH_COMSOL_BATCH_ARGS"
+      },
+      "unsupported_actions": {
+        "subsystems": [],
+        "actions": {},
+        "inspect_categories": [],
+        "error_code": "API_UNSUPPORTED"
+      },
+      "model_api_differences": []
+    }
+  },
+  "cross_version_rules": {
+    "bdf_checkpoint_resume": "same_major_only",
+    "same_major_fileversion_compat": {
+      "6.4": 2092,
+      "6.0": 1651,
+      "5.5": 1406
+    },
+    "hpc_clusters": {
+      "bscc-a8": {
+        "comsol_version": "6.4",
+        "build": "6.4.0.293",
+        "fileversion": 2092,
+        "comsol_root": "/publicfs01/fs1-a8/home/a8s002494/software-a8s002494/install/comsol64/multiphysics",
+        "recommended_local_mcp": "hydro_comsol",
+        "default_partition": "amd_9755-a8",
+        "default_cores_per_node": 64
+      }
+    }
+  }
+}

@@ -3,11 +3,18 @@
 from __future__ import annotations
 
 import argparse
-import inspect
 import sys
 from pathlib import Path
 from typing import Any
 
+from comsol_mcp_core.compatibility import PROFILE_64
+from comsol_mcp_core.server_registry import (
+    create_mcp_instance,
+    load_mcp_server_class,
+    register_core_extensions,
+)
+
+from ..comsol_java import bridge as _bridge
 from .identity import SERVER_VERSION
 from .jobs import (
     assess_mesh_convergence,
@@ -155,40 +162,19 @@ SERVER_INSTRUCTIONS = (
 )
 
 
-def _load_mcp_server_class() -> tuple[type[Any], Any]:
-    """Import ``MCPServer`` (mcp>=2) or ``FastMCP`` (mcp<2), raising RuntimeError if absent."""
-    try:
-        from mcp.server.mcpserver import MCPServer
-
-        try:
-            from mcp.server.mcpserver.resources import ResourceSecurity
-        except ImportError:
-            ResourceSecurity = None
-        return MCPServer, ResourceSecurity
-    except ImportError as primary_exc:
-        try:
-            from mcp.server.fastmcp import FastMCP
-
-            return FastMCP, None
-        except ImportError as fallback_exc:
-            raise RuntimeError(_INSTALL_HINT) from (fallback_exc or primary_exc)
+_load_mcp_server_class = load_mcp_server_class
 
 
 def create_server(*, log_level: str = "INFO") -> Any:
     """Create and configure the COMSOL Multiphysics MCP server instance."""
-    server_cls, resource_security_cls = _load_mcp_server_class()
-    configure_stderr_logging(log_level)
-
-    # The legacy FastMCP constructor does not accept a version argument.
-    options = {"version": SERVER_VERSION} if "version" in inspect.signature(server_cls).parameters else {}
-    server = server_cls(
+    server, resource_security_cls = create_mcp_instance(
         "comsol-multiphysics",
+        server_version=SERVER_VERSION,
         instructions=SERVER_INSTRUCTIONS,
-        log_level=log_level.upper(),
-        **options,
+        log_level=log_level,
+        logger_name=PROFILE_64.logger_name,
+        configure_logging_fn=configure_stderr_logging,
     )
-    # Re-verify zero stdout logging handlers after MCPServer initializes its logger
-    configure_stderr_logging(log_level)
 
     # Background solves, checkpoint reads and paginated responses
     for tool in (
@@ -478,6 +464,7 @@ def create_server(*, log_level: str = "INFO") -> Any:
         ),
     )(multiphysics_workflow_sop)
 
+    register_core_extensions(server, sys.modules[__name__], PROFILE_64, lambda: _bridge)
     return server
 
 

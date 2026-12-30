@@ -481,14 +481,14 @@ All builds, tests, and solves are driven through the official COMSOL 6.4 batch t
 
 #### 1. Official Compilation (`comsolcompile.exe`)
 ```powershell
-& "D:\Program Files\COMSOL64\Multiphysics\bin\win64\comsolcompile.exe" `
-  -jdkpath "D:\Program Files\COMSOL64\Multiphysics\java\win64\jre" `
+& "C:\Program Files\COMSOL\COMSOL64\Multiphysics\bin\win64\comsolcompile.exe" `
+  -jdkpath "C:\Program Files\COMSOL\COMSOL64\Multiphysics\java\win64\jre" `
   src\hydro_disturb_bench\comsol_native\PropellerNativeOpt.java
 ```
 
 #### 2. Headless Batch Execution (`comsolbatch.exe`)
 ```powershell
-& "D:\Program Files\COMSOL64\Multiphysics\bin\win64\comsolbatch.exe" `
+& "C:\Program Files\COMSOL\COMSOL64\Multiphysics\bin\win64\comsolbatch.exe" `
   -inputfile "runs/propeller_native_opt/propeller_native_opt_setup.mph" `
   -outputfile "runs/propeller_native_opt/propeller_native_opt_solved.mph" `
   -study std_opt `

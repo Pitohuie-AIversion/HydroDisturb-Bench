@@ -50,6 +50,13 @@ TOOLS = {
     "apply_postprocess",
     "apply_advanced_apis",
     "manage_nodes",
+    "prepare_hpc_bundle",
+    "export_field_binary",
+    "audit_cfd_guardrails",
+    "evaluate_tier1_gate",
+    "detect_limit_cycle_onset",
+    "watch_solver_log",
+    "get_dashboard_snapshot",
 }
 
 
@@ -75,7 +82,12 @@ class _FastMCP:
         self.tools[name] = fn
 
     def resource(self, uri, *, name, description, mime_type):
-        assert mime_type == "application/json" and name and description
+        expected_mime = (
+            "text/html;profile=mcp-app"
+            if uri == "ui://comsol-mcp/dashboard"
+            else "application/json"
+        )
+        assert mime_type == expected_mime and name and description
 
         def register(fn):
             assert uri not in self.resources
@@ -215,7 +227,9 @@ def test_registration_across_optional_sdk_versions(monkeypatch, sdk):
         "comsol://catalog/all",
         "comsol://api-manifest",
         "comsol://interface/{interface_id}",
+        "ui://comsol-mcp/dashboard",
     } <= registry.resources.keys()
+    assert callable(registry.resources["ui://comsol-mcp/dashboard"])
     basic, expanded = "comsol://models/{path}", "comsol://models/{+path}"
     assert registry.resources[basic] is server.get_model_resource
     assert (expanded in registry.resources) == secured

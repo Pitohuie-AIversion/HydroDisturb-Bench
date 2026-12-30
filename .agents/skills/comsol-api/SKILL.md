@@ -9,9 +9,15 @@ This skill provides verified, safe, and programmatic control over COMSOL Multiph
 
 ## 1. Environment & Architecture
 
-- **COMSOL Installation Root**: `D:\Program Files\COMSOL64\Multiphysics` (auto-detected via Windows Registry `HKLM:\SOFTWARE\COMSOL\COMSOL64\COMSOLROOT` or `COMSOL_ROOT` env).
-- **Installed Version**: COMSOL Multiphysics 6.4 (Build 429), Win64.
-- **Bundled Java Environment**: OpenJDK 21.0.11 LTS located at `java\win64\jre\bin\java.exe` & `javac.exe`.
+- **COMSOL 6.4 Installation Root**: `C:\Program Files\COMSOL\COMSOL64\Multiphysics` (auto-detected via Windows Registry `HKLM:\SOFTWARE\COMSOL\COMSOL64\COMSOLROOT` or `COMSOL_ROOT` env).
+- **Multi-Version MCP Routing (`configs/compatibility_matrix.json`)**:
+  - **5.5** (`fileversion=1406`, Java 7 / JDT `-1.7`) -> route to `comsol55_mcp` (`COMSOL55_ROOT`)
+  - **6.0** (`fileversion=1651`, OpenJDK 11 `javac`) -> route to `comsol60_mcp` (`COMSOL60_ROOT`)
+  - **6.4** (`fileversion=2092`, OpenJDK 21, Build 429 local / Build 293 BSCC-A8) -> route to `hydro_comsol` (`COMSOL_ROOT`)
+- **Cross-Major Checkpoint Gate (`same_major_only`)**: Never resume BDF checkpoints across COMSOL major versions (`5.5 <-> 6.0 <-> 6.4`). Same-major builds (e.g., `6.4.0.429 <-> 6.4.0.293`) share `fileversion=2092` and are compatible.
+- **Cross-Platform Path & EOL Discipline**: Never hardcode Windows drive letters (`C:\`, `D:\`, `E:\`) inside portable `.mph` specs, Java sources, or Slurm scripts. All `.sh` / Slurm scripts must use pure LF (`\n`).
+- **Installed 6.4 Version**: COMSOL Multiphysics 6.4 (Build 429 local / 293 HPC), Win64 / Linux glnxa64.
+- **Bundled Java Environment**: OpenJDK 21 LTS located at `java\win64\jre\bin\java.exe` & `javac.exe`.
 - **Official Toolchain**:
   - Compiler: `bin\win64\comsolcompile.exe`
   - Batch Runner: `bin\win64\comsolbatch.exe`

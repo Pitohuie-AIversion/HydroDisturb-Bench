@@ -162,7 +162,7 @@ def get_comsol_environment() -> dict[str, Any]:
     env_root = os.environ.get("COMSOL_ROOT")
     if not env_root:
         # Check standard default installation path
-        default_path = Path("D:/Program Files/COMSOL64/Multiphysics")
+        default_path = Path(r"C:\Program Files\COMSOL\COMSOL64\Multiphysics")
         if default_path.is_dir():
             env_root = str(default_path)
 

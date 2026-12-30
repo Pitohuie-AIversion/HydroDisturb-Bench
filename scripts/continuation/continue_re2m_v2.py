@@ -16,7 +16,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-COMSOL_DIR = Path(r"D:\Program Files\COMSOL\COMSOL64\Multiphysics")
+COMSOL_DIR = Path(r"C:\Program Files\COMSOL\COMSOL64\Multiphysics")
 COMSOL_BATCH = COMSOL_DIR / "bin" / "win64" / "comsolbatch.exe"
 JAVAC = COMSOL_DIR / "java" / "win64" / "jre" / "bin" / "javac.exe"
 

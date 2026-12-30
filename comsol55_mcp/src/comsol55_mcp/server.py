@@ -3,10 +3,17 @@
 from __future__ import annotations
 
 import argparse
-import inspect
 import sys
 from typing import Any
 
+from comsol_mcp_core.compatibility import PROFILE_55 as _PROFILE
+from comsol_mcp_core.server_registry import (
+    create_mcp_instance,
+    load_mcp_server_class,
+    register_core_extensions,
+)
+
+from . import java_bridge as _bridge
 from .identity import SERVER_VERSION
 from .jobs import cancel_job, get_job_status, list_checkpoints, list_jobs, resume_job, submit_solve
 from .resources import (
@@ -77,38 +84,19 @@ SERVER_INSTRUCTIONS = (
 )
 
 
-def _load_mcp_server_class() -> tuple[type[Any], Any]:
-    """Import ``MCPServer`` (mcp>=2) or ``FastMCP`` (mcp<2), raising RuntimeError if absent."""
-    try:
-        from mcp.server.mcpserver import MCPServer
-
-        try:
-            from mcp.server.mcpserver.resources import ResourceSecurity
-        except ImportError:
-            ResourceSecurity = None
-        return MCPServer, ResourceSecurity
-    except ImportError as primary_exc:
-        try:
-            from mcp.server.fastmcp import FastMCP
-
-            return FastMCP, None
-        except ImportError as fallback_exc:
-            raise RuntimeError(_INSTALL_HINT) from (fallback_exc or primary_exc)
+_load_mcp_server_class = load_mcp_server_class
 
 
 def create_server(*, log_level: str = "INFO") -> Any:
     """Create and configure the COMSOL Multiphysics 5.5 MCP server instance."""
-    server_cls, resource_security_cls = _load_mcp_server_class()
-    configure_stderr_logging(log_level)
-
-    options = {"version": SERVER_VERSION} if "version" in inspect.signature(server_cls).parameters else {}
-    server = server_cls(
+    server, resource_security_cls = create_mcp_instance(
         "comsol-multiphysics-55",
+        server_version=SERVER_VERSION,
         instructions=SERVER_INSTRUCTIONS,
-        log_level=log_level.upper(),
-        **options,
+        log_level=log_level,
+        logger_name=_PROFILE.logger_name,
+        configure_logging_fn=configure_stderr_logging,
     )
-    configure_stderr_logging(log_level)
 
     # 1. Job & environment / catalog discovery tools (12)
     for tool in (submit_solve, get_job_status, list_jobs, list_checkpoints, cancel_job, resume_job):
@@ -379,6 +367,7 @@ def create_server(*, log_level: str = "INFO") -> Any:
         ),
     )(multiphysics_workflow_sop)
 
+    register_core_extensions(server, sys.modules[__name__], _PROFILE, lambda: _bridge)
     return server
 
 

@@ -1,4 +1,4 @@
-"""Tests for MCP 2.4 server registration (31 tools, 7 resources, 1 prompt), URI security, and stdio JSON-RPC."""
+"""Tests for MCP 2.4 server registration (38 tools, 8 resources, 1 prompt), URI security, and stdio JSON-RPC."""
 
 from __future__ import annotations
 
@@ -46,11 +46,18 @@ EXPECTED_TOOLS = {
     "list_checkpoints",
     "cancel_job",
     "resume_job",
+    "prepare_hpc_bundle",
+    "export_field_binary",
+    "audit_cfd_guardrails",
+    "evaluate_tier1_gate",
+    "detect_limit_cycle_onset",
+    "watch_solver_log",
+    "get_dashboard_snapshot",
 }
 
 
 class TestMcpServerRegistration:
-    def test_create_server_registers_31_tools_7_resources_1_prompt(self) -> None:
+    def test_create_server_registers_38_tools_8_resources_1_prompt(self) -> None:
         srv = server.create_server(log_level="WARNING")
 
         async def _collect():
@@ -63,7 +70,10 @@ class TestMcpServerRegistration:
         tools, res, tpls, prompts = asyncio.run(_collect())
         tool_names = {t.name for t in tools}
         assert tool_names == EXPECTED_TOOLS
-        assert len(tool_names) == 31
+        assert len(tool_names) == 38
+
+        for name in EXPECTED_TOOLS:
+            assert callable(getattr(server, name))
 
         res_uris = {str(r.uri) for r in res}
         tpl_uris = {str(t.uri_template) for t in tpls}
@@ -72,13 +82,16 @@ class TestMcpServerRegistration:
             "comsol://catalog",
             "comsol://api-manifest",
             "comsol://catalog/all",
+            "ui://comsol-mcp/dashboard",
         }
+        dashboard_res = next(r for r in res if str(r.uri) == "ui://comsol-mcp/dashboard")
+        assert dashboard_res.mime_type == "text/html;profile=mcp-app"
         assert tpl_uris == {
             "comsol://models/{path}",
             "comsol://models/{+path}",
             "comsol://interface/{interface_id}",
         }
-        assert len(res_uris) + len(tpl_uris) == 7
+        assert len(res_uris) + len(tpl_uris) == 8
 
         prompt_names = {p.name for p in prompts}
         assert prompt_names == {"multiphysics-workflow-sop"}
@@ -204,8 +217,8 @@ class TestStdioJsonRpcProtocol:
         assert len(responses) == 5
 
         assert 1 in responses and "result" in responses[1]
-        assert len(responses[2]["result"]["tools"]) == 31
-        assert len(responses[3]["result"]["resources"]) == 4
+        assert len(responses[2]["result"]["tools"]) == 38
+        assert len(responses[3]["result"]["resources"]) == 5
         assert len(responses[4]["result"]["prompts"]) == 1
 
         call_res = responses[5]["result"]
@@ -281,4 +294,4 @@ class TestStdioJsonRpcProtocol:
 
         assert proc.returncode == 0, f"stderr: {stderr_text}"
         assert tools_msg is not None
-        assert len(tools_msg["result"]["tools"]) == 31
+        assert len(tools_msg["result"]["tools"]) == 38

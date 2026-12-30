@@ -28,7 +28,7 @@ graph TD
 ## 2. Environment Verification
 
 The local installation was confirmed via Windows Registry `HKLM:\SOFTWARE\COMSOL\COMSOL64\COMSOLROOT`:
-- **COMSOL Root**: `D:\Program Files\COMSOL64\Multiphysics`
+- **COMSOL Root**: `C:\Program Files\COMSOL\COMSOL64\Multiphysics`
 - **COMSOL Version**: 6.4.0.429 (Win64)
 - **Java Runtime**: OpenJDK 21.0.11 LTS (`java\win64\jre\bin\java.exe` & `javac.exe`)
 - **Native Toolchain**:

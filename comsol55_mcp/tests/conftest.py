@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -9,13 +10,17 @@ from typing import Any
 
 import pytest
 
+REPO_ROOT = Path(__file__).resolve().parents[2]
+CORE_SRC_ROOT = REPO_ROOT / "src"
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 SRC_ROOT = PACKAGE_ROOT / "src"
 JAVA_DIR = SRC_ROOT / "comsol55_mcp" / "java"
 CONFIGS_DIR = PACKAGE_ROOT / "configs"
 
-if str(SRC_ROOT) not in sys.path:
-    sys.path.insert(0, str(SRC_ROOT))
+os.environ.setdefault("COMSOL_MCP_HOST_GUARDRAILS", "0")
+for _p in (CORE_SRC_ROOT, SRC_ROOT):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
 
 
 def make_completed_process(

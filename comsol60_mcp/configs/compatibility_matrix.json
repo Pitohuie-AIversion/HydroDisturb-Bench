@@ -2,6 +2,7 @@
   "schema_version": "1.0.0",
   "target_comsol_version": "6.0",
   "verified_build": "6.0.0.318",
+  "fileversion": 1651,
   "reference_comsol_version": "6.4",
   "toolchain": {
     "bundled_jre": "11.0.13",
@@ -248,5 +249,22 @@
     "compiler_env": "COMSOL60_MCP_COMPILER",
     "java_heap_env": "COMSOL60_MCP_JAVA_HEAP",
     "batch_args_env": "COMSOL60_MCP_BATCH_ARGS"
+  },
+  "cross_version_rules": {
+    "bdf_checkpoint_resume": "same_major_only",
+    "same_major_fileversion_compat": {
+      "6.4": 2092,
+      "6.0": 1651,
+      "5.5": 1406
+    },
+    "hpc_clusters": {
+      "bscc-a8": {
+        "comsol_version": "6.4",
+        "build": "6.4.0.293",
+        "fileversion": 2092,
+        "comsol_root": "/publicfs01/fs1-a8/home/a8s002494/software-a8s002494/install/comsol64/multiphysics",
+        "recommended_local_mcp": "hydro_comsol"
+      }
+    }
   }
 }

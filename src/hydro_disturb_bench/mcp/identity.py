@@ -2,51 +2,40 @@
 
 from __future__ import annotations
 
-import hashlib
 import socket
 from pathlib import Path
 
+from comsol_mcp_core.identity import PackageIdentity
+
 from .. import __version__
+
+_ROOT = Path(__file__).resolve().parents[1]
 
 
 def _source_digest(root: Path) -> str | None:
-    """Fingerprint packaged Python and Java sources, independent of path and line endings."""
-    h = hashlib.sha256()
-    try:
-        for package in ("mcp", "comsol_java", "comsol_toolbox"):
-            files = sorted(
-                p for p in (root / package).iterdir() if p.suffix in (".py", ".java")
-            )
-            if not files:
-                return None
-            for path in files:
-                content = path.read_bytes().replace(b"\r\n", b"\n")
-                h.update(path.relative_to(root).as_posix().encode("utf-8") + b"\0")
-                h.update(hashlib.sha256(content).digest())
-    except OSError:
-        return None
-    return h.hexdigest()
+    return PackageIdentity(
+        __version__,
+        [root / "mcp", root / "comsol_java", root / "comsol_toolbox"],
+    ).source_sha256
 
 
-# Compute once at import. A running process must not report later on-disk edits as loaded.
-_ROOT = Path(__file__).resolve().parents[1]
+_IDENTITY = PackageIdentity(
+    __version__,
+    [_ROOT / "mcp", _ROOT / "comsol_java", _ROOT / "comsol_toolbox"],
+)
 SOURCE_SHA256 = _source_digest(_ROOT)
 SERVER_VERSION = f"{__version__}+{SOURCE_SHA256[:12]}" if SOURCE_SHA256 else __version__
 
 
 def server_identity() -> dict[str, str | bool | None]:
     """Compare this process with the code a new stdio session or worker would load."""
-    disk = _source_digest(_ROOT)
-    changed = disk != SOURCE_SHA256 if disk and SOURCE_SHA256 else None
-    # platform.node() can spawn cmd.exe on Windows Python 3.11.
-    try:
-        host = socket.gethostname()
-    except OSError:
-        host = ""
-    return {
-        "version": SERVER_VERSION,
-        "source_sha256": SOURCE_SHA256,
-        "host": host,
-        "disk_source_sha256": disk,
-        "restart_required": changed,
-    }
+    return _IDENTITY.server_identity(
+        source_sha256=SOURCE_SHA256,
+        server_version=SERVER_VERSION,
+        disk_source_sha256=_source_digest(_ROOT),
+        use_override_disk=True,
+        socket_mod=socket,
+    )
+
+
+__all__ = ["SERVER_VERSION", "SOURCE_SHA256", "_source_digest", "server_identity", "socket"]

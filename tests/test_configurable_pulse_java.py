@@ -32,9 +32,14 @@ def java_spec():
     """Compile the actual pure Spec source without any COMSOL libraries/process."""
     compiler = shutil.which("javac")
     if compiler is None:
-        candidate = Path("D:/Program Files/COMSOL64/Multiphysics/java/win64/jre/bin/javac.exe")
-        if candidate.is_file():
-            compiler = str(candidate)
+        for raw in (
+            r"C:\Program Files\COMSOL\COMSOL64\Multiphysics\java\win64\jre\bin\javac.exe",
+            r"C:\Program Files\COMSOL64\Multiphysics\java\win64\jre\bin\javac.exe",
+        ):
+            candidate = Path(raw)
+            if candidate.is_file():
+                compiler = str(candidate)
+                break
     if compiler is None:
         pytest.skip("No Java compiler available for the pure parameter parser")
     source = (JAVA / "ConfigurablePulseBranch.java").read_text(encoding="utf-8")

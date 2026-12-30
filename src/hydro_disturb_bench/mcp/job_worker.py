@@ -13,6 +13,8 @@ from contextlib import contextmanager
 from io import StringIO
 from pathlib import Path
 
+from comsol_mcp_core.job_worker import run_watchdog_analysis, scheduler_slot_context
+
 from ..comsol_java.bridge import compute_file_hash
 from ..comsol_java.errors import ComsolError, ModelValidationError
 from ..comsol_java.file_transactions import (
@@ -718,18 +720,20 @@ def _solve(d: Path, pending: set[Path]) -> None:
             solver_log=str(progress),
         )
         measurements: Job = {}
-        result = execute_java(
-            snippet(stage),
-            source_model=src,
-            output_model=cp,
-            standalone=True,
-            timeout_sec=j["timeout_sec"],
-            process_runner=runner(
-                d, progress, measurements=measurements,
-                measure_gpu=stage.get("solver_backend") == "cudss",
-                cores=stage.get(solver_cores.KEY),
-            ),
-        )
+        with scheduler_slot_context(d.name, j):
+            result = execute_java(
+                snippet(stage),
+                source_model=src,
+                output_model=cp,
+                standalone=True,
+                timeout_sec=j["timeout_sec"],
+                process_runner=runner(
+                    d, progress, measurements=measurements,
+                    measure_gpu=stage.get("solver_backend") == "cudss",
+                    cores=stage.get(solver_cores.KEY),
+                ),
+            )
+        run_watchdog_analysis(progress, stage=stage)
         if choices:
             pending.add(cp)
         if result["source_sha256"] != digest:
@@ -952,15 +956,22 @@ def main(job_id: str, attempt: int) -> None:
                 worker_version=identity.SERVER_VERSION, worker_version_match=match,
             )
         try:
-            # Serialize jobs across output directories, then share the synchronous solver lock.
+            # Brief queue.lock admission check, then per-destination lock so distinct models run concurrently across NUMA slots.
             lock = Path(j["output_model"]).parent / ".locks" / "comsol_solver.lock"
-            with queued(d, root() / "queue.lock"), queued(d, lock):
+            with queued(d, root() / "queue.lock"):
+                pass
+            with queued(d, lock):
                 solve(d)
         except Exception as exc:
             with control(d):
                 j = read(d)
                 cancelled = j["state"] == "cancelling" or isinstance(exc, Cancelled)
                 error = {} if cancelled else failure(exc)
+                wd_report = None
+                if not cancelled and j.get("progress_file"):
+                    wd_report = run_watchdog_analysis(d / j["progress_file"], error=error)
+                if wd_report is not None:
+                    error["watchdog_diagnosis"] = wd_report
                 symptoms = (error.get("job_diagnosis") or {}).get("symptoms", [])
                 remaining = j["plan"][len(j["checkpoints"]):]
                 if (

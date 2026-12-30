@@ -105,9 +105,8 @@ def find_comsol_root() -> Path:
 
     # Standard fallback paths
     candidates = [
-        Path(r"D:\Program Files\COMSOL64\Multiphysics"),
+        Path(r"C:\Program Files\COMSOL\COMSOL64\Multiphysics"),
         Path(r"C:\Program Files\COMSOL64\Multiphysics"),
-        Path(r"D:\COMSOL64\Multiphysics"),
         Path(r"C:\COMSOL64\Multiphysics"),
     ]
     for cand in candidates:
@@ -677,8 +676,18 @@ def _compile_bundled_java(root, sources, required_classes, run_process):
             raise ComsolConnectionError(
                 "Bundled javac did not produce all required bridge/helper classes"
             )
+        dest_dir = required_classes[0].parent
+        for stale in dest_dir.glob("ComsolBridge$*.class"):
+            try:
+                stale.unlink()
+            except OSError:
+                pass
         for target in required_classes:
             shutil.copy2(work / target.name, target)
+        copied_names = {target.name for target in required_classes}
+        for produced in sorted(work.glob("*.class")):
+            if produced.name not in copied_names:
+                shutil.copy2(produced, dest_dir / produced.name)
 
 
 def ensure_bridge_compiled(
@@ -824,6 +833,12 @@ def _run_standalone(
     graphics = bool(args and args[0] in GRAPHICS_COMMANDS)
     with _java_workdir("hydrobench_comsol_") as work:
         shutil.copy2(class_file, work / "ComsolBridge.class")
+        inner_patterns = [f"{class_file.stem}$*.class"]
+        if class_file.stem != "ComsolBridge":
+            inner_patterns.append("ComsolBridge$*.class")
+        for pattern in inner_patterns:
+            for inner in sorted(class_file.parent.glob(pattern)):
+                shutil.copy2(inner, work / inner.name)
         # A fresh runtime directory must contain the complete helper class
         # family, including nested classes; copying only the dispatcher is unsafe.
         helpers = sorted(
@@ -1031,7 +1046,13 @@ def _run_bridge_at_root(
     # - GRAPHICS_COMMANDS require headless software rendering + isolated preferences.
     # - discover-catalog & inspect-interface require full plugins/* classpath (ApplModeCreatorManager is not exposed in comsolbatch).
     # The batch JVM denies Files.readAllLines on the freshly exported source.
-    standalone_commands = (*GRAPHICS_COMMANDS, "discover-catalog", "inspect-interface", "export-to-java")
+    standalone_commands = (
+        *GRAPHICS_COMMANDS,
+        "discover-catalog",
+        "inspect-interface",
+        "export-to-java",
+        "export-field-binary",
+    )
     if launch_reason or (sys.platform == "win32" and args and args[0] in standalone_commands):
         try:
             proc = _run_standalone(root, class_file, args, **standalone_options)

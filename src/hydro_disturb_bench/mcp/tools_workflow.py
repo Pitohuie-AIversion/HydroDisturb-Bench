@@ -7,6 +7,8 @@ from typing import Annotated, Any
 
 from pydantic import Field, StrictBool, StrictInt
 
+from comsol_mcp_core.compatibility import PROFILE_64, check_model_version_compat
+
 from ..comsol_java import bridge as _bridge
 from ..comsol_toolbox import (
     apply_advanced_apis as _tb_apply_advanced_apis,
@@ -105,6 +107,9 @@ def inspect_model(model_path: str) -> dict[str, Any]:
 
     def inspect() -> dict[str, Any]:
         info = _bridge.inspect_model(p)
+        compat = check_model_version_compat(p, PROFILE_64.version, raise_on_mismatch=False)
+        if compat.get("is_zip_mph"):
+            info["version_compatibility"] = compat
         mesh_convergence.remember_inspection(p, info)
         return info
 

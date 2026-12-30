@@ -9,7 +9,7 @@ This skill provides verified, safe, and programmatic control over COMSOL Multiph
 
 ## 1. Environment & Architecture
 
-- **COMSOL Installation Root**: `D:\Program Files\COMSOL64\Multiphysics` (auto-detected via Windows Registry `HKLM:\SOFTWARE\COMSOL\COMSOL64\COMSOLROOT` or `COMSOL_ROOT` env).
+- **COMSOL Installation Root**: `C:\Program Files\COMSOL\COMSOL64\Multiphysics` (auto-detected via Windows Registry `HKLM:\SOFTWARE\COMSOL\COMSOL64\COMSOLROOT` or `COMSOL_ROOT` env).
 - **Installed Version**: COMSOL Multiphysics 6.4 (Build 429), Win64.
 - **Bundled Java Environment**: OpenJDK 21.0.11 LTS located at `java\win64\jre\bin\java.exe` & `javac.exe`.
 - **Official Toolchain**:

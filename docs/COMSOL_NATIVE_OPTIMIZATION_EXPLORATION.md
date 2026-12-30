@@ -31,8 +31,8 @@ All technical capabilities, API signatures, and numerical behaviors documented h
 
 ### 2.1 Toolchain Specification
 - **COMSOL Core Version**: COMSOL Multiphysics 6.4.0.429 (Win64)
-- **Installation Root Directory**: `D:\Program Files\COMSOL64\Multiphysics`
-- **Official Bundled Java Runtime**: OpenJDK 21.0.11 LTS (`D:\Program Files\COMSOL64\Multiphysics\java\win64\jre\bin\java.exe`)
+- **Installation Root Directory**: `C:\Program Files\COMSOL\COMSOL64\Multiphysics`
+- **Official Bundled Java Runtime**: OpenJDK 21.0.11 LTS (`C:\Program Files\COMSOL\COMSOL64\Multiphysics\java\win64\jre\bin\java.exe`)
 - **Official Compilers & Runners**:
   - `bin\win64\comsolcompile.exe`: Official headless compiler that links user Java code directly against COMSOL internal API JARs.
   - `bin\win64\comsolbatch.exe`: High-performance headless batch runner executing compiled `.class` files or `.mph` models across multiple CPU sockets and cluster nodes.

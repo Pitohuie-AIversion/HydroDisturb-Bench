@@ -48,7 +48,7 @@ if ([string]::IsNullOrWhiteSpace($ComsolRoot)) {
     if ($env:COMSOL_ROOT) {
         $ComsolRoot = $env:COMSOL_ROOT
     } else {
-        $ComsolRoot = "D:\Program Files\COMSOL\COMSOL64\Multiphysics"
+        $ComsolRoot = "C:\Program Files\COMSOL\COMSOL64\Multiphysics"
     }
 }
 

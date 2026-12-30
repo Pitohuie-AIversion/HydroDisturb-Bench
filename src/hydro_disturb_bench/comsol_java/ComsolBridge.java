@@ -1,10 +1,25 @@
 import com.comsol.model.*;
 import com.comsol.model.util.*;
+import java.io.BufferedOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.StringWriter;
 import java.io.PrintWriter;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
+import java.security.DigestOutputStream;
+import java.security.MessageDigest;
 import java.util.Arrays;
+import java.util.Base64;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.ArrayList;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
 
 /**
  * HydroDisturb-Bench COMSOL Java API Bridge
@@ -239,6 +254,16 @@ public class ComsolBridge {
                     return;
                 }
                 UniversalWorkflowBridge.handleExportImage(args[1], args[2]);
+            } else if ("export-field-binary".equals(command)) {
+                if (args.length != 4) {
+                    outputError(
+                        "INVALID_PARAMETER",
+                        "Usage: export-field-binary <modelPath> <outputNpyPath> <base64:exportSpecJson>",
+                        ""
+                    );
+                    return;
+                }
+                handleExportFieldBinary(args[1], args[2], args[3]);
             } else {
                 outputError("API_UNSUPPORTED", "Unknown command: " + command, "");
             }
@@ -3503,5 +3528,1000 @@ public class ComsolBridge {
         StringWriter sw = new StringWriter();
         t.printStackTrace(new PrintWriter(sw));
         return sw.toString();
+    }
+
+    // -----------------------------------------------------------------------
+    // Binary flow-field tensor export (.npy v1.0 per-solnum streaming)
+    // -----------------------------------------------------------------------
+
+    private static void handleExportFieldBinary(String modelPath, String outputNpyPath, String exportSpecArg) {
+        if (outputNpyPath == null || outputNpyPath.trim().isEmpty()) {
+            outputError("INVALID_PARAMETER", "outputNpyPath must be non-empty", "");
+            return;
+        }
+        Map<String, Object> spec;
+        try {
+            spec = decodeExportSpec(exportSpecArg);
+        } catch (Throwable t) {
+            outputError("INVALID_PARAMETER", "Invalid exportSpecJson: " + t.getMessage(), getStackTrace(t));
+            return;
+        }
+
+        String dtype = binAsString(spec.get("dtype"), "float32").toLowerCase(Locale.ROOT);
+        if (!"float32".equals(dtype) && !"float64".equals(dtype)) {
+            outputError("INVALID_PARAMETER", "Unsupported dtype '" + dtype + "'; expected 'float32' or 'float64'", "");
+            return;
+        }
+        String axisOrder = binAsString(spec.get("axis_order"), "C_Z_Y_X").toUpperCase(Locale.ROOT);
+        if (!"C_Z_Y_X".equals(axisOrder) && !"C_X_Y_Z".equals(axisOrder)
+                && !"C_Y_X".equals(axisOrder) && !"C_X_Y".equals(axisOrder)) {
+            outputError("INVALID_PARAMETER", "Unsupported axis_order '" + axisOrder + "'", "");
+            return;
+        }
+        boolean squeezeT = binAsBoolean(spec.get("squeeze_t"), false);
+        String metaJsonPath = binAsString(spec.get("meta_json_path"), "").trim();
+
+        Model model;
+        try {
+            ModelUtil.clear();
+            model = ModelUtil.loadCopy("Model", modelPath);
+        } catch (Throwable t) {
+            String msg = t.getMessage() != null ? t.getMessage() : "";
+            String lower = msg.toLowerCase(Locale.ROOT);
+            if (lower.contains("not found") || lower.contains("no such file") || lower.contains("cannot find")) {
+                outputError("MODEL_NOT_FOUND", "Target model file not found: " + modelPath, getStackTrace(t));
+            } else {
+                outputError("COMSOL_CONNECTION_FAILED", "Failed to load model: " + msg, getStackTrace(t));
+            }
+            return;
+        }
+
+        String tmpNumTag = null;
+        File tmpNpyFile = null;
+        File tmpMetaFile = null;
+        try {
+            String reqDset = binAsString(spec.get("dataset_tag"), "auto").trim();
+            String targetDset = null;
+            String targetSolTag = "";
+            String[] dtags = model.result().dataset().tags();
+            if (reqDset.isEmpty() || "auto".equalsIgnoreCase(reqDset)) {
+                int maxStepsFound = -1;
+                for (int i = 0; i < dtags.length; i++) {
+                    try {
+                        DatasetFeature d = model.result().dataset(dtags[i]);
+                        if ("Solution".equals(d.getType())) {
+                            String sol = "";
+                            try { sol = d.getString("solution"); } catch (Throwable ignored) {}
+                            if (sol != null && !sol.isEmpty() && binContainsTag(model.sol().tags(), sol)) {
+                                int steps = 0;
+                                try {
+                                    double[] pv = model.sol(sol).getPVals();
+                                    steps = (pv != null) ? pv.length : 0;
+                                } catch (Throwable ignored) {}
+                                if (steps > maxStepsFound) {
+                                    maxStepsFound = steps;
+                                    targetDset = dtags[i];
+                                    targetSolTag = sol;
+                                }
+                            }
+                        }
+                    } catch (Throwable ignored) {}
+                }
+            } else {
+                if (!binContainsTag(dtags, reqDset)) {
+                    outputError("NODE_NOT_FOUND", "Dataset '" + reqDset + "' not found in model", "Available: " + Arrays.toString(dtags));
+                    return;
+                }
+                targetDset = reqDset;
+                try {
+                    targetSolTag = model.result().dataset(targetDset).getString("solution");
+                } catch (Throwable ignored) {}
+            }
+
+            if (targetDset == null) {
+                outputError("NODE_NOT_FOUND", "No Solution dataset found in model", "Available datasets: " + Arrays.toString(dtags));
+                return;
+            }
+
+            double[] allPvals = null;
+            if (targetSolTag != null && !targetSolTag.isEmpty() && binContainsTag(model.sol().tags(), targetSolTag)) {
+                try {
+                    allPvals = model.sol(targetSolTag).getPVals();
+                } catch (Throwable ignored) {}
+            }
+            int maxSolCount = (allPvals != null) ? allPvals.length : 0;
+
+            Object rawSolnums = spec.get("solnums");
+            boolean solnumsSpecified = false;
+            int[] solnums;
+            if (rawSolnums == null || (rawSolnums instanceof String
+                    && ("auto".equalsIgnoreCase(((String) rawSolnums).trim())
+                        || "all".equalsIgnoreCase(((String) rawSolnums).trim())
+                        || ((String) rawSolnums).trim().isEmpty()))) {
+                int count = (maxSolCount > 0) ? maxSolCount : 1;
+                solnums = new int[count];
+                for (int i = 0; i < count; i++) {
+                    solnums[i] = i + 1;
+                }
+            } else if (rawSolnums instanceof List) {
+                List<?> snList = (List<?>) rawSolnums;
+                if (snList.isEmpty()) {
+                    outputError("INVALID_PARAMETER", "solnums array must be non-empty", "");
+                    return;
+                }
+                solnums = new int[snList.size()];
+                for (int i = 0; i < snList.size(); i++) {
+                    int sn = binAsInt(snList.get(i));
+                    if (sn < 1 || (maxSolCount > 0 && sn > maxSolCount)) {
+                        outputError("INVALID_PARAMETER", "solnum out of range: " + sn + " (max=" + maxSolCount + ")", "");
+                        return;
+                    }
+                    solnums[i] = sn;
+                }
+                solnumsSpecified = true;
+            } else {
+                outputError("INVALID_PARAMETER", "solnums must be an array of 1-based integers or 'auto'", "");
+                return;
+            }
+
+            double[] times = new double[solnums.length];
+            for (int ti = 0; ti < solnums.length; ti++) {
+                int sn = solnums[ti];
+                if (allPvals != null && sn >= 1 && sn <= allPvals.length) {
+                    times[ti] = allPvals[sn - 1];
+                } else {
+                    times[ti] = 0.0;
+                }
+            }
+
+            Map<String, Object> gridMap = binAsMapOrNull(spec.get("grid"));
+            int sdim = inferModelSdim(model, gridMap);
+            if (sdim != 2 && sdim != 3) {
+                outputError("INVALID_PARAMETER", "Only 2D and 3D grids are supported (got sdim=" + sdim + ")", "");
+                return;
+            }
+
+            String[] exprs;
+            Object rawExprs = spec.get("expressions");
+            if (rawExprs instanceof List) {
+                List<?> el = (List<?>) rawExprs;
+                if (el.isEmpty()) {
+                    outputError("INVALID_PARAMETER", "expressions must be non-empty", "");
+                    return;
+                }
+                exprs = new String[el.size()];
+                for (int i = 0; i < el.size(); i++) {
+                    exprs[i] = el.get(i) != null ? String.valueOf(el.get(i)) : "";
+                    if (exprs[i].trim().isEmpty()) {
+                        outputError("INVALID_PARAMETER", "Expression at index " + i + " is empty", "");
+                        return;
+                    }
+                }
+            } else if (rawExprs == null) {
+                exprs = (sdim == 3) ? new String[]{"u", "w", "v", "p"} : new String[]{"u", "v", "p"};
+            } else {
+                outputError("INVALID_PARAMETER", "expressions must be a JSON array of strings", "");
+                return;
+            }
+
+            double[] gx;
+            double[] gy;
+            double[] gz = null;
+            if (gridMap == null || gridMap.isEmpty()) {
+                if (sdim == 3) {
+                    gx = buildUniformAxis(-0.6, 0.01875, 192, true);
+                    gy = buildUniformAxis(-2.1, 0.01875, 64, true);
+                    gz = buildUniformAxis(-0.9, 0.01875, 96, true);
+                } else {
+                    outputError("INVALID_PARAMETER", "grid with 'x' and 'y' axes is required for 2D models", "");
+                    return;
+                }
+            } else {
+                gx = parseGridAxis(gridMap.get("x"), "x");
+                gy = parseGridAxis(gridMap.get("y"), "y");
+                if (sdim == 3) {
+                    gz = parseGridAxis(gridMap.get("z"), "z");
+                }
+            }
+
+            int nx = gx.length;
+            int ny = gy.length;
+            int nz = (sdim == 3) ? gz.length : 1;
+            long nPtsLong = (long) nx * (long) ny * (long) nz;
+            if (nPtsLong <= 0 || nPtsLong > (long) Integer.MAX_VALUE) {
+                outputError("INVALID_PARAMETER", "Grid point count out of bounds: " + nPtsLong, "");
+                return;
+            }
+            int nPts = (int) nPtsLong;
+
+            double[][] coords = new double[sdim][nPts];
+            int[] spatialShape;
+            if (sdim == 3) {
+                if ("C_X_Y_Z".equals(axisOrder) || "C_X_Y".equals(axisOrder)) {
+                    spatialShape = new int[]{nx, nz, ny};
+                    for (int ix = 0; ix < nx; ix++) {
+                        for (int iz = 0; iz < nz; iz++) {
+                            for (int iy = 0; iy < ny; iy++) {
+                                int p = (ix * nz + iz) * ny + iy;
+                                coords[0][p] = gx[ix];
+                                coords[1][p] = gy[iy];
+                                coords[2][p] = gz[iz];
+                            }
+                        }
+                    }
+                } else {
+                    spatialShape = new int[]{ny, nz, nx};
+                    for (int iy = 0; iy < ny; iy++) {
+                        for (int iz = 0; iz < nz; iz++) {
+                            for (int ix = 0; ix < nx; ix++) {
+                                int p = (iy * nz + iz) * nx + ix;
+                                coords[0][p] = gx[ix];
+                                coords[1][p] = gy[iy];
+                                coords[2][p] = gz[iz];
+                            }
+                        }
+                    }
+                }
+            } else {
+                if ("C_X_Y_Z".equals(axisOrder) || "C_X_Y".equals(axisOrder)) {
+                    spatialShape = new int[]{nx, ny};
+                    for (int ix = 0; ix < nx; ix++) {
+                        for (int iy = 0; iy < ny; iy++) {
+                            int p = ix * ny + iy;
+                            coords[0][p] = gx[ix];
+                            coords[1][p] = gy[iy];
+                        }
+                    }
+                } else {
+                    spatialShape = new int[]{ny, nx};
+                    for (int iy = 0; iy < ny; iy++) {
+                        for (int ix = 0; ix < nx; ix++) {
+                            int p = iy * nx + ix;
+                            coords[0][p] = gx[ix];
+                            coords[1][p] = gy[iy];
+                        }
+                    }
+                }
+            }
+
+            boolean[] solidMask = null;
+            Map<String, Object> cylMap = binAsMapOrNull(spec.get("solid_cylinder"));
+            if (cylMap != null && binAsBoolean(cylMap.get("mask_inside"), true)) {
+                double radius = binAsDouble(cylMap.get("radius"), 0.0);
+                if (radius > 0.0) {
+                    double cx = binAsDouble(cylMap.get("x"), 0.0);
+                    double cOther = (sdim == 3)
+                        ? (cylMap.containsKey("z_cross") ? binAsDouble(cylMap.get("z_cross"), 0.0) : binAsDouble(cylMap.get("z"), 0.0))
+                        : (cylMap.containsKey("y") ? binAsDouble(cylMap.get("y"), 0.0) : binAsDouble(cylMap.get("z_cross"), 0.0));
+                    int otherIdx = (sdim == 3) ? 2 : 1;
+                    solidMask = new boolean[nPts];
+                    for (int p = 0; p < nPts; p++) {
+                        double dx = coords[0][p] - cx;
+                        double dz = coords[otherIdx][p] - cOther;
+                        if (Math.hypot(dx, dz) <= radius) {
+                            solidMask[p] = true;
+                        }
+                    }
+                }
+            }
+
+            int[] shape;
+            if (squeezeT && solnums.length == 1) {
+                shape = new int[1 + spatialShape.length];
+                shape[0] = exprs.length;
+                for (int i = 0; i < spatialShape.length; i++) {
+                    shape[1 + i] = spatialShape[i];
+                }
+            } else {
+                shape = new int[2 + spatialShape.length];
+                shape[0] = solnums.length;
+                shape[1] = exprs.length;
+                for (int i = 0; i < spatialShape.length; i++) {
+                    shape[2 + i] = spatialShape[i];
+                }
+            }
+
+            tmpNumTag = model.result().numerical().uniquetag("tmp_bin_interp");
+            NumericalFeature nf = model.result().numerical().create(tmpNumTag, "Interp");
+            nf.set("data", targetDset);
+            try { nf.selection().all(); } catch (Throwable ignored) {}
+            nf.set("expr", exprs);
+            nf.setInterpolationCoordinates(coords);
+            if (nf.hasProperty("coorderr")) {
+                try {
+                    nf.set("coorderr", false);
+                } catch (Throwable ignored) {
+                    try { nf.set("coorderr", "off"); } catch (Throwable ignored2) {}
+                }
+            }
+            boolean useSolnum = (maxSolCount > 0) || solnumsSpecified;
+            if (useSolnum) {
+                if (nf.hasProperty("solrepresentation")) {
+                    try { nf.set("solrepresentation", "solnum"); } catch (Throwable ignored) {}
+                }
+                if (nf.hasProperty("innerinput")) {
+                    try { nf.set("innerinput", "manual"); } catch (Throwable ignored) {}
+                }
+            }
+
+            File outNpyFile = new File(outputNpyPath).getAbsoluteFile();
+            File outDir = outNpyFile.getParentFile();
+            if (outDir != null && !outDir.isDirectory() && !outDir.mkdirs()) {
+                outputError("MODEL_VALIDATION_FAILED", "Failed to create output directory: " + outDir, "");
+                return;
+            }
+            tmpNpyFile = new File(outDir, ".tmp_" + outNpyFile.getName() + "." + UUID.randomUUID().toString().replace("-", ""));
+
+            boolean isFloat64 = "float64".equals(dtype);
+            String descr = isFloat64 ? "<f8" : "<f4";
+            byte[] npyHeader = buildNpyV1Header(descr, shape);
+
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            long bytesWritten = 0L;
+            long nonFiniteCount = 0L;
+            String[] units = new String[exprs.length];
+            for (int i = 0; i < units.length; i++) {
+                units[i] = "";
+            }
+
+            BufferedOutputStream bos = null;
+            try {
+                DigestOutputStream dos = new DigestOutputStream(new FileOutputStream(tmpNpyFile), md);
+                bos = new BufferedOutputStream(dos, 65536);
+                bos.write(npyHeader);
+                bytesWritten += npyHeader.length;
+
+                ByteBuffer buf = ByteBuffer.allocate(65536).order(ByteOrder.LITTLE_ENDIAN);
+                for (int ti = 0; ti < solnums.length; ti++) {
+                    if (useSolnum && nf.hasProperty("solnum")) {
+                        nf.set("solnum", new int[]{solnums[ti]});
+                    }
+                    double[][] frame = evaluateInterpFrame(nf, exprs.length, nPts);
+                    if (ti == 0) {
+                        try {
+                            if (nf.hasProperty("unit")) {
+                                String[] uArr = nf.getStringArray("unit");
+                                if (uArr != null) {
+                                    for (int u = 0; u < Math.min(uArr.length, units.length); u++) {
+                                        units[u] = uArr[u] != null ? uArr[u] : "";
+                                    }
+                                }
+                            }
+                        } catch (Throwable ignored) {}
+                    }
+
+                    for (int e = 0; e < exprs.length; e++) {
+                        double[] chan = frame[e];
+                        for (int p = 0; p < nPts; p++) {
+                            double val;
+                            if (solidMask != null && solidMask[p]) {
+                                val = 0.0;
+                            } else {
+                                val = chan[p];
+                                if (!binIsFinite(val)) {
+                                    nonFiniteCount++;
+                                }
+                            }
+                            if (isFloat64) {
+                                if (buf.remaining() < 8) {
+                                    bos.write(buf.array(), 0, buf.position());
+                                    bytesWritten += buf.position();
+                                    buf.clear();
+                                }
+                                buf.putDouble(val);
+                            } else {
+                                if (buf.remaining() < 4) {
+                                    bos.write(buf.array(), 0, buf.position());
+                                    bytesWritten += buf.position();
+                                    buf.clear();
+                                }
+                                buf.putFloat((float) val);
+                            }
+                        }
+                    }
+                }
+                if (buf.position() > 0) {
+                    bos.write(buf.array(), 0, buf.position());
+                    bytesWritten += buf.position();
+                    buf.clear();
+                }
+                bos.flush();
+            } finally {
+                if (bos != null) {
+                    try { bos.close(); } catch (Throwable ignored) {}
+                }
+            }
+
+            try {
+                Files.move(tmpNpyFile.toPath(), outNpyFile.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (Throwable atomicErr) {
+                Files.move(tmpNpyFile.toPath(), outNpyFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
+            }
+            tmpNpyFile = null;
+
+            String sha256 = binBytesToHex(md.digest());
+
+            Map<String, Object> summary = new LinkedHashMap<String, Object>();
+            summary.put("status", "SUCCESS");
+            summary.put("operation", "export_field_binary");
+            summary.put("model_path", modelPath);
+            summary.put("comsol_version", ModelUtil.getComsolVersion());
+            summary.put("dataset_tag", targetDset);
+            summary.put("solution_tag", targetSolTag);
+            summary.put("sdim", Integer.valueOf(sdim));
+            summary.put("axis_order", axisOrder);
+            summary.put("expressions", Arrays.asList(exprs));
+            summary.put("units", Arrays.asList(units));
+            summary.put("solnums", solnums);
+            summary.put("times", times);
+            summary.put("output_npy", outNpyFile.getAbsolutePath());
+            summary.put("shape", shape);
+            summary.put("dtype", dtype);
+            summary.put("bytes_written", Long.valueOf(bytesWritten));
+            summary.put("non_finite_count", Long.valueOf(nonFiniteCount));
+            summary.put("sha256", sha256);
+
+            String resolvedMetaPath = null;
+            if (!metaJsonPath.isEmpty()) {
+                File metaFile = new File(metaJsonPath).getAbsoluteFile();
+                File metaDir = metaFile.getParentFile();
+                if (metaDir != null && !metaDir.isDirectory() && !metaDir.mkdirs()) {
+                    outputError("MODEL_VALIDATION_FAILED", "Failed to create meta directory: " + metaDir, "");
+                    return;
+                }
+                resolvedMetaPath = metaFile.getAbsolutePath();
+                summary.put("meta_json_path", resolvedMetaPath);
+                tmpMetaFile = new File(metaDir, ".tmp_" + metaFile.getName() + "." + UUID.randomUUID().toString().replace("-", ""));
+                byte[] metaBytes = binToJson(summary).getBytes(StandardCharsets.UTF_8);
+                FileOutputStream mfos = null;
+                try {
+                    mfos = new FileOutputStream(tmpMetaFile);
+                    mfos.write(metaBytes);
+                    mfos.flush();
+                } finally {
+                    if (mfos != null) {
+                        try { mfos.close(); } catch (Throwable ignored) {}
+                    }
+                }
+                try {
+                    Files.move(tmpMetaFile.toPath(), metaFile.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+                } catch (Throwable atomicErr) {
+                    Files.move(tmpMetaFile.toPath(), metaFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
+                }
+                tmpMetaFile = null;
+            } else {
+                summary.put("meta_json_path", null);
+            }
+
+            emitResult(binToJson(summary));
+        } catch (IllegalArgumentException e) {
+            outputError("INVALID_PARAMETER", "export-field-binary invalid parameter: " + e.getMessage(), getStackTrace(e));
+        } catch (Throwable t) {
+            outputError("SOLVER_FAILED", "export-field-binary failed: " + t.getMessage(), getStackTrace(t));
+        } finally {
+            if (tmpNpyFile != null && tmpNpyFile.exists()) {
+                try { tmpNpyFile.delete(); } catch (Throwable ignored) {}
+            }
+            if (tmpMetaFile != null && tmpMetaFile.exists()) {
+                try { tmpMetaFile.delete(); } catch (Throwable ignored) {}
+            }
+            if (tmpNumTag != null) {
+                try { model.result().numerical().remove(tmpNumTag); } catch (Throwable ignored) {}
+            }
+            try { ModelUtil.clear(); } catch (Throwable ignored) {}
+        }
+    }
+
+    private static double[][] evaluateInterpFrame(NumericalFeature nf, int nExpr, int nPts) {
+        double[][][] d3 = null;
+        try {
+            d3 = nf.getData();
+        } catch (Throwable ignored) {}
+        if (d3 != null && d3.length == nExpr) {
+            boolean ok = true;
+            double[][] out = new double[nExpr][];
+            for (int e = 0; e < nExpr; e++) {
+                if (d3[e] == null) {
+                    ok = false;
+                    break;
+                }
+                if (d3[e].length != 1) {
+                    throw new IllegalStateException(
+                        "Expected single solnum slice per expression from getData(), got "
+                        + d3[e].length + " at expression index " + e);
+                }
+                if (d3[e][0] == null || d3[e][0].length != nPts) {
+                    ok = false;
+                    break;
+                }
+                out[e] = d3[e][0];
+            }
+            if (ok) {
+                return out;
+            }
+        }
+
+        double[][] d2 = null;
+        try {
+            d2 = nf.getReal();
+        } catch (Throwable ignored) {}
+        if (d2 != null && d2.length > 0) {
+            if (d2.length == nExpr && d2[0] != null && d2[0].length == nPts) {
+                boolean ok = true;
+                for (int e = 0; e < nExpr; e++) {
+                    if (d2[e] == null || d2[e].length != nPts) {
+                        ok = false;
+                        break;
+                    }
+                }
+                if (ok) {
+                    return d2;
+                }
+            }
+            if (d2.length == nPts && d2[0] != null && d2[0].length == nExpr) {
+                double[][] out = new double[nExpr][nPts];
+                for (int p = 0; p < nPts; p++) {
+                    for (int e = 0; e < nExpr; e++) {
+                        out[e][p] = d2[p][e];
+                    }
+                }
+                return out;
+            }
+            if (nExpr == 1 && d2.length == 1 && d2[0] != null && d2[0].length == nPts) {
+                return d2;
+            }
+        }
+
+        int nd = -1;
+        try { nd = nf.getNData(); } catch (Throwable ignored) {}
+        throw new IllegalStateException(
+            "Interp returned unexpected data dimensions (expected nExpr=" + nExpr + ", nPts=" + nPts
+            + ", getNData=" + nd
+            + ", getData.len=" + (d3 != null ? d3.length : -1)
+            + ", getReal.len=" + (d2 != null ? d2.length : -1) + ")"
+        );
+    }
+
+    private static byte[] buildNpyV1Header(String descr, int[] shape) {
+        StringBuilder shapeStr = new StringBuilder("(");
+        for (int i = 0; i < shape.length; i++) {
+            if (i > 0) shapeStr.append(", ");
+            shapeStr.append(shape[i]);
+        }
+        shapeStr.append(",)");
+        String dict = "{'descr': '" + descr + "', 'fortran_order': False, 'shape': " + shapeStr.toString() + ", }";
+        int preamble = 10;
+        int rawLen = dict.length() + 1;
+        int pad = (64 - ((preamble + rawLen) % 64)) % 64;
+        int headerLen = rawLen + pad;
+        if (headerLen > 65535) {
+            throw new IllegalStateException("NumPy v1.0 header exceeds 65535 bytes: " + headerLen);
+        }
+        byte[] out = new byte[preamble + headerLen];
+        out[0] = (byte) 0x93;
+        out[1] = 'N';
+        out[2] = 'U';
+        out[3] = 'M';
+        out[4] = 'P';
+        out[5] = 'Y';
+        out[6] = 1;
+        out[7] = 0;
+        out[8] = (byte) (headerLen & 0xFF);
+        out[9] = (byte) ((headerLen >> 8) & 0xFF);
+        byte[] dictBytes = dict.getBytes(StandardCharsets.US_ASCII);
+        System.arraycopy(dictBytes, 0, out, 10, dictBytes.length);
+        for (int i = 0; i < pad; i++) {
+            out[10 + dictBytes.length + i] = (byte) ' ';
+        }
+        out[out.length - 1] = (byte) '\n';
+        return out;
+    }
+
+    private static int inferModelSdim(Model model, Map<String, Object> gridMap) {
+        if (gridMap != null && !gridMap.isEmpty()) {
+            if (gridMap.containsKey("z") && gridMap.get("z") != null) {
+                return 3;
+            }
+            if (gridMap.containsKey("x") && gridMap.containsKey("y")) {
+                return 2;
+            }
+        }
+        try {
+            String[] ctags = model.component().tags();
+            for (int i = 0; i < ctags.length; i++) {
+                ModelNode comp = model.component(ctags[i]);
+                String[] gtags = comp.geom().tags();
+                if (gtags.length > 0) {
+                    return comp.geom(gtags[0]).getSDim();
+                }
+            }
+        } catch (Throwable ignored) {}
+        return 3;
+    }
+
+    private static double[] buildUniformAxis(double minVal, double step, int count, boolean cellCentered) {
+        if (count < 1) {
+            throw new IllegalArgumentException("Axis count must be >= 1");
+        }
+        double[] arr = new double[count];
+        double offset = cellCentered ? 0.5 : 0.0;
+        for (int i = 0; i < count; i++) {
+            arr[i] = minVal + (i + offset) * step;
+        }
+        return arr;
+    }
+
+    private static double[] parseGridAxis(Object axisObj, String axisName) {
+        if (axisObj instanceof List) {
+            List<?> vals = (List<?>) axisObj;
+            if (vals.isEmpty()) {
+                throw new IllegalArgumentException("Grid axis '" + axisName + "' values list is empty");
+            }
+            double[] arr = new double[vals.size()];
+            for (int i = 0; i < vals.size(); i++) {
+                arr[i] = binAsDouble(vals.get(i), Double.NaN);
+                if (!binIsFinite(arr[i])) {
+                    throw new IllegalArgumentException("Non-finite coordinate in axis '" + axisName + "'");
+                }
+            }
+            return arr;
+        }
+        Map<String, Object> axisMap = binAsMapOrNull(axisObj);
+        if (axisMap == null) {
+            throw new IllegalArgumentException("Missing or invalid grid axis '" + axisName + "'");
+        }
+        if (axisMap.get("values") instanceof List) {
+            return parseGridAxis(axisMap.get("values"), axisName);
+        }
+        int count = binAsInt(axisMap.get("count"));
+        if (count < 1) {
+            throw new IllegalArgumentException("Grid axis '" + axisName + "' count must be >= 1");
+        }
+        double minVal = binAsDouble(axisMap.get("min"), Double.NaN);
+        if (!binIsFinite(minVal)) {
+            throw new IllegalArgumentException("Grid axis '" + axisName + "' requires finite 'min'");
+        }
+        if (axisMap.containsKey("step") && axisMap.get("step") != null) {
+            double step = binAsDouble(axisMap.get("step"), Double.NaN);
+            if (!binIsFinite(step) || step == 0.0) {
+                throw new IllegalArgumentException("Grid axis '" + axisName + "' requires non-zero finite 'step'");
+            }
+            boolean cellCentered = binAsBoolean(axisMap.get("cell_centered"), true);
+            double offset = axisMap.containsKey("offset") && axisMap.get("offset") != null
+                ? binAsDouble(axisMap.get("offset"), cellCentered ? 0.5 : 0.0)
+                : (cellCentered ? 0.5 : 0.0);
+            double[] arr = new double[count];
+            for (int i = 0; i < count; i++) {
+                arr[i] = minVal + (i + offset) * step;
+            }
+            return arr;
+        }
+        if (axisMap.containsKey("max") && axisMap.get("max") != null) {
+            double maxVal = binAsDouble(axisMap.get("max"), Double.NaN);
+            if (!binIsFinite(maxVal)) {
+                throw new IllegalArgumentException("Grid axis '" + axisName + "' requires finite 'max'");
+            }
+            boolean cellCentered = binAsBoolean(axisMap.get("cell_centered"), false);
+            double[] arr = new double[count];
+            if (cellCentered) {
+                double step = (maxVal - minVal) / count;
+                for (int i = 0; i < count; i++) {
+                    arr[i] = minVal + (i + 0.5) * step;
+                }
+            } else if (count == 1) {
+                arr[0] = minVal;
+            } else {
+                for (int i = 0; i < count; i++) {
+                    arr[i] = minVal + (maxVal - minVal) * i / (count - 1);
+                }
+                arr[0] = minVal;
+                arr[count - 1] = maxVal;
+            }
+            return arr;
+        }
+        throw new IllegalArgumentException("Grid axis '" + axisName + "' requires 'step' or 'max' or 'values'");
+    }
+
+    private static boolean binContainsTag(String[] tags, String tag) {
+        if (tags == null || tag == null) return false;
+        for (int i = 0; i < tags.length; i++) {
+            if (tag.equals(tags[i])) return true;
+        }
+        return false;
+    }
+
+    private static boolean binIsFinite(double d) {
+        return !Double.isNaN(d) && !Double.isInfinite(d);
+    }
+
+    private static String binBytesToHex(byte[] bytes) {
+        StringBuilder sb = new StringBuilder(bytes.length * 2);
+        for (int i = 0; i < bytes.length; i++) {
+            sb.append(String.format(Locale.ROOT, "%02x", Integer.valueOf(bytes[i] & 0xFF)));
+        }
+        return sb.toString();
+    }
+
+    private static String binAsString(Object o, String def) {
+        if (o == null) return def;
+        String s = String.valueOf(o);
+        return s.isEmpty() ? def : s;
+    }
+
+    private static boolean binAsBoolean(Object o, boolean def) {
+        if (o instanceof Boolean) return ((Boolean) o).booleanValue();
+        if (o instanceof String) return Boolean.parseBoolean(((String) o).trim());
+        return def;
+    }
+
+    private static int binAsInt(Object o) {
+        if (o instanceof Number) return ((Number) o).intValue();
+        if (o instanceof String) return Integer.parseInt(((String) o).trim());
+        throw new IllegalArgumentException("Expected integer value, got: " + o);
+    }
+
+    private static double binAsDouble(Object o, double def) {
+        if (o == null) return def;
+        if (o instanceof Number) return ((Number) o).doubleValue();
+        if (o instanceof String) return Double.parseDouble(((String) o).trim());
+        return def;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> binAsMapOrNull(Object o) {
+        if (o instanceof Map) return (Map<String, Object>) o;
+        return null;
+    }
+
+    private static String binToJson(Object value) {
+        if (value == null) return "null";
+        if (value instanceof String) return quote((String) value);
+        if (value instanceof Boolean) return ((Boolean) value).booleanValue() ? "true" : "false";
+        if (value instanceof Number) {
+            double d = ((Number) value).doubleValue();
+            if (!binIsFinite(d)) return "null";
+            if (value instanceof Long || value instanceof Integer) return value.toString();
+            return Double.toString(d);
+        }
+        if (value instanceof Map) {
+            StringBuilder sb = new StringBuilder("{");
+            boolean first = true;
+            for (Map.Entry<?, ?> entry : ((Map<?, ?>) value).entrySet()) {
+                if (!first) sb.append(",");
+                sb.append(quote(String.valueOf(entry.getKey()))).append(":").append(binToJson(entry.getValue()));
+                first = false;
+            }
+            return sb.append("}").toString();
+        }
+        if (value instanceof Iterable) {
+            StringBuilder sb = new StringBuilder("[");
+            boolean first = true;
+            for (Object item : (Iterable<?>) value) {
+                if (!first) sb.append(",");
+                sb.append(binToJson(item));
+                first = false;
+            }
+            return sb.append("]").toString();
+        }
+        if (value.getClass().isArray()) {
+            StringBuilder sb = new StringBuilder("[");
+            int len = java.lang.reflect.Array.getLength(value);
+            for (int i = 0; i < len; i++) {
+                if (i > 0) sb.append(",");
+                sb.append(binToJson(java.lang.reflect.Array.get(value, i)));
+            }
+            return sb.append("]").toString();
+        }
+        return quote(value.toString());
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> decodeExportSpec(String arg) throws Exception {
+        if (arg == null || arg.trim().isEmpty()) {
+            throw new IllegalArgumentException("Missing exportSpecJson argument");
+        }
+        String raw;
+        String trimmed = arg.trim();
+        if (trimmed.startsWith("{")) {
+            raw = trimmed;
+        } else {
+            String b64 = trimmed.startsWith("base64:") ? trimmed.substring(7) : trimmed;
+            byte[] decoded = Base64.getDecoder().decode(b64);
+            raw = new String(decoded, StandardCharsets.UTF_8);
+        }
+        Object parsed = BinJsonParser.parse(raw);
+        if (!(parsed instanceof Map)) {
+            throw new IllegalArgumentException("exportSpecJson must decode to a JSON object");
+        }
+        return (Map<String, Object>) parsed;
+    }
+
+    static final class BinJsonParser {
+        private final String src;
+        private int pos;
+
+        BinJsonParser(String src) {
+            this.src = src;
+            this.pos = 0;
+        }
+
+        static Object parse(String text) {
+            if (text == null) {
+                throw new IllegalArgumentException("JSON payload is null");
+            }
+            BinJsonParser parser = new BinJsonParser(text);
+            Object val = parser.readValue();
+            parser.skipWhitespace();
+            if (parser.pos != parser.src.length()) {
+                throw new IllegalArgumentException("Trailing characters at JSON position " + parser.pos);
+            }
+            return val;
+        }
+
+        private void skipWhitespace() {
+            while (pos < src.length()) {
+                char ch = src.charAt(pos);
+                if (ch == ' ' || ch == '\t' || ch == '\r' || ch == '\n') {
+                    pos++;
+                } else {
+                    break;
+                }
+            }
+        }
+
+        private char peek() {
+            skipWhitespace();
+            if (pos >= src.length()) {
+                throw new IllegalArgumentException("Unexpected end of JSON input");
+            }
+            return src.charAt(pos);
+        }
+
+        private Object readValue() {
+            char ch = peek();
+            if (ch == '{') return readObject();
+            if (ch == '[') return readArray();
+            if (ch == '"') return readString();
+            if (ch == 't') return readLiteral("true", Boolean.TRUE);
+            if (ch == 'f') return readLiteral("false", Boolean.FALSE);
+            if (ch == 'n') return readLiteral("null", null);
+            if (ch == '-' || (ch >= '0' && ch <= '9')) return readNumber();
+            throw new IllegalArgumentException("Unexpected JSON char '" + ch + "' at position " + pos);
+        }
+
+        private Map<String, Object> readObject() {
+            pos++;
+            Map<String, Object> map = new LinkedHashMap<String, Object>();
+            if (peek() == '}') {
+                pos++;
+                return map;
+            }
+            while (true) {
+                if (peek() != '"') {
+                    throw new IllegalArgumentException("Expected string key at position " + pos);
+                }
+                String key = readString();
+                if (peek() != ':') {
+                    throw new IllegalArgumentException("Expected ':' after key at position " + pos);
+                }
+                pos++;
+                Object val = readValue();
+                map.put(key, val);
+                char next = peek();
+                if (next == ',') {
+                    pos++;
+                } else if (next == '}') {
+                    pos++;
+                    return map;
+                } else {
+                    throw new IllegalArgumentException("Expected ',' or '}' at position " + pos);
+                }
+            }
+        }
+
+        private List<Object> readArray() {
+            pos++;
+            List<Object> list = new ArrayList<Object>();
+            if (peek() == ']') {
+                pos++;
+                return list;
+            }
+            while (true) {
+                list.add(readValue());
+                char next = peek();
+                if (next == ',') {
+                    pos++;
+                } else if (next == ']') {
+                    pos++;
+                    return list;
+                } else {
+                    throw new IllegalArgumentException("Expected ',' or ']' at position " + pos);
+                }
+            }
+        }
+
+        private String readString() {
+            pos++;
+            StringBuilder sb = new StringBuilder();
+            while (pos < src.length()) {
+                char ch = src.charAt(pos++);
+                if (ch == '"') {
+                    return sb.toString();
+                }
+                if (ch == '\\') {
+                    if (pos >= src.length()) {
+                        throw new IllegalArgumentException("Unterminated string escape");
+                    }
+                    char esc = src.charAt(pos++);
+                    switch (esc) {
+                        case '"': sb.append('"'); break;
+                        case '\\': sb.append('\\'); break;
+                        case '/': sb.append('/'); break;
+                        case 'b': sb.append('\b'); break;
+                        case 'f': sb.append('\f'); break;
+                        case 'n': sb.append('\n'); break;
+                        case 'r': sb.append('\r'); break;
+                        case 't': sb.append('\t'); break;
+                        case 'u':
+                            if (pos + 4 > src.length()) {
+                                throw new IllegalArgumentException("Invalid unicode escape");
+                            }
+                            String hex = src.substring(pos, pos + 4);
+                            pos += 4;
+                            sb.append((char) Integer.parseInt(hex, 16));
+                            break;
+                        default:
+                            throw new IllegalArgumentException("Invalid escape char: \\" + esc);
+                    }
+                } else {
+                    sb.append(ch);
+                }
+            }
+            throw new IllegalArgumentException("Unterminated JSON string");
+        }
+
+        private Object readLiteral(String literal, Object value) {
+            if (src.startsWith(literal, pos)) {
+                pos += literal.length();
+                return value;
+            }
+            throw new IllegalArgumentException("Invalid JSON literal at position " + pos);
+        }
+
+        private Number readNumber() {
+            int start = pos;
+            if (src.charAt(pos) == '-') pos++;
+            if (pos >= src.length() || !Character.isDigit(src.charAt(pos))) {
+                throw new IllegalArgumentException("Invalid JSON number at position " + start);
+            }
+            while (pos < src.length() && Character.isDigit(src.charAt(pos))) pos++;
+            boolean isFloat = false;
+            if (pos < src.length() && src.charAt(pos) == '.') {
+                isFloat = true;
+                pos++;
+                if (pos >= src.length() || !Character.isDigit(src.charAt(pos))) {
+                    throw new IllegalArgumentException("Invalid fraction in JSON number at position " + start);
+                }
+                while (pos < src.length() && Character.isDigit(src.charAt(pos))) pos++;
+            }
+            if (pos < src.length() && (src.charAt(pos) == 'e' || src.charAt(pos) == 'E')) {
+                isFloat = true;
+                pos++;
+                if (pos < src.length() && (src.charAt(pos) == '+' || src.charAt(pos) == '-')) pos++;
+                if (pos >= src.length() || !Character.isDigit(src.charAt(pos))) {
+                    throw new IllegalArgumentException("Invalid exponent in JSON number at position " + start);
+                }
+                while (pos < src.length() && Character.isDigit(src.charAt(pos))) pos++;
+            }
+            String token = src.substring(start, pos);
+            if (!isFloat) {
+                try {
+                    return Long.valueOf(Long.parseLong(token));
+                } catch (NumberFormatException ignored) {
+                    return Double.valueOf(Double.parseDouble(token));
+                }
+            }
+            return Double.valueOf(Double.parseDouble(token));
+        }
     }
 }
