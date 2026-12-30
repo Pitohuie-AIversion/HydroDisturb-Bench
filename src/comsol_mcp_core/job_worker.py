@@ -18,6 +18,7 @@ from typing import Any
 
 from . import adaptive_restart as _default_adaptive_restart
 from . import reference_run as _default_reference_run
+from . import trial_resume as _default_trial_resume
 from .compatibility import PROFILE_64, ComsolVersionProfile, get_profile
 from .errors import ComsolError, ModelValidationError
 from .file_transactions import (
@@ -747,6 +748,7 @@ def solve_impl(
     quality_reader_mod: Any,
     reference_run_mod: Any = _default_reference_run,
     adaptive_restart_mod: Any = _default_adaptive_restart,
+    trial_resume_mod: Any = _default_trial_resume,
     verify_accepted_results_fn: Callable[[Job], None],
     load_reference_fn: Callable[[Job], Job | None],
     execute_java_fn: Callable[..., dict[str, Any]],
@@ -794,7 +796,14 @@ def solve_impl(
         timeline = [segments[0][0]] + [t for segment in segments for t in segment[1:]]
         first = len(j["plan"]) - len(segments)
         original_digest = j.get("source_sha256") if j["checkpoints"] else digest
-    trials: list[Job] = []
+    trials: list[Job] = (
+        trial_resume_mod.restore(d, j, reference, profile=profile, quality_reader_mod=quality_reader_mod)
+        if "restart_trial_resume" in j
+        else []
+    )
+    trial_hashes: list[str | None] = list(
+        j.get("restart_trial_resume", {}).get("log_sha256", [])
+    )
     dofs_pattern = rf"(?m)^{re.escape(profile.solver_dofs_marker)}([1-9][0-9]{{0,9}})\r?$"
     bdf_restart_marker = f"{profile.bdf_restart_marker}consistent_off"
     while len(j["checkpoints"]) < len(j["plan"]):
@@ -811,7 +820,15 @@ def solve_impl(
                 raise ModelValidationError("Checkpoint changed before BDF trial")
             if trials:
                 reference = load_reference_fn(j)
-            stage.update(choices[len(trials)])
+            next_fn = getattr(adaptive_restart_mod, "next_choice", None)
+            choice = (
+                next_fn(stage, trials, j["quality_checks"])
+                if callable(next_fn)
+                else choices[len(trials)]
+            )
+            if choice is None:
+                raise ModelValidationError("No matching BDF restart candidate for this trial")
+            stage.update(choice)
         if j.get("quality_checks") and ("solver" in stage or i == len(j["plan"]) - 1):
             stage["quality_checks"] = j["quality_checks"]
         if replay and "times" in stage:
@@ -834,7 +851,7 @@ def solve_impl(
             stem += f"-trial-{len(trials) + 1}"
         progress = d / f"{stem}.log"
         progress.unlink(missing_ok=True)
-        cp = d / f"checkpoint-{i + 1}.mph"
+        cp = d / f"{stem}.mph"
         cp.unlink(missing_ok=True)
         change_fn(d, state="running", phase=f"stage_{i + 1}", stage_index=i + 1, progress_file=progress.name)
         report = preflight_mod.check_resources(
@@ -863,13 +880,16 @@ def solve_impl(
             "path": str(cp),
             "sha256": result["output_sha256"],
             "log": progress.name,
+            "solver_backend": stage.get("solver_backend", "cpu"),
         }
         if "seed_tag" in stage:
             record["seed_tag"] = stage["seed_tag"]
         record.update(measurements)
         sizes = re.findall(dofs_pattern, result.get("log", ""))
         if "solver" in stage and len(sizes) == 1:
-            record["dofs"] = int(sizes[0])
+            dofs_val = int(sizes[0])
+            record["dofs"] = dofs_val
+            record["solver_dofs"] = dofs_val
         if "times" in stage:
             record.update(checkpoint_times(stage, result.get("log", ""), profile=profile))
             if "bdf_steps_per_interval" in stage:
@@ -881,7 +901,7 @@ def solve_impl(
                     raise ModelValidationError("Missing BDF step count for bounded transient stage")
                 record["logged_steps"] = steps
                 if restart_diagnostics:
-                    record["restart_step_diagnostics"] = restart_diagnostics
+                    record["bdf_restart_diagnostics"] = restart_diagnostics
                 for key in (
                     "bdf_steps_per_interval",
                     "initial_step_s",
@@ -907,28 +927,45 @@ def solve_impl(
                 stage=stage,
                 reference=reference,
             )
+            binding: Job = {}
             if choices:
                 trials.append(adaptive_restart_mod.trial_record(stage, record, quality, digest))
                 record["restart_trials"] = trials
+                if not quality["passed"]:
+                    trial_hashes.append(compute_file_hash(progress) if progress.is_file() else None)
+                    binding = trial_resume_mod.record_evidence(j, trials, trial_hashes)
             if not quality["passed"]:
                 if choices and len(trials) < len(choices) and adaptive_restart_mod.retryable(quality):
-                    change_fn(d, phase="retrying_restart", failed_restart_trials=trials)
+                    change_fn(d, phase="retrying_restart", failed_restart_trials=trials, **binding)
                     cp.unlink(missing_ok=True)
                     continue
-                change_fn(d, failed_quality=quality, failed_restart_trials=trials or None)
+                change_fn(
+                    d,
+                    failed_quality=quality,
+                    failed_restart_trials=trials or None,
+                    pending_restart_trials=None,
+                    **binding,
+                )
                 raise ComsolError(
                     ERR_RESULT_QUALITY_FAILED,
                     "Result did not satisfy acceptance checks. Inspect failed_quality before resuming.",
                 )
             record["quality"] = quality
-            if reference:
-                record["acceptance_sha256"] = reference_run_mod.acceptance_digest(j, record)
+            if "restart_trial_resume" in j:
+                record["restart_trial_resume"] = j["restart_trial_resume"]
+                trial_resume_mod.verify_logs(d, record, j)
+            if "times" in stage:
+                record["quality_binding_version"] = 2
+            digest_key = "acceptance_sha256" if reference else "quality_sha256"
+            record[digest_key] = reference_run_mod.acceptance_digest(j, record)
         with control(d):
             j = read(d)
             j["checkpoints"].append(record)
+            trial_resume_mod.clear(j)
             write(d, j, phase="checkpointed", failed_restart_trials=None)
         src, digest = cp, record["sha256"]
         trials = []
+        trial_hashes = []
         check_fn(d)
     publish_fn(d, j, src, dest)
 

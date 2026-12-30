@@ -15,7 +15,22 @@ from comsol_mcp_core.server_registry import (
 
 from . import java_bridge as _bridge
 from .identity import SERVER_VERSION
-from .jobs import cancel_job, get_job_status, list_checkpoints, list_jobs, resume_job, submit_solve
+from .jobs import (
+    assess_mesh_convergence,
+    assess_restart_accuracy,
+    assess_solver_repeatability,
+    assess_time_step_convergence,
+    cancel_job,
+    compare_solver_runs,
+    estimate_restart_timescale,
+    get_job_status,
+    list_checkpoints,
+    list_jobs,
+    read_checkpoint_series,
+    read_restart_trial_series,
+    resume_job,
+    submit_solve,
+)
 from .resources import (
     get_api_manifest_resource,
     get_catalog_resource,
@@ -25,6 +40,7 @@ from .resources import (
     get_model_resource,
     multiphysics_workflow_sop,
 )
+from .response_chunks import read_response_chunk
 from .safety import configure_stderr_logging
 from .tools_catalog import (
     discover_catalog,
@@ -63,6 +79,15 @@ _INSTALL_HINT = (
 
 SERVER_INSTRUCTIONS = (
     "COMSOL Multiphysics 5.5 MCP Server (`comsol-multiphysics-55`). "
+    "Follow next_offset until null for jobs, checkpoints and metric series. "
+    "Use read_checkpoint_series with a checkpoint index from list_checkpoints and a metric_name "
+    "from quality_checks to read verified transient values. For stopped jobs, use read_restart_trial_series "
+    "to inspect rejected reference errors in failed_restart_trials separately from accepted checkpoints. "
+    "Use estimate_restart_timescale for a read-only COMSOL 5.5 inspection of selected checkpoint field "
+    "derivatives. For _full_response use read_response_chunk on this connection. "
+    "Use assess_time_step_convergence, assess_mesh_convergence, compare_solver_runs, "
+    "assess_solver_repeatability, and assess_restart_accuracy to verify convergence, repeatability, and "
+    "restart accuracy across completed jobs. "
     "For long solves use submit_solve, list_jobs, get_job_status, list_checkpoints, cancel_job and resume_job. "
     "Preview submit_solve or resume_job with preflight_only=True and check preflight.ready. "
     "Use memory_profile for comparable measured peaks. license_check='entitlement' checks coverage "
@@ -98,8 +123,24 @@ def create_server(*, log_level: str = "INFO") -> Any:
         configure_logging_fn=configure_stderr_logging,
     )
 
-    # 1. Job & environment / catalog discovery tools (12)
-    for tool in (submit_solve, get_job_status, list_jobs, list_checkpoints, cancel_job, resume_job):
+    # 1. Job, series-analysis, chunked-response & environment/catalog discovery tools (21)
+    for tool in (
+        submit_solve,
+        get_job_status,
+        list_jobs,
+        list_checkpoints,
+        read_checkpoint_series,
+        read_restart_trial_series,
+        estimate_restart_timescale,
+        assess_mesh_convergence,
+        assess_restart_accuracy,
+        assess_solver_repeatability,
+        assess_time_step_convergence,
+        compare_solver_runs,
+        cancel_job,
+        resume_job,
+        read_response_chunk,
+    ):
         server.add_tool(tool, name=tool.__name__, description=tool.__doc__)
 
     server.add_tool(

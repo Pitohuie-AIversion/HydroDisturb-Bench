@@ -18,6 +18,7 @@ from typing import Any
 from . import adaptive_restart as _default_adaptive_restart
 from . import model_guard as _default_model_guard
 from . import reference_run as _default_reference_run
+from . import trial_resume as _default_trial_resume
 from .compatibility import (
     PROFILE_64,
     ComsolVersionProfile,
@@ -376,6 +377,8 @@ def launch_impl(
         return blocked
 
     attempt = j.get("attempt", 0) + 1
+    continuation = j.get("restart_trial_resume")
+    history = j.get("pending_restart_trials") or j.get("failed_restart_trials")
     write(
         d,
         j,
@@ -393,11 +396,13 @@ def launch_impl(
         job_error_details=None,
         job_diagnosis=None,
         failed_quality=None,
-        failed_restart_trials=None,
+        failed_restart_trials=history if continuation else None,
+        pending_restart_trials=None,
         progress_file=f"attempt-{attempt}.log",
         worker_pid=None,
-        stage_index=None,
+        stage_index=continuation["stage_index"] if continuation else None,
         solver_log=None,
+        **(_default_trial_resume.bind(continuation["evidence_sha256"]) if continuation else {}),
     )
     opts: Job = {"start_new_session": True}
     if os.name == "nt":
@@ -526,6 +531,7 @@ def load_reference_impl(
     directory_fn: Callable[[str], Path],
     profile: ComsolVersionProfile = PROFILE_64,
     reference_run_mod: Any = _default_reference_run,
+    window: tuple[str, int, int] | None = None,
 ) -> Job | None:
     job_id = j.get("reference_job_id")
     checks = j.get("quality_checks", [])
@@ -538,8 +544,11 @@ def load_reference_impl(
     with control(d):
         reference = read(d)
     verify_accepted_results(reference, reference_run_mod=reference_run_mod)
+    bind_kwargs: dict[str, Any] = {"profile": profile}
+    if window is not None:
+        bind_kwargs["window"] = window
     result = reference_run_mod.bind_reference(
-        d, reference, j["source_sha256"], j["plan"], checks, profile=profile
+        d, reference, j["source_sha256"], j["plan"], checks, **bind_kwargs
     )
     if "job_id" in j and result["receipt"] != j.get("reference"):
         raise ModelValidationError("The pinned continuous reference changed")
@@ -721,6 +730,7 @@ def submit_impl(
                 model_inspection=report.get("model"),
                 checkpoints=[],
                 resource_limits=resource_limits,
+                solver_backend="cpu",
                 preflight=report,
                 timeout_sec=timeout,
             ),

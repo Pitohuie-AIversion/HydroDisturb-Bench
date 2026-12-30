@@ -1,4 +1,4 @@
-"""Tests for MCP 2.4 server registration (38 tools, 8 resources, 1 prompt), URI security, and stdio JSON-RPC."""
+"""Tests for MCP 2.4 server registration (47 tools, 8 resources, 1 prompt), URI security, and stdio JSON-RPC."""
 
 from __future__ import annotations
 
@@ -46,6 +46,15 @@ EXPECTED_TOOLS = {
     "list_checkpoints",
     "cancel_job",
     "resume_job",
+    "read_checkpoint_series",
+    "read_restart_trial_series",
+    "estimate_restart_timescale",
+    "assess_time_step_convergence",
+    "assess_mesh_convergence",
+    "compare_solver_runs",
+    "assess_solver_repeatability",
+    "assess_restart_accuracy",
+    "read_response_chunk",
     "prepare_hpc_bundle",
     "export_field_binary",
     "audit_cfd_guardrails",
@@ -57,7 +66,7 @@ EXPECTED_TOOLS = {
 
 
 class TestMcpServerRegistration:
-    def test_create_server_registers_38_tools_8_resources_1_prompt(self) -> None:
+    def test_create_server_registers_47_tools_8_resources_1_prompt(self) -> None:
         srv = server.create_server(log_level="WARNING")
 
         async def _collect():
@@ -70,7 +79,7 @@ class TestMcpServerRegistration:
         tools, res, tpls, prompts = asyncio.run(_collect())
         tool_names = {t.name for t in tools}
         assert tool_names == EXPECTED_TOOLS
-        assert len(tool_names) == 38
+        assert len(tool_names) == 47
 
         for name in EXPECTED_TOOLS:
             assert callable(getattr(server, name))
@@ -217,7 +226,7 @@ class TestStdioJsonRpcProtocol:
         assert len(responses) == 5
 
         assert 1 in responses and "result" in responses[1]
-        assert len(responses[2]["result"]["tools"]) == 38
+        assert len(responses[2]["result"]["tools"]) == 47
         assert len(responses[3]["result"]["resources"]) == 5
         assert len(responses[4]["result"]["prompts"]) == 1
 
@@ -294,4 +303,4 @@ class TestStdioJsonRpcProtocol:
 
         assert proc.returncode == 0, f"stderr: {stderr_text}"
         assert tools_msg is not None
-        assert len(tools_msg["result"]["tools"]) == 38
+        assert len(tools_msg["result"]["tools"]) == 47

@@ -7,6 +7,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from . import mesh_convergence
 from .compatibility import PROFILE_64, ComsolVersionProfile, check_model_version_compat
 from .safety import (
     ERR_COW_VIOLATION,
@@ -182,8 +183,8 @@ def inspect_model_impl(
         compat = check_model_version_compat(p, profile.version, raise_on_mismatch=False)
         if compat.get("is_zip_mph"):
             info["version_compatibility"] = compat
-        if post_inspect_fn is not None:
-            post_inspect_fn(p, info)
+        callback = mesh_convergence.remember_inspection if post_inspect_fn is None else post_inspect_fn
+        callback(p, info)
         return info
 
     return run_guarded("inspect_model", _run, logger_name=profile.logger_name)

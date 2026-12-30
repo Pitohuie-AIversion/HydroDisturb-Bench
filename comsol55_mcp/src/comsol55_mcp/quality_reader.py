@@ -12,8 +12,13 @@ from comsol_mcp_core.quality_reader import evaluate_reference
 from .reference_run import read_metrics, series_digest
 
 
-def evaluation_code(checks: list[dict[str, Any]], *, study: bool = False) -> str:
-    return _core.evaluation_code(checks, study=study, profile=_PROFILE)
+def evaluation_code(
+    checks: list[dict[str, Any]],
+    *,
+    study: bool = False,
+    profile: Any = _PROFILE,
+) -> str:
+    return _core.evaluation_code(checks, study=study, profile=profile)
 
 
 def check_result(
@@ -25,6 +30,7 @@ def check_result(
     *,
     stage: dict[str, Any] | None = None,
     reference: dict[str, Any] | None = None,
+    profile: Any = _PROFILE,
 ) -> dict[str, Any]:
     return _core.check_result(
         checks,
@@ -34,7 +40,7 @@ def check_result(
         previous,
         stage=stage,
         reference=reference,
-        profile=_PROFILE,
+        profile=profile,
         evaluate_ref_fn=evaluate_reference,
         read_metrics_fn=read_metrics,
         series_digest_fn=series_digest,

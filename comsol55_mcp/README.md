@@ -126,7 +126,7 @@ If running **without** `pip install -e ./comsol55_mcp` on a Windows Python distr
 
 ---
 
-## 4. Tools, Resources & Prompt Reference (31 Tools, 7 Resources, 1 Prompt)
+## 4. Tools, Resources & Prompt Reference (47 Tools, 8 Resources, 1 Prompt)
 
 ### 4.1 Environment & Catalog Discovery (6 Tools)
 - `inspect_environment(use_runtime=True, include_hidden=False, include_deprecated=False)` — Returns COMSOL 5.5 root/toolchain (`jre 1.8.0_222`, `javac_exists=False`, JDT jar), licensed products, catalog counts, safety contracts, and `unsupported_64_apis`.
@@ -162,7 +162,18 @@ If running **without** `pip install -e ./comsol55_mcp` on a Windows Python distr
 - `cancel_job(job_id)`
 - `resume_job(job_id, timeout_sec=None, bdf_steps_per_interval=None, preflight_only=False, bdf_restart_refinement=None, bdf_restart_window_s=None, bdf_restart_candidates=None)`
 
-### 4.6 Postprocessing, Export & Meta-Tools (7 Tools)
+### 4.6 Checkpoint Series, Convergence, Comparison & Chunked Response (9 Tools)
+- `read_checkpoint_series(job_id, checkpoint_index, metric_name, offset=0, limit=100)` — Page accepted transient quality metric rows (`local frame`, `global_frame`, `time_s`, `value`, plus `reference_value` and `signed_error` when reference-checked) with full-series SHA-256 verification without loading an MPH.
+- `read_restart_trial_series(job_id, stage_index, trial_index, metric_name, offset=0, limit=100)` — Inspect rejected restart trial error series from the stopped attempt (`failed_restart_trials`) against the pinned continuous reference.
+- `estimate_restart_timescale(job_id, checkpoint_index, field_names, timeout_sec=120)` — Read-only COMSOL 5.5 Java 7 inspection of 1–3 qualified DOFs on a committed transient checkpoint to compute `||U||/||UDot||` timescale and directional cosine.
+- `assess_time_step_convergence(job_ids, metric_name, max_abs_change, max_first_new_change=None)` — Compare 3–8 completed transient jobs from coarse to fine step settings without starting COMSOL.
+- `assess_mesh_convergence(job_ids, metric_name, component_tag, mesh_tag, max_abs_change, max_first_new_change=None, max_change_fraction_of_peak=None)` — Verify mesh refinement sensitivity across 3–8 jobs sharing solver/BDF settings using source-model inspections (`inspect_model` cache or read-only COMSOL).
+- `compare_solver_runs(left_job_id, right_job_id, metric_name, max_abs_error, max_first_new_error=None)` — Compare two completed transient jobs at identical BDF settings across all saved frames without starting COMSOL.
+- `assess_solver_repeatability(job_ids, metric_name, max_abs_error, max_first_new_error=None)` — Measure within-backend and cross-backend repeatability across 2–8 completed transient jobs without solving.
+- `assess_restart_accuracy(job_ids, metric_name, max_abs_error, max_first_new_error, max_seam_gap=None)` — Verify 1–8 completed restart jobs against their pinned continuous references across all frames, first new frames, and seam gaps without starting COMSOL.
+- `read_response_chunk(response_id, offset=0)` — Stream base64-encoded 32 KB chunks of `_full_response` payloads cached in the shared process-local `comsol_mcp_core.response_chunks` store.
+
+### 4.7 Postprocessing, Export & Meta-Tools (7 Tools)
 - `evaluate_results(model_path, evaluations, timeout_sec=300.0)`
 - `apply_postprocess(source_model, output_model, postprocess, allow_overwrite=False, timeout_sec=300.0)`
 - `export_image(model_path, output_image_path, plot_tag, width=1200, height=800, solnum=None, allow_overwrite=False, timeout_sec=180.0)` — Offscreen `-Dcs.3drend=sw` PNG export with isolated preferences and readback verification.
@@ -171,9 +182,24 @@ If running **without** `pip install -e ./comsol55_mcp` on a Windows Python distr
 - `export_to_java(model_path, output_java_path, allow_overwrite=False, timeout_sec=120.0)`
 - `execute_java(java_snippet, source_model=None, output_model=None, is_graphics=False, allow_overwrite=False, timeout_sec=300.0, lock_dir=None, standalone=False)` — Compiles strict Java 7 (`-1.7`) snippets via Eclipse JDT.
 
-### 4.7 Resources (7) & Prompt (1)
-- Resources: `comsol://env`, `comsol://catalog`, `comsol://api-manifest`, `comsol://catalog/all`, `comsol://models/{path}`, `comsol://models/{+path}`, `comsol://interface/{interface_id}`
-- Prompt: `multiphysics-workflow-sop(physics_domain="general", objective="")`
+### 4.8 Unified Core Extensions: HPC, CFD Guardrails, Watchdog & UI Panel (7 Tools)
+- `prepare_hpc_bundle(model_path, output_dir, *, target_cluster="bscc-a8", target_comsol_version="6.4.0.293", ...)` — Stage cross-platform POSIX/Slurm HPC bundles with portability scanning, pure-LF shell scripts, and optional slim seed generation.
+- `export_field_binary(model_path, output_npy_path, dataset_tag="auto", expressions=None, solnums="auto", grid=None, axis_order="C_Z_Y_X", ...)` — Export 3D/2D transient flow-field tensors to `.npy`, HDF5 v2.0, or BFloat16 memmap caches with optional nondimensionalization.
+- `audit_cfd_guardrails(reynolds_number=None, diameter_m=0.3, u0_m_s=None, ..., rtol=None, dt_max=None, ntolfact=None, ...)` — Enforce $y^+ \le 1.0$ prism boundary-layer scaling, `rtol`/`dt_max`/`ntolfact` numerical precision gates, and host RAM/disk guardrails.
+- `evaluate_tier1_gate(t_s, cl, cd, u0_m_s, diameter_m=0.3, ref_st=None, ref_cd_mean=None, ref_cl_rms=None, ref_cl_amp=None, yplus_max=None, min_cycles=5)` — Evaluate Tier 1 vortex-shedding KPIs ($St$, $\bar{C}_D$, $C_{L,\mathrm{rms}}$, $C_{L,\mathrm{amp}}$) and drift thresholds.
+- `detect_limit_cycle_onset(t_s, cl, u0_m_s, diameter_m=0.3, cd=None, window_cycles=5, tol_pct=1.0)` — Identify stationary limit-cycle onset across sliding vortex-shedding cycles.
+- `watch_solver_log(job_id=None, log_path=None, auto_stop=False, stall_timeout_sec=1800.0, divergence_patience=5)` — Parse live COMSOL solver logs for stall, non-finite residuals, or fatal divergence patterns with optional auto-stop.
+- `get_dashboard_snapshot(include_html=False, max_points=200)` — Return structured JSON telemetry (4-slot NUMA scheduler occupancy, RAM/disk guardrails, solver convergence curves, and contour thumbnail previews) paired with the `ui://comsol-mcp/dashboard` MCP App UI panel.
+
+### 4.9 Resources (8) & Prompt (1)
+- Static Resources (5):
+  - `comsol://env` — Local COMSOL 5.5 installation, toolchain, plugin JARs, and safety contract summary (`application/json`).
+  - `comsol://catalog` — Offline `plugin.xml` summary of installed COMSOL 5.5 physics and coupling IDs (`application/json`).
+  - `comsol://api-manifest` — Canonical COMSOL 5.5 Model API lifecycle subsystem manifest (`application/json`).
+  - `comsol://catalog/all` — Ultra-compact tuple roster for all physics and multiphysics coupling IDs (`application/json`).
+  - `ui://comsol-mcp/dashboard` — Offline self-contained HTML/SVG MCP App UI panel (`text/html;profile=mcp-app`) displaying 4-slot NUMA scheduler occupancy, RAM/disk guardrails, solver convergence curves, and contour thumbnail previews, paired with `get_dashboard_snapshot`.
+- Resource URI Templates (3): `comsol://models/{path}`, `comsol://models/{+path}`, `comsol://interface/{interface_id}`
+- Prompt (1): `multiphysics-workflow-sop(physics_domain="general", objective="")`
 
 ---
 
@@ -213,6 +239,7 @@ Machine-readable manifest: `configs/compatibility_matrix.json`.
 | Check | Command | Observed Result |
 | :--- | :--- | :--- |
 | **Lint (`ruff`)** | `C:\Users\senlien\Desktop\Python312\python.exe -m ruff check --no-cache --config comsol55_mcp/pyproject.toml comsol55_mcp/src` | **0 errors** (`All checks passed!`) |
-| **Offline Suite** | `pytest comsol55_mcp/tests -p no:cacheprovider -q -m "not integration"` | **109 passed**, 3 deselected (`24.60s`) — covers safety/CoW/hardlinks/staging/50KB clamping, Java 7 & 6.4-diff audits, `plugin.xml` catalog & manifest parity, schemas/toolbox/mocked workflows, jobs/preflight/quality, and MCP 2.4.0 protocol (`31` tools, `7` resources, `1` prompt, zero-stdout). |
-| **Live COMSOL 5.5 E2E** | `pytest comsol55_mcp/tests -p no:cacheprovider -q -m integration` | **3 passed**, 109 deselected (`528.71s`) — live runtime `inspect_environment` / `discover_catalog` / `HeatTransfer` inspection; read-only SHA-256 inspection of `capacitor_fringing_fields.mph`; full 6-stage `HeatTransfer` build + solve + `evaluate_results` (~350 K mean on 300–400 K square) + `export_image` (`graphics_renderer.value == "sw"`) + `export_to_java` + `execute_java` + detached `submit_solve` / `get_job_status` / `list_jobs` / `list_checkpoints`. |
+| **Offline Non-Protocol Suite** | `pytest comsol55_mcp/tests --ignore=comsol55_mcp/tests/test_mcp_protocol_server.py -p no:cacheprovider -q -m "not integration"` | **104 passed**, 3 deselected (`12.20s`) — covers safety/CoW/hardlinks/staging/50KB clamping, Java 7 & 6.4-diff audits, namespace isolation, `plugin.xml` catalog & manifest parity, schemas/toolbox/mocked workflows, and jobs/preflight/quality. |
+| **47-Tool Registry & Contract Check** | `create_server()` introspection & signature/docstring parity vs `hydro_disturb_bench.mcp.server` | **47 tools**, **8 resources** (5 static incl. `ui://comsol-mcp/dashboard` + 3 URI templates), **1 prompt** (`multiphysics-workflow-sop`); exact signature/docstring parity on all 9 sunk tools, shared `comsol_mcp_core.response_chunks._cache`, and Java 7 `restart_timescale` snippet compliance. |
+| **Live COMSOL 5.5 E2E** | `pytest comsol55_mcp/tests -p no:cacheprovider -q -m integration` | **3 passed**, 109 deselected (`528.71s`, baseline live COMSOL 5.5 run) — live runtime `inspect_environment` / `discover_catalog` / `HeatTransfer` inspection; read-only SHA-256 inspection of `capacitor_fringing_fields.mph`; full 6-stage `HeatTransfer` build + solve + `evaluate_results` + `export_image` (`sw`) + `export_to_java` + `execute_java` + detached `submit_solve` / `get_job_status` / `list_jobs` / `list_checkpoints`. |
 | **Root `hydro_comsol` Regression** | `pytest tests/test_comsol_mcp_toolbox.py tests/test_mcp_*.py tests/test_comsol_jobs.py tests/test_comsol_toolbox_unit.py -p no:cacheprovider -q --strict-markers -m "not integration and not artifact"` | **347 passed** (`65.75s`) — zero regressions in existing 6.4 `hydro_comsol` MCP modules. |

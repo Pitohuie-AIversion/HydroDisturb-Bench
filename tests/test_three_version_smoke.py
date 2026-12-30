@@ -37,10 +37,22 @@ NEW_CORE_TOOLS = {
     "get_dashboard_snapshot",
 }
 
+SUNK_ANALYSIS_TOOLS = {
+    "assess_mesh_convergence",
+    "assess_time_step_convergence",
+    "assess_restart_accuracy",
+    "assess_solver_repeatability",
+    "compare_solver_runs",
+    "estimate_restart_timescale",
+    "read_checkpoint_series",
+    "read_restart_trial_series",
+    "read_response_chunk",
+}
+
 SERVER_SPECS: tuple[tuple[str, int, str, int, str], ...] = (
     ("hydro_comsol", 47, "6.4.0.429", 2092, "6.4.0.293"),
-    ("comsol60_mcp", 38, "6.0.0.318", 1651, "6.0.0.318"),
-    ("comsol55_mcp", 38, "5.5.0.359", 1406, "5.5.0.359"),
+    ("comsol60_mcp", 47, "6.0.0.318", 1651, "6.0.0.318"),
+    ("comsol55_mcp", 47, "5.5.0.359", 1406, "5.5.0.359"),
 )
 
 COMSOL55_SAMPLE_MPH = Path(
@@ -274,12 +286,20 @@ def test_verbatim_mcp_config_stdio_handshake_and_ui_resource(
         tool_names = {t["name"] for t in tools_res["tools"]}
         assert len(tool_names) == expected_tool_count
         assert NEW_CORE_TOOLS <= tool_names
+        assert SUNK_ANALYSIS_TOOLS <= tool_names
 
         res_list = client.request("resources/list")
         resources = res_list["resources"]
+        assert len(resources) == 5
         by_uri = {r["uri"]: r for r in resources}
         assert "ui://comsol-mcp/dashboard" in by_uri
         assert by_uri["ui://comsol-mcp/dashboard"]["mimeType"] == "text/html;profile=mcp-app"
+
+        tpl_list = client.request("resources/templates/list")
+        assert len(tpl_list["resourceTemplates"]) == 3
+
+        prompts_list = client.request("prompts/list")
+        assert [p["name"] for p in prompts_list["prompts"]] == ["multiphysics-workflow-sop"]
 
         ui_read = client.request("resources/read", {"uri": "ui://comsol-mcp/dashboard"})
         contents = ui_read["contents"]

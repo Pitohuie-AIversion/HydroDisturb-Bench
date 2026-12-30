@@ -17,6 +17,7 @@ from typing import Any, Literal
 
 from pydantic import StrictBool, StrictFloat, StrictInt
 
+from comsol_mcp_core import job_analysis
 from comsol_mcp_core.compatibility import PROFILE_64
 from comsol_mcp_core.jobs import (
     apply_scheduler_numa_env,
@@ -26,7 +27,7 @@ from comsol_mcp_core.jobs import (
 )
 
 from ..comsol_java.bridge import compute_file_hash
-from ..comsol_java.errors import ComsolConnectionError, ComsolError, ModelValidationError
+from ..comsol_java.errors import ComsolConnectionError, ModelValidationError
 from ..comsol_java.file_transactions import file_publish_lock
 from . import (
     adaptive_restart,
@@ -40,25 +41,22 @@ from . import (
     mesh_convergence,
     model_guard,
     preflight,
+    quality_reader,
     reference_run,
     response_chunks,
-    restart_accuracy,
     restart_fields,
     restart_history,
     restart_timescale,
-    restart_variables,
-    run_comparison,
     startup_sampling,
     stationary,
     time_convergence,
     trial_resume,
 )
 from . import solver_cores as core_control
-from .quality import checks_digest, consistent_summary, validate_checks
+from .quality import checks_digest, validate_checks
 from .restart_plan import restart_preview
 from .safety import (
     ERR_INSUFFICIENT_RESOURCES,
-    ERR_INVALID_PARAMETER,
     ERR_LICENSE_CHECK_FAILED,
     ERR_LICENSE_UNAVAILABLE,
     ERR_MCP_VERSION_MISMATCH,
@@ -66,13 +64,13 @@ from .safety import (
     MAX_MCP_PAYLOAD_BYTES,
     exception_to_error_response,
     format_error,
-    measure_json_bytes,
     run_guarded,
     validate_cow_paths,
 )
+from .safety import measure_json_bytes as measure_json_bytes
 from .solve_diagnosis import diagnose as _diagnosis
 from .solve_diagnosis import recovery_action
-from .solver_backend import check_assignment, comparison_route, verify_routes, verify_saved_log
+from .solver_backend import check_assignment, verify_saved_log
 
 ACTIVE = {"queued", "running", "cancelling", "publishing"}
 RESUMABLE = {"failed", "cancelled", "interrupted"}
@@ -413,94 +411,45 @@ def _resource_error(report: Job, **extra: Any) -> Job:
 
 def _verify_legacy_source(job: Job, cache: dict[Path, str]) -> None:
     """Legacy acceptance bound the solution but omitted the source digest."""
-    if all("quality_binding_version" in cp for cp in job["checkpoints"]):
-        return
-    source = Path(job["source_model"])
-    if source not in cache:
-        if (
-            not source.is_absolute() or source.suffix.lower() != ".mph"
-            or source.is_symlink() or not source.is_file()
-        ):
-            raise ModelValidationError("Legacy comparisons require the original source MPH")
-        cache[source] = compute_file_hash(source)
-    if cache[source] != job["source_sha256"]:
-        raise ModelValidationError("Original source differs from the legacy job")
+    job_analysis.verify_legacy_source_impl(job, cache, compute_hash_fn=compute_file_hash)
 
 
 def load_reference(
     j: Job, *, window: tuple[str, int, int] | None = None, verify_solver: bool = False,
 ) -> Job | None:
     """Recheck the approved continuous trace. A read-only page may request a row slice."""
-    job_id = j.get("reference_job_id")
-    checks = j.get("quality_checks", [])
-    mode = j.get("reference_mode", "segmentation")
-    reference_run.check_request(j["plan"], checks, job_id, mode)
-    if job_id is None:
-        return None
-    if job_id == j.get("job_id"):
-        raise ModelValidationError("A job cannot be its own continuous reference")
-    d = directory(job_id)
-    with control(d):
-        reference = read(d)
-    verify_accepted_results(reference)
-    result = reference_run.bind_reference(
-        d, reference, j["source_sha256"], j["plan"], checks, window=window, mode=mode,
+    return job_analysis.load_reference_impl(
+        j,
+        directory_fn=directory,
+        read_fn=read,
+        verify_accepted_results_fn=verify_accepted_results,
+        verify_legacy_source_fn=_verify_legacy_source,
+        profile=PROFILE_64,
+        reference_run_mod=reference_run,
+        window=window,
+        verify_solver=verify_solver,
     )
-    if "job_id" in j and result["receipt"] != j.get("reference"):
-        raise ModelValidationError("The pinned continuous reference changed")
-    if verify_solver or startup_sampling.KEY in reference or fixed_bdf.ORDER in reference:
-        cp = reference["checkpoints"][0]
-        if verify_solver:
-            _verify_legacy_source(reference, {})
-            route = comparison_route(cp)
-            if any(comparison_route(part) != route for part in j["checkpoints"]):
-                raise ModelValidationError("Restart and reference solver routes or degrees of freedom differ")
-        path = checkpoint_series.accepted_log(d, cp, 1, reference["attempt"])
-        verify_saved_log(cp, path)
-    return result
 
 
 def _verify_carried_logs(d: Path, job: Job, through: int | None = None) -> None:
     """Check the reused evidence leading to a checkpoint, outside the job lock."""
-    for number, cp in enumerate(job["checkpoints"], start=1):
-        if through is not None and number > through:
-            break
-        if "restart_trial_resume" in cp:
-            trial_resume.verify_logs(d, cp, job)
+    job_analysis.verify_carried_logs_impl(
+        d,
+        job,
+        through=through,
+        profile=PROFILE_64,
+        quality_reader_mod=quality_reader,
+    )
 
 
 def verify_restart_logs(d: Path, job: Job) -> None:
     """Verify the accepted attempt and trial before reusing a saved restart."""
-    _verify_carried_logs(d, job)
-    grid = None
-    for number, cp in enumerate(job["checkpoints"], start=1):
-        stage = job["plan"][number - 1]
-        if job.get("reference_job_id") and job.get("reference_mode") != "backend" and "times" in stage:
-            # The control markers and step counts do not cover the metric payload.
-            # Validate every chunk of every metric, retaining only one value.
-            try:
-                if grid is None:
-                    grid = checkpoint_series.time_grid(job)
-                checkpoint_series.verified_values(d, job, number, 0, 0, 1, grid=grid, verify_solver=True)
-            except (OSError, ValueError, TypeError, LookupError, AttributeError, ArithmeticError) as exc:
-                raise ModelValidationError(f"Cannot verify accepted series for stage {number}") from exc
-            continue
-        sampled = startup_sampling.PIN in stage or fixed_bdf.ORDER in stage
-        if sampled:
-            if grid is None:
-                grid = checkpoint_series.time_grid(job)
-            stage, _, _ = checkpoint_series.verified_grid(job, number - 1, cp, grid)
-        fixed = sampled or ("bdf_fixed_step_s" in stage and stage.get("transient_mode") == "restart")
-        controls = sampled or any(
-            k in cp for k in (*bdf_tolerance.KEYS, restart_variables.KEY, core_control.KEY, restart_fields.KEY)
-        )
-        if not fixed and not controls:
-            continue
-        path = checkpoint_series.accepted_log(d, cp, number, job["attempt"])
-        if controls:
-            verify_saved_log(cp, path)
-        if fixed:
-            reference_run.verify_fixed_log(stage, cp, path)
+    job_analysis.verify_restart_logs_impl(
+        d,
+        job,
+        profile=PROFILE_64,
+        quality_reader_mod=quality_reader,
+    )
 
 
 def verify_reference_publication(d: Path, job: Job) -> None:
@@ -1054,174 +1003,11 @@ def _verify_bdf_initial(j: Job) -> None:
 
 def verify_accepted_results(j: Job) -> None:
     """Do not retry or publish if registered acceptance evidence has been lost."""
-    checkpoint_schedule.verify(j)
-    startup_sampling.verify(j)
-    if startup_sampling.KEY in j or fixed_bdf.ORDER in j:
-        try:
-            grid = checkpoint_series.time_grid(j)
-            for i, cp in enumerate(j["checkpoints"]):
-                if "times" in j["plan"][i]:
-                    checkpoint_series.verified_grid(j, i, cp, grid)
-        except (LookupError, TypeError, ValueError, ArithmeticError) as exc:
-            raise ModelValidationError("Invalid sampled checkpoint grid") from exc
-    if any({"timeline", "left_gap", "right_gap", restart_variables.KEY}.intersection(s) for s in j["plan"]):
-        raise ModelValidationError("The saved plan contains worker-only time grid settings")
-    backend = j.get("solver_backend", "cpu")
-    if "solver_routes_version" in j and (
-        type(j["solver_routes_version"]) is not int or j["solver_routes_version"] not in (1, 2)
-    ):
-        raise ModelValidationError("Unknown solver backend route version")
-    if (
-        backend not in ("cpu", "cudss")
-        or j.get("solver_backend_requested", backend) not in ("auto", backend)
-        or any(s.get("solver_backend", "cpu") != backend for s in j["plan"])
-        or len(j["checkpoints"]) > len(j["plan"])
-    ):
-        raise ModelValidationError("Inconsistent solver backend or stage count in solve plan")
-    checks = j.get("quality_checks")
-    if any(not isinstance(cp, dict) for cp in j["checkpoints"]):
-        raise ModelValidationError("Malformed checkpoint record")
-    core_control.verify_plan(j)
-    fixed_bdf.verify_plan(j)
-    restart_fields.verify_plan(j)
-    restart_history.verify_plan(j)
-    backend_reference.check_binding(j)
-    bdf_tolerance.verify_plan(j)
-    _verify_bdf_initial(j)
-    for stage in j["plan"]:
-        try:
-            adaptive_restart.validate_search(stage, checks or [])
-        except (ValueError, AttributeError) as exc:
-            raise ModelValidationError("Invalid saved BDF restart search plan") from exc
-        if "bdf_fixed_step_s" in stage and "restart_choices" in stage:
-            adaptive_restart.verify_fixed_choices(stage, checks or [], j.get("reference_job_id"))
-        choices = stage.get("restart_choices", [])
-        if "restart_choices" in stage and (not isinstance(choices, list) or not 1 <= len(choices) <= 6):
-            raise ModelValidationError("Invalid saved restart trial count")
-        for choice in choices:
-            if not isinstance(choice, dict) or not choice or not set(choice).issubset(adaptive_restart.RESTART_FIELDS):
-                raise ModelValidationError("Invalid fields in saved restart candidate")
-            if restart_variables.KEY in choice and (
-                type(choice[restart_variables.KEY]) is not float
-                or not 0 < choice[restart_variables.KEY] < math.inf
-                or not stage.get("seed") or stage.get("transient_mode") != "restart"
-                or not ("max_step_s" in stage or "bdf_fixed_step_s" in stage) or not j.get("reference_job_id")
-            ):
-                raise ModelValidationError("Invalid Variables timestep in saved restart candidate")
-        if choices and "bdf_fixed_step_s" not in stage:
-            adaptive_restart.verify_adaptive_choices(stage, checks or [], j.get("reference_job_id"))
-    pin = j.get("quality_checks_sha256")
-    if pin is not None and (not checks or pin != checks_digest(checks)):
-        raise ModelValidationError("Quality checks changed after submission")
-    if not checks and any("quality" in cp or "quality_sha256" in cp for cp in j["checkpoints"]):
-        raise ModelValidationError("Missing quality checks for accepted checkpoint")
-    if checks:
-        try:
-            checks = validate_checks(checks)
-            stationary.validate(j["plan"], checks)
-        except ValueError as exc:
-            raise ModelValidationError("Invalid saved quality checks") from exc
-    origin = next((s["times"][0] for s in j["plan"] if "times" in s), None)
-    previous_solver = None
-    for number, (stage, cp) in enumerate(zip(j["plan"], j["checkpoints"], strict=False), start=1):
-        if ("solver_routes_version" in j or "index" in cp) and (
-            type(cp.get("index")) is not int or cp["index"] != number
-        ):
-            raise ModelValidationError(f"Invalid checkpoint index at stage {number}")
-        if "seed_tag" in cp and (
-            stage.get("seed") is not True or not isinstance(cp["seed_tag"], str)
-            or not re.fullmatch(r"hdseed[0-9a-f]{32}", cp["seed_tag"])
-        ):
-            raise ModelValidationError(f"Invalid checkpoint seed tag at stage {number}")
-        if j.get("solver_routes_version") == 2:
-            if stage.get("seed") and (not cp.get("seed_tag") or cp.get("seed_verified") is not True):
-                raise ModelValidationError(f"Missing verified checkpoint seed at stage {number}")
-            if not stage.get("seed") and "seed_verified" in cp:
-                raise ModelValidationError(f"Unexpected checkpoint seed evidence at stage {number}")
-        source = j["checkpoints"][number - 2].get("sha256") if number > 1 else None
-        if not adaptive_restart.matches_trials(stage, cp, source, checks):
-            raise ModelValidationError(f"BDF restart trials differ from the plan at stage {number}")
-        verify_routes(cp, required="solver_routes_version" in j)
-        check_assignment(j, stage, cp.get("solver_backend_routes"), previous_solver)
-        previous_solver = cp if "solver" in stage else None
-        if "solver_routes_version" in j and "iterations" in stage and (
-            type(cp.get("iterations")) is not int or cp["iterations"] != stage["iterations"]
-        ):
-            raise ModelValidationError("Stationary batch iteration settings differ from the solve plan")
-        count = cp.get("solver_backend_direct_nodes")
-        if (
-            cp.get("solver_backend", "cpu") != backend
-            or ("solver_backend" in stage and "solver_backend" not in cp)
-            or (cp.get("solver_backend_evidence") == "cudss_log_and_settings" and backend != "cudss")
-            or (
-                ("solver_backend" in stage or count is not None)
-                and (type(count) is not int or count < int(backend == "cudss"))
-            )
-        ):
-            raise ModelValidationError("Missing or inconsistent solver backend evidence")
-        if "bdf_fixed_step_s" in stage or "bdf_fixed_step_s" in cp:
-            if (
-                cp.get("fixed_step_verified") is not True
-                or cp.get("bdf_fixed_step_s") != stage.get("bdf_fixed_step_s")
-                or cp.get("logged_steps") != fixed_bdf.stage_steps(stage, origin)
-            ):
-                raise ModelValidationError("Missing or inconsistent fixed BDF verification")
-    bound = (
-        j.get("reference_job_id") or j.get("reference")
-        or any("acceptance_sha256" in cp for cp in j["checkpoints"])
-        or any("max_abs_error" in c for c in checks or ())
+    job_analysis.verify_accepted_results_v2_impl(
+        j,
+        profile=PROFILE_64,
+        reference_run_mod=reference_run,
     )
-    if bound and (
-        not checks or not j.get("reference_job_id") or not isinstance(j.get("reference"), dict)
-        or j["reference"].get("job_id") != j["reference_job_id"]
-    ):
-        raise ModelValidationError("Missing continuous reference binding or acceptance checks")
-    if not checks:
-        return
-    previous = {}
-    for index, cp in enumerate(j["checkpoints"]):
-        if "solver" not in j["plan"][index] and index != len(j["plan"]) - 1:
-            continue
-        if j.get("reference_job_id") and (
-            not j.get("reference") or cp.get("acceptance_sha256") != reference_run.acceptance_digest(j, cp)
-        ):
-            raise ModelValidationError(f"Reference evidence changed for stage {index + 1}")
-        stage = j["plan"][index]
-        seeded_time = stage.get("seed") and "times" in stage
-        if not j.get("reference_job_id") and (pin is not None or "quality_sha256" in cp):
-            if cp.get("quality_sha256") != reference_run.acceptance_digest(j, cp):
-                raise ModelValidationError(f"Quality evidence changed for stage {index + 1}")
-        report = cp.get("quality")
-        items = report.get("checks") if isinstance(report, dict) else None
-        if (
-            not isinstance(items, list) or report.get("passed") is not True
-            or len(items) != len(checks)
-        ):
-            raise ModelValidationError(f"Missing accepted quality report for stage {index + 1}")
-        by_name = {c["name"]: c for c in checks}
-        for item in items:
-            name = item.get("name") if isinstance(item, dict) else None
-            check = by_name.pop(name, None) if isinstance(name, str) else None
-            if check and "max_abs_error" in check:
-                ref = item.get("reference")
-                if not isinstance(ref, dict) or ref.get("passed") is not True or ref.get("failures") != []:
-                    raise ModelValidationError(f"Invalid reference evidence for stage {index + 1}")
-            if (
-                not check or item.get("passed") is not True or item.get("failures") != []
-                or item.get("unit") != check.get("unit")
-                or type(item.get("frames")) is not int or item["frames"] < 1
-                or type(item.get("finite_frames")) is not int
-                or item.get("finite_frames") != item["frames"]
-                or cp.get("saved_frames", item["frames"]) != item["frames"]
-                or (seeded_time and name not in previous)
-                or not consistent_summary(check, item, previous.get(name) if seeded_time else None)
-                or not stationary.consistent(
-                    check, item, previous.get(name) if "iterations" in stage and stage.get("seed") else None,
-                    final=index == len(j["plan"]) - 1,
-                )
-            ):
-                raise ModelValidationError(f"Invalid quality evidence for stage {index + 1}")
-        previous = {item["name"]: item for item in items}
 
 
 def _resume(
@@ -1449,30 +1235,15 @@ def _page(
     records, total: int, offset: int, *, verify_page: Callable[[int], None] | None = None, **fields: Any,
 ) -> Job:
     """Pack whole records in source order, including unreadable job slots."""
-    result = dict(status="SUCCESS", total=total, offset=offset, returned=0, next_offset=None, **fields)
-    # Use upper bounds for cursor widths and reserve a comma and space per record.
-    used = measure_json_bytes(dict(result, returned=total, next_offset=total))
-    for key, row in records:
-        used += measure_json_bytes(row) + 2
-        if used > MAX_MCP_PAYLOAD_BYTES and result["returned"]:
-            break
-        result[key].append(row)
-        result["returned"] += 1
-        if used > MAX_MCP_PAYLOAD_BYTES:
-            break
-    end = offset + result["returned"]
-    result["next_offset"] = end if end < total else None
-    if verify_page is not None:
-        # Verify exactly the packed records before caching any oversize response.
-        verify_page(end)
-    if measure_json_bytes(result) > MAX_MCP_PAYLOAD_BYTES:
-        # A single record cannot fit. Never present a shortened path/hash as authoritative.
-        full = response_chunks.keep(result)
-        if not full["available"]:
-            raise ValueError("Single record exceeds response cache capacity")
-        result[key] = [{k: row[k] for k in ("index", "job_id") if k in row}]
-        result.update(_full_response=full, _truncated=True, _truncated_fields=[key])
-    return result
+    return job_analysis.page_records_impl(
+        records,
+        total,
+        offset,
+        verify_page=verify_page,
+        chunk_keep_fn=response_chunks.keep,
+        max_bytes=MAX_MCP_PAYLOAD_BYTES,
+        **fields,
+    )
 
 
 def list_checkpoints(
@@ -1530,49 +1301,24 @@ def read_checkpoint_series(
     metrics include reference_value and signed_error (value minus reference). Verifies
     the entire saved series on each call without loading an MPH. Requires a series digest.
     """
-
-    def page() -> Job:
-        if type(checkpoint_index) is not int or checkpoint_index < 1:
-            raise ValueError("checkpoint_index must be a positive integer")
-        if type(limit) is not int or type(offset) is not int or not 1 <= limit <= 256 or offset < 0:
-            raise ValueError("limit must be 1..256 and offset nonnegative")
-        if not isinstance(metric_name, str) or not metric_name.strip():
-            raise ValueError("Specify the exact name of a quality check")
-        d = directory(job_id)
-        try:
-            # Release the job lock before streaming logs or taking a reference job lock.
-            with control(d):
-                job = read(d)
-            verify_accepted_results(job)
-            if checkpoint_index > len(job["checkpoints"]):
-                return format_error(ERR_INVALID_PARAMETER, "Unknown or uncommitted checkpoint")
-            if "times" not in job["plan"][checkpoint_index - 1]:
-                return format_error(ERR_INVALID_PARAMETER, "Select a transient solver checkpoint")
-            checks = job.get("quality_checks") or []
-            metric = next((i for i, c in enumerate(checks) if c["name"] == metric_name), None)
-            if metric is None:
-                return format_error(ERR_INVALID_PARAMETER, "Unknown quality metric for this job")
-            _verify_carried_logs(d, job, through=checkpoint_index)
-            info, rows, base = checkpoint_series.read_window(d, job, checkpoint_index, metric, offset, limit)
-            if job.get("reference_job_id"):
-                ref = load_reference(job, window=(metric_name, base + offset, limit))
-                if "max_abs_error" in checks[metric]:
-                    values = ref["rows"][metric_name]
-                    for row, value in zip(rows, values[:len(rows)], strict=True):
-                        delta = row["value"] - value
-                        if not math.isfinite(delta):
-                            raise ModelValidationError("Invalid signed error")
-                        row.update(reference_value=value, signed_error=delta)
-                    info["reference_job_id"] = ref["receipt"]["job_id"]
-                    info["reference_series_sha256"] = ref["receipt"]["series_sha256"]
-                    info["reference_mode"] = job.get("reference_mode", "segmentation")
-                    info["reference_solver_backend"] = ref["receipt"].get("solver_backend", info["solver_backend"])
-            total = job["checkpoints"][checkpoint_index - 1]["saved_frames"]
-        except (OSError, ValueError, TypeError, LookupError, AttributeError, ArithmeticError) as exc:
-            raise ModelValidationError("Cannot verify checkpoint data, time grid or accepted log") from exc
-        return _page((("rows", row) for row in rows), total, offset, rows=[], **info)
-
-    return run_guarded("read_checkpoint_series", page)
+    return run_guarded(
+        "read_checkpoint_series",
+        lambda: job_analysis.read_checkpoint_series_impl(
+            job_id,
+            checkpoint_index,
+            metric_name,
+            offset,
+            limit,
+            directory_fn=directory,
+            read_fn=read,
+            verify_accepted_results_fn=verify_accepted_results,
+            verify_carried_logs_fn=_verify_carried_logs,
+            load_reference_fn=load_reference,
+            chunk_keep_fn=response_chunks.keep,
+            max_bytes=MAX_MCP_PAYLOAD_BYTES,
+            profile=PROFILE_64,
+        ),
+    )
 
 
 def read_restart_trial_series(
@@ -1590,41 +1336,26 @@ def read_restart_trial_series(
     signed errors on the saved grid. For verified fixed BDF, solver_step is local
     to the stage and bdf_order is null at shared step zero. No interpolation.
     """
-
-    def page() -> Job:
-        if any(type(i) is not int or i < 1 for i in (stage_index, trial_index)):
-            raise ValueError("stage_index and trial_index must be positive integers")
-        if type(limit) is not int or type(offset) is not int or not 1 <= limit <= 256 or offset < 0:
-            raise ValueError("limit must be 1..256 and offset nonnegative")
-        if not isinstance(metric_name, str) or not metric_name.strip():
-            raise ValueError("Specify the exact name of a reference-checked metric")
-        d = directory(job_id)
-        try:
-            with control(d):
-                job = read(d)
-            trials = job.get("failed_restart_trials")
-            if (
-                job["state"] not in RESUMABLE or job.get("pending_restart_trials")
-                or stage_index != len(job["checkpoints"]) + 1 or stage_index > len(job["plan"])
-                or stage_index < 2 or not job.get("reference_job_id")
-                or not trials or trial_index > len(trials)
-            ):
-                return format_error(ERR_INVALID_PARAMETER, "Select a recorded rejection in the stopped restart stage")
-            checks = job["quality_checks"]
-            metric = next((i for i, c in enumerate(checks) if c["name"] == metric_name), None)
-            if metric is None or "max_abs_error" not in checks[metric]:
-                return format_error(ERR_INVALID_PARAMETER, "Select a reference-checked metric")
-            verify_accepted_results(job)
-            verify_restart_logs(d, job)
-            reference = load_reference(job, verify_solver=True)
-            info, rows, total = trial_resume.rejected_window(
-                d, job, reference, trial_index, metric, offset, limit,
-            )
-        except (OSError, ValueError, TypeError, LookupError, AttributeError, ArithmeticError, ComsolError) as exc:
-            raise ModelValidationError(f"Cannot verify the rejected restart series: {exc}") from exc
-        return _page((("rows", row) for row in rows), total, offset, rows=[], **info)
-
-    return run_guarded("read_restart_trial_series", page)
+    return run_guarded(
+        "read_restart_trial_series",
+        lambda: job_analysis.read_restart_trial_series_impl(
+            job_id,
+            stage_index,
+            trial_index,
+            metric_name,
+            offset,
+            limit,
+            directory_fn=directory,
+            read_fn=read,
+            verify_accepted_results_fn=verify_accepted_results,
+            verify_restart_logs_fn=verify_restart_logs,
+            load_reference_fn=load_reference,
+            quality_reader_mod=quality_reader,
+            chunk_keep_fn=response_chunks.keep,
+            max_bytes=MAX_MCP_PAYLOAD_BYTES,
+            profile=PROFILE_64,
+        ),
+    )
 
 
 def estimate_restart_timescale(
@@ -1639,38 +1370,23 @@ def estimate_restart_timescale(
     A zero norm yields no candidate. The optional restart_variables_timestep_s proposal
     is for a new reference-checked trial only. This never solves or changes a job.
     """
-
-    def inspect() -> Job:
-        if type(checkpoint_index) is not int or checkpoint_index < 1:
-            raise ValueError("checkpoint_index must be a positive integer")
-        if type(timeout_sec) not in (int, float) or not 0 < timeout_sec < math.inf:
-            raise ValueError("timeout_sec must be positive and finite")
-        restart_timescale.validate_fields(field_names)
-        d = directory(job_id)
-        with control(d):
-            job = read(d)
-        if checkpoint_index > len(job["checkpoints"]):
-            raise ValueError("Unknown or uncommitted checkpoint")
-        stage = job["plan"][checkpoint_index - 1]
-        if "times" not in stage or stage.get("transient_mode") != "restart":
-            raise ValueError("Select a transient restart checkpoint")
-        if blocked := preflight.version_block(False, job_id=job_id):
-            return blocked
-        try:
-            verify_accepted_results(job)
-            _verify_carried_logs(d, job, through=checkpoint_index)
-            cp = job["checkpoints"][checkpoint_index - 1]
-            if job.get("quality_checks"):
-                checkpoint_series.verified_values(d, job, checkpoint_index, 0, 0, 1, verify_solver=True)
-            else:
-                path = checkpoint_series.accepted_log(d, cp, checkpoint_index, job["attempt"])
-                verify_saved_log(cp, path)
-                reference_run.verify_fixed_log(stage, cp, path)
-            return restart_timescale.estimate(d, job, checkpoint_index, field_names, timeout_sec)
-        except (OSError, ValueError, TypeError, LookupError, AttributeError, ArithmeticError) as exc:
-            raise ModelValidationError("Cannot verify the transient checkpoint for timescale inspection") from exc
-
-    return run_guarded("estimate_restart_timescale", inspect)
+    return run_guarded(
+        "estimate_restart_timescale",
+        lambda: job_analysis.estimate_restart_timescale_impl(
+            job_id,
+            checkpoint_index,
+            field_names,
+            timeout_sec,
+            directory_fn=directory,
+            read_fn=read,
+            verify_accepted_results_fn=verify_accepted_results,
+            verify_carried_logs_fn=_verify_carried_logs,
+            preflight_mod=preflight,
+            execute_java_fn=restart_timescale.execute_java,
+            compute_hash_fn=compute_file_hash,
+            profile=PROFILE_64,
+        ),
+    )
 
 
 def assess_time_step_convergence(
@@ -1785,71 +1501,27 @@ def _compare_jobs(
     component: str = "", mesh: str = "", peak_limit: float | None = None,
     seam_limit: float | None = None,
 ) -> Job:
-    low, high = {"repeat": (2, 2), "repeatability": (2, 8), "restart": (1, 8)}.get(mode, (3, 8))
-    if (
-        not isinstance(job_ids, list) or not low <= len(job_ids) <= high
-        or not all(isinstance(jid, str) for jid in job_ids)
-        or len(set(job_ids)) != len(job_ids)
-    ):
-        raise ValueError({
-            "repeat": "Provide two distinct job IDs",
-            "repeatability": "Provide 2..8 distinct job IDs with at least two per backend",
-            "restart": "Provide 1..8 distinct restart job IDs",
-        }.get(mode, "Provide 3..8 distinct job IDs from coarse to fine"))
-    if not isinstance(metric_name, str) or not metric_name.strip():
-        raise ValueError("Specify the exact name of a quality check")
-    limits = [limit]
-    if first_limit is not None or mode == "restart":
-        limits.append(first_limit)
-    if seam_limit is not None:
-        limits.append(seam_limit)
-    if mode == "mesh":
-        if any(not isinstance(tag, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,63}", tag)
-               for tag in (component, mesh)):
-            raise ValueError("Specify valid component and mesh tags")
-        if peak_limit is not None:
-            limits.append(peak_limit)
-    if any(type(x) not in (int, float) or not 0 <= x < math.inf for x in limits):
-        raise ValueError("Comparison limits must be finite nonnegative numbers")
-    directories = [directory(jid) for jid in job_ids]
-    levels = []
-    snapshots = []
-    legacy_sources = {}
-    try:
-        for d in directories:
-            with control(d):
-                job = read(d)
-            verify_accepted_results(job)
-            checks = job.get("quality_checks") or []
-            metric = next((i for i, check in enumerate(checks) if check["name"] == metric_name), None)
-            if metric is None:
-                return format_error(ERR_INVALID_PARAMETER, "Unknown metric for one or more jobs")
-            _verify_carried_logs(d, job)
-            if mode == "restart":
-                snapshots.append((d, job, metric))
-            else:
-                levels.append(time_convergence.level(d, job, metric))
-            if mode != "mesh":
-                _verify_legacy_source(job, legacy_sources)
-            if mode != "restart" and job.get("reference_job_id"):
-                load_reference(job, window=(metric_name, 0, 1))
-        if mode == "restart":
-            tolerances = dict(max_abs_error=limit, max_first_new_error=first_limit, max_seam_gap=seam_limit)
-            return restart_accuracy.assess(snapshots, metric_name, tolerances, load_reference)
-        if mode == "repeat":
-            return run_comparison.compare(levels[0], levels[1], limit, first_limit)
-        if mode == "repeatability":
-            backends = [level.job["solver_backend"] for level in levels]
-            if any(backends.count(name) < 2 for name in set(backends)):
-                return format_error(ERR_INVALID_PARAMETER, "Provide at least two jobs per included backend")
-            return run_comparison.repeatability(levels, limit, first_limit)
-        if mode == "mesh":
-            if blocked := preflight.version_block(False):
-                return blocked
-            return mesh_convergence.assess(levels, component, mesh, limit, first_limit, peak_limit)
-        return time_convergence.assess(levels, limit, first_limit)
-    except (OSError, ValueError, TypeError, LookupError, AttributeError, ArithmeticError) as exc:
-        raise ModelValidationError("Cannot verify BDF settings or accepted data") from exc
+    return job_analysis.compare_jobs_impl(
+        job_ids,
+        metric_name,
+        limit,
+        first_limit,
+        mode=mode,
+        component=component,
+        mesh=mesh,
+        peak_limit=peak_limit,
+        seam_limit=seam_limit,
+        directory_fn=directory,
+        read_fn=read,
+        verify_accepted_results_fn=verify_accepted_results,
+        verify_carried_logs_fn=_verify_carried_logs,
+        verify_legacy_source_fn=_verify_legacy_source,
+        load_reference_fn=load_reference,
+        preflight_mod=preflight,
+        inspect_model_fn=mesh_convergence.inspect_model,
+        compute_hash_fn=compute_file_hash,
+        profile=PROFILE_64,
+    )
 
 
 def cancel_job(job_id: str) -> Job:

@@ -76,14 +76,16 @@ Verified empirically against the host environment (`2026-12-29`):
 
 ---
 
-## 4. Tools, Resources & Prompt Reference (31 Tools, 7 Resources, 1 Prompt)
+## 4. Tools, Resources & Prompt Reference (47 Tools, 8 Resources, 1 Prompt)
 
 - **Discovery & Catalog (6)**: `inspect_environment`, `discover_catalog`, `search_physics`, `search_couplings`, `get_api_manifest`, `inspect_interface`
 - **Read-Only Introspection (2)**: `inspect_model`, `inspect_node`
 - **6-Stage Modeling & Workflow (9)**: `create_model`, `set_parameters`, `apply_geometry`, `apply_material`, `apply_physics`, `apply_mesh`, `create_and_run_study`, `run_workflow`, `evaluate_results`
 - **Reverse-Engineering, Graphics & Extended Lifecycle (8)**: `export_to_java`, `export_image`, `execute_java`, `apply_definitions`, `manage_study_solver`, `apply_postprocess`, `apply_advanced_apis`, `manage_nodes`
 - **Detached Job Lifecycle (6)**: `submit_solve`, `get_job_status`, `list_jobs`, `list_checkpoints`, `cancel_job`, `resume_job`
-- **Resources (7)**: `comsol://env`, `comsol://catalog`, `comsol://api-manifest`, `comsol://catalog/all`, `comsol://models/{path}`, `comsol://models/{+path}`, `comsol://interface/{interface_id}`
+- **Checkpoint Series, Convergence, Comparison & Chunked Response (9)**: `read_checkpoint_series`, `read_restart_trial_series`, `estimate_restart_timescale`, `assess_time_step_convergence`, `assess_mesh_convergence`, `compare_solver_runs`, `assess_solver_repeatability`, `assess_restart_accuracy`, `read_response_chunk`
+- **Unified Core Extensions (`comsol_mcp_core`, 7)**: `prepare_hpc_bundle`, `export_field_binary`, `audit_cfd_guardrails`, `evaluate_tier1_gate`, `detect_limit_cycle_onset`, `watch_solver_log`, `get_dashboard_snapshot`
+- **Resources (8)**: `comsol://env`, `comsol://catalog`, `comsol://api-manifest`, `comsol://catalog/all`, `comsol://models/{path}`, `comsol://models/{+path}`, `comsol://interface/{interface_id}`, **`ui://comsol-mcp/dashboard`** (MIME `text/html;profile=mcp-app` — offline self-contained HTML/SVG MCP App telemetry UI panel displaying 4-slot NUMA scheduler occupancy, host RAM/disk guardrails, solver convergence curves, and contour thumbnail previews, paired with `get_dashboard_snapshot`)
 - **Prompt (1)**: `multiphysics-workflow-sop`
 
 ---

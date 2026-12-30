@@ -15,6 +15,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from . import response_chunks
 from .errors import (
     ALL_ERROR_CODES,
     ERR_API_UNSUPPORTED,
@@ -658,9 +659,10 @@ def _bounded_reply(
         return result
     if preview is None:
         preview = result
-    if max_bytes < 2048 or chunk_keep_fn is None:
+    keep_fn = response_chunks.keep if chunk_keep_fn is None else chunk_keep_fn
+    if max_bytes < 2048 or keep_fn is None:
         return downsample_payload(preview, max_bytes=max_bytes)
-    handle = result.get("_full_response") or chunk_keep_fn(result)
+    handle = result.get("_full_response") or keep_fn(result)
     reserve = measure_json_bytes({"_full_response": handle})
     bounded = downsample_payload(preview, max_bytes=max_bytes - reserve)
     return {**bounded, "_full_response": handle}

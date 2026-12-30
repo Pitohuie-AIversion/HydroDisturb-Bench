@@ -4,13 +4,14 @@ from __future__ import annotations
 
 from typing import Annotated, Any
 
+from pydantic import Field, StrictBool, StrictInt
+
 import comsol_mcp_core.tools_workflow as _core
 from comsol_mcp_core.compatibility import PROFILE_60 as _PROFILE
 from comsol_mcp_core.tools_workflow import check_operations, check_paths, check_plan, invalid
-from pydantic import Field, StrictBool, StrictInt
 
 from . import java_bridge as _bridge
-from . import preflight
+from . import mesh_convergence, preflight
 from .license_probe import LicenseMode
 from .toolbox import (
     apply_advanced_apis as _tb_apply_advanced_apis,
@@ -72,7 +73,12 @@ _Timeout = Annotated[float, Field(strict=True, gt=0, allow_inf_nan=False)]
 
 def inspect_model(model_path: str) -> dict[str, Any]:
     """Read-only inspection of a COMSOL 6.0 .mph model hierarchy, parameters, components, and studies."""
-    return _core.inspect_model_impl(model_path, bridge_mod=_bridge, profile=_PROFILE)
+    return _core.inspect_model_impl(
+        model_path,
+        bridge_mod=_bridge,
+        profile=_PROFILE,
+        post_inspect_fn=mesh_convergence.remember_inspection,
+    )
 
 
 def inspect_node(
