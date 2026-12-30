@@ -11,6 +11,7 @@ from pathlib import Path
 from ..comsol_java.errors import ModelValidationError
 from . import (
     bdf_tolerance,
+    cudss_options,
     fixed_bdf,
     restart_fields,
     restart_history,
@@ -131,7 +132,7 @@ def _targets(study: bool) -> str:
     """
 
 
-def configure(backend: str, *, study: bool) -> str:
+def configure(backend: str, *, study: bool, options: dict | None = None) -> str:
     if backend not in ("cpu", "cudss"):
         raise ModelValidationError(f"Unsupported resolved solver backend {backend!r}")
     return DIRECT_LOOKUP + f"""
@@ -147,24 +148,21 @@ def configure(backend: str, *, study: bool) -> str:
     for (var hdNode:hdNodes.values()) {
         if (hdGpu) {
             hdNode.set("linsolver", "cudss");
-            hdNode.set("cudssprecision", "double");
-            hdNode.set("cudssusehybridcompute", "off");
-            hdNode.set("cudssmultigpusinglenode", "off");
+            """ + cudss_options.java(options, verify=False) + """
         } else if ("cudss".equals(hdNode.getString("linsolver"))) {
             hdNode.set("linsolver", "pardiso");
         }
     }
-    """ + _VERIFY
+    """ + _verify(options)
 
 
-_VERIFY = """
+def _verify(options: dict | None) -> str:
+    return """
     for (var hdNode:hdNodes.values()) {
         if (hdGpu) {
-            if (!"cudss".equals(hdNode.getString("linsolver")) ||
-                !"double".equals(hdNode.getString("cudssprecision")) ||
-                !"off".equals(hdNode.getString("cudssusehybridcompute")) ||
-                !"off".equals(hdNode.getString("cudssmultigpusinglenode")))
+            if (!"cudss".equals(hdNode.getString("linsolver")))
                 throw new IllegalStateException("cuDSS linsolver readback mismatch");
+            """ + cudss_options.java(options, verify=True) + """
         } else if ("cudss".equals(hdNode.getString("linsolver"))) {
             throw new IllegalStateException("CPU linsolver readback mismatch");
         }
@@ -172,14 +170,14 @@ _VERIFY = """
 """
 
 
-def readback(*, study: bool) -> str:
-    return "hdNodes.clear(); hdRoutes.clear(); hdKinds.clear();\n" + _targets(study) + _VERIFY + """
+def readback(*, study: bool, options: dict | None = None) -> str:
+    return "hdNodes.clear(); hdRoutes.clear(); hdKinds.clear();\n" + _targets(study) + _verify(options) + """
     String hdAfter=hdRouteReport.get();
     if (hdGpu && (!hdConfigured.equals(hdNodes.keySet()) || !hdBefore.equals(hdAfter)))
         throw new IllegalStateException("Active linear solver assignments changed during cuDSS solve");
     System.out.println("HYDRO_SOLVER_ROUTES="+hdAfter);
     System.out.println("HYDRO_SOLVER_BACKEND="+(hdGpu?"cudss":"cpu")+" direct_nodes="+hdNodes.size());
-    """
+    """ + cudss_options.marker(options)
 
 
 _COUNTS = ("references", "direct", "iterative", "unresolved", "segregated_steps", "direct_nodes")
@@ -254,6 +252,8 @@ def evidence_digest(cp: dict) -> str:
         )
     if solver_cores.KEY in cp:
         keys += (solver_cores.KEY, "solver_cores_evidence")
+    if cudss_options.KEY in cp:
+        keys += (cudss_options.KEY,)
     if restart_variables.KEY in cp:
         keys += (restart_variables.KEY,)
     if restart_fields.KEY in cp or restart_fields.RESULT in cp:
@@ -325,6 +325,7 @@ _CONTROL_LINES = (
     restart_fields.MARKER.encode("ascii"),
     restart_history.MARKER.encode("ascii"),
     solver_cores.MARKER.encode("ascii"),
+    cudss_options.MARKER.encode("ascii"),
 )
 
 
@@ -402,6 +403,7 @@ def verify_saved_log(cp: dict, path: Path) -> None:
         path, backend, "", requested_cores=cp.get(solver_cores.KEY), require_log=True,
     )
     bdf_tolerance.verify_marker(cp, controls)
+    cudss_options.verify_marker(cp, controls)
     orders = [s for s in controls.splitlines() if s.startswith(fixed_bdf.MARKER)]
     expected = [f"{fixed_bdf.MARKER}{fixed_bdf.order(cp)}"] if fixed_bdf.ORDER in cp else []
     if orders != expected:

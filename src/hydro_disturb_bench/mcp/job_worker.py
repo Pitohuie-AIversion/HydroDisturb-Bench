@@ -25,6 +25,7 @@ from . import (
     adaptive_restart,
     backend_reference,
     bdf_tolerance,
+    cudss_options,
     fixed_bdf,
     identity,
     preflight,
@@ -119,6 +120,7 @@ def _solver_tail(log: Path, size: int = 256 * 1024) -> str:
 
 def runner(
     d: Path, log: Path, *, measurements: Job | None = None, measure_gpu: bool = False, cores: int | None = None,
+    gpu_ids: list[int] | None = None,
 ):
     """Keep the actual javac/JVM handle here. Never kill processes by recorded PID."""
 
@@ -137,8 +139,13 @@ def runner(
             )
 
     def run(cmd, **kwargs):
-        if cores is not None and Path(cmd[0]).name.lower() not in ("javac", "javac.exe"):
-            cmd, kwargs["env"] = solver_cores.launch(cmd, Path(kwargs["cwd"]), kwargs.get("env"), cores)
+        if Path(cmd[0]).name.lower() not in ("javac", "javac.exe"):
+            if cores is not None:
+                cmd, kwargs["env"] = solver_cores.launch(cmd, Path(kwargs["cwd"]), kwargs.get("env"), cores)
+            if gpu_ids is not None:
+                child = dict(os.environ if kwargs.get("env") is None else kwargs["env"])
+                child["CUDA_VISIBLE_DEVICES"] = cudss_options.device_mask(gpu_ids)
+                kwargs["env"] = child
         timeout = kwargs.get("timeout")
         deadline = time.monotonic() + timeout if timeout is not None else None
         with (
@@ -365,7 +372,8 @@ def snippet(stage: Job) -> str:
 def _solve_code(stage: Job) -> str:
     study = "study" in stage
     backend = stage.get("solver_backend", "cpu")
-    setup = solver_backend.configure(backend, study=study)
+    options = stage.get(cudss_options.KEY)
+    setup = solver_backend.configure(backend, study=study, options=options)
     if study:
         run = "study.runNoGen();" if backend == "cudss" else "study.run();"
         code = f"""
@@ -382,7 +390,7 @@ def _solve_code(stage: Job) -> str:
         code = 'var sol=model.sol("' + stage["solver"] + '");\n'
         code += setup + _run_solver(stage) + bdf_tolerance.readback(stage)
         code += bdf_tolerance.segregated(stage, emit=True)
-    return code + solver_backend.readback(study=study)
+    return code + solver_backend.readback(study=study, options=options)
 
 
 def _run_solver(stage: Job) -> str:
@@ -728,6 +736,7 @@ def _solve(d: Path, pending: set[Path]) -> None:
                 d, progress, measurements=measurements,
                 measure_gpu=stage.get("solver_backend") == "cudss",
                 cores=stage.get(solver_cores.KEY),
+                gpu_ids=stage.get(cudss_options.KEY, {}).get("gpu_ids"),
             ),
         )
         if choices:
@@ -742,8 +751,11 @@ def _solve(d: Path, pending: set[Path]) -> None:
         record.update(measurements)
         record["solver_backend_evidence"], controls = solver_backend.runtime_readback(
             progress, record["solver_backend"], result.get("log", ""), requested_cores=stage.get(solver_cores.KEY),
-            require_log=restart_fields.KEY in stage or any(k in stage for k in bdf_tolerance.KEYS),
+            require_log=any(k in stage for k in (cudss_options.KEY, restart_fields.KEY, *bdf_tolerance.KEYS)),
         )
+        cudss_options.verify_marker(stage, controls)
+        if cudss_options.KEY in stage:
+            record[cudss_options.KEY] = stage[cudss_options.KEY]
         if solver_cores.KEY in stage:
             record.update(solver_cores=stage[solver_cores.KEY], solver_cores_evidence=solver_cores.PROOF)
         record.update(bdf_tolerance.verify_marker(stage, controls))
@@ -925,7 +937,7 @@ def _solve(d: Path, pending: set[Path]) -> None:
         check(d)
     verify_accepted_results(j)
     if (
-        j.get("reference_job_id") or restart_fields.KEY in j or solver_cores.KEY in j
+        j.get("reference_job_id") or restart_fields.KEY in j or solver_cores.KEY in j or cudss_options.KEY in j
         or startup_sampling.KEY in j
         or fixed_bdf.ORDER in j
         or any(k in j for k in bdf_tolerance.KEYS)

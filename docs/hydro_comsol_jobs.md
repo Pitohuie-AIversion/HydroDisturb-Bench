@@ -80,7 +80,30 @@ Windows 的 COMSOL 安装根目录若含非 ASCII 字符，部分 JDK 启动器�
 
 `inspect_environment(use_runtime=false)` 和 GPU 预检在限时子进程内加载 COMSOL 安装目录中的 CUDA 与 cuDSS，检查 `cudssCreate` 入口并调用 `cudaGetDeviceCount`。在 `gpu_capability` 中，`gpu_count` 来自 `nvidia-smi`，`visible_device_count` 才是当前 CUDA 进程的可见数量。该检查不分配求解句柄，也不能保证显存充足。Windows 下的 Java 子进程会单独注册 DLL 目录。
 
-模型检查和求解使用相同的选择规则。仅统计活动的 FullyCoupled 或 SegregatedStep 通过 `linsolver` 引用的活动 Direct 节点。按研究提交 cuDSS 时须有已附着的序列，执行 `study.runNoGen()` 保留其设置。默认 `model_check="off"` 时仅做硬件预检，工作进程仍会在实际求解前检查节点，不兼容时终止。cuDSS 使用双精度，关闭混合计算及单节点多 GPU。求解后再次读取节点与配置，检查点中的 `solver_backend_direct_nodes` 对应日志里的 `HYDRO_SOLVER_BACKEND`。这些字段证明被选中的线性求解器设置，无法衡量显卡利用率或保证提速。
+模型检查和求解使用相同的选择规则。仅统计活动的 FullyCoupled 或 SegregatedStep 通过 `linsolver` 引用的活动 Direct 节点。按研究提交 cuDSS 时须有已附着的序列，执行 `study.runNoGen()` 保留其设置。默认 `model_check="off"` 时仅做硬件预检，工作进程仍会在实际求解前检查节点，不兼容时终止。cuDSS 使用双精度，默认关闭混合计算及单节点多 GPU。求解后再次读取节点与配置，检查点中的 `solver_backend_direct_nodes` 对应日志里的 `HYDRO_SOLVER_BACKEND`。这些字段证明被选中的线性求解器设置，无法衡量显卡利用率或保证提速。
+
+#### 选卡、混合计算与显存比例
+
+将下列字段合并到 `submit_solve` 的顶层参数。保留已有的输入路径、独立输出路径和求解序列。先用 `preflight_only=true` 和 `model_check="structure"` 检查设备和活动节点，正式提交时去掉预览标志。
+
+```json
+{
+  "solver_backend": "cudss",
+  "solver_cores": 8,
+  "gpu_ids": [0],
+  "use_multiple_gpus": false,
+  "hybrid_compute": true,
+  "hybrid_memory_mode": "auto",
+  "gpu_memory_fraction": 0.9,
+  "precision": "double"
+}
+```
+
+- 显式 GPU 控制仅接受 `solver_backend="cudss"`。使用 `gpu_ids=[0,1]` 时删去 `use_multiple_gpus` 或设为 `true`。仅设 `use_multiple_gpus=true` 会请求使用同一节点上所有符合要求的可见 GPU，至少需两张可见卡。预检不能保证硬件组合和驱动支持多卡求解。
+- 编号从 0 开始，按父进程 CUDA 可见顺序解释。例如父进程 `CUDA_VISIBLE_DEVICES=5,3,2` 时，`gpu_ids=[2,0]` 将探测进程及求解 JVM 的可见列表限制为 `2,5`。不会修改父进程或其他作业。多卡时每张选中卡分别检查可用显存门槛。Windows 进程显存采样仍为各适配器合计。
+- `hybrid_compute=true` 允许 cuDSS 在 CPU 与 GPU 间分配计算。与之独立的 `hybrid_memory_mode` 支持 `auto`、`always`、`never`。显式传入 `gpu_memory_fraction` 时仅允许 `auto`，取值为 (0, 1]，同时关闭该节点原有的手动 MB 限制。此值影响混合内存策略，不能强制分配指定显存或保证计算利用率。不传内存字段时保留输入模型的内存策略。参见 [COMSOL 6.4 Direct 设置](https://doc.comsol.com/6.4/doc/com.comsol.help.comsol/comsol_ref_solver.36.173.html)。
+- 预检和检查点中的 `gpu_options` 保存规范化后的设置。各活动 Direct 节点在求解前后均需回读一致，日志中有 `HYDRO_CUDSS_OPTIONS` 记录。续算沿用已保存的参数。检查点的 `solver_backend_evidence` 另行记录原生后端证据。设置回读无法证明各张卡的负载和 CPU 所占的计算比例。
+- 比较两组显卡配置时可用 `compare_solver_runs`，查看返回结果左右两侧的 `gpu_options`。检查同一后端的重复性、网格收敛或时间步收敛时，显式 GPU 设置必须一致。旧作业未记录设置时，不推断其与显式设置相同。
 
 #### 核对每个求解步骤
 

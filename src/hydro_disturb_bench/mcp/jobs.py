@@ -26,6 +26,7 @@ from . import (
     bdf_tolerance,
     checkpoint_schedule,
     checkpoint_series,
+    cudss_options,
     fixed_bdf,
     gpu_memory,
     identity,
@@ -479,7 +480,9 @@ def verify_restart_logs(d: Path, job: Job) -> None:
             stage, _, _ = checkpoint_series.verified_grid(job, number - 1, cp, grid)
         fixed = sampled or ("bdf_fixed_step_s" in stage and stage.get("transient_mode") == "restart")
         controls = sampled or any(
-            k in cp for k in (*bdf_tolerance.KEYS, restart_variables.KEY, core_control.KEY, restart_fields.KEY)
+            k in cp for k in (
+                *bdf_tolerance.KEYS, restart_variables.KEY, core_control.KEY, cudss_options.KEY, restart_fields.KEY,
+            )
         )
         if not fixed and not controls:
             continue
@@ -552,7 +555,10 @@ def _submit(
     cores = resource_limits.get(core_control.KEY)
     if cores is not None and not core_control.valid(cores):
         raise ValueError("solver_cores must be a positive integer below 1000000000")
-    core_info = {} if cores is None else {core_control.KEY: cores}
+    solver_controls = {} if cores is None else {core_control.KEY: cores}
+    if cudss_options.KEY in resource_limits:
+        controls = cudss_options.normalize(resource_limits[cudss_options.KEY], solver_backend)
+        resource_limits[cudss_options.KEY] = solver_controls[cudss_options.KEY] = controls
     if solver_backend == "cpu" and (
         resource_limits.get("min_free_gpu_memory_bytes") or resource_limits.get("gpu_memory_profile") is not None
     ):
@@ -662,7 +668,7 @@ def _submit(
             s[checkpoint_schedule.PIN] = pin
     probes = restart_history.configure(plan, restart_history_field, restart_probe_fields, restart_field_limits)
     for stage in plan:
-        stage.update(core_info)
+        stage.update(solver_controls)
     stationary.validate(plan, checks)
     reference_run.check_request(plan, checks, reference_job_id, reference_mode)
     adaptive_restart.configure_candidates(
@@ -727,7 +733,7 @@ def _submit(
         preview.update(schedule)
         preview.update(sampling)
         preview.update(probes)
-        preview.update(core_info)
+        preview.update(solver_controls)
         preview.update({k: plan[-1][k] for k in _RESTART_OPTIONS if k in plan[-1]})
         preview.update(bdf_controls)
         if bdf_steps_per_interval is not None:
@@ -757,7 +763,7 @@ def _submit(
                 **sampling,
                 **probes,
                 **({checkpoint_schedule.PIN: plan[-1][checkpoint_schedule.PIN]} if schedule else {}),
-                **core_info,
+                **solver_controls,
                 **({"bdf_initial_step_s": float(bdf_initial_step_s)} if bdf_initial_step_s is not None else {}),
                 **bdf_controls,
                 model_check=model_check,
@@ -822,6 +828,12 @@ def submit_solve(
     bdf_fixed_order: StrictInt | None = None,
     restart_field_limits: dict[str, Any] | None = None,
     restart_history_field: str | None = None,
+    gpu_ids: list[StrictInt] | None = None,
+    use_multiple_gpus: StrictBool | None = None,
+    hybrid_compute: StrictBool | None = None,
+    hybrid_memory_mode: Literal["auto", "always", "never"] | None = None,
+    gpu_memory_fraction: StrictFloat | None = None,
+    precision: Literal["double"] | None = None,
 ) -> Job:
     """Queue existing studies in order, then optional existing solver. Use a new output MPH.
     The source is hashed before queuing and checked again by the worker. Optionally pass
@@ -850,6 +862,10 @@ def submit_solve(
     Optional solver_cores pins the CPU count for each solver JVM on either backend.
     COMSOL must confirm the same count in its log. Match this setting across comparisons.
     solver_backend defaults to cpu. cudss requires CUDA and a selected Direct solver.
+    Explicit GPU controls require cudss. gpu_ids indexes visible devices. A list of
+    two or more selects multi-GPU, or use_multiple_gpus=True enables all visible GPUs.
+    hybrid_compute enables CPU+GPU compute. gpu_memory_fraction in (0,1] controls
+    auto hybrid_memory_mode, not allocation or utilization. Precision remains double.
     auto may fall back to CPU before dispatch. Use model_check='structure' to check the
     model's Direct solver during preflight. Inspect solver_backend_routes for direct,
     iterative and unresolved references. Only Direct nodes use cuDSS in mixed models.
@@ -954,6 +970,10 @@ def submit_solve(
     Seeded BDF segments skip repeated backward Euler initialization by default. Set
     skip_repeated_bdf_init=False if the model requires consistency enforcement on restart or events.
     """
+    options = dict(
+        gpu_ids=gpu_ids, use_multiple_gpus=use_multiple_gpus, hybrid_compute=hybrid_compute,
+        hybrid_memory_mode=hybrid_memory_mode, gpu_memory_fraction=gpu_memory_fraction, precision=precision,
+    )
     return run_guarded(
         "submit_solve",
         _submit,
@@ -972,6 +992,7 @@ def submit_solve(
         dict(
             min_free_disk_bytes=min_free_disk_bytes,
             **({core_control.KEY: solver_cores} if solver_cores is not None else {}),
+            **({cudss_options.KEY: options} if any(v is not None for v in options.values()) else {}),
             min_available_memory_bytes=min_available_memory_bytes,
             min_free_gpu_memory_bytes=min_free_gpu_memory_bytes,
             gpu_memory_profile=gpu_memory_profile,
@@ -1065,6 +1086,7 @@ def verify_accepted_results(j: Job) -> None:
     if any(not isinstance(cp, dict) for cp in j["checkpoints"]):
         raise ModelValidationError("Malformed checkpoint record")
     core_control.verify_plan(j)
+    cudss_options.verify_plan(j)
     fixed_bdf.verify_plan(j)
     restart_fields.verify_plan(j)
     restart_history.verify_plan(j)
@@ -1294,9 +1316,8 @@ def _resume(
         j["plan"][max(n, first):] = stationary.batches(
             remaining_stationary_batches, final["solver"], j.get("solver_backend", "cpu"), seeded=n > first,
         )
-        if core_control.KEY in j:
-            for stage in j["plan"][max(n, first):]:
-                stage[core_control.KEY] = j[core_control.KEY]
+        for stage in j["plan"][max(n, first):]:
+            stage.update({k: j[k] for k in (core_control.KEY, cudss_options.KEY) if k in j})
         stationary.validate(j["plan"], j.get("quality_checks") or [])
         final = j["plan"][-1]
     if timeout_sec is not None:
@@ -1387,6 +1408,7 @@ def _resume(
             "bdf_fixed_step_s": final.get("bdf_fixed_step_s"),
             **{k: final[k] for k in (
                 "initial_step_s", "bdf_initial_step_s", fixed_bdf.ORDER, *bdf_tolerance.KEYS, core_control.KEY,
+                cudss_options.KEY,
             ) if k in final},
             "solver_backend": j.get("solver_backend", "cpu"),
             "bdf_restart_refinement": final.get("bdf_restart_refinement"),

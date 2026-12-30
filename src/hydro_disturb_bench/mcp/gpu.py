@@ -133,9 +133,11 @@ def _native_probe(cuda: Path, cudss: Path) -> dict[str, Any]:
     return result
 
 
-def _run_probe(cuda: Path, cudss: Path, report: dict[str, Any]) -> None:
+def _run_probe(cuda: Path, cudss: Path, report: dict[str, Any], device_mask: str | None = None) -> None:
     """Isolate native driver failures and preserve the job's device visibility mask."""
     env = os.environ.copy()
+    if device_mask is not None:
+        env["CUDA_VISIBLE_DEVICES"] = device_mask
     if sys.platform != "win32":
         paths = [str(cuda.parent), str(cudss.parent)]
         if env.get("LD_LIBRARY_PATH"):
@@ -187,7 +189,7 @@ def _run_probe(cuda: Path, cudss: Path, report: dict[str, Any]) -> None:
     )
 
 
-def inspect() -> dict[str, Any]:
+def inspect(*, device_mask: str | None = None) -> dict[str, Any]:
     """Inspect host GPU, bundled libraries and loadability without solving a model."""
     report: dict[str, Any] = {
         "backend": "cudss",
@@ -260,7 +262,7 @@ def inspect() -> dict[str, Any]:
         if not present:
             report["warnings"].append(f"{name}_missing_file")
     if report["cuda_runtime"]["present"] and report["cudss"]["present"]:
-        _run_probe(cuda_path, cudss_path, report)
+        _run_probe(cuda_path, cudss_path, report, device_mask)
     if not report["ready"]:
         report["warnings"].append("cuda_cudss_host_prerequisites_missing")
     return report

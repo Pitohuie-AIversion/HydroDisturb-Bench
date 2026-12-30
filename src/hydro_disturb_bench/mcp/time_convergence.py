@@ -58,6 +58,7 @@ class Level:
     def summary(self) -> dict:
         return dict(
             job_id=self.job["job_id"], output_sha256=self.job["output_sha256"],
+            **({"gpu_options": self.job["gpu_options"]} if "gpu_options" in self.job else {}),
             step_s=self.step, initial_step_s=self.job["plan"][0]["initial_step_s"],
             **self.step_summary(),
             **reference_run.history_summary(self.job),
@@ -144,6 +145,8 @@ def match(left: Level, right: Level, *, mode: Comparison) -> None:
     a, b = left.job, right.job
     if a.get("solver_cores") != b.get("solver_cores"):
         raise ModelValidationError("solver_cores differs between runs")
+    if mode != "repeat" and a.get("gpu_options") != b.get("gpu_options"):
+        raise ModelValidationError("GPU options differ between convergence runs")
     if a["plan"][0].get("bdf_relative_tolerance") != b["plan"][0].get("bdf_relative_tolerance"):
         raise ModelValidationError("BDF relative tolerance differs between runs")
     if a["plan"][0].get(bdf_tolerance.FACTOR) != b["plan"][0].get(bdf_tolerance.FACTOR):

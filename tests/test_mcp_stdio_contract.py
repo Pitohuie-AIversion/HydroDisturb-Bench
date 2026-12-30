@@ -162,6 +162,12 @@ def test_stdio_submit_schema_and_lossless_checkpoint_cursor(tmp_path):
             assert "restart_history_field" not in schema["required"] and history["default"] is None
             assert {item["type"] for item in history["anyOf"]} == {"string", "null"}
             assert "restart_history_field" not in resume_schema["properties"]
+            for control in (
+                "gpu_ids", "use_multiple_gpus", "hybrid_compute", "hybrid_memory_mode",
+                "gpu_memory_fraction", "precision",
+            ):
+                assert control not in schema["required"] and fields[control]["default"] is None
+                assert control not in resume_schema["properties"]
             assert "bdf_startup_sampling" not in resume_schema["properties"]
             assert "restart_field_diagnostics" in tool.description
             assert "checkpoint_times_s" not in resume_schema["properties"]

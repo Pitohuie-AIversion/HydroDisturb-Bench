@@ -135,6 +135,8 @@ def _series_hash(stage: dict, checks: list[dict], frames: int):
     header.extend({k: stage[k]} for k in bdf_tolerance.KEYS if k in stage)
     if "solver_cores" in stage:
         header.append({"solver_cores": stage["solver_cores"]})
+    if "gpu_options" in stage:
+        header.append({"gpu_options": stage["gpu_options"]})
     header.extend({k: stage[k]} for k in _HISTORY_KEYS if k in stage)
     if stage.get("transient_mode") == "replay":
         # Bind both the planned segment and the prefix actually saved by StopCondition.
@@ -259,6 +261,7 @@ def bind_reference(
         or any(fixed_bdf.order(stage) != fixed_bdf.order(s) for s in plan)
         or any(stage.get(k) != s.get(k) for s in plan for k in bdf_tolerance.KEYS)
         or any(stage.get("solver_cores") != s.get("solver_cores") for s in plan)
+        or (mode != "backend" and any(stage.get("gpu_options") != s.get("gpu_options") for s in plan))
     ):
         raise ModelValidationError("Reference solver, full time grid or base step controls differ")
     definitions = ref.get("quality_checks") or []
@@ -284,7 +287,7 @@ def bind_reference(
         if path.is_symlink() or not path.is_file() or path.resolve().parent != directory.resolve():
             raise ValueError("Reference log missing or redirected")
         extra = backend_reference.bind(ref, plan[0], cp, path) if mode == "backend" else {}
-        if mode != "backend" and any(k in stage for k in (*bdf_tolerance.KEYS, "solver_cores")):
+        if mode != "backend" and any(k in stage for k in (*bdf_tolerance.KEYS, "solver_cores", "gpu_options")):
             solver_backend.verify_saved_log(cp, path)
         verify_fixed_log(stage, cp, path)
         with path.open("rb") as stream:
