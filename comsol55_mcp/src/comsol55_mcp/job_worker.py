@@ -41,11 +41,12 @@ def change(d: Path, **kwargs: Any) -> None:
         write(d, _check_locked(d), **kwargs)
 
 
-def runner(d: Path, log: Path, *, measurements: Job | None = None):
+def runner(d: Path, log: Path, *, measurements: Job | None = None, gpu_ids: list[int] | None = None):
     return _core.runner_impl(
         d,
         log,
         measurements=measurements,
+        gpu_ids=gpu_ids,
         profile=_PROFILE,
         check_locked_fn=_check_locked,
         check_fn=check,

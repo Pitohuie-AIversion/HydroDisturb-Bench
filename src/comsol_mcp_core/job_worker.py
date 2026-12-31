@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any
 
 from . import adaptive_restart as _default_adaptive_restart
+from . import cudss_options
 from . import reference_run as _default_reference_run
 from . import trial_resume as _default_trial_resume
 from .compatibility import PROFILE_64, ComsolVersionProfile, get_profile
@@ -209,6 +210,7 @@ def runner_impl(
     log: Path,
     *,
     measurements: Job | None = None,
+    gpu_ids: list[int] | None = None,
     profile: ComsolVersionProfile = PROFILE_64,
     check_locked_fn: Callable[[Path], Job] = check_locked,
     check_fn: Callable[[Path], Job] = check,
@@ -233,6 +235,10 @@ def runner_impl(
             )
 
     def run(cmd, **kwargs):
+        if gpu_ids is not None and Path(cmd[0]).name.lower() not in ("javac", "javac.exe"):
+            child = dict(os.environ if kwargs.get("env") is None else kwargs["env"])
+            child["CUDA_VISIBLE_DEVICES"] = cudss_options.device_mask(gpu_ids)
+            kwargs["env"] = child
         timeout = kwargs.get("timeout")
         deadline = time_mod.monotonic() + timeout if timeout is not None else None
         with log.open("wb", buffering=0) as stream, start(cmd, kwargs["cwd"], kwargs.get("env")) as child:
