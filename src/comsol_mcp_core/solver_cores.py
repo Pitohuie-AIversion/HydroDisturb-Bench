@@ -9,7 +9,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from .compatibility import PROFILE_64, ComsolVersionProfile
-from .errors import ModelValidationError
+from .errors import ComsolConnectionError, ModelValidationError
 from .java_bridge_base import graphics_preference_seed_dir
 
 KEY = "solver_cores"
@@ -87,6 +87,20 @@ def launch(
             if seed_dir_fn is not None
             else graphics_preference_seed_dir(java.parents[4], profile)
         )
+        if seed_profile is not None:
+            for name in ("comsol.prefs", "comsolserver.prefs"):
+                source = seed_profile / name
+                if source.is_file():
+                    (prefs / name).write_bytes(source.read_bytes())
+    else:
+        try:
+            seed_profile = (
+                seed_dir_fn(java.parents[4])
+                if seed_dir_fn is not None
+                else graphics_preference_seed_dir(java.parents[4], profile)
+            )
+        except ComsolConnectionError:
+            seed_profile = None
         if seed_profile is not None:
             for name in ("comsol.prefs", "comsolserver.prefs"):
                 source = seed_profile / name

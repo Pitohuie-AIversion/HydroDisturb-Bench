@@ -235,3 +235,17 @@ def test_comparison_at_shared_time_uses_only_common_fluid(tmp_path):
         f.attrs["sources"] = "[]"
     with pytest.raises(ValueError, match="sources"):
         sc.compare_grids(fields)
+
+
+@pytest.mark.parametrize("wall", [0, 0.5, 300.0])
+def test_automatic_wall_needs_distribution_review(tmp_path, wall):
+    path = write_probes(tmp_path / "automatic.csv", n=601, rates=(95, 100, 5, wall))
+    out = tmp_path / "automatic.json"
+    assert sc.main(["warmup", str(path), "--wall-treatment", "automatic", "--out", str(out)]) == 1
+    report = json.loads(out.read_text())
+    assert report["status"] == "review"
+    assert report["mass_ok"] and report["wake_stable"]
+    assert report["wall_ok"] is (None if wall else False)
+    assert "automatic_wall_distribution_review_required" in report["issues"]
+    assert "wall_yplus_gt_1" not in report["issues"]
+    assert ("wall_yplus_all_zero_check_source" in report["issues"]) == (wall == 0)

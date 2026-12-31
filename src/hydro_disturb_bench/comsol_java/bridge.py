@@ -104,11 +104,22 @@ def find_comsol_root() -> Path:
             pass
 
     # Standard fallback paths
-    candidates = [
-        Path(r"C:\Program Files\COMSOL\COMSOL64\Multiphysics"),
-        Path(r"C:\Program Files\COMSOL64\Multiphysics"),
-        Path(r"C:\COMSOL64\Multiphysics"),
-    ]
+    if sys.platform == "win32":
+        candidates = [
+            Path(r"C:\Program Files\COMSOL\COMSOL64\Multiphysics"),
+            Path(r"D:\Program Files\COMSOL64\Multiphysics"),
+            Path(r"C:\Program Files\COMSOL64\Multiphysics"),
+            Path(r"D:\COMSOL64\Multiphysics"),
+            Path(r"C:\COMSOL64\Multiphysics"),
+        ]
+    else:
+        candidates = [
+            Path("/usr/local/comsol64/multiphysics"),
+            Path("/opt/comsol64/multiphysics"),
+            Path("/usr/local/COMSOL64/Multiphysics"),
+            Path("/opt/COMSOL/COMSOL64/Multiphysics"),
+            Path.home() / "comsol64" / "multiphysics",
+        ]
     for cand in candidates:
         if cand.is_dir():
             return cand
@@ -267,8 +278,21 @@ def _java_temp_options(work: Path) -> dict[str, Any]:
     return {}
 
 
+_LINUX_LIB_SUBDIRS = (
+    "lib/glnxa64",
+    "bin/glnxa64",
+    "java/glnxa64/jre/lib",
+    "java/glnxa64/jre/lib/server",
+    "ext/cadimport/glnxa64",
+    "ext/dcm/glnxa64",
+    "ext/dnn/glnxa64",
+    "ext/cuda/glnxa64",
+    "ext/cudss/glnxa64",
+)
+
+
 def _comsol_cuda_env(root: Path, base: dict[str, str] | None = None) -> dict[str, str]:
-    """Add COMSOL's bundled CUDA and cuDSS directories to one child process.
+    """Add COMSOL's bundled native/CUDA/cuDSS directories to one child process.
 
     COMSOL's Java solver does not inherit Python's ``os.add_dll_directory``
     registrations.  The directories therefore have to be present in the
@@ -276,25 +300,30 @@ def _comsol_cuda_env(root: Path, base: dict[str, str] | None = None) -> dict[str
     Existing caller variables are preserved and the change is process-local.
     """
     env = dict(os.environ if base is None else base)
-    if sys.platform != "win32":
+    if sys.platform == "win32":
+        directories = [
+            root / "ext" / "cuda" / "win64",
+            root / "ext" / "cudss" / "win64",
+        ]
+        present = [str(directory) for directory in directories if directory.is_dir()]
+        if present:
+            existing = env.get("PATH", "")
+            entries = present + ([existing] if existing else [])
+            env["PATH"] = os.pathsep.join(entries)
         return env
-    directories = [
-        root / "ext" / "cuda" / "win64",
-        root / "ext" / "cudss" / "win64",
-    ]
+    directories = [root / sub for sub in _LINUX_LIB_SUBDIRS]
     present = [str(directory) for directory in directories if directory.is_dir()]
     if present:
-        existing = env.get("PATH", "")
+        existing = env.get("LD_LIBRARY_PATH", "")
         entries = present + ([existing] if existing else [])
-        env["PATH"] = os.pathsep.join(entries)
+        env["LD_LIBRARY_PATH"] = os.pathsep.join(entries)
     return env
 
 
 def _has_bundled_cuda_dirs(root: Path) -> bool:
-    return any(
-        (root / "ext" / name / "win64").is_dir()
-        for name in ("cuda", "cudss")
-    ) if sys.platform == "win32" else False
+    if sys.platform == "win32":
+        return any((root / "ext" / name / "win64").is_dir() for name in ("cuda", "cudss"))
+    return any((root / sub).is_dir() for sub in _LINUX_LIB_SUBDIRS)
 
 
 def _java_process_options(root: Path, work: Path) -> dict[str, Any]:
@@ -644,7 +673,9 @@ def _is_multisource_save_failure(
 
 def _compile_bundled_java(root, sources, required_classes, run_process):
     """Compile unchanged sources with the installed JDK after native startup fails."""
-    compiler = root / "java" / "win64" / "jre" / "bin" / "javac.exe"
+    arch = "win64" if sys.platform == "win32" else "glnxa64"
+    javac_name = "javac.exe" if sys.platform == "win32" else "javac"
+    compiler = root / "java" / arch / "jre" / "bin" / javac_name
     if not compiler.is_file():
         raise ComsolConnectionError("Bundled javac is absent after native compiler startup failure")
     with _java_workdir("hydrobench_compile_") as work:
@@ -800,8 +831,11 @@ def _standalone_processor_flags(java_exe: Path) -> list[str]:
 
 
 def _graphics_preference_seed_dir(root: Path) -> Path:
-    """Locate this installation's existing Windows profile without assuming a version."""
-    ini = root / "bin" / "win64" / "comsolbatch.ini"
+    """Locate this installation's existing user profile without assuming a version."""
+    arch = "win64" if sys.platform == "win32" else "glnxa64"
+    ini = root / "bin" / arch / "comsolbatch.ini"
+    if not ini.is_file():
+        ini = root / "bin" / arch / "comsol.ini"
     if not ini.is_file():
         raise ComsolConnectionError(
             "Cannot locate COMSOL profile configuration for isolated graphics export"
@@ -829,7 +863,10 @@ def _run_standalone(
     No model is copied and no installed file is changed.
     """
     run_process = subprocess.run if process_runner is None else process_runner
-    java_bin = root / "java" / "win64" / "jre" / "bin"
+    arch = "win64" if sys.platform == "win32" else "glnxa64"
+    java_bin = root / "java" / arch / "jre" / "bin"
+    javac_exe = java_bin / ("javac.exe" if sys.platform == "win32" else "javac")
+    java_exe = java_bin / ("java.exe" if sys.platform == "win32" else "java")
     graphics = bool(args and args[0] in GRAPHICS_COMMANDS)
     with _java_workdir("hydrobench_comsol_") as work:
         shutil.copy2(class_file, work / "ComsolBridge.class")
@@ -890,7 +927,7 @@ def _run_standalone(
         shutil.copy2(Path(__file__).with_name("ComsolStandalone.java"), source)
         classpath = _compile_classpath(root, work)
         compiled = run_process(
-            [str(java_bin / "javac.exe"), "-cp", classpath, _java_work_arg(source)],
+            [str(javac_exe), "-cp", classpath, _java_work_arg(source)],
             cwd=work,
             **_java_process_options(root, work),
             capture_output=True,
@@ -941,17 +978,26 @@ def _run_standalone(
         }
         if timeout_sec is not None:
             run_kwargs["timeout"] = timeout_sec
+        exec_cmd = [
+            str(java_exe),
+            heap_flag,
+            "-Xss4m",
+            *_standalone_processor_flags(java_exe),
+            *graphics_options,
+            *cp_args,
+            "ComsolStandalone",
+            *encoded,
+        ]
+        if (
+            process_runner is None
+            and sys.platform != "win32"
+            and graphics
+            and not os.environ.get("DISPLAY")
+            and shutil.which("xvfb-run")
+        ):
+            exec_cmd = ["xvfb-run", "-a", *exec_cmd]
         process = run_process(
-            [
-                str(java_bin / "java.exe"),
-                heap_flag,
-                "-Xss4m",
-                *_standalone_processor_flags(java_bin / "java.exe"),
-                *graphics_options,
-                *cp_args,
-                "ComsolStandalone",
-                *encoded,
-            ],
+            exec_cmd,
             **run_kwargs,
         )
         if isolated_preferences is not None:
@@ -1042,9 +1088,8 @@ def _run_bridge_at_root(
         standalone_options["timeout_sec"] = timeout_sec
     class_file = ensure_bridge_compiled(root, **process_options)
 
-    # On Windows:
-    # - GRAPHICS_COMMANDS require headless software rendering + isolated preferences.
-    # - discover-catalog & inspect-interface require full plugins/* classpath (ApplModeCreatorManager is not exposed in comsolbatch).
+    # GRAPHICS_COMMANDS require headless software rendering + isolated preferences.
+    # discover-catalog & inspect-interface require full plugins/* classpath (ApplModeCreatorManager is not exposed in comsolbatch).
     # The batch JVM denies Files.readAllLines on the freshly exported source.
     standalone_commands = (
         *GRAPHICS_COMMANDS,
@@ -1053,7 +1098,7 @@ def _run_bridge_at_root(
         "export-to-java",
         "export-field-binary",
     )
-    if launch_reason or (sys.platform == "win32" and args and args[0] in standalone_commands):
+    if launch_reason or (args and args[0] in standalone_commands):
         try:
             proc = _run_standalone(root, class_file, args, **standalone_options)
         except subprocess.TimeoutExpired as exc:

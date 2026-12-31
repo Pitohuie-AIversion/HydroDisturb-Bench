@@ -8,7 +8,7 @@ import java.io.PrintStream;
 import com.sun.jna.*;
 import com.comsol.model.util.ModelUtil;
 
-/** Supported single-process COMSOL Java API launcher for Windows native DLL lookup. */
+/** Supported single-process COMSOL Java API launcher for native library lookup. */
 public class ComsolStandalone {
     private static final Set<String> GRAPHICS_COMMANDS = Collections.unmodifiableSet(
         new HashSet<>(Arrays.asList("export-s1-diagnostics", "export-image", "execute-java-graphics"))
@@ -23,18 +23,23 @@ public class ComsolStandalone {
             System.setOut(new PrintStream(System.out, true, "UTF-8"));
             System.setErr(new PrintStream(System.err, true, "UTF-8"));
             String root = decode(args[0]);
-            NativeLibrary kernel = NativeLibrary.getInstance("kernel32");
-            Function add = kernel.getFunction("AddDllDirectory");
-            for (String sub : new String[]{"bin/win64", "lib/win64", "java/win64/jre/bin",
-                    "ext/cadimport/win64", "ext/dcm/win64", "ext/dnn/win64",
-                    "ext/cuda/win64", "ext/cudss/win64"}) {
-                if (sub.startsWith("ext/") && !new java.io.File(root, sub).isDirectory()) continue;
-                if (add.invoke(Pointer.class, new Object[]{new WString(root + "/" + sub)}) == null) {
-                    throw new IllegalStateException("AddDllDirectory failed: " + sub);
+            boolean isWindows = System.getProperty("os.name", "")
+                .toLowerCase(java.util.Locale.ROOT)
+                .contains("win");
+            if (isWindows) {
+                NativeLibrary kernel = NativeLibrary.getInstance("kernel32");
+                Function add = kernel.getFunction("AddDllDirectory");
+                for (String sub : new String[]{"bin/win64", "lib/win64", "java/win64/jre/bin",
+                        "ext/cadimport/win64", "ext/dcm/win64", "ext/dnn/win64",
+                        "ext/cuda/win64", "ext/cudss/win64"}) {
+                    if (sub.startsWith("ext/") && !new java.io.File(root, sub).isDirectory()) continue;
+                    if (add.invoke(Pointer.class, new Object[]{new WString(root + "/" + sub)}) == null) {
+                        throw new IllegalStateException("AddDllDirectory failed: " + sub);
+                    }
                 }
-            }
-            if (kernel.getFunction("SetDefaultDllDirectories").invokeInt(new Object[]{0x1000}) == 0) {
-                throw new IllegalStateException("SetDefaultDllDirectories failed");
+                if (kernel.getFunction("SetDefaultDllDirectories").invokeInt(new Object[]{0x1000}) == 0) {
+                    throw new IllegalStateException("SetDefaultDllDirectories failed");
+                }
             }
             String[] commands = new String[args.length - 1];
             for (int i = 1; i < args.length; i++) commands[i - 1] = decode(args[i]);

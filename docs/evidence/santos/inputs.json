@@ -1,0 +1,166 @@
+{
+  "status": "INPUTS_ONLY_PASS",
+  "case": "CFD-02 V1.1",
+  "sha256": {
+    "zip": "a0d7c8215e5b7b3137ba3d2c7728ca44807ba7850f6ec931a37c643c0f9c6d3c",
+    "xlsx": "184558bb9484f5704953a840dfe2523f8b6353cffeeef1f0a3e100afc6387425",
+    "00_建模说明.md": "98be9af93acb8eb843035f1695f54e6c4dad0623f1b755b67e23ed25d5adbf08",
+    "01_CFD02_parameters.txt": "11db46d4ab775b4fbcc0a9dacb4470c783757f7fe1a080149e5286037a73e54d",
+    "02_centers_m.csv": "bf2d2fa2873bd9f7d6760ab128da80d0244dca6aaa4d3e972c56ab3c2912e98a",
+    "03_CFD02_GMM_V1_m.stl": "8377e2361beeb90bae79350028cc9c979979c90cfcadd99fb35f151b4837da93",
+    "04_geometry_check.txt": "0a6b11aaa793a17a53d032b85109b1733ca1bdca9ac226accd6dc1d9efcf9e3d",
+    "05_probe_points.csv": "248efe1b358ff7601e81c6bf1b18cc2a86fa4010195218ffeae3e24b2d22ec0e",
+    "06_验收记录.csv": "6ffe370f8ff778c4cc5ea2e7353e632244c037dfc80aa8e681e3000de485b3be",
+    "07_water_properties.py": "a55bf37f19b7566f05574c4ac804f47b8d7c4b18495987fa5d23d1e87d0475b1",
+    "08_water_check.txt": "c2a292a337d63ea00ec0f47dfa7cf2b7c6330b5c16eea6ea772bb04f2c7c3eeb"
+  },
+  "handoff": {
+    "label_C3": "CFD-01",
+    "values_checked": 39,
+    "formulas_checked": [
+      "C18",
+      "E18"
+    ]
+  },
+  "water": {
+    "reference": {
+      "sea_dbar": 2022.6777047049177,
+      "absolute_MPa": 20.328102047049175,
+      "rho_kg_m3": 1036.9918787026006,
+      "mu_Pa_s": 0.0016474043501422033,
+      "nu_m2_s": 1.5886376585738559e-06,
+      "Re_B": 458331.4301221128
+    },
+    "model": {
+      "rho_kg_m3": 1037.0,
+      "mu_Pa_s": 0.001647,
+      "nu_m2_s": 1.5882352941176472e-06,
+      "Re_B": 458447.5440740741,
+      "outlet_gauge_Pa": 0.0
+    }
+  },
+  "stl": {
+    "vertices": 28546,
+    "triangles": 57088,
+    "edges": 85632,
+    "open_or_nonmanifold_edges": 0,
+    "components": 1,
+    "euler": 2,
+    "max_unit_normal_error": 4.785066698724904e-08,
+    "lower_m": [
+      -0.36406129598617554,
+      -1.7202123403549194,
+      -0.19206129014492035
+    ],
+    "upper_m": [
+      0.36406129598617554,
+      1.7202123403549194,
+      0.5360612869262695
+    ],
+    "width_m": 0.7281225919723511,
+    "length_m": 3.440424680709839,
+    "burial_fraction_of_width": 0.2637760347809857,
+    "full_volume_m3": 1.3095820281862118,
+    "exposed_volume_m3": 1.0437820744705266,
+    "contact_area_m2": 2.0389805339079854,
+    "contact_length_y_m": 3.348441550318173,
+    "bed_segments": 942,
+    "closed_bed_loops": 1
+  },
+  "gmm": {
+    "analytic": {
+      "full_volume_m3": 1.310214648239926,
+      "exposed_volume_m3": 1.0442098425833644,
+      "contact_area_m2": 2.0394145744275742,
+      "length_m": 3.440424657274902,
+      "contact_length_y_m": 3.3486604572622483,
+      "width_m": 0.7281225696978975
+    },
+    "stl_relative_errors": {
+      "full_volume_m3": 0.00048283695695505724,
+      "exposed_volume_m3": 0.00040965723113606245,
+      "contact_area_m2": 0.00021282603597683192,
+      "length_m": 6.811640806958508e-09,
+      "contact_length_y_m": 6.537149611585136e-05,
+      "width_m": 3.0591626343223766e-08
+    },
+    "max_vertex_isovalue_error": 9.121431013281445e-08,
+    "max_vertex_radial_error_m": 4.276801357228077e-07
+  },
+  "expected_fluid_volume_m3": 37798.95621792553,
+  "sampling": {
+    "probes_x_m": [
+      -30,
+      -10,
+      -3,
+      1,
+      2,
+      4
+    ],
+    "probes_yz_m": [
+      0,
+      0.5
+    ],
+    "outside_roi": [
+      "P1",
+      "P2",
+      "P3"
+    ],
+    "time": {
+      "warm_s": 30.0,
+      "stop_s": 90.0,
+      "dt_s": 0.05,
+      "dt_max_s": 0.025,
+      "dt_check_s": 0.0125,
+      "dt_star": 0.06866975707125794,
+      "frames": 1201,
+      "pairs_at_1_3_5_s": [
+        1181,
+        1141,
+        1101
+      ]
+    },
+    "grids": {
+      "interface": {
+        "shape_TCZYX": [
+          1201,
+          4,
+          64,
+          64,
+          64
+        ],
+        "first_xyz_m": [
+          -1.15,
+          -3.15,
+          0.025
+        ],
+        "last_xyz_m": [
+          5.15,
+          3.15,
+          3.175
+        ],
+        "main_float32_GiB": 4.69140625
+      },
+      "candidate": {
+        "shape_TCZYX": [
+          1201,
+          4,
+          64,
+          128,
+          128
+        ],
+        "first_xyz_m": [
+          -1.175,
+          -3.175,
+          0.025
+        ],
+        "last_xyz_m": [
+          5.175,
+          3.175,
+          3.175
+        ],
+        "main_float32_GiB": 18.765625
+      }
+    }
+  }
+}

@@ -10,6 +10,8 @@ positive inlet mass, forward outlet mass, reverse outlet mass (kg/s) and
 maximum wall y+ at that time. Capture files start at the warm-up end. For
 reset time use --offset with the warm-up duration for CSV. HDF5 always uses
 absolute seconds as written by santos_export.py.
+Use --wall-treatment automatic for SST with automatic wall treatment and
+spf.Delta_wPlus. A maximum alone cannot certify the local wall resolution.
 Exit 0 indicates only that the requested screen ran without hard failures
 (smoke checks structure only), 1 a failed screen and 2 invalid inputs.
 """
@@ -109,7 +111,8 @@ def wake_stability(values):
     }
 
 
-def screen_probes(path, stage, offset=0):
+def screen_probes(path, stage, offset=0, wall_treatment="resolved"):
+    require(wall_treatment in ("resolved", "automatic"), "unknown wall treatment")
     t, values, shared = read_probes(path)
     require(np.isfinite(offset) and offset >= 0, "invalid time offset")
     if stage == "warmup":
@@ -133,7 +136,9 @@ def screen_probes(path, stage, offset=0):
     issues = []
     if imbalance.max() >= 0.01 - 1e-13:
         issues.append("mass_imbalance_ge_1_percent")
-    if yplus.max() > 1:
+    if wall_treatment == "automatic":
+        issues.append("automatic_wall_distribution_review_required")
+    elif yplus.max() > 1:
         issues.append("wall_yplus_gt_1")
     if yplus.max() == 0:
         issues.append("wall_yplus_all_zero_check_source")
@@ -150,6 +155,7 @@ def screen_probes(path, stage, offset=0):
         "max_reverse_kg_s": float(reverse.max()),
         "max_reverse_fraction_total_inflow": float((reverse / incoming).max()),
         "max_wall_yplus": float(yplus.max()),
+        "wall_treatment": wall_treatment,
         "issues": issues,
     }
     if stage == "warmup":
@@ -364,14 +370,16 @@ def compare_grids(fields):
 
 
 def run(args):
-    base, t, values = screen_probes(args.probes, args.stage, args.offset)
+    treatment = getattr(args, "wall_treatment", "resolved")
+    base, t, values = screen_probes(args.probes, args.stage, args.offset, treatment)
     issues = list(base["issues"])
     result = {
         "stage": args.stage,
         "training_certified": False,
         "wake_stable": base.get("wake", {}).get("stable"),
         "mass_ok": "mass_imbalance_ge_1_percent" not in base["issues"],
-        "wall_ok": 0 < base["max_wall_yplus"] <= 1,
+        "wall_ok": None if treatment == "automatic" and base["max_wall_yplus"] > 0
+        else 0 < base["max_wall_yplus"] <= 1,
         "base": base,
         "comparisons": {},
         "fields": [],
@@ -382,7 +390,7 @@ def run(args):
         if not path:
             continue
         require(args.stage == "capture", "comparisons require capture mode")
-        other, times, _ = screen_probes(path, "capture", args.offset)
+        other, times, _ = screen_probes(path, "capture", args.offset, treatment)
         require(
             len(times) == len(t) and np.allclose(times, t, rtol=0, atol=1e-8),
             "comparison time windows differ",
@@ -436,6 +444,7 @@ def main(argv=None):
     )
     parser.add_argument("stage", choices=["smoke", "warmup", "capture"])
     parser.add_argument("probes", type=Path)
+    parser.add_argument("--wall-treatment", choices=("automatic", "resolved"), default="resolved")
     parser.add_argument("--offset", type=float, default=0, help="time origin in seconds")
     for key in ("mesh", "half", "expanded"):
         parser.add_argument("--" + key, type=Path, help="comparison probe CSV")
